@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
+    <ApplicationIcon>img\updategit.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
