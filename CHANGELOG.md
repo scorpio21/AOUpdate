@@ -5,6 +5,7 @@ All notable changes to AOUpdate will be documented in this file.
 ## [1.0.0] - 2025-02-13
 
 ### Added
+
 - **Interfaz gráfica completa** para gestionar repositorios Git desde Windows
 - **Operaciones Git principales**:
   - Actualizar repositorio (`git pull`)
@@ -41,6 +42,7 @@ All notable changes to AOUpdate will be documented in this file.
   - Soporte para ejecutable single-file y portable
 
 ### Technical Details
+
 - **Framework**: .NET 8.0-windows (WinForms)
 - **Plataforma**: Windows x64
 - **Dependencias**: Git (debe estar instalado y en PATH)
@@ -48,11 +50,13 @@ All notable changes to AOUpdate will be documented in this file.
 - **Configuración**: JSON local (`config.json`, `configGIT.json`)
 
 ### Security Notes
+
 - Los tokens se cifran localmente y no se suben al repositorio
 - `configGIT.json` está excluido en `.gitignore`
 - El cifrado depende del SID de Windows, por lo que no es portable entre máquinas
 
 ### Documentation
+
 - Guía de compilación e instalador incluida
 - README.md actualizado con todas las funcionalidades
 - Scripts para generación de releases automáticas

@@ -5,6 +5,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 ## 🚀 Características principales
 
 ### Gestión Git completa
+
 - **Actualizar repositorio** (`git pull`)
 - **Comprobar estado** y cambios locales (`git status --porcelain`)
 - **Sincronización con origin**: ver si estás adelantado/atrasado
@@ -13,6 +14,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 - **Descartar cambios locales** (`git restore .` y `git clean -fd`)
 
 ### Creación de repositorios GitHub
+
 - **Crear repositorio** en tu usuario de GitHub directamente desde la app
 - **Inicializar Git** en cualquier carpeta local
 - **Commit inicial** y `push` automático a GitHub
@@ -20,6 +22,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 - **Token seguro**: cifrado AES-256 + PBKDF2 con almacenamiento local opcional
 
 ### Interfaz y usabilidad
+
 - **Modo claro/oscuro** para mayor comodidad
 - **Iconos modernos** opcionales
 - **Logs integrados** con limpieza automática
@@ -27,6 +30,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 - **Configuración persistente** en JSON
 
 ### Seguridad
+
 - **Token PAT cifrado** con AES-256-CBC
 - **PBKDF2** con 100.000 iteraciones y salt aleatorio
 - **Clave derivada del SID de Windows** (no portable entre máquinas)
@@ -53,6 +57,7 @@ La aplicación guarda configuración en:
 3. Sigue el asistente de instalación
 
 ### Opción 2: Portable
+
 1. Descarga `AOUpdate_1.0_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
@@ -66,6 +71,7 @@ La aplicación guarda configuración en:
 4. **Cambiar rama**: `Git → Cambiar de rama`
 
 ### Crear repositorio GitHub
+
 1. `Git → Crear repo en GitHub...`
 2. Introduce nombre del repositorio
 3. Pega tu token PAT de GitHub
@@ -75,6 +81,7 @@ La aplicación guarda configuración en:
 7. Confirma y espera a que se complete
 
 ### Personalización
+
 - **Modo visual**: `Ver → Modo claro/oscuro`
 - **Iconos**: `Ver → Iconos modernos`
 - **Logs**: `Ver → Ver logs` / `Limpiar logs`
@@ -89,6 +96,7 @@ La aplicación guarda configuración en:
 ## 🏗️ Desarrollo
 
 ### Compilar desde código fuente
+
 ```powershell
 # Clonar repositorio
 git clone https://github.com/scorpio21/AOUpdate.git
@@ -102,6 +110,7 @@ dotnet publish AOUpdate.csproj -c Release -r win-x64 --self-contained true /p:Pu
 ```
 
 ### Generar instalador
+
 ```powershell
 # Requiere Inno Setup 6
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Sspawn=0 /V=1 /O"$pwd\publish" "$pwd\installer.iss"
@@ -109,7 +118,7 @@ dotnet publish AOUpdate.csproj -c Release -r win-x64 --self-contained true /p:Pu
 
 ## 📁 Estructura del proyecto
 
-```
+```text
 AOUpdate/
 ├── Forms/
 │   ├── FrmAOgodot/           # Parciales del formulario principal
