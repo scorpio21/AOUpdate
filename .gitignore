@@ -15,6 +15,4 @@ config.json
 configGIT.json
 
 # Ficheros de compilación/instalador (locales)
-installer.iss
-Guia_Compilacion_Instalador.txt
 publish/
