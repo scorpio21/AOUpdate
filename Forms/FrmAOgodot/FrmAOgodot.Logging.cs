@@ -1,0 +1,67 @@
+using System;
+using System.IO;
+using System.Windows.Forms;
+
+namespace AOUpdate
+{
+    public partial class FrmAOgodot : Form
+    {
+        private void Log(string mensaje)
+        {
+            File.AppendAllText("logs.txt",
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " - " + mensaje + Environment.NewLine);
+
+            if (lvCambios.InvokeRequired)
+            {
+                lvCambios.Invoke(new Action(() =>
+                {
+                    AddLine("file", DateTime.Now.ToString("HH:mm:ss") + " - " + mensaje);
+                    AutoScrollAlFinal();
+                }));
+            }
+            else
+            {
+                AddLine("file", DateTime.Now.ToString("HH:mm:ss") + " - " + mensaje);
+                AutoScrollAlFinal();
+            }
+        }
+
+        private void AutoScrollAlFinal()
+        {
+            if (lvCambios.Items.Count > 0)
+            {
+                lvCambios.EnsureVisible(lvCambios.Items.Count - 1);
+            }
+        }
+
+        private void MostrarProgreso()
+        {
+            progressBar1.Visible = true;
+            progressBar1.Value = 0;
+            progressBar1.Style = ProgressBarStyle.Marquee;
+            Application.DoEvents();
+        }
+
+        private void OcultarProgreso()
+        {
+            progressBar1.Visible = false;
+            progressBar1.Style = ProgressBarStyle.Blocks;
+            progressBar1.Value = 0;
+        }
+
+        private void AddLine(string iconKey, string text)
+        {
+            ListViewItem item = new ListViewItem(text);
+
+            if (!string.IsNullOrEmpty(iconKey))
+                item.ImageKey = iconKey;
+
+            lvCambios.Items.Add(item);
+        }
+
+        private void AddSeparator()
+        {
+            AddLine("", "───────────────────────────────");
+        }
+    }
+}
