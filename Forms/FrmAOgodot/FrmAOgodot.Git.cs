@@ -49,7 +49,7 @@ namespace AOUpdate
                 txtToken.UseSystemPasswordChar = true;
                 if (configGit.RecordarToken && !string.IsNullOrWhiteSpace(configGit.TokenCifrado))
                 {
-                    txtToken.Text = ConfigGit.Descifrar(configGit.TokenCifrado);
+                    txtToken.Text = ConfigGit.Descifrar(configGit.TokenCifrado, configGit.Salt);
                 }
 
                 var rbPublico = new RadioButton();
@@ -111,7 +111,7 @@ namespace AOUpdate
                 configGit.RecordarToken = chkRecordar.Checked;
                 if (chkRecordar.Checked)
                 {
-                    configGit.TokenCifrado = ConfigGit.Cifrar(token);
+                    configGit.TokenCifrado = ConfigGit.Cifrar(token, configGit.Salt);
                 }
                 else
                 {
