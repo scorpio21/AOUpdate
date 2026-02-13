@@ -34,7 +34,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 - **Token PAT cifrado** con AES-256-CBC
 - **PBKDF2** con 100.000 iteraciones y salt aleatorio
 - **Clave derivada del SID de Windows** (no portable entre máquinas)
-- **Almacenamiento local seguro** (`configGIT.json` excluido del repo)
+- **Almacenamiento local seguro** (`Json/configGIT.json` excluido del repo)
 
 ## 📋 Requisitos
 
@@ -45,9 +45,9 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 
 ## ⚙️ Configuración
 
-La aplicación guarda configuración en:
-- `config.json`: ruta del repositorio y preferencias
-- `configGIT.json`: token cifrado (solo si marcas "Recordar token")
+La aplicación guarda configuración en la carpeta `Json/`:
+- `Json/config.json`: ruta del repositorio y preferencias
+- `Json/configGIT.json`: token cifrado (solo si marcas "Recordar token")
 
 ## 🚀 Instalación
 
@@ -89,7 +89,7 @@ La aplicación guarda configuración en:
 ## 🔒 Seguridad del token
 
 - **¿Qué token necesito?**: Un Personal Access Token (PAT) de GitHub con permisos `repo`
-- **¿Dónde se guarda?**: Cifrado en `configGIT.json` (local, no se sube a GitHub)
+- **¿Dónde se guarda?**: Cifrado en `Json/configGIT.json` (local, no se sube a GitHub)
 - **¿Es seguro?**: Sí, usa AES-256 + PBKDF2 con clave derivada de tu usuario de Windows
 - **¿Puedo moverlo a otra PC?**: No, el cifrado es específico de la máquina y usuario
 

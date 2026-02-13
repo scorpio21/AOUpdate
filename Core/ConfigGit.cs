@@ -13,15 +13,21 @@ namespace AOUpdate
         public bool RecordarToken { get; set; }
         public string Salt { get; set; }
 
-        private static readonly string RutaConfigGit = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "configGIT.json");
+        private static readonly string RutaConfigGit = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "configGIT.json");
 
         public static ConfigGit Cargar()
         {
-            if (!File.Exists(RutaConfigGit))
-                return new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
-
             try
             {
+                var directorioJson = Path.GetDirectoryName(RutaConfigGit);
+                if (!Directory.Exists(directorioJson))
+                {
+                    Directory.CreateDirectory(directorioJson);
+                }
+
+                if (!File.Exists(RutaConfigGit))
+                    return new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
+
                 var json = File.ReadAllText(RutaConfigGit);
                 return JsonSerializer.Deserialize<ConfigGit>(json) ?? new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
             }
@@ -35,6 +41,12 @@ namespace AOUpdate
         {
             try
             {
+                var directorioJson = Path.GetDirectoryName(RutaConfigGit);
+                if (!Directory.Exists(directorioJson))
+                {
+                    Directory.CreateDirectory(directorioJson);
+                }
+
                 if (string.IsNullOrWhiteSpace(Salt))
                     Salt = GenerarSalt();
 

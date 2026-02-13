@@ -11,8 +11,8 @@
 
 # Logs y configuración local
 logs.txt
-config.json
-configGIT.json
+Json/config.json
+Json/configGIT.json
 
 # Ficheros de compilación/instalador (locales)
 publish/

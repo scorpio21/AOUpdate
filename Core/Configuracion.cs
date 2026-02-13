@@ -5,7 +5,7 @@ namespace AOUpdate
 {
     public class Configuracion
     {
-        public string RutaRepo { get; set; } = @"K:\AO_Jonathan\";
+        public string RutaRepo { get; set; } = string.Empty;
         public string RamaPorDefecto { get; set; } = "main";
         public bool ModoOscuro { get; set; } = true;
         public bool IconosModernos { get; set; } = true;
@@ -14,33 +14,54 @@ namespace AOUpdate
         public bool ConfirmarDestructivos { get; set; } = true;
         public string Tema { get; set; } = "oscuro"; // "claro" | "oscuro"
 
-        private static readonly string RutaConfig = "config.json";
+        private static readonly string RutaConfigJson = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");
 
         public static Configuracion Cargar()
         {
-            if (!File.Exists(RutaConfig))
-                return new Configuracion();
-
             try
             {
-                var json = File.ReadAllText(RutaConfig);
-                return JsonSerializer.Deserialize<Configuracion>(json) ?? new Configuracion();
+                var directorioJson = Path.GetDirectoryName(RutaConfigJson);
+                if (!Directory.Exists(directorioJson))
+                {
+                    Directory.CreateDirectory(directorioJson);
+                }
+
+                if (File.Exists(RutaConfigJson))
+                {
+                    var json = File.ReadAllText(RutaConfigJson);
+                    return JsonSerializer.Deserialize<Configuracion>(json) ?? new Configuracion();
+                }
             }
             catch
             {
-                return new Configuracion();
+                // Si hay error, devolver configuración por defecto
             }
+
+            return new Configuracion();
         }
 
         public void Guardar()
         {
-            var opciones = new JsonSerializerOptions
+            try
             {
-                WriteIndented = true,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            };
-            var json = JsonSerializer.Serialize(this, opciones);
-            File.WriteAllText(RutaConfig, json);
+                var directorioJson = Path.GetDirectoryName(RutaConfigJson);
+                if (!Directory.Exists(directorioJson))
+                {
+                    Directory.CreateDirectory(directorioJson);
+                }
+
+                var opciones = new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                };
+                var json = JsonSerializer.Serialize(this, opciones);
+                File.WriteAllText(RutaConfigJson, json);
+            }
+            catch
+            {
+                // Silencioso: si no se puede guardar, no se notifica
+            }
         }
     }
 }
