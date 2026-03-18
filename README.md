@@ -2,6 +2,12 @@
 
 Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interfaz gráfica amigable en Windows.
 
+# 🚀 Captura de la aplicación
+
+<p align="center">
+  <img src="img/menu.png" alt="Captura de la aplicación" width="400" />
+</p>
+
 ## 🚀 Características principales
 
 ### Gestión Git completa
