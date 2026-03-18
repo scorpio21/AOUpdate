@@ -138,13 +138,16 @@ namespace AOUpdate
             var psi = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
-                Arguments = "/C " + argumentos,
+                Arguments = "/C chcp 65001 > nul && " + argumentos,
                 WorkingDirectory = workingDirectory,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
+
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            psi.StandardErrorEncoding = Encoding.UTF8;
 
             var p = Process.Start(psi);
             string output = p.StandardOutput.ReadToEnd();
@@ -437,27 +440,14 @@ namespace AOUpdate
             lvCambios.Items.Clear();
             Log("Consulta de commits nuevos realizada.");
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git log --oneline origin/main..HEAD";
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
-
-            if (!string.IsNullOrWhiteSpace(error))
+            var resultado = EjecutarCmd("git log --oneline origin/main..HEAD", repoPath);
+            if (!string.IsNullOrWhiteSpace(resultado.Error))
             {
-                AddLine("error", error);
+                AddLine("error", resultado.Error);
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(output))
+            if (string.IsNullOrWhiteSpace(resultado.Output))
             {
                 AddLine("info", "No hay commits nuevos.");
                 return;
@@ -466,7 +456,7 @@ namespace AOUpdate
             AddLine("info", "Commits nuevos:");
             AddSeparator();
 
-            foreach (var linea in output.Split('\n'))
+            foreach (var linea in resultado.Output.Split('\n'))
                 if (!string.IsNullOrWhiteSpace(linea))
                     AddLine("file", linea.Trim());
         }
@@ -685,27 +675,14 @@ namespace AOUpdate
             lvCambios.Items.Clear();
             Log("Consulta de commits recientes realizada.");
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git log --oneline -10";
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
-
-            if (!string.IsNullOrWhiteSpace(error))
+            var resultado = EjecutarCmd("git log --oneline -10", repoPath);
+            if (!string.IsNullOrWhiteSpace(resultado.Error))
             {
-                AddLine("error", error);
+                AddLine("error", resultado.Error);
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(output))
+            if (string.IsNullOrWhiteSpace(resultado.Output))
             {
                 AddLine("info", "No hay commits en el repositorio.");
                 return;
@@ -714,7 +691,7 @@ namespace AOUpdate
             AddLine("info", "Últimos 10 commits:");
             AddSeparator();
 
-            foreach (var linea in output.Split('\n'))
+            foreach (var linea in resultado.Output.Split('\n'))
                 if (!string.IsNullOrWhiteSpace(linea))
                     AddLine("file", linea.Trim());
         }
