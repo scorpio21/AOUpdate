@@ -12,6 +12,7 @@ Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interf
 - **Sincronización con origin**: ver si estás adelantado/atrasado
 - **Cambiar de rama** (`git checkout`) con selector visual
 - **Ver commits locales** respecto a `origin/main`
+- **Ver commits recientes** (últimos 10 commits del historial)
 - **Descartar cambios locales** (`git restore .` y `git clean -fd`)
 
 ### Creación de repositorios GitHub
@@ -70,7 +71,8 @@ La aplicación guarda configuración en la carpeta `Json/`:
 2. **Actualizar**: `Git → Actualizar`
 3. **Comprobar estado**: `Git → Comprobar cambios`
 4. **Subir cambios**: `Git → Subir Cambios`
-5. **Cambiar rama**: `Git → Cambiar de rama`
+5. **Ver commits recientes**: `Git → Ver Commits Recientes`
+6. **Cambiar rama**: `Git → Cambiar de rama`
 
 ### Subir cambios al repositorio
 

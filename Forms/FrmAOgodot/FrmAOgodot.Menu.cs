@@ -103,6 +103,11 @@ namespace AOUpdate
             ActivarIconosModernos();
         }
 
+        private void verCommitsRecientesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            VerCommitsRecientes();
+        }
+
         private void subirCambiosToolStripMenuItem_Click(object sender, EventArgs e)
         {
             SubirCambios();

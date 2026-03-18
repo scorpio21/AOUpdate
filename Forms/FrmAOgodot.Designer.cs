@@ -56,6 +56,7 @@ namespace AOUpdate
             toolStripSeparator1 = new ToolStripSeparator();
             cambiarRamaToolStripMenuItem = new ToolStripMenuItem();
             verCommitsNuevosToolStripMenuItem = new ToolStripMenuItem();
+            verCommitsRecientesToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
@@ -223,7 +224,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, subirCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, subirCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(50, 29);
             gitToolStripMenuItem.Text = "Git";
@@ -274,6 +275,14 @@ namespace AOUpdate
             verCommitsNuevosToolStripMenuItem.Size = new Size(325, 34);
             verCommitsNuevosToolStripMenuItem.Text = "Ver Commits nuevos";
             verCommitsNuevosToolStripMenuItem.Click += verCommitsNuevosToolStripMenuItem_Click;
+            // 
+            // verCommitsRecientesToolStripMenuItem
+            // 
+            verCommitsRecientesToolStripMenuItem.Name = "verCommitsRecientesToolStripMenuItem";
+            verCommitsRecientesToolStripMenuItem.Size = new Size(325, 34);
+            verCommitsRecientesToolStripMenuItem.Text = "Ver Commits Recientes";
+            verCommitsRecientesToolStripMenuItem.ImageIndex = 5;
+            verCommitsRecientesToolStripMenuItem.Click += verCommitsRecientesToolStripMenuItem_Click;
             // 
             // toolStripSeparatorGitHub
             // 

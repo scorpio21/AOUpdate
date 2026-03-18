@@ -12,6 +12,7 @@ namespace AOUpdate
     public partial class FrmAOgodot : Form
     {
         private ToolStripMenuItem subirCambiosToolStripMenuItem;
+        private ToolStripMenuItem verCommitsRecientesToolStripMenuItem;
 
         private sealed class DatosRepoGitHub
         {
@@ -679,6 +680,45 @@ namespace AOUpdate
             CambiarRama();
         }
 
+        private void VerCommitsRecientes()
+        {
+            lvCambios.Items.Clear();
+            Log("Consulta de commits recientes realizada.");
+
+            var psi = new ProcessStartInfo();
+            psi.FileName = "cmd.exe";
+            psi.Arguments = "/C git log --oneline -10";
+            psi.WorkingDirectory = repoPath;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+
+            var p = Process.Start(psi);
+            string output = p.StandardOutput.ReadToEnd();
+            string error = p.StandardError.ReadToEnd();
+            p.WaitForExit();
+
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                AddLine("error", error);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(output))
+            {
+                AddLine("info", "No hay commits en el repositorio.");
+                return;
+            }
+
+            AddLine("info", "Últimos 10 commits:");
+            AddSeparator();
+
+            foreach (var linea in output.Split('\n'))
+                if (!string.IsNullOrWhiteSpace(linea))
+                    AddLine("file", linea.Trim());
+        }
+
         private void SubirCambios()
         {
             lvCambios.Items.Clear();
@@ -699,27 +739,29 @@ namespace AOUpdate
                 form.Text = "Subir cambios";
                 form.FormBorderStyle = FormBorderStyle.FixedDialog;
                 form.StartPosition = FormStartPosition.CenterParent;
-                form.ClientSize = new System.Drawing.Size(400, 150);
+                form.ClientSize = new System.Drawing.Size(450, 250);
                 form.MinimizeBox = false;
                 form.MaximizeBox = false;
                 form.ShowInTaskbar = false;
 
                 var lbl = new Label();
                 lbl.Text = "Mensaje del commit:";
-                lbl.SetBounds(12, 12, 360, 20);
+                lbl.SetBounds(12, 12, 420, 20);
 
                 var txt = new TextBox();
-                txt.SetBounds(12, 35, 360, 27);
-                txt.Text = "Actualización " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                txt.SetBounds(12, 35, 420, 120);
+                txt.Multiline = true;
+                txt.ScrollBars = ScrollBars.Vertical;
+                txt.Text = "feat: agregar opción Ver Commits Recientes en menú Git\n\n- Nueva función para mostrar últimos 10 commits del historial\n- Ejecuta git log --oneline -10\n- Icono de información azul para diferenciar\n- Actualización de README.md con nueva funcionalidad";
 
                 var btnAceptar = new Button();
                 btnAceptar.Text = "Subir";
-                btnAceptar.SetBounds(220, 80, 80, 32);
+                btnAceptar.SetBounds(270, 170, 80, 32);
                 btnAceptar.DialogResult = DialogResult.OK;
 
                 var btnCancelar = new Button();
                 btnCancelar.Text = "Cancelar";
-                btnCancelar.SetBounds(310, 80, 80, 32);
+                btnCancelar.SetBounds(360, 170, 80, 32);
                 btnCancelar.DialogResult = DialogResult.Cancel;
 
                 form.Controls.AddRange(new Control[] { lbl, txt, btnAceptar, btnCancelar });
@@ -755,7 +797,8 @@ namespace AOUpdate
                 }
 
                 AddLine("info", "Creando commit...");
-                var commit = EjecutarCmd($"git commit -m \"{mensajeCommit}\"", repoPath);
+                var mensajeEscapado = mensajeCommit.Replace("\"", "\\\"").Replace("\n", "\\n");
+                var commit = EjecutarCmd($"git commit -m \"{mensajeEscapado}\"", repoPath);
                 if (commit.ExitCode != 0)
                 {
                     AddLine("error", "Error al crear commit.");

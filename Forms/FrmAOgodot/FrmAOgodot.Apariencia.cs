@@ -39,6 +39,7 @@ namespace AOUpdate
             descartarCambiosLocalesToolStripMenuItem.ImageKey = "error";
             cambiarRamaToolStripMenuItem.ImageKey = "line";
             verCommitsNuevosToolStripMenuItem.ImageKey = "info";
+            verCommitsRecientesToolStripMenuItem.ImageKey = "info";
             crearRepoEnGitHubToolStripMenuItem.ImageKey = "file";
 
             verLogsToolStripMenuItem.ImageKey = "file";
