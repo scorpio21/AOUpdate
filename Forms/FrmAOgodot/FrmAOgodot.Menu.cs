@@ -103,6 +103,11 @@ namespace AOUpdate
             ActivarIconosModernos();
         }
 
+        private void subirCambiosToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SubirCambios();
+        }
+
         private void acercaDeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             MostrarAcercaDe();

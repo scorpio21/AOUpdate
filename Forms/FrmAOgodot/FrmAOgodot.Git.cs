@@ -11,6 +11,8 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
+        private ToolStripMenuItem subirCambiosToolStripMenuItem;
+
         private sealed class DatosRepoGitHub
         {
             public string NombreRepo { get; set; }
@@ -675,6 +677,112 @@ namespace AOUpdate
         private void cambiarDeRamaToolStripMenuItem_Click(object sender, EventArgs e)
         {
             CambiarRama();
+        }
+
+        private void SubirCambios()
+        {
+            lvCambios.Items.Clear();
+            
+            // Primero comprobar si hay cambios
+            var statusCmd = EjecutarCmd("git status --porcelain", repoPath);
+            if (string.IsNullOrWhiteSpace(statusCmd.Output))
+            {
+                AddLine("info", "No hay cambios locales para subir.");
+                Log("Intento de push sin cambios locales.");
+                return;
+            }
+
+            // Pedir mensaje del commit
+            string mensajeCommit;
+            using (var form = new Form())
+            {
+                form.Text = "Subir cambios";
+                form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                form.StartPosition = FormStartPosition.CenterParent;
+                form.ClientSize = new System.Drawing.Size(400, 150);
+                form.MinimizeBox = false;
+                form.MaximizeBox = false;
+                form.ShowInTaskbar = false;
+
+                var lbl = new Label();
+                lbl.Text = "Mensaje del commit:";
+                lbl.SetBounds(12, 12, 360, 20);
+
+                var txt = new TextBox();
+                txt.SetBounds(12, 35, 360, 27);
+                txt.Text = "Actualización " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
+                var btnAceptar = new Button();
+                btnAceptar.Text = "Subir";
+                btnAceptar.SetBounds(220, 80, 80, 32);
+                btnAceptar.DialogResult = DialogResult.OK;
+
+                var btnCancelar = new Button();
+                btnCancelar.Text = "Cancelar";
+                btnCancelar.SetBounds(310, 80, 80, 32);
+                btnCancelar.DialogResult = DialogResult.Cancel;
+
+                form.Controls.AddRange(new Control[] { lbl, txt, btnAceptar, btnCancelar });
+                form.AcceptButton = btnAceptar;
+                form.CancelButton = btnCancelar;
+
+                var resultado = form.ShowDialog(this);
+                if (resultado != DialogResult.OK)
+                {
+                    AddLine("info", "Operación cancelada por el usuario.");
+                    Log("Push cancelado por el usuario.");
+                    return;
+                }
+
+                mensajeCommit = txt.Text?.Trim();
+                if (string.IsNullOrWhiteSpace(mensajeCommit))
+                    mensajeCommit = "Actualización " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            }
+
+            Log("Iniciando push de cambios: " + mensajeCommit);
+            MostrarProgreso();
+
+            try
+            {
+                AddLine("info", "Agregando cambios...");
+                var add = EjecutarCmd("git add .", repoPath);
+                if (add.ExitCode != 0)
+                {
+                    AddLine("error", "Error al agregar archivos.");
+                    if (!string.IsNullOrWhiteSpace(add.Error))
+                        AddLine("error", add.Error);
+                    return;
+                }
+
+                AddLine("info", "Creando commit...");
+                var commit = EjecutarCmd($"git commit -m \"{mensajeCommit}\"", repoPath);
+                if (commit.ExitCode != 0)
+                {
+                    AddLine("error", "Error al crear commit.");
+                    if (!string.IsNullOrWhiteSpace(commit.Error))
+                        AddLine("error", commit.Error);
+                    return;
+                }
+
+                AddLine("info", "Subiendo a GitHub...");
+                var push = EjecutarCmd("git push", repoPath);
+                if (push.ExitCode != 0)
+                {
+                    AddLine("error", "Error al hacer push.");
+                    if (!string.IsNullOrWhiteSpace(push.Error))
+                        AddLine("error", push.Error);
+                    else if (!string.IsNullOrWhiteSpace(push.Output))
+                        AddLine("error", push.Output);
+                    return;
+                }
+
+                AddLine("success", "Cambios subidos correctamente.");
+                Log("Push completado exitosamente.");
+            }
+            finally
+            {
+                OcultarProgreso();
+            }
         }
 
         private void verCommitsNuevosToolStripMenuItem_Click(object sender, EventArgs e)

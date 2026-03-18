@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -50,6 +50,7 @@ namespace AOUpdate
             salirToolStripMenuItem = new ToolStripMenuItem();
             gitToolStripMenuItem = new ToolStripMenuItem();
             comprobarCambiosToolStripMenuItem = new ToolStripMenuItem();
+            subirCambiosToolStripMenuItem = new ToolStripMenuItem();
             actualizarAOToolStripMenuItem = new ToolStripMenuItem();
             descartarCambiosLocalesToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
@@ -201,7 +202,6 @@ namespace AOUpdate
             // 
             // abrirCarpetaDelRepoToolStripMenuItem
             // 
-            abrirCarpetaDelRepoToolStripMenuItem.Image = imageList1.Images["folder"];
             abrirCarpetaDelRepoToolStripMenuItem.Name = "abrirCarpetaDelRepoToolStripMenuItem";
             abrirCarpetaDelRepoToolStripMenuItem.Size = new Size(287, 34);
             abrirCarpetaDelRepoToolStripMenuItem.Text = "Abrir carpeta del repo";
@@ -209,7 +209,6 @@ namespace AOUpdate
             // 
             // elegirRutaDelRepoToolStripMenuItem
             // 
-            elegirRutaDelRepoToolStripMenuItem.Image = imageList1.Images["folder"];
             elegirRutaDelRepoToolStripMenuItem.Name = "elegirRutaDelRepoToolStripMenuItem";
             elegirRutaDelRepoToolStripMenuItem.Size = new Size(287, 34);
             elegirRutaDelRepoToolStripMenuItem.Text = "Elegir ruta del repo";
@@ -217,7 +216,6 @@ namespace AOUpdate
             // 
             // salirToolStripMenuItem
             // 
-            salirToolStripMenuItem.Image = imageList1.Images["salir"];
             salirToolStripMenuItem.Name = "salirToolStripMenuItem";
             salirToolStripMenuItem.Size = new Size(287, 34);
             salirToolStripMenuItem.Text = "Salir";
@@ -225,7 +223,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, subirCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(50, 29);
             gitToolStripMenuItem.Text = "Git";
@@ -236,6 +234,14 @@ namespace AOUpdate
             comprobarCambiosToolStripMenuItem.Size = new Size(325, 34);
             comprobarCambiosToolStripMenuItem.Text = "Comprobar Cambios";
             comprobarCambiosToolStripMenuItem.Click += comprobarCambiosToolStripMenuItem_Click;
+            // 
+            // subirCambiosToolStripMenuItem
+            // 
+            subirCambiosToolStripMenuItem.Name = "subirCambiosToolStripMenuItem";
+            subirCambiosToolStripMenuItem.Size = new Size(325, 34);
+            subirCambiosToolStripMenuItem.Text = "Subir Cambios";
+            subirCambiosToolStripMenuItem.ImageIndex = 0;
+            subirCambiosToolStripMenuItem.Click += subirCambiosToolStripMenuItem_Click;
             // 
             // actualizarAOToolStripMenuItem
             // 
@@ -379,7 +385,7 @@ namespace AOUpdate
             Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(3, 4, 3, 4);
             Name = "FrmAOgodot";
-            Text = "Argentum Godot (Actualizar repositorio)";
+            Text = "Actualizar Repositorio";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             ResumeLayout(false);

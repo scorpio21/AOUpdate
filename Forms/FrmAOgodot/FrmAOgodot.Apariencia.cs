@@ -19,8 +19,38 @@ namespace AOUpdate
             iconosModernos.Images.Add("file", CrearIcono(Color.Gray));
             iconosModernos.Images.Add("time", CrearIcono(Color.MediumPurple));
             iconosModernos.Images.Add("size", CrearIcono(Color.SlateGray));
+            iconosModernos.Images.Add("salir", CrearIcono(Color.Crimson));
+            iconosModernos.Images.Add("line", CrearIcono(Color.DeepSkyBlue));
 
             lvCambios.SmallImageList = iconosModernos;
+            
+            AsignarIconosMenu();
+        }
+
+        private void AsignarIconosMenu()
+        {
+            abrirCarpetaDelRepoToolStripMenuItem.ImageKey = "folder";
+            elegirRutaDelRepoToolStripMenuItem.ImageKey = "folder";
+            salirToolStripMenuItem.ImageKey = "salir";
+
+            comprobarCambiosToolStripMenuItem.ImageKey = "time";
+            subirCambiosToolStripMenuItem.ImageKey = "success";
+            actualizarAOToolStripMenuItem.ImageKey = "success";
+            descartarCambiosLocalesToolStripMenuItem.ImageKey = "error";
+            cambiarRamaToolStripMenuItem.ImageKey = "line";
+            verCommitsNuevosToolStripMenuItem.ImageKey = "info";
+            crearRepoEnGitHubToolStripMenuItem.ImageKey = "file";
+
+            verLogsToolStripMenuItem.ImageKey = "file";
+            limpiarLogsToolStripMenuItem.ImageKey = "error";
+            comfiguraciònAvanzadaToolStripMenuItem.ImageKey = "size";
+
+            modoClaroToolStripMenuItem.ImageKey = "success";
+            modoOscuroToolStripMenuItem.ImageKey = "success";
+            iconosModernosToolStripMenuItem.ImageKey = "info";
+
+            acercaDeToolStripMenuItem.ImageKey = "info";
+            abrirGitHubDelProyectoToolStripMenuItem.ImageKey = "info";
         }
 
         private Bitmap CrearIcono(Color color)
@@ -44,10 +74,16 @@ namespace AOUpdate
             else
                 SetModoClaro();
 
-            if (config.IconosModernos)
-                lvCambios.SmallImageList = imageList1;
-            else
-                lvCambios.SmallImageList = null;
+            var imgList = config.IconosModernos ? imageList1 : iconosModernos;
+            
+            lvCambios.SmallImageList = imgList;
+            menuStrip1.ImageList = imgList;
+
+            archivoToolStripMenuItem.DropDown.ImageList = imgList;
+            gitToolStripMenuItem.DropDown.ImageList = imgList;
+            herramientasToolStripMenuItem.DropDown.ImageList = imgList;
+            aparienciaToolStripMenuItem.DropDown.ImageList = imgList;
+            ayudaToolStripMenuItem.DropDown.ImageList = imgList;
         }
 
         private void SetModoClaro()
@@ -117,6 +153,7 @@ namespace AOUpdate
         private void ActivarIconosModernos()
         {
             lvCambios.SmallImageList = imageList1;
+            menuStrip1.ImageList = imageList1;
             AddLine("info", "Iconos modernos activados (desde diseñador).");
         }
     }
