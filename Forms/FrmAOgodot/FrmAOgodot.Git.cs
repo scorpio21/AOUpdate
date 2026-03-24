@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -440,7 +441,29 @@ namespace AOUpdate
             lvCambios.Items.Clear();
             Log("Consulta de commits nuevos realizada.");
 
-            var resultado = EjecutarCmd("git log --oneline origin/main..HEAD", repoPath);
+            var fetch = EjecutarCmd("git fetch --prune", repoPath);
+            if (!string.IsNullOrWhiteSpace(fetch.Error))
+            {
+                AddLine("error", fetch.Error);
+                return;
+            }
+
+            var rama = EjecutarCmd("git rev-parse --abbrev-ref HEAD", repoPath);
+            if (!string.IsNullOrWhiteSpace(rama.Error))
+            {
+                AddLine("error", rama.Error);
+                return;
+            }
+
+            var ramaActual = (rama.Output ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(ramaActual))
+            {
+                AddLine("warning", "No se pudo determinar la rama actual.");
+                return;
+            }
+
+            var referenciaRemota = "origin/" + ramaActual;
+            var resultado = EjecutarCmd("git log --oneline HEAD.." + referenciaRemota, repoPath);
             if (!string.IsNullOrWhiteSpace(resultado.Error))
             {
                 AddLine("error", resultado.Error);
@@ -515,8 +538,16 @@ namespace AOUpdate
 
         private void btnComprobar_Click(object sender, EventArgs e)
         {
+            Log("DEBUG: btnComprobar_Click llamado.");
             lvCambios.Items.Clear();
             Log("Comprobación de cambios ejecutada.");
+
+            var fetch = EjecutarCmd("git fetch --prune", repoPath);
+            if (!string.IsNullOrWhiteSpace(fetch.Error))
+            {
+                AddLine("error", fetch.Error);
+                return;
+            }
 
             var psiBranch = new ProcessStartInfo();
             psiBranch.FileName = "cmd.exe";
@@ -612,41 +643,146 @@ namespace AOUpdate
             }
         }
 
-        private void btnActualizar_Click(object sender, EventArgs e)
+        private async void btnActualizar_Click(object sender, EventArgs e)
         {
+            Log("DEBUG: btnActualizar_Click llamado.");
             lvCambios.Items.Clear();
             Log("Actualización del repositorio ejecutada.");
 
             AddLine("info", "Actualizando repositorio...");
             AddSeparator();
             MostrarProgreso();
+            Log("DEBUG: MostrarProgreso() llamado.");
+            AddLine("info", "ProgressBar activado (marquee).");
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git pull";
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
-
-            OcultarProgreso();
-
-            if (!string.IsNullOrWhiteSpace(error))
+            try
             {
-                AddLine("error", "ERROR:");
-                AddLine("error", error);
-                Log("ERROR: " + error);
+                var resultado = await Task.Run(() =>
+                {
+                    try
+                    {
+                        string ramaActualLocal = string.Empty;
+                        string shaAntesLocal = string.Empty;
+                        string shaDespuesLocal = string.Empty;
+                        string commitsAplicadosLocal = string.Empty;
+                        string estadoLocal = string.Empty;
+                        string salidaPullLocal = string.Empty;
+                        string warningPullLocal = string.Empty;
+                        string errorLocal = string.Empty;
+
+                        var fetch = EjecutarCmd("git fetch --prune", repoPath);
+                        if (fetch.ExitCode != 0)
+                        {
+                            errorLocal = !string.IsNullOrWhiteSpace(fetch.Error) ? fetch.Error : fetch.Output;
+                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
+                        }
+
+                        var rama = EjecutarCmd("git rev-parse --abbrev-ref HEAD", repoPath);
+                        if (rama.ExitCode != 0)
+                        {
+                            errorLocal = !string.IsNullOrWhiteSpace(rama.Error) ? rama.Error : rama.Output;
+                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
+                        }
+
+                        ramaActualLocal = (rama.Output ?? string.Empty).Trim();
+
+                        var headAntes = EjecutarCmd("git rev-parse HEAD", repoPath);
+                        shaAntesLocal = (headAntes.Output ?? string.Empty).Trim();
+
+                        var pull = EjecutarCmd("git pull", repoPath);
+                        if (pull.ExitCode != 0)
+                        {
+                            errorLocal = !string.IsNullOrWhiteSpace(pull.Error) ? pull.Error : pull.Output;
+                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
+                        }
+
+                        salidaPullLocal = pull.Output ?? string.Empty;
+                        warningPullLocal = pull.Error ?? string.Empty;
+
+                        var headDespues = EjecutarCmd("git rev-parse HEAD", repoPath);
+                        shaDespuesLocal = (headDespues.Output ?? string.Empty).Trim();
+
+                        if (!string.IsNullOrWhiteSpace(shaAntesLocal) && !string.IsNullOrWhiteSpace(shaDespuesLocal) && !string.Equals(shaAntesLocal, shaDespuesLocal, StringComparison.OrdinalIgnoreCase))
+                        {
+                            var nuevos = EjecutarCmd("git log --oneline " + shaAntesLocal + ".." + shaDespuesLocal, repoPath);
+                            commitsAplicadosLocal = nuevos.Output ?? string.Empty;
+                        }
+
+                        var status = EjecutarCmd("git status -sb", repoPath);
+                        estadoLocal = status.Output ?? string.Empty;
+
+                        return (Ok: true, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
+                    }
+                    catch (Exception ex)
+                    {
+                        return (Ok: false, Rama: string.Empty, ShaAntes: string.Empty, ShaDespues: string.Empty, CommitsAplicados: string.Empty, Estado: string.Empty, SalidaPull: string.Empty, WarningPull: string.Empty, Error: "Excepción interna: " + ex.Message);
+                    }
+                });
+
+                if (!resultado.Ok)
+                {
+                    AddLine("error", "ERROR:");
+                    if (!string.IsNullOrWhiteSpace(resultado.Error))
+                        AddLine("error", resultado.Error);
+                    Log("ERROR: " + resultado.Error);
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(resultado.Rama) && !string.IsNullOrWhiteSpace(resultado.ShaAntes))
+                    AddLine("info", "Antes: " + resultado.Rama + " @ " + resultado.ShaAntes);
+
+                if (!string.IsNullOrWhiteSpace(resultado.Rama) && !string.IsNullOrWhiteSpace(resultado.ShaDespues))
+                    AddLine("info", "Después: " + resultado.Rama + " @ " + resultado.ShaDespues);
+
+                AddSeparator();
+
+                if (!string.IsNullOrWhiteSpace(resultado.ShaAntes) && !string.IsNullOrWhiteSpace(resultado.ShaDespues) && string.Equals(resultado.ShaAntes, resultado.ShaDespues, StringComparison.OrdinalIgnoreCase))
+                {
+                    AddLine("success", "Ya estabas actualizado. No hubo cambios en tu carpeta local.");
+                }
+                else
+                {
+                    AddLine("success", "Repositorio actualizado. Tu carpeta local cambió.");
+
+                    if (!string.IsNullOrWhiteSpace(resultado.CommitsAplicados))
+                    {
+                        AddLine("info", "Commits aplicados:");
+                        AddSeparator();
+                        foreach (var linea in resultado.CommitsAplicados.Split('\n'))
+                            if (!string.IsNullOrWhiteSpace(linea))
+                                AddLine("file", linea.Trim());
+                    }
+                }
+
+                AddSeparator();
+                if (!string.IsNullOrWhiteSpace(resultado.Estado))
+                {
+                    AddLine("info", "Estado:");
+                    foreach (var linea in resultado.Estado.Split('\n'))
+                        if (!string.IsNullOrWhiteSpace(linea))
+                            AddLine("info", linea.Trim());
+                }
+
+                if (!string.IsNullOrWhiteSpace(resultado.SalidaPull))
+                {
+                    AddSeparator();
+                    AddLine("info", resultado.SalidaPull.Trim());
+                }
+
+                if (!string.IsNullOrWhiteSpace(resultado.WarningPull))
+                {
+                    AddSeparator();
+                    AddLine("warning", resultado.WarningPull.Trim());
+                }
             }
-            else
+            catch (Exception ex)
             {
-                AddLine("success", "Repositorio actualizado correctamente.");
-                AddLine("info", output);
+                AddLine("error", "Excepción en btnActualizar_Click: " + ex.Message);
+                Log("Excepción en btnActualizar_Click: " + ex.Message);
+            }
+            finally
+            {
+                OcultarProgreso();
             }
         }
 

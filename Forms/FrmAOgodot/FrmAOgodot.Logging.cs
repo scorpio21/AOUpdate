@@ -39,13 +39,17 @@ namespace AOUpdate
             progressBar1.Visible = true;
             progressBar1.Value = 0;
             progressBar1.Style = ProgressBarStyle.Marquee;
-            Application.DoEvents();
+            progressBar1.MarqueeAnimationSpeed = 30;
+            progressBar1.BackColor = System.Drawing.Color.LightBlue; // color temporal para que lo veas
+            progressBar1.BringToFront();
+            progressBar1.Refresh(); // fuerza repintado inmediato
         }
 
         private void OcultarProgreso()
         {
             progressBar1.Visible = false;
             progressBar1.Style = ProgressBarStyle.Blocks;
+            progressBar1.MarqueeAnimationSpeed = 0;
             progressBar1.Value = 0;
         }
 

@@ -249,6 +249,7 @@ namespace AOUpdate
             actualizarAOToolStripMenuItem.Name = "actualizarAOToolStripMenuItem";
             actualizarAOToolStripMenuItem.Size = new Size(325, 34);
             actualizarAOToolStripMenuItem.Text = "Actualizar AO";
+            actualizarAOToolStripMenuItem.Click += btnActualizar_Click;
             // 
             // descartarCambiosLocalesToolStripMenuItem
             // 
