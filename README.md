@@ -1,174 +1,212 @@
 # AOUpdate v1.0
 
-Aplicación WinForms (.NET 8.0) para gestionar repositorios Git desde una interfaz gráfica amigable en Windows.
+**Aplicación profesional de gestión Git para Windows**  
+Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
 
-## 🚀 Características principales
+---
 
-### Gestión Git completa
+## 📸 Captura
 
-- **Actualizar repositorio** (`git pull`)
-- **Comprobar estado** y cambios locales (`git status --porcelain`)
-- **Subir cambios** con commit automático (`git add .`, `git commit`, `git push`)
-- **Sincronización con origin**: ver si estás adelantado/atrasado
-- **Cambiar de rama** (`git checkout`) con selector visual
-- **Ver commits locales** respecto a `origin/main`
-- **Ver commits recientes** (últimos 10 commits del historial)
-- **Descartar cambios locales** (`git restore .` y `git clean -fd`)
+<p align="center">
+  <img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="450" />
+</p>
 
-### Creación de repositorios GitHub
+---
 
-- **Crear repositorio** en tu usuario de GitHub directamente desde la app
-- **Inicializar Git** en cualquier carpeta local
-- **Commit inicial** y `push` automático a GitHub
-- **Visibilidad configurable**: público o privado
-- **Token seguro**: cifrado AES-256 + PBKDF2 con almacenamiento local opcional
+## ✅ Características principales
 
-### Interfaz y usabilidad
+### 🔄 Gestión Git avanzada
 
-- **Modo claro/oscuro** para mayor comodidad
-- **Iconos modernos** opcionales
-- **Logs integrados** con limpieza automática
-- **Acceso rápido** a carpetas y GitHub
-- **Configuración persistente** en JSON
+- **Actualización inteligente**: Detecta commits nuevos en remoto y aplica `git pull` con feedback detallado (SHA antes/después, commits aplicados)
+- **Comprobación de estado**: Verifica si estás adelantado/atrasado respecto a `origin` y detecta cambios locales
+- **Subida de cambios**: Flujo completo `add → commit → push` con mensaje de commit personalizado
+- **Gestión de ramas**: Selector visual para cambiar entre ramas locales y remotas
+- **Historial de commits**: Visualiza commits nuevos en remoto y commits recientes del historial
+- **Descarte de cambios**: Limpia el working directory con `git restore` y `git clean`
 
-### Seguridad
+### 🌐 Integración GitHub
 
-- **Token PAT cifrado** con AES-256-CBC
-- **PBKDF2** con 100.000 iteraciones y salt aleatorio
-- **Clave derivada del SID de Windows** (no portable entre máquinas)
-- **Almacenamiento local seguro** (`Json/configGIT.json` excluido del repo)
+- **Creación de repositorios**: Inicializa repos en GitHub directamente desde la app
+- **Token seguro**: Almacenamiento cifrado de Personal Access Tokens (PAT)
+- **Visibilidad configurable**: Creación de repos públicos o privados
+- **Commit inicial**: Primer commit y `push` automáticos al crear repos
 
-## 📋 Requisitos
+### 🎨 Experiencia de usuario
 
-- Windows 10/11 (x64)
-- .NET 8.0 Runtime (incluido en la versión portable)
-- Git instalado y disponible en `PATH`
-- Token Personal de Acceso (PAT) de GitHub para crear repositorios
+- **Actualización sin bloqueo**: Operaciones Git en segundo plano con ProgressBar animado
+- **Feedback visual claro**: Indicadores de estado, logs detallados y confirmaciones de éxito/error
+- **Temas visuales**: Modo claro/oscuro con iconos modernos opcionales
+- **Logs integrados**: Registro completo de operaciones con limpieza automática
+- **Configuración persistente**: Preferencias guardadas en JSON
 
-## ⚙️ Configuración
+### 🔐 Seguridad
 
-La aplicación guarda configuración en la carpeta `Json/`:
-- `Json/config.json`: ruta del repositorio y preferencias
-- `Json/configGIT.json`: token cifrado (solo si marcas "Recordar token")
+- **Cifrado AES-256-CBC** para tokens PAT
+- **Derivación PBKDF2** (100.000 iteraciones) con salt aleatorio
+- **Clave basada en SID de Windows**: no portable entre máquinas
+- **Almacenamiento local seguro**: `Json/configGIT.json` excluido del repositorio
+
+---
+
+## 📋 Requisitos del sistema
+
+- **Sistema operativo**: Windows 10/11 (x64)
+- **Runtime**: .NET 8.0 Runtime (incluido en versión portable)
+- **Git**: Git para Windows instalado y disponible en PATH
+- **GitHub**: Personal Access Token (PAT) con permisos `repo` (solo para creación de repos)
+
+---
 
 ## 🚀 Instalación
 
-### Opción 1: Instalador (recomendado)
-1. Descarga `AOUpdate_1.0_Setup.exe` desde la [última release](https://github.com/scorpio21/AOUpdate/releases)
+### Método recomendado: Instalador
+1. Descarga `AOUpdate_1.0_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
 2. Ejecuta como administrador
 3. Sigue el asistente de instalación
 
-### Opción 2: Portable
-
+### Método alternativo: Portable
 1. Descarga `AOUpdate_1.0_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
 
-## 🔧 Uso
+---
 
-### Operaciones básicas
-1. **Configurar ruta**: `Archivo → Elegir ruta del repo`
-2. **Actualizar**: `Git → Actualizar`
-3. **Comprobar estado**: `Git → Comprobar cambios`
-4. **Subir cambios**: `Git → Subir Cambios`
-5. **Ver commits recientes**: `Git → Ver Commits Recientes`
-6. **Cambiar rama**: `Git → Cambiar de rama`
+## 🔧 Guía de uso
 
-### Subir cambios al repositorio
+### Configuración inicial
+1. **Seleccionar repositorio**: `Archivo → Elegir ruta del repo`
+2. **Verificar conexión**: `Git → Comprobar cambios`
 
-1. `Git → Subir Cambios`
-2. La aplicación comprobará si hay cambios locales
-3. Si hay cambios, te pedirá un mensaje para el commit
-4. Ejecutará automáticamente: `git add .`, `git commit -m "tu mensaje"`, `git push`
-5. Espera a que se complete el proceso
+### Operaciones esenciales
 
-### Crear repositorio GitHub
+| Operación | Menú | Descripción |
+|-----------|------|-------------|
+| **Actualizar repositorio** | `Git → Actualizar AO` | Trae commits nuevos con ProgressBar y SHA tracking |
+| **Verificar estado** | `Git → Comprobar cambios` | Compara local vs remoto y detecta cambios locales |
+| **Subir cambios** | `Git → Subir Cambios` | Flujo completo add → commit → push |
+| **Cambiar rama** | `Git → Cambiar Rama` | Selector visual de ramas |
+| **Ver commits nuevos** | `Git → Ver Commits nuevos` | Commits en remoto no presentes localmente |
+| **Ver historial** | `Git → Ver Commits Recientes` | Últimos 10 commits del historial |
+
+### Creación de repositorios GitHub
 
 1. `Git → Crear repo en GitHub...`
-2. Introduce nombre del repositorio
-3. Pega tu token PAT de GitHub
-4. Elige visibilidad (público/privado)
-5. Marca "Recordar token" si quieres guardarlo cifrado
-6. Selecciona la carpeta a subir
-7. Confirma y espera a que se complete
+2. Configurar nombre, visibilidad y token PAT
+3. Seleccionar carpeta local a inicializar
+4. Confirmar y esperar el proceso completo
 
 ### Personalización
 
-- **Modo visual**: `Ver → Modo claro/oscuro`
-- **Iconos**: `Ver → Iconos modernos`
-- **Logs**: `Ver → Ver logs` / `Limpiar logs`
+- **Tema visual**: `Apariencia → Modo claro/oscuro`
+- **Iconos**: `Apariencia → Iconos modernos`
+- **Gestión de logs**: `Herramientas → Ver/Limpiar logs`
 
-## 🔒 Seguridad del token
+---
 
-- **¿Qué token necesito?**: Un Personal Access Token (PAT) de GitHub con permisos `repo`
-- **¿Dónde se guarda?**: Cifrado en `Json/configGIT.json` (local, no se sube a GitHub)
-- **¿Es seguro?**: Sí, usa AES-256 + PBKDF2 con clave derivada de tu usuario de Windows
-- **¿Puedo moverlo a otra PC?**: No, el cifrado es específico de la máquina y usuario
+## 🔒 Gestión segura de tokens
 
-## 🏗️ Desarrollo
+### ¿Qué tipo de token necesito?
 
-### Compilar desde código fuente
+- **Personal Access Token (PAT)** de GitHub
+- **Permisos requeridos**: `repo` (acceso completo a repositorios)
+
+### ¿Cómo se protege el token?
+
+- **Cifrado AES-256-CBC** con clave derivada de tu usuario de Windows
+- **Almacenamiento local**: `Json/configGIT.json` (nunca se sube al repositorio)
+- **No portable**: El cifrado es específico de la máquina y usuario actual
+
+---
+
+## 🏗️ Desarrollo y compilación
+
+### Entorno de desarrollo
+
+- **Framework**: .NET 8.0
+- **Arquitectura**: WinForms con parciales separados por funcionalidad
+- **Lenguaje**: C# 12
+
+### Compilación desde fuente
 
 ```powershell
 # Clonar repositorio
 git clone https://github.com/scorpio21/AOUpdate.git
 cd AOUpdate
 
-# Compilar
+# Compilar en modo Release
 dotnet build -c Release
 
-# Publicar single-file
+# Publicar como archivo único
 dotnet publish AOUpdate.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:PublishTrimmed=false -o publish/win-x64-singlefile
 ```
 
-### Generar instalador
+### Generación de instalador
 
 ```powershell
 # Requiere Inno Setup 6
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Sspawn=0 /V=1 /O"$pwd\publish" "$pwd\installer.iss"
 ```
 
+---
+
 ## 📁 Estructura del proyecto
 
 ```text
 AOUpdate/
-├── Forms/
-│   ├── FrmAOgodot/           # Parciales del formulario principal
-│   │   ├── FrmAOgodot.Git.cs # Operaciones Git
-│   │   ├── FrmAOgodot.Menu.cs # Menús
-│   │   ├── FrmAOgodot.Logging.cs # Logs
-│   │   ├── FrmAOgodot.Config.cs # Configuración
-│   │   ├── FrmAOgodot.FileSystem.cs # Sistema de archivos
-│   │   └── FrmAOgodot.Apariencia.cs # Temas visuales
-│   ├── FrmAOgodot.cs/.Designer.cs # Formulario principal
-│   └── FrmConfiguracion.cs/.Designer.cs # Diálogo de configuración
-├── Core/
-│   ├── Configuracion.cs      # Configuración general
-│   └── ConfigGit.cs         # Gestión segura de tokens
-├── img/                     # Recursos visuales
-├── .github/workflows/       # GitHub Actions
-├── installer.iss            # Script de Inno Setup
-├── Guia_Compilacion_Instalador.txt
-└── CHANGELOG.md
+├── 📁 Forms/FrmAOgodot/           # Formulario principal (arquitectura de parciales)
+│   ├── FrmAOgodot.Git.cs          # Operaciones Git (fetch, pull, push, etc.)
+│   ├── FrmAOgodot.Menu.cs         # Definición de menús y eventos
+│   ├── FrmAOgodot.Logging.cs      # Sistema de logs y ProgressBar
+│   ├── FrmAOgodot.Config.cs       # Gestión de configuración
+│   ├── FrmAOgodot.FileSystem.cs   # Operaciones de sistema de archivos
+│   └── FrmAOgodot.Apariencia.cs   # Temas visuales y personalización
+├── 📁 Core/
+│   ├── Configuracion.cs           # Configuración general de la aplicación
+│   └── ConfigGit.cs              # Gestión segura de tokens GitHub
+├── 📁 img/                        # Recursos visuales e iconos
+├── 📁 .github/workflows/          # CI/CD con GitHub Actions
+├── 📄 installer.iss               # Script de Inno Setup
+├── 📄 CHANGELOG.md                # Historial de cambios
+└── 📄 README.md                   # Este archivo
 ```
-
-## 🤝 Contribuir
-
-1. Fork del repositorio
-2. Crear rama de feature (`git checkout -b feature/nueva-funcionalidad`)
-3. Commit de cambios (`git commit -m 'Add feature'`)
-4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
-5. Pull Request
-
-## 📄 Licencia
-
-Este proyecto está bajo licencia MIT. Ver [LICENSE](LICENSE) para más detalles.
-
-## 📞 Soporte
-
-- **Issues**: [GitHub Issues](https://github.com/scorpio21/AOUpdate/issues)
-- **Discusiones**: [GitHub Discussions](https://github.com/scorpio21/AOUpdate/discussions)
 
 ---
 
-**AOUpdate v1.0** - Tu herramienta Git para Windows 🚀
+## 🤝 Contribuir al proyecto
+
+1. **Fork** del repositorio
+2. **Crear rama** de funcionalidad: `git checkout -b feature/nueva-funcionalidad`
+3. **Commit** descriptivo: `git commit -m 'feat: agregar nueva funcionalidad'`
+4. **Push** a la rama: `git push origin feature/nueva-funcionalidad`
+5. **Pull Request** con descripción detallada
+
+### Estándares de código
+
+- **C# 12** con convenciones Microsoft
+- **Comentarios XML** en métodos públicos
+- **Separación de responsabilidades** por archivos parciales
+- **Manejo de excepciones** con logging adecuado
+
+---
+
+## 📄 Licencia
+
+Este proyecto está bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+
+---
+
+## 📞 Soporte y comunidad
+
+- **🐛 Reportar issues**: [GitHub Issues](https://github.com/scorpio21/AOUpdate/issues)
+- **💬 Discusiones**: [GitHub Discussions](https://github.com/scorpio21/AOUpdate/discussions)
+- **📖 Documentación**: [Wiki del proyecto](https://github.com/scorpio21/AOUpdate/wiki)
+
+---
+
+<div align="center">
+
+**AOUpdate v1.0** - *Gestión Git profesional para Windows*  
+
+🚀 Desarrollado con .NET 8.0 ❤️ WinForms
+
+</div>
