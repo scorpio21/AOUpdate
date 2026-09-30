@@ -41,7 +41,7 @@ namespace AOUpdate
         private void CargarValores()
         {
             txtRutaRepo.Text = config.RutaRepo ?? "";
-            cmbRamaPorDefecto.SelectedItem = config.RamaPorDefecto ?? "main";
+            cmbRamaPorDefecto.Text = config.RamaPorDefecto ?? "main";
             chkModoOscuro.Checked = config.ModoOscuro;
             chkIconosModernos.Checked = config.IconosModernos;
             chkLogsEnTiempoReal.Checked = config.LogsEnTiempoReal;
@@ -67,7 +67,7 @@ namespace AOUpdate
             if (this.DialogResult == DialogResult.OK)
             {
                 config.RutaRepo = txtRutaRepo.Text;
-                config.RamaPorDefecto = cmbRamaPorDefecto.SelectedItem?.ToString() ?? "main";
+                config.RamaPorDefecto = cmbRamaPorDefecto.Text ?? "main";
                 config.ModoOscuro = chkModoOscuro.Checked;
                 config.IconosModernos = chkIconosModernos.Checked;
                 config.LogsEnTiempoReal = chkLogsEnTiempoReal.Checked;

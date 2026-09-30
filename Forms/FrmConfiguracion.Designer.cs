@@ -75,7 +75,7 @@
             // 
             // cmbRamaPorDefecto
             // 
-            cmbRamaPorDefecto.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbRamaPorDefecto.DropDownStyle = ComboBoxStyle.DropDown;
             cmbRamaPorDefecto.FormattingEnabled = true;
             cmbRamaPorDefecto.Items.AddRange(new object[] { "main", "aolibre" });
             cmbRamaPorDefecto.Location = new Point(13, 125);
