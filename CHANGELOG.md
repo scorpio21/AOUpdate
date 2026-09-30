@@ -11,12 +11,23 @@ All notable changes to AOUpdate will be documented in this file.
   - Nombre del repositorio configurado
   - Versión de la aplicación (se lee automáticamente del archivo de proyecto)
 - **Timer para actualización automática**: La fecha/hora se actualiza cada segundo en el StatusBar
+- **Forzado de versión explícita**: Agregado `<Version>` y `<Deterministic>` al .csproj para evitar versiones automáticas incorrectas
 
 ### Changed
 
 - **Configuración de rama por defecto**: Ahora permite escribir manualmente el nombre de la rama en lugar de limitarse a las opciones predefinidas ("main" y "aolibre")
 - El ComboBox de "Rama por defecto" ahora es editable (modo DropDown)
 - La información del StatusBar se actualiza automáticamente cuando se cambia la ruta del repositorio
+- StatusBar visible en modo claro y oscuro
+- Versión actualizada de 1.0.0 a 1.0.1
+- Ancho del formulario aumentado de 889px a 950px para acomodar el StatusBar
+
+### Technical Details
+
+- StatusBar con LayoutStyle `HorizontalStackWithOverflow`
+- Orden de labels: Versión (derecha, 150px) → Repo (centro, 180px) → Fecha (izquierda, Spring)
+- RenderMode del StatusBar configurado a `System` para visibilidad en modo claro
+- AssemblyVersion, FileVersion y AssemblyInformationalVersion forzados a 1.0.1
 
 ## v1.0 - 2026-02-13
 
