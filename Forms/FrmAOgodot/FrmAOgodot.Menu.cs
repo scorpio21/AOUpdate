@@ -83,6 +83,7 @@ namespace AOUpdate
                     config.Guardar();
                     repoPath = config.RutaRepo ?? repoPath;
                     AplicarConfiguracion();
+                    ActualizarInfoRepo();
                     AddLine("success", "Configuración guardada correctamente.");
                 }
             }

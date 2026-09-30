@@ -44,6 +44,11 @@ namespace AOUpdate
             columnHeader1 = new ColumnHeader();
             imageList1 = new ImageList(components);
             menuStrip1 = new MenuStrip();
+            statusStrip1 = new StatusStrip();
+            toolStripStatusLabelFecha = new ToolStripStatusLabel();
+            toolStripStatusLabelRepo = new ToolStripStatusLabel();
+            toolStripStatusLabelVersion = new ToolStripStatusLabel();
+            timerFecha = new System.Windows.Forms.Timer(components);
             archivoToolStripMenuItem = new ToolStripMenuItem();
             abrirCarpetaDelRepoToolStripMenuItem = new ToolStripMenuItem();
             elegirRutaDelRepoToolStripMenuItem = new ToolStripMenuItem();
@@ -193,6 +198,52 @@ namespace AOUpdate
             menuStrip1.Size = new Size(889, 33);
             menuStrip1.TabIndex = 7;
             menuStrip1.Text = "menuStrip1";
+            // 
+            // statusStrip1
+            // 
+            statusStrip1.ImageScalingSize = new Size(0, 0);
+            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelFecha });
+            statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
+            statusStrip1.Location = new Point(0, 562);
+            statusStrip1.Name = "statusStrip1";
+            statusStrip1.Size = new Size(950, 22);
+            statusStrip1.TabIndex = 9;
+            statusStrip1.Text = "statusStrip1";
+            statusStrip1.BackColor = SystemColors.Control;
+            statusStrip1.RenderMode = ToolStripRenderMode.System;
+            statusStrip1.ShowItemToolTips = false;
+            statusStrip1.Stretch = false;
+            // 
+            // toolStripStatusLabelFecha
+            // 
+            toolStripStatusLabelFecha.Name = "toolStripStatusLabelFecha";
+            toolStripStatusLabelFecha.Size = new Size(0, 17);
+            toolStripStatusLabelFecha.Spring = true;
+            toolStripStatusLabelFecha.Text = "";
+            toolStripStatusLabelFecha.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // toolStripStatusLabelRepo
+            // 
+            toolStripStatusLabelRepo.Name = "toolStripStatusLabelRepo";
+            toolStripStatusLabelRepo.Size = new Size(180, 17);
+            toolStripStatusLabelRepo.Spring = false;
+            toolStripStatusLabelRepo.Text = "Repo: No configurado";
+            // 
+            // toolStripStatusLabelVersion
+            // 
+            toolStripStatusLabelVersion.Name = "toolStripStatusLabelVersion";
+            toolStripStatusLabelVersion.Size = new Size(150, 17);
+            toolStripStatusLabelVersion.Spring = false;
+            toolStripStatusLabelVersion.Text = "v1.0.1";
+            toolStripStatusLabelVersion.TextAlign = ContentAlignment.MiddleRight;
+            toolStripStatusLabelVersion.ForeColor = SystemColors.ControlText;
+            toolStripStatusLabelVersion.Alignment = ToolStripItemAlignment.Right;
+            // 
+            // timerFecha
+            // 
+            timerFecha.Enabled = true;
+            timerFecha.Interval = 1000;
+            timerFecha.Tick += timerFecha_Tick;
             // 
             // archivoToolStripMenuItem
             // 
@@ -383,7 +434,7 @@ namespace AOUpdate
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(889, 584);
+            ClientSize = new Size(950, 584);
             Controls.Add(lvCambios);
             Controls.Add(progressBar1);
             Controls.Add(btnAbrirCarpeta);
@@ -392,12 +443,15 @@ namespace AOUpdate
             Controls.Add(btnComprobar);
             Controls.Add(btnActualizar);
             Controls.Add(menuStrip1);
+            Controls.Add(statusStrip1);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(3, 4, 3, 4);
             Name = "FrmAOgodot";
             Text = "Actualizar Repositorio";
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
+            statusStrip1.ResumeLayout(false);
+            statusStrip1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
 
@@ -415,8 +469,13 @@ namespace AOUpdate
         private System.Windows.Forms.ListView lvCambios;
         private System.Windows.Forms.ColumnHeader columnHeader1;
         private System.Windows.Forms.ImageList imageList1;
-        
+
         private MenuStrip menuStrip1;
+        private StatusStrip statusStrip1;
+        private ToolStripStatusLabel toolStripStatusLabelFecha;
+        private ToolStripStatusLabel toolStripStatusLabelRepo;
+        private ToolStripStatusLabel toolStripStatusLabelVersion;
+        private System.Windows.Forms.Timer timerFecha;
         private ToolStripMenuItem archivoToolStripMenuItem;
         private ToolStripMenuItem abrirCarpetaDelRepoToolStripMenuItem;
         private ToolStripMenuItem elegirRutaDelRepoToolStripMenuItem;

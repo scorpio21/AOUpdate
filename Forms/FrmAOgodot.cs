@@ -25,6 +25,37 @@ namespace AOUpdate
             CargarConfig();
             InicializarIconos();
             AplicarConfiguracion();
+            ActualizarStatusBar();
+        }
+
+        private void ActualizarStatusBar()
+        {
+            toolStripStatusLabelVersion.Text = $"v{Version}";
+            ActualizarFecha();
+            ActualizarInfoRepo();
+        }
+
+        private void ActualizarFecha()
+        {
+            toolStripStatusLabelFecha.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+        }
+
+        protected void ActualizarInfoRepo()
+        {
+            if (string.IsNullOrWhiteSpace(repoPath))
+            {
+                toolStripStatusLabelRepo.Text = "Repo: No configurado";
+            }
+            else
+            {
+                var nombreRepo = Path.GetFileName(repoPath);
+                toolStripStatusLabelRepo.Text = $"Repo: {nombreRepo}";
+            }
+        }
+
+        private void timerFecha_Tick(object sender, EventArgs e)
+        {
+            ActualizarFecha();
         }
     }
 }

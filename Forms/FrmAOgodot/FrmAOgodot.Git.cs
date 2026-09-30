@@ -335,6 +335,7 @@ namespace AOUpdate
                     repoPath = carpeta;
                     config.RutaRepo = repoPath;
                     config.Guardar();
+                    ActualizarInfoRepo();
                 }
             }
             finally

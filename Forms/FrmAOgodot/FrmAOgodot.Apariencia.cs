@@ -93,6 +93,13 @@ namespace AOUpdate
             lvCambios.BackColor = Color.White;
             lvCambios.ForeColor = Color.Black;
 
+            statusStrip1.BackColor = SystemColors.Control;
+            statusStrip1.ForeColor = SystemColors.ControlText;
+            foreach (ToolStripItem item in statusStrip1.Items)
+            {
+                item.ForeColor = SystemColors.ControlText;
+            }
+
             foreach (Control c in this.Controls)
                 if (c is Button) c.BackColor = Color.Gainsboro;
         }

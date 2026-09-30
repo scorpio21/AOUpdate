@@ -2,6 +2,22 @@
 
 All notable changes to AOUpdate will be documented in this file.
 
+## v1.0.1 - 2026-09-30
+
+### Added
+
+- **StatusBar con información en tiempo real**:
+  - Fecha y hora actual (se actualiza cada segundo)
+  - Nombre del repositorio configurado
+  - Versión de la aplicación (se lee automáticamente del archivo de proyecto)
+- **Timer para actualización automática**: La fecha/hora se actualiza cada segundo en el StatusBar
+
+### Changed
+
+- **Configuración de rama por defecto**: Ahora permite escribir manualmente el nombre de la rama en lugar de limitarse a las opciones predefinidas ("main" y "aolibre")
+- El ComboBox de "Rama por defecto" ahora es editable (modo DropDown)
+- La información del StatusBar se actualiza automáticamente cuando se cambia la ruta del repositorio
+
 ## v1.0 - 2026-02-13
 
 ### Added

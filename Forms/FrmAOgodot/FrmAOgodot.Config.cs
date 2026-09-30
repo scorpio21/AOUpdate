@@ -35,6 +35,7 @@ namespace AOUpdate
                 repoPath = fbd.SelectedPath;
                 config.RutaRepo = repoPath;
                 config.Guardar();
+                ActualizarInfoRepo();
                 AddLine("success", "Ruta del repositorio actualizada.");
                 AddLine("info", repoPath);
             }
