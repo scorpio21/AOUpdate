@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -434,6 +434,7 @@ namespace AOUpdate
                     throw new DirectoryNotFoundException("Selecciona primero un repositorio válido.");
 
                 var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                RegistrarComprobacionRemota(fetch.ExitCode == 0);
                 if (fetch.ExitCode != 0)
                 {
                     AddLine("error", "No se pudo actualizar la información remota: " + fetch.Error + fetch.Output);
@@ -598,6 +599,7 @@ namespace AOUpdate
                     throw new DirectoryNotFoundException("Selecciona primero una carpeta de repositorio válida.");
 
                 var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                RegistrarComprobacionRemota(fetch.ExitCode == 0);
                 if (fetch.ExitCode != 0) { AddLine("error", fetch.Error + fetch.Output); return; }
 
                 var rama = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "--abbrev-ref", "HEAD");
@@ -658,6 +660,7 @@ namespace AOUpdate
                     throw new DirectoryNotFoundException("Selecciona primero una carpeta de repositorio válida.");
 
                 var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                RegistrarComprobacionRemota(fetch.ExitCode == 0);
                 if (fetch.ExitCode != 0) { AddLine("error", "Fetch: " + fetch.Error + fetch.Output); return; }
 
                 var rama = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "--abbrev-ref", "HEAD");
@@ -672,6 +675,7 @@ namespace AOUpdate
                 // Cancelar durante pull detiene Git, pero podría haber cambios parciales
                 // en el repositorio. No hacemos restore/reset automáticamente.
                 var pull = await GitProcessRunner.RunAsync(carpeta, token, "pull");
+                RegistrarComprobacionRemota(pull.ExitCode == 0);
                 if (pull.ExitCode != 0) { AddLine("error", "Pull: " + pull.Error + pull.Output); return; }
                 if (!string.IsNullOrWhiteSpace(pull.Output)) AddLine("info", pull.Output.Trim());
                 if (!string.IsNullOrWhiteSpace(pull.Error)) AddLine("warning", pull.Error.Trim());
@@ -831,6 +835,7 @@ namespace AOUpdate
 
                 AddLine("info", "Subiendo a GitHub...");
                 var push = await GitProcessRunner.RunAsync(carpeta, token, "push");
+                RegistrarComprobacionRemota(push.ExitCode == 0);
                 if (push.ExitCode != 0)
                 {
                     AddLine("error", "Error al hacer push: " + push.Error + push.Output);

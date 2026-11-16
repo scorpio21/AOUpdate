@@ -37,11 +37,22 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 - **Visibilidad configurable**: Creación de repos públicos o privados
 - **Commit inicial**: Primer commit y `push` automáticos al crear repos
 
+### 📊 Barra de estado (issue #8)
+
+La barra inferior indica el repositorio, la rama actual, el número de archivos con cambios
+(incluidos los no versionados), commits por delante/detrás del *upstream* y el resultado
+registrado de la última operación de red Git. El estado se actualiza al abrir un repositorio,
+terminar operaciones y periódicamente, sin bloquear la interfaz.
+
+**Importante:** «No verificada» significa que no se ha ejecutado una comprobación de red;
+la existencia de `origin` no garantiza conectividad. Las cifras ahead/behind son locales
+respecto a las referencias remotas guardadas por el último `fetch` (no una consulta en vivo).
+
 ### 🎨 Experiencia de usuario
 
 - **Actualización sin bloqueo**: Operaciones Git en segundo plano con ProgressBar animado
 - **Feedback visual claro**: Indicadores de estado, logs detallados y confirmaciones de éxito/error
-- **Temas visuales**: Modo claro/oscuro con iconos modernos opcionales
+- **Temas visuales**: Modo claro/oscuro persistente en los formularios, con iconos modernos opcionales
 - **Logs integrados**: Registro completo de operaciones con limpieza automática
 - **Configuración persistente**: Preferencias guardadas en JSON
 

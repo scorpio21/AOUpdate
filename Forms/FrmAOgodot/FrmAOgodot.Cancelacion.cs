@@ -13,6 +13,7 @@ namespace AOUpdate
             if (operacionGitCts != null)
                 throw new InvalidOperationException("Ya hay una operación Git en curso.");
 
+            estadoGitCts?.Cancel();
             operacionGitCts = new CancellationTokenSource();
             barraAcciones.Enabled = false;
             gitToolStripMenuItem.Enabled = false;
@@ -33,6 +34,7 @@ namespace AOUpdate
             barraAcciones.Enabled = true;
             operacionGitCts?.Dispose();
             operacionGitCts = null;
+            ActualizarEstadoGitEnBarra();
         }
 
         private void FrmAOgodot_FormClosing(object sender, FormClosingEventArgs e)

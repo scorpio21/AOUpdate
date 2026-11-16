@@ -27,33 +27,33 @@ namespace AOUpdate
             AplicarConfiguracion();
             ActualizarStatusBar();
             AjustarAnchoActividad();
+            Shown += (_, _) => ActualizarEstadoGitEnBarra();
         }
 
         private void ActualizarStatusBar()
         {
             toolStripStatusLabelVersion.Text = $"v{Version}";
-            ActualizarFecha();
             ActualizarInfoRepo();
-        }
-
-        private void ActualizarFecha()
-        {
-            toolStripStatusLabelFecha.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
         }
 
         protected void ActualizarInfoRepo()
         {
-            if (string.IsNullOrWhiteSpace(repoPath))
+            if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath))
             {
-                toolStripStatusLabelRepo.Text = "Repo: No configurado";
+                toolStripStatusLabelRepo.Text = "Repo: sin configurar";
                 lblRepoActual.Text = "Sin repositorio configurado";
+                toolStripStatusLabelRama.Text = "Rama: —";
+                toolStripStatusLabelCambios.Text = "Cambios: —";
+                toolStripStatusLabelFecha.Text = "Remoto: —";
             }
             else
             {
-                var nombreRepo = Path.GetFileName(repoPath);
-                toolStripStatusLabelRepo.Text = $"Repo: {nombreRepo}";
+                var nombreRepo = Path.GetFileName(Path.TrimEndingDirectorySeparator(repoPath));
+                toolStripStatusLabelRepo.Text = "Repo: " + (nombreRepo.Length > 19 ? nombreRepo[..16] + "…" : nombreRepo);
+                toolStripStatusLabelRepo.ToolTipText = repoPath;
                 lblRepoActual.Text = nombreRepo;
             }
+            ActualizarEstadoGitEnBarra();
         }
 
         // Mantiene visible todo el texto del ListView al cambiar el tamaño de la ventana.
@@ -71,7 +71,7 @@ namespace AOUpdate
 
         private void timerFecha_Tick(object sender, EventArgs e)
         {
-            ActualizarFecha();
+            ActualizarEstadoGitEnBarra();
         }
 }
 }

@@ -1,3 +1,16 @@
+### Issue #8 — Corrección de sincronización de tema claro/oscuro
+- Al cambiar el tema desde Apariencia, se actualiza y guarda `config.ModoOscuro`.
+- Los formularios Git (incluido Gestión de Stash) usan el tema activo, sin quedarse con el valor anterior.
+- Sin cambios en controles `.Designer.cs` ni comandos Git.
+
+## v1.0.3 — Issue #8: barra de estado Git (pendiente de validar en Windows)
+
+- Rama actual, número de archivos modificados y estado ahead/behind respecto al upstream.
+- Diferencia explícita entre remoto configurado y último fetch/push/pull correcto o fallido.
+- Consultas Git locales asíncronas cada 30 segundos, al abrir y tras las operaciones, sin realizar fetch periódico.
+- Barra y etiquetas nuevas definidas en `FrmAOgodot.Designer.cs`, editables desde Visual Studio.
+- Pruebas unitarias del parser de estado Git. El issue sigue abierto hasta validar en Visual Studio.
+
 ### Issue #10 — Avisos claros al aplicar o recuperar stashes
 - Si existen cambios locales, mostrar los archivos detectados y recomendar guardarlos en otro stash antes de continuar.
 - La confirmación de Aplicar/Recuperar selecciona **No** por defecto para evitar acciones involuntarias.

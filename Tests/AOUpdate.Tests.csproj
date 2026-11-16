@@ -16,5 +16,6 @@
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
     <Compile Include="..\Core\GitProcessRunner.cs" Link="GitProcessRunner.cs" />
     <Compile Include="..\Core\GitStashParser.cs" Link="GitStashParser.cs" />
+    <Compile Include="..\Core\GitStatusParser.cs" Link="GitStatusParser.cs" />
   </ItemGroup>
 </Project>

@@ -91,11 +91,15 @@ namespace AOUpdate
 
         private void modoClaroToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            config.ModoOscuro = false;
+            config.Guardar();
             SetModoClaro();
         }
 
         private void modoOscuroToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            config.ModoOscuro = true;
+            config.Guardar();
             SetModoOscuro();
         }
 

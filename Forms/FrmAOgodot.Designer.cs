@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -75,6 +75,8 @@ namespace AOUpdate
             statusStrip1 = new StatusStrip();
             toolStripStatusLabelVersion = new ToolStripStatusLabel();
             toolStripStatusLabelRepo = new ToolStripStatusLabel();
+            toolStripStatusLabelRama = new ToolStripStatusLabel();
+            toolStripStatusLabelCambios = new ToolStripStatusLabel();
             toolStripStatusLabelFecha = new ToolStripStatusLabel();
             timerFecha = new System.Windows.Forms.Timer(components);
             lblAppName = new Label();
@@ -416,7 +418,7 @@ namespace AOUpdate
             // 
             statusStrip1.BackColor = SystemColors.Control;
             statusStrip1.ImageScalingSize = new Size(0, 0);
-            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelFecha });
+            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelRama, toolStripStatusLabelCambios, toolStripStatusLabelFecha });
             statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
             statusStrip1.Location = new Point(0, 387);
             statusStrip1.Name = "statusStrip1";
@@ -441,17 +443,31 @@ namespace AOUpdate
             toolStripStatusLabelRepo.Size = new Size(124, 17);
             toolStripStatusLabelRepo.Text = "Repo: No configurado";
             // 
+            // toolStripStatusLabelRama
+            // 
+            toolStripStatusLabelRama.Name = "toolStripStatusLabelRama";
+            toolStripStatusLabelRama.Text = "Rama: —";
+            toolStripStatusLabelRama.ToolTipText = "Rama local actual";
+            // 
+            // toolStripStatusLabelCambios
+            // 
+            toolStripStatusLabelCambios.Name = "toolStripStatusLabelCambios";
+            toolStripStatusLabelCambios.Text = "Cambios: —";
+            toolStripStatusLabelCambios.ToolTipText = "Archivos con cambios locales";
+            // 
             // toolStripStatusLabelFecha
             // 
             toolStripStatusLabelFecha.Name = "toolStripStatusLabelFecha";
             toolStripStatusLabelFecha.Size = new Size(0, 17);
             toolStripStatusLabelFecha.Spring = true;
+            toolStripStatusLabelFecha.Text = "Remoto: sin comprobar";
+            toolStripStatusLabelFecha.ToolTipText = "El estado de conexión solo se verifica al realizar fetch, push o pull";
             toolStripStatusLabelFecha.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // timerFecha
             // 
             timerFecha.Enabled = true;
-            timerFecha.Interval = 1000;
+            timerFecha.Interval = 30000;
             timerFecha.Tick += timerFecha_Tick;
             // 
             // lblAppName
@@ -684,6 +700,8 @@ namespace AOUpdate
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel toolStripStatusLabelFecha;
         private ToolStripStatusLabel toolStripStatusLabelRepo;
+        private ToolStripStatusLabel toolStripStatusLabelRama;
+        private ToolStripStatusLabel toolStripStatusLabelCambios;
         private ToolStripStatusLabel toolStripStatusLabelVersion;
         private System.Windows.Forms.Timer timerFecha;
         private ToolStripMenuItem archivoToolStripMenuItem;
