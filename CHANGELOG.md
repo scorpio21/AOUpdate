@@ -1,3 +1,27 @@
+﻿<!-- Issue #7: aviso de cancelación — actualización de revisión -->
+- Mensajes de cancelación de creación en GitHub separados y legibles en el panel Git.
+- Si GitHub confirmó la creación: URL, publicación sin confirmar y aviso de no eliminación.
+- Si se canceló la solicitud HTTP sin respuesta: estado de creación desconocido, sin suponer éxito o fracaso.
+
+### Issue #7 — Fase 4: crear repositorio GitHub cancelable
+- Crear repositorio GitHub usa HTTP asíncrono cancelable y comandos Git cancelables.
+- El nombre y la URL del repositorio provienen de la respuesta de GitHub; se elimina el propietario fijo.
+- No se sobrescribe un remote `origin` existente; se comprueban los resultados de cada comando Git.
+- Nuevo formulario `FrmCrearRepoGitHub` editable mediante el diseñador de Visual Studio.
+- Cancelar después de crear el remoto no lo borra; se informa de las posibles operaciones parciales.
+
+## v1.0.3 — Issue #7, fase 3 (pendiente de validar)
+
+- Consultas «Ver commits nuevos» y «Ver commits recientes» asíncronas y cancelables.
+- «Descartar cambios» usa `git status --short` y `git clean -nd` para previsualizar los archivos afectados y requiere confirmación; `restore` y `clean` pasan a ser cancelables.
+- Sin cambios en los controles `.Designer.cs` ni en la creación de repositorios GitHub (todavía síncrona).
+- Cancelar un descarte iniciado no recupera archivos; comprobar siempre `git status`.
+
+## v1.0.3 — Corrección de contraste del selector de ramas
+
+- Aplicados colores explícitos a los botones Continuar/Cancelar y al ComboBox editable en modo claro y oscuro.
+- El tema se aplica también al contenedor de botones. Sin cambios en `FrmSelectorRama.Designer.cs` ni en los comandos Git.
+
 # Historial de cambios — AOUpdate
 
 Los cambios relevantes de cada versión se registran aquí.
@@ -129,3 +153,5 @@ Los cambios relevantes de cada versión se registran aquí.
 
 ### Corrección de visualización del visor diff (issue #6)
 - Cabecera y visor separados mediante TableLayoutPanel para impedir que los controles de acción queden ocultos durante la ejecución.
+
+- Selector de rama editable: lista ramas locales y rama configurada; permite crear una rama inexistente tras confirmación.

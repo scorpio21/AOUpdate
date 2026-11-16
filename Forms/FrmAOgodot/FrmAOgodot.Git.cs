@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -6,6 +6,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Threading;
+using AOUpdate.Core;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -25,112 +27,18 @@ namespace AOUpdate
         {
             datos = null;
             var configGit = ConfigGit.Cargar();
+            using var form = new FrmCrearRepoGitHub(configGit, config.ModoOscuro);
+            if (form.ShowDialog(this) != DialogResult.OK)
+                return false;
 
-            using (var form = new Form())
+            // El diálogo solo guarda preferencias tras validar el nombre y el PAT.
+            datos = new DatosRepoGitHub
             {
-                form.Text = "Crear repo en GitHub";
-                form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                form.StartPosition = FormStartPosition.CenterParent;
-                form.ClientSize = new System.Drawing.Size(520, 240);
-                form.MinimizeBox = false;
-                form.MaximizeBox = false;
-                form.ShowInTaskbar = false;
-
-                var lblNombre = new Label();
-                lblNombre.Text = "Nombre del repositorio:";
-                lblNombre.SetBounds(12, 12, 200, 20);
-
-                var txtNombre = new TextBox();
-                txtNombre.SetBounds(12, 35, 490, 27);
-
-                var lblToken = new Label();
-                lblToken.Text = "Token (PAT) de GitHub:";
-                lblToken.SetBounds(12, 70, 200, 20);
-
-                var txtToken = new TextBox();
-                txtToken.SetBounds(12, 93, 490, 27);
-                txtToken.UseSystemPasswordChar = true;
-                if (configGit.RecordarToken && !string.IsNullOrWhiteSpace(configGit.TokenCifrado))
-                {
-                    txtToken.Text = ConfigGit.Descifrar(configGit.TokenCifrado, configGit.Salt);
-                }
-
-                var rbPublico = new RadioButton();
-                rbPublico.Text = "Público";
-                rbPublico.SetBounds(12, 130, 100, 24);
-                rbPublico.Checked = true;
-
-                var rbPrivado = new RadioButton();
-                rbPrivado.Text = "Privado";
-                rbPrivado.SetBounds(120, 130, 100, 24);
-
-                var chkRecordar = new CheckBox();
-                chkRecordar.Text = "Recordar token (se guarda cifrado)";
-                chkRecordar.SetBounds(12, 160, 300, 24);
-                chkRecordar.Checked = configGit.RecordarToken;
-
-                var btnAceptar = new Button();
-                btnAceptar.Text = "Crear";
-                btnAceptar.SetBounds(312, 190, 90, 32);
-                btnAceptar.DialogResult = DialogResult.OK;
-
-                var btnCancelar = new Button();
-                btnCancelar.Text = "Cancelar";
-                btnCancelar.SetBounds(412, 190, 90, 32);
-                btnCancelar.DialogResult = DialogResult.Cancel;
-
-                form.Controls.AddRange(new Control[]
-                {
-                    lblNombre, txtNombre,
-                    lblToken, txtToken,
-                    rbPublico, rbPrivado,
-                    chkRecordar,
-                    btnAceptar, btnCancelar
-                });
-
-                form.AcceptButton = btnAceptar;
-                form.CancelButton = btnCancelar;
-
-                var resultado = form.ShowDialog(this);
-                if (resultado != DialogResult.OK)
-                    return false;
-
-                var nombre = (txtNombre.Text ?? string.Empty).Trim();
-                var token = (txtToken.Text ?? string.Empty).Trim();
-
-                if (string.IsNullOrWhiteSpace(nombre))
-                {
-                    MessageBox.Show("Debes ingresar un nombre de repositorio.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
-
-                if (string.IsNullOrWhiteSpace(token))
-                {
-                    MessageBox.Show("Debes ingresar un token (PAT) de GitHub.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
-
-                // Guardar preferencia de recordar y token cifrado
-                configGit.RecordarToken = chkRecordar.Checked;
-                if (chkRecordar.Checked)
-                {
-                    configGit.TokenCifrado = ConfigGit.Cifrar(token, configGit.Salt);
-                }
-                else
-                {
-                    configGit.TokenCifrado = string.Empty;
-                }
-                configGit.Guardar();
-
-                datos = new DatosRepoGitHub
-                {
-                    NombreRepo = nombre,
-                    EsPrivado = rbPrivado.Checked,
-                    Token = token
-                };
-
-                return true;
-            }
+                NombreRepo = form.NombreRepositorio,
+                EsPrivado = form.EsPrivado,
+                Token = form.TokenGitHub
+            };
+            return true;
         }
 
         // Evita cmd.exe: ningún argumento del usuario se interpreta como comando de shell.
@@ -217,146 +125,190 @@ namespace AOUpdate
             }
         }
 
-        private bool CrearRepoGitHubYPublicar(string owner, string carpeta, DatosRepoGitHub datos)
+        // La creación remota y los pasos Git no son transaccionales: cancelar no revierte
+        // un repositorio ya creado ni deshace los cambios locales.
+        private async Task<bool> CrearRepoGitHubYPublicarAsync(
+            string carpeta, DatosRepoGitHub datos, CancellationToken token)
         {
-            AddLine("info", "Creando repositorio en GitHub...");
-            AddSeparator();
-
-            using (var http = new HttpClient())
+            bool repoRemotoCreado = false;
+            bool commitLocalCreado = false;
+            string urlRepo = null;
+            try
             {
-                http.BaseAddress = new Uri("https://api.github.com/");
+                token.ThrowIfCancellationRequested();
+                if (!Directory.Exists(carpeta))
+                {
+                    AddLine("error", "La carpeta seleccionada ya no existe.");
+                    return false;
+                }
+
+                // Evitar crear repositorios remotos con un nombre inválido o en un directorio
+                // cuyo origen Git podría apuntar a otro proyecto.
+                if (!System.Text.RegularExpressions.Regex.IsMatch(
+                    datos.NombreRepo, @"^[a-zA-Z0-9._-]+$"))
+                {
+                    AddLine("error", "Nombre de repositorio no válido. Usa letras, números, ., _ o -.");
+                    return false;
+                }
+                var checkRepo = await GitProcessRunner.RunAsync(carpeta, token,
+                    "rev-parse", "--is-inside-work-tree");
+                bool gitExistente = checkRepo.ExitCode == 0 &&
+                    checkRepo.Output.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+                if (gitExistente)
+                {
+                    var remote = await GitProcessRunner.RunAsync(carpeta, token, "remote", "get-url", "origin");
+                    if (remote.ExitCode == 0)
+                    {
+                        AddLine("error", "La carpeta ya tiene un remote 'origin'. No se cambiará ni sobrescribirá automáticamente.");
+                        return false;
+                    }
+                }
+
+                AddLine("info", "Creando repositorio en GitHub...");
+                AddSeparator();
+                using var http = new HttpClient { BaseAddress = new Uri("https://api.github.com/") };
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("AOUpdate");
                 http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
                 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", datos.Token);
 
-                var payload = new
+                var payload = JsonSerializer.Serialize(new { name = datos.NombreRepo, @private = datos.EsPrivado });
+                using var content = new StringContent(payload, Encoding.UTF8, "application/json");
+                using var respuesta = await http.PostAsync("user/repos", content, token);
+                var cuerpo = await respuesta.Content.ReadAsStringAsync(token);
+                if (!respuesta.IsSuccessStatusCode)
                 {
-                    name = datos.NombreRepo,
-                    @private = datos.EsPrivado
-                };
-
-                var json = JsonSerializer.Serialize(payload);
-                using (var content = new StringContent(json, Encoding.UTF8, "application/json"))
-                {
-                    var respuesta = http.PostAsync("user/repos", content).GetAwaiter().GetResult();
-                    var cuerpo = respuesta.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-
-                    if (!respuesta.IsSuccessStatusCode)
-                    {
-                        AddLine("error", "No se pudo crear el repo en GitHub.");
-                        AddLine("error", ((int)respuesta.StatusCode) + " " + respuesta.ReasonPhrase);
-                        if (!string.IsNullOrWhiteSpace(cuerpo))
-                            AddLine("error", cuerpo);
-                        return false;
-                    }
-
-                    AddLine("success", "Repositorio creado en GitHub correctamente.");
-                }
-            }
-
-            string urlRepo = "https://github.com/" + owner + "/" + datos.NombreRepo + ".git";
-            AddLine("info", "URL: " + urlRepo);
-            AddSeparator();
-
-            if (!Directory.Exists(carpeta))
-            {
-                AddLine("error", "La carpeta seleccionada no existe.");
-                return false;
-            }
-
-            string carpetaGit = Path.Combine(carpeta, ".git");
-            if (Directory.Exists(carpetaGit))
-            {
-                AddLine("warning", "La carpeta ya tiene un repositorio (.git). Se intentará usarlo.");
-            }
-            else
-            {
-                var init = EjecutarCmd("git init", carpeta);
-                if (init.ExitCode != 0)
-                {
-                    AddLine("error", "Error ejecutando 'git init'.");
-                    if (!string.IsNullOrWhiteSpace(init.Error))
-                        AddLine("error", init.Error);
+                    AddLine("error", "No se pudo crear el repositorio: HTTP " + (int)respuesta.StatusCode);
+                    if (!string.IsNullOrWhiteSpace(cuerpo))
+                        AddLine("error", cuerpo.Length > 1000 ? cuerpo.Substring(0, 1000) : cuerpo);
                     return false;
                 }
-            }
+                repoRemotoCreado = true;
 
-            EjecutarCmd("git add .", carpeta);
-            EjecutarCmd("git commit -m \"Inicial\"", carpeta);
-            EjecutarCmd("git branch -M main", carpeta);
-
-            var remoteAdd = EjecutarGit(carpeta, "remote", "add", "origin", urlRepo);
-            if (remoteAdd.ExitCode != 0)
-            {
-                var remoteSet = EjecutarGit(carpeta, "remote", "set-url", "origin", urlRepo);
-                if (remoteSet.ExitCode != 0)
+                // Obtener la URL que GitHub devuelve, sin presuponer el usuario propietario.
+                using (var documento = JsonDocument.Parse(cuerpo))
                 {
-                    AddLine("error", "No se pudo configurar el remote 'origin'.");
-                    if (!string.IsNullOrWhiteSpace(remoteSet.Error))
-                        AddLine("error", remoteSet.Error);
+                    var raiz = documento.RootElement;
+                    urlRepo = raiz.GetProperty("clone_url").GetString();
+                    if (!Uri.TryCreate(urlRepo, UriKind.Absolute, out var direccion) ||
+                        direccion.Scheme != Uri.UriSchemeHttps ||
+                        !direccion.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("GitHub devolvió una URL de repositorio no válida.");
+                }
+                AddLine("success", "Repositorio remoto creado: " + urlRepo);
+                token.ThrowIfCancellationRequested();
+
+                if (!gitExistente)
+                {
+                    var init = await GitProcessRunner.RunAsync(carpeta, token, "init");
+                    if (init.ExitCode != 0) { AddLine("error", "git init: " + init.Error); return false; }
+                }
+                var add = await GitProcessRunner.RunAsync(carpeta, token, "add", ".");
+                if (add.ExitCode != 0) { AddLine("error", "git add: " + add.Error); return false; }
+
+                // Un repositorio existente puede tener ya commits o estar sin cambios.
+                var staged = await GitProcessRunner.RunAsync(carpeta, token, "diff", "--cached", "--quiet");
+                if (staged.ExitCode == 1)
+                {
+                    var commit = await GitProcessRunner.RunAsync(carpeta, token, "commit", "-m", "Inicial");
+                    if (commit.ExitCode != 0) { AddLine("error", "git commit: " + commit.Error + commit.Output); return false; }
+                    commitLocalCreado = true;
+                }
+                else if (staged.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo comprobar el contenido preparado para commit: " + staged.Error);
                     return false;
                 }
+
+                var head = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "--verify", "HEAD");
+                if (head.ExitCode != 0)
+                {
+                    AddLine("error", "No hay commits para publicar. Agrega archivos antes de crear el repositorio.");
+                    return false;
+                }
+                var rama = await GitProcessRunner.RunAsync(carpeta, token, "branch", "-M", "main");
+                if (rama.ExitCode != 0) { AddLine("error", "git branch: " + rama.Error); return false; }
+                var remoteAdd = await GitProcessRunner.RunAsync(carpeta, token,
+                    "remote", "add", "origin", urlRepo);
+                if (remoteAdd.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo configurar origin: " + remoteAdd.Error);
+                    return false;
+                }
+                AddLine("info", "Publicando en GitHub...");
+                var push = await GitProcessRunner.RunAsync(carpeta, token,
+                    "push", "-u", "origin", "main");
+                if (push.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo completar el push: " + push.Error + push.Output);
+                    AddLine("warning", "El repositorio GitHub ya existe. Comprueba el remote y publica manualmente cuando resuelvas el error.");
+                    return false;
+                }
+                AddLine("success", "Repositorio publicado correctamente en GitHub.");
+                return true;
             }
-
-            AddLine("info", "Subiendo a GitHub (git push)...");
-            AddLine("warning", "Si GitHub te pide credenciales, ingresa tu usuario y usa el PAT como contraseña.");
-
-            var push = EjecutarCmd("git push -u origin main", carpeta);
-            if (push.ExitCode != 0)
+            catch (OperationCanceledException)
             {
-                AddLine("error", "No se pudo hacer push.");
-                if (!string.IsNullOrWhiteSpace(push.Error))
-                    AddLine("error", push.Error);
-                else if (!string.IsNullOrWhiteSpace(push.Output))
-                    AddLine("error", push.Output);
+                if (repoRemotoCreado)
+                {
+                    // La API confirmó la creación, pero un push cancelado puede haber
+                    // llegado al remoto: no afirmar que está vacío ni intentar borrarlo.
+                    AddLine("warning", "Operación cancelada. GitHub confirmó la creación del repositorio.");
+                    if (!string.IsNullOrWhiteSpace(urlRepo))
+                        AddLine("info", "Repositorio remoto: " + urlRepo);
+                    AddLine("warning", "Publicación interrumpida: no se ha confirmado que el push terminara.");
+                    if (commitLocalCreado)
+                        AddLine("info", "El commit local permanece guardado.");
+                    AddLine("info", "No se ha borrado el repositorio. Comprueba GitHub antes de reintentar.");
+                }
+                else
+                {
+                    // HTTP puede haberse procesado aunque el cliente ya no recibiera respuesta.
+                    AddLine("warning", "Operación cancelada antes de confirmar la creación en GitHub.");
+                    AddLine("info", "No se sabe si GitHub llegó a crear el repositorio.");
+                    AddLine("info", "Comprueba tu cuenta de GitHub antes de reintentar.");
+                    AddLine("info", "No se ha eliminado ningún repositorio automáticamente.");
+                }
                 return false;
             }
-
-            AddLine("success", "Repositorio publicado en GitHub correctamente.");
-            return true;
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al crear repositorio: " + ex.Message);
+                if (repoRemotoCreado)
+                    AddLine("warning", "El repositorio remoto ya se creó: " + urlRepo + ". Comprueba GitHub antes de reintentar.");
+                return false;
+            }
         }
 
-        private void crearRepoEnGitHubToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void crearRepoEnGitHubToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-
             if (!ExisteGitEnPath())
             {
                 AddLine("error", "Git no está instalado o no está en PATH.");
                 return;
             }
-
             if (!TryElegirCarpeta("Selecciona la carpeta que quieres subir a GitHub", repoPath, out var carpeta))
             {
-                AddLine("info", "Operación cancelada por el usuario.");
+                AddLine("info", "Operación cancelada antes de empezar.");
                 return;
             }
-
             if (!TryPedirDatosRepoGitHub(out var datos))
             {
-                AddLine("info", "Operación cancelada por el usuario.");
+                AddLine("info", "Operación cancelada antes de empezar.");
                 return;
             }
-
-            var confirmacion = MessageBox.Show(
-                "Se creará un repositorio en GitHub y se subirá el contenido de:\n\n" + carpeta + "\n\n¿Continuar?",
-                "Confirmar",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2
-            );
-
-            if (confirmacion != DialogResult.Yes)
-            {
-                AddLine("info", "Operación cancelada por el usuario.");
+            if (MessageBox.Show(this,
+                "Se creará un repositorio remoto en GitHub y se publicará el contenido de:\n\n" + carpeta +
+                "\n\nCancelar después de la creación no eliminará el repositorio remoto. ¿Continuar?",
+                "Confirmar creación y publicación", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
-            }
 
-            MostrarProgreso();
+            var token = IniciarOperacionGit();
             try
             {
-                bool ok = CrearRepoGitHubYPublicar("scorpio21", carpeta, datos);
-                if (ok)
+                if (await CrearRepoGitHubYPublicarAsync(carpeta, datos, token))
                 {
                     repoPath = carpeta;
                     config.RutaRepo = repoPath;
@@ -366,400 +318,393 @@ namespace AOUpdate
             }
             finally
             {
-                OcultarProgreso();
+                TerminarOperacionGit();
             }
         }
 
-        private string ElegirRama()
+        private async void CambiarRama()
         {
-            using (var form = new Form())
+            if (operacionGitCts != null) return;
+            string carpeta = repoPath;
+            if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
             {
-                form.Text = "Cambiar de rama";
-                form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                form.StartPosition = FormStartPosition.CenterParent;
-                form.ClientSize = new System.Drawing.Size(360, 140);
-                form.MinimizeBox = false;
-                form.MaximizeBox = false;
-                form.ShowInTaskbar = false;
-
-                var lbl = new Label();
-                lbl.Text = "Selecciona la rama:";
-                lbl.SetBounds(12, 12, 330, 20);
-
-                var btnMain = new Button();
-                btnMain.Text = "MAIN";
-                btnMain.SetBounds(12, 50, 100, 32);
-
-                var btnAOLibre = new Button();
-                btnAOLibre.Text = "AOLIBRE";
-                btnAOLibre.SetBounds(124, 50, 100, 32);
-
-                var btnCancelar = new Button();
-                btnCancelar.Text = "Cancelar";
-                btnCancelar.SetBounds(236, 50, 100, 32);
-                btnCancelar.DialogResult = DialogResult.Cancel;
-
-                string ramaSeleccionada = null;
-                btnMain.Click += (s, e) => { ramaSeleccionada = "main"; form.DialogResult = DialogResult.OK; };
-                btnAOLibre.Click += (s, e) => { ramaSeleccionada = "aolibre"; form.DialogResult = DialogResult.OK; };
-
-                form.Controls.AddRange(new Control[] { lbl, btnMain, btnAOLibre, btnCancelar });
-                form.AcceptButton = btnMain;
-                form.CancelButton = btnCancelar;
-
-                var resultado = form.ShowDialog(this);
-                if (resultado != DialogResult.OK)
-                    return null;
-
-                return ramaSeleccionada;
-            }
-        }
-
-        private void CambiarRama()
-        {
-            lvCambios.Items.Clear();
-            string rama = ElegirRama();
-            if (string.IsNullOrWhiteSpace(rama))
-            {
-                AddLine("info", "Operación cancelada por el usuario.");
-                Log("Cambio de rama cancelado por el usuario.");
+                AddLine("error", "Selecciona primero un repositorio válido.");
                 return;
             }
 
-            Log("Cambio de rama solicitado: " + rama);
-            MostrarProgreso();
-
-            var checkout = EjecutarGit(repoPath, "checkout", "--", rama);
-            string output = checkout.Output;
-            string error = checkout.ExitCode == 0 ? string.Empty : checkout.Error;
-
-            OcultarProgreso();
-            lvCambios.Items.Clear();
-
-            if (!string.IsNullOrWhiteSpace(error))
+            // La configuración guarda un valor por defecto, no una lista de ramas reales.
+            // Mostrar las ramas locales, la configurada y las opciones históricas.
+            string[] ramasLocales = Array.Empty<string>();
+            string ramaActual = string.Empty;
+            try
             {
-                AddLine("error", error);
-            }
-            else
-            {
-                AddLine("success", "Cambiado a la rama: " + rama);
-                if (!string.IsNullOrWhiteSpace(output))
+                var ramas = await GitProcessRunner.RunAsync(carpeta, CancellationToken.None,
+                    "branch", "--list", "--format=%(refname:short)");
+                if (ramas.ExitCode != 0)
                 {
-                    AddSeparator();
-                    foreach (var linea in output.Split('\n'))
-                        if (!string.IsNullOrWhiteSpace(linea))
-                            AddLine("info", linea.Trim());
+                    AddLine("error", "No se pueden consultar las ramas: " + ramas.Error.Trim());
+                    return;
                 }
+                ramasLocales = ramas.Output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                var actual = await GitProcessRunner.RunAsync(carpeta, CancellationToken.None,
+                    "branch", "--show-current");
+                if (actual.ExitCode == 0) ramaActual = actual.Output.Trim();
             }
+            catch (Exception ex)
+            {
+                AddLine("error", "No se pueden consultar las ramas: " + ex.Message);
+                return;
+            }
+
+            using var dialogo = new FrmSelectorRama(ramasLocales, config.RamaPorDefecto,
+                ramaActual, config.ModoOscuro);
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            string rama = dialogo.RamaSeleccionada;
+            if (string.Equals(rama, ramaActual, StringComparison.Ordinal))
+            {
+                AddLine("info", "Ya estás en la rama '" + rama + "'.");
+                return;
+            }
+
+            var token = IniciarOperacionGit();
+            try
+            {
+                // Validar el nombre con Git; no aceptar opciones ni expresiones como 'HEAD~1'.
+                var validar = await GitProcessRunner.RunAsync(carpeta, token,
+                    "check-ref-format", "--branch", rama);
+                if (validar.ExitCode != 0)
+                {
+                    AddLine("warning", "Nombre de rama no válido: " + rama);
+                    return;
+                }
+                var existe = await GitProcessRunner.RunAsync(carpeta, token,
+                    "show-ref", "--verify", "--quiet", "refs/heads/" + rama);
+                if (existe.ExitCode != 0 && existe.ExitCode != 1)
+                {
+                    AddLine("error", "No se ha podido comprobar si existe la rama: " + existe.Error.Trim());
+                    return;
+                }
+
+                bool crear = existe.ExitCode == 1;
+                if (crear)
+                {
+                    if (MessageBox.Show(this,
+                        "La rama '" + rama + "' no existe localmente.\n\n" +
+                        "¿Quieres crearla desde la rama actual y cambiar a ella?",
+                        "Crear nueva rama", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                        return;
+                }
+
+                AddLine("info", (crear ? "Creando y cambiando a la rama: " : "Cambiando a la rama: ") + rama);
+                var checkout = crear
+                    ? await GitProcessRunner.RunAsync(carpeta, token, "checkout", "-b", rama)
+                    : await GitProcessRunner.RunAsync(carpeta, token, "checkout", rama);
+                if (checkout.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo " + (crear ? "crear/cambiar" : "cambiar") +
+                        " la rama: " + checkout.Error.Trim());
+                    return;
+                }
+                AddLine("success", (crear ? "Rama creada y seleccionada: " : "Cambiado a la rama: ") + rama);
+                var salida = (checkout.Output + Environment.NewLine + checkout.Error).Trim();
+                if (!string.IsNullOrWhiteSpace(salida)) AddLine("info", salida);
+            }
+            catch (OperationCanceledException)
+            {
+                AddLine("warning", "Cambio de rama interrumpido. Comprueba la rama actual y el estado del repositorio.");
+            }
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al cambiar de rama: " + ex.Message);
+            }
+            finally { TerminarOperacionGit(); }
         }
 
-        private void VerCommits()
+        private async void VerCommits()
         {
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-            Log("Consulta de commits nuevos realizada.");
-
-            var fetch = EjecutarCmd("git fetch --prune", repoPath);
-            if (!string.IsNullOrWhiteSpace(fetch.Error))
+            AddLine("info", "Consultando commits nuevos...");
+            var token = IniciarOperacionGit();
+            var carpeta = repoPath;
+            try
             {
-                AddLine("error", fetch.Error);
-                return;
-            }
+                if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+                    throw new DirectoryNotFoundException("Selecciona primero un repositorio válido.");
 
-            var rama = EjecutarCmd("git rev-parse --abbrev-ref HEAD", repoPath);
-            if (!string.IsNullOrWhiteSpace(rama.Error))
+                var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                if (fetch.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo actualizar la información remota: " + fetch.Error + fetch.Output);
+                    return;
+                }
+
+                var rama = await GitProcessRunner.RunAsync(carpeta, token, "branch", "--show-current");
+                if (rama.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo determinar la rama: " + rama.Error);
+                    return;
+                }
+                var ramaActual = rama.Output.Trim();
+                if (string.IsNullOrWhiteSpace(ramaActual))
+                {
+                    AddLine("warning", "No hay una rama actual (HEAD desacoplado o repositorio sin commits).");
+                    return;
+                }
+
+                // Usar argumentos separados; nunca concatenar comandos para ejecutar en shell.
+                var remoto = "origin/" + ramaActual;
+                var resultado = await GitProcessRunner.RunAsync(carpeta, token,
+                    "log", "--oneline", "HEAD.." + remoto);
+                if (resultado.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo consultar " + remoto + ": " + resultado.Error);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(resultado.Output))
+                {
+                    AddLine("success", "No hay commits nuevos en " + remoto + ".");
+                    return;
+                }
+
+                AddLine("info", "Commits nuevos en " + remoto + ":");
+                AddSeparator();
+                foreach (var linea in resultado.Output.Split('\n'))
+                    if (!string.IsNullOrWhiteSpace(linea)) AddLine("file", linea.Trim());
+            }
+            catch (OperationCanceledException)
             {
-                AddLine("error", rama.Error);
-                return;
+                AddLine("warning", "Consulta de commits nuevos cancelada.");
             }
-
-            var ramaActual = (rama.Output ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(ramaActual))
+            catch (Exception ex)
             {
-                AddLine("warning", "No se pudo determinar la rama actual.");
-                return;
+                AddLine("error", "Error al consultar commits nuevos: " + ex.Message);
             }
-
-            var referenciaRemota = "origin/" + ramaActual;
-            var resultado = EjecutarCmd("git log --oneline HEAD.." + referenciaRemota, repoPath);
-            if (!string.IsNullOrWhiteSpace(resultado.Error))
-            {
-                AddLine("error", resultado.Error);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(resultado.Output))
-            {
-                AddLine("info", "No hay commits nuevos.");
-                return;
-            }
-
-            AddLine("info", "Commits nuevos:");
-            AddSeparator();
-
-            foreach (var linea in resultado.Output.Split('\n'))
-                if (!string.IsNullOrWhiteSpace(linea))
-                    AddLine("file", linea.Trim());
+            finally { TerminarOperacionGit(); }
         }
 
-        private void btnDescartar_Click(object sender, EventArgs e)
+        private async void btnDescartar_Click(object sender, EventArgs e)
         {
-            lvCambios.Items.Clear();
-            var confirmacion = MessageBox.Show(
-                "Vas a DESCARTAR cambios locales.\n\nEsto ejecutará:\n- git restore .\n- git clean -fd\n\nATENCIÓN: 'git clean -fd' puede borrar archivos y carpetas NO versionados.\n\n¿Quieres continuar?",
-                "Confirmar descarte de cambios",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2
-            );
-
-            if (confirmacion != DialogResult.Yes)
+            if (operacionGitCts != null) return;
+            var carpeta = repoPath;
+            if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
             {
-                AddLine("info", "Operación cancelada por el usuario.");
-                Log("Operación de descarte cancelada por el usuario.");
+                AddLine("error", "Selecciona primero un repositorio válido.");
                 return;
             }
 
-            Log("Cambios locales descartados.");
-
-            AddLine("warning", "Descartando cambios locales...");
-            AddSeparator();
-            MostrarProgreso();
-
-            var restore = EjecutarGit(repoPath, "restore", ".");
-            var clean = restore.ExitCode == 0 ? EjecutarGit(repoPath, "clean", "-fd") : restore;
-            string output = restore.Output + clean.Output;
-            string error = clean.ExitCode == 0 ? string.Empty : clean.Error;
-
-            OcultarProgreso();
-
-            if (!string.IsNullOrWhiteSpace(error))
+            // La vista previa no modifica el repositorio: se consulta antes de confirmar.
+            // Se inicia una operación cancelable antes de consultar para no bloquear la UI.
+            lvCambios.Items.Clear();
+            AddLine("info", "Preparando vista previa de los cambios que se descartarían...");
+            var token = IniciarOperacionGit();
+            bool descartando = false;
+            bool restoreTerminado = false;
+            try
             {
-                AddLine("error", "ERROR:");
-                AddLine("error", error);
-            }
-            else
-            {
+                var estado = await GitProcessRunner.RunAsync(carpeta, token, "status", "--short");
+                if (estado.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo consultar el estado: " + estado.Error);
+                    return;
+                }
+                var vistaClean = await GitProcessRunner.RunAsync(carpeta, token, "clean", "-nd");
+                if (vistaClean.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo consultar los archivos no versionados: " + vistaClean.Error);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(estado.Output) && string.IsNullOrWhiteSpace(vistaClean.Output))
+                {
+                    AddLine("success", "No hay cambios que descartar.");
+                    return;
+                }
+
+                // Limitar el texto del MessageBox; si hay demasiados archivos,
+                // pedir revisar el resultado completo con git status antes de descartar.
+                var vista = estado.Output.Trim();
+                var eliminables = vistaClean.Output.Trim();
+                if (vista.Length + eliminables.Length > 3000)
+                {
+                    AddLine("warning", "Demasiados archivos para una vista previa segura. Revisa el resultado de git status --short y git clean -nd en una terminal.");
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(vista)) vista = "(Sin cambios en archivos versionados)";
+                if (string.IsNullOrWhiteSpace(eliminables)) eliminables = "(Sin archivos no versionados que se borrarían)";
+
+                // Los mensajes de vista previa identifican los archivos afectados.
+                // No ejecutar ninguna instrucción destructiva antes de confirmar.
+                var confirmacion = MessageBox.Show(this,
+                    "Vas a DESCARTAR cambios locales.\n\n" +
+                    "Estado actual:\n" + vista + "\n\n" +
+                    "git clean -fd eliminará:\n" + eliminables + "\n\n" +
+                    "Esta operación NO se puede deshacer. ¿Continuar?",
+                    "Confirmar descarte de cambios", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+
+                token.ThrowIfCancellationRequested();
+                if (confirmacion != DialogResult.Yes)
+                {
+                    AddLine("info", "Descarte cancelado por el usuario. No se ha modificado nada.");
+                    return;
+                }
+
+                descartando = true;
+                AddLine("warning", "Descartando cambios locales...");
+                AddSeparator();
+                var restore = await GitProcessRunner.RunAsync(carpeta, token, "restore", ".");
+                if (restore.ExitCode != 0)
+                {
+                    AddLine("error", "Falló git restore: " + restore.Error + restore.Output);
+                    return;
+                }
+                restoreTerminado = true;
+                var clean = await GitProcessRunner.RunAsync(carpeta, token, "clean", "-fd");
+                if (clean.ExitCode != 0)
+                {
+                    AddLine("error", "Se restauraron archivos versionados, pero falló git clean: " + clean.Error + clean.Output);
+                    return;
+                }
                 AddLine("success", "Cambios locales descartados correctamente.");
-                AddLine("info", "Vuelve a pulsar 'Comprobar Cambios' para verificar.");
+                AddLine("info", "Pulsa Comprobar para verificar el estado del repositorio.");
             }
+            catch (OperationCanceledException)
+            {
+                AddLine("warning", descartando
+                    ? (restoreTerminado
+                        ? "Descarte interrumpido tras git restore: podrían haberse borrado archivos. Comprueba git status."
+                        : "Descarte interrumpido: podrían existir cambios parciales. Comprueba git status.")
+                    : "Vista previa cancelada. No se inició el descarte.");
+            }
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al descartar cambios: " + ex.Message);
+            }
+            finally { TerminarOperacionGit(); }
         }
 
-        private void btnComprobar_Click(object sender, EventArgs e)
+        private async void btnComprobar_Click(object sender, EventArgs e)
         {
-            Log("DEBUG: btnComprobar_Click llamado.");
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-            Log("Comprobación de cambios ejecutada.");
-
-            var fetch = EjecutarCmd("git fetch --prune", repoPath);
-            if (!string.IsNullOrWhiteSpace(fetch.Error))
+            AddLine("info", "Comprobando cambios del repositorio...");
+            var token = IniciarOperacionGit();
+            var carpeta = repoPath;
+            try
             {
-                AddLine("error", fetch.Error);
-                return;
-            }
+                if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+                    throw new DirectoryNotFoundException("Selecciona primero una carpeta de repositorio válida.");
 
-            var ramaActual = EjecutarGit(repoPath, "rev-parse", "--abbrev-ref", "HEAD");
-            if (ramaActual.ExitCode != 0) { AddLine("error", ramaActual.Error); return; }
-            string branch = ramaActual.Output.Trim();
+                var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                if (fetch.ExitCode != 0) { AddLine("error", fetch.Error + fetch.Output); return; }
 
-            AddLine("info", "Rama actual: " + branch);
-            AddSeparator();
-
-            var divergencia = EjecutarGit(repoPath, "rev-list", "--left-right", "--count", "origin/" + branch + "..." + branch);
-            string aheadOutput = divergencia.ExitCode == 0 ? divergencia.Output.Trim() : string.Empty;
-
-            if (AOUpdate.Core.GitOutputParser.TryParseDivergence(aheadOutput, out int behind, out int ahead))
-            {
-
-                if (behind == 0 && ahead == 0)
-                {
-                    AddLine("success", "Estás sincronizado con origin/" + branch);
-                }
-                else
-                {
-                    if (behind > 0)
-                        AddLine("warning", "Necesitas actualizar: " + behind + " commits detrás");
-
-                    if (ahead > 0)
-                        AddLine("warning", "Tienes commits locales: " + ahead + " por delante");
-                }
-            }
-            else
-            {
-                AddLine("warning", "No se pudo determinar si estás adelantado o atrasado.");
-            }
-
-            AddSeparator();
-
-            var estado = EjecutarGit(repoPath, "status", "--porcelain");
-            string output = estado.Output;
-            string error = estado.ExitCode == 0 ? string.Empty : estado.Error;
-
-            if (!string.IsNullOrWhiteSpace(error))
-            {
-                AddLine("error", "ERROR:");
-                AddLine("error", error);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(output))
-            {
-                AddLine("success", "No hay cambios locales. Todo limpio.");
-            }
-            else
-            {
-                AddLine("warning", "Cambios locales detectados:");
+                var rama = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "--abbrev-ref", "HEAD");
+                if (rama.ExitCode != 0) { AddLine("error", rama.Error); return; }
+                string branch = rama.Output.Trim();
+                AddLine("info", "Rama actual: " + branch);
                 AddSeparator();
 
-                string[] lineas = output.Split('\n');
-                foreach (var linea in lineas)
+                var divergencia = await GitProcessRunner.RunAsync(carpeta, token,
+                    "rev-list", "--left-right", "--count", "origin/" + branch + "..." + branch);
+                if (divergencia.ExitCode == 0 &&
+                    GitOutputParser.TryParseDivergence(divergencia.Output.Trim(), out int behind, out int ahead))
                 {
-                    if (!string.IsNullOrWhiteSpace(linea))
-                        AddLine("file", linea.Trim());
+                    if (behind == 0 && ahead == 0)
+                        AddLine("success", "Estás sincronizado con origin/" + branch);
+                    else
+                    {
+                        if (behind > 0) AddLine("warning", "Necesitas actualizar: " + behind + " commits detrás");
+                        if (ahead > 0) AddLine("warning", "Tienes commits locales: " + ahead + " por delante");
+                    }
+                }
+                else AddLine("warning", "No se pudo determinar la divergencia con el remoto.");
+
+                AddSeparator();
+                var estado = await GitProcessRunner.RunAsync(carpeta, token, "status", "--porcelain");
+                if (estado.ExitCode != 0) { AddLine("error", estado.Error); return; }
+                if (string.IsNullOrWhiteSpace(estado.Output))
+                    AddLine("success", "No hay cambios locales. Todo limpio.");
+                else
+                {
+                    AddLine("warning", "Cambios locales detectados:");
+                    AddSeparator();
+                    foreach (var linea in estado.Output.Split('\n'))
+                        if (!string.IsNullOrWhiteSpace(linea)) AddLine("file", linea.Trim());
                 }
             }
+            catch (OperationCanceledException)
+            {
+                AddLine("warning", "Comprobación cancelada por el usuario.");
+            }
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al comprobar: " + ex.Message);
+            }
+            finally { TerminarOperacionGit(); }
         }
 
         private async void btnActualizar_Click(object sender, EventArgs e)
         {
-            Log("DEBUG: btnActualizar_Click llamado.");
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-            Log("Actualización del repositorio ejecutada.");
-
             AddLine("info", "Actualizando repositorio...");
-            AddSeparator();
-            MostrarProgreso();
-            Log("DEBUG: MostrarProgreso() llamado.");
-            AddLine("info", "ProgressBar activado (marquee).");
-
+            var token = IniciarOperacionGit();
+            var carpeta = repoPath;
             try
             {
-                var resultado = await Task.Run(() =>
-                {
-                    try
-                    {
-                        string ramaActualLocal = string.Empty;
-                        string shaAntesLocal = string.Empty;
-                        string shaDespuesLocal = string.Empty;
-                        string commitsAplicadosLocal = string.Empty;
-                        string estadoLocal = string.Empty;
-                        string salidaPullLocal = string.Empty;
-                        string warningPullLocal = string.Empty;
-                        string errorLocal = string.Empty;
+                if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+                    throw new DirectoryNotFoundException("Selecciona primero una carpeta de repositorio válida.");
 
-                        var fetch = EjecutarCmd("git fetch --prune", repoPath);
-                        if (fetch.ExitCode != 0)
-                        {
-                            errorLocal = !string.IsNullOrWhiteSpace(fetch.Error) ? fetch.Error : fetch.Output;
-                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
-                        }
+                var fetch = await GitProcessRunner.RunAsync(carpeta, token, "fetch", "--prune");
+                if (fetch.ExitCode != 0) { AddLine("error", "Fetch: " + fetch.Error + fetch.Output); return; }
 
-                        var rama = EjecutarCmd("git rev-parse --abbrev-ref HEAD", repoPath);
-                        if (rama.ExitCode != 0)
-                        {
-                            errorLocal = !string.IsNullOrWhiteSpace(rama.Error) ? rama.Error : rama.Output;
-                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
-                        }
+                var rama = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "--abbrev-ref", "HEAD");
+                if (rama.ExitCode != 0) { AddLine("error", rama.Error); return; }
+                string branch = rama.Output.Trim();
 
-                        ramaActualLocal = (rama.Output ?? string.Empty).Trim();
+                var anterior = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "HEAD");
+                if (anterior.ExitCode != 0) { AddLine("error", anterior.Error); return; }
+                var shaAnterior = anterior.Output.Trim();
+                AddLine("info", "Antes: " + branch + " @ " + shaAnterior);
 
-                        var headAntes = EjecutarCmd("git rev-parse HEAD", repoPath);
-                        shaAntesLocal = (headAntes.Output ?? string.Empty).Trim();
+                // Cancelar durante pull detiene Git, pero podría haber cambios parciales
+                // en el repositorio. No hacemos restore/reset automáticamente.
+                var pull = await GitProcessRunner.RunAsync(carpeta, token, "pull");
+                if (pull.ExitCode != 0) { AddLine("error", "Pull: " + pull.Error + pull.Output); return; }
+                if (!string.IsNullOrWhiteSpace(pull.Output)) AddLine("info", pull.Output.Trim());
+                if (!string.IsNullOrWhiteSpace(pull.Error)) AddLine("warning", pull.Error.Trim());
 
-                        var pull = EjecutarCmd("git pull", repoPath);
-                        if (pull.ExitCode != 0)
-                        {
-                            errorLocal = !string.IsNullOrWhiteSpace(pull.Error) ? pull.Error : pull.Output;
-                            return (Ok: false, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
-                        }
-
-                        salidaPullLocal = pull.Output ?? string.Empty;
-                        warningPullLocal = pull.Error ?? string.Empty;
-
-                        var headDespues = EjecutarCmd("git rev-parse HEAD", repoPath);
-                        shaDespuesLocal = (headDespues.Output ?? string.Empty).Trim();
-
-                        if (!string.IsNullOrWhiteSpace(shaAntesLocal) && !string.IsNullOrWhiteSpace(shaDespuesLocal) && !string.Equals(shaAntesLocal, shaDespuesLocal, StringComparison.OrdinalIgnoreCase))
-                        {
-                            var nuevos = EjecutarCmd("git log --oneline " + shaAntesLocal + ".." + shaDespuesLocal, repoPath);
-                            commitsAplicadosLocal = nuevos.Output ?? string.Empty;
-                        }
-
-                        var status = EjecutarCmd("git status -sb", repoPath);
-                        estadoLocal = status.Output ?? string.Empty;
-
-                        return (Ok: true, Rama: ramaActualLocal, ShaAntes: shaAntesLocal, ShaDespues: shaDespuesLocal, CommitsAplicados: commitsAplicadosLocal, Estado: estadoLocal, SalidaPull: salidaPullLocal, WarningPull: warningPullLocal, Error: errorLocal);
-                    }
-                    catch (Exception ex)
-                    {
-                        return (Ok: false, Rama: string.Empty, ShaAntes: string.Empty, ShaDespues: string.Empty, CommitsAplicados: string.Empty, Estado: string.Empty, SalidaPull: string.Empty, WarningPull: string.Empty, Error: "Excepción interna: " + ex.Message);
-                    }
-                });
-
-                if (!resultado.Ok)
-                {
-                    AddLine("error", "ERROR:");
-                    if (!string.IsNullOrWhiteSpace(resultado.Error))
-                        AddLine("error", resultado.Error);
-                    Log("ERROR: " + resultado.Error);
-                    return;
-                }
-
-                if (!string.IsNullOrWhiteSpace(resultado.Rama) && !string.IsNullOrWhiteSpace(resultado.ShaAntes))
-                    AddLine("info", "Antes: " + resultado.Rama + " @ " + resultado.ShaAntes);
-
-                if (!string.IsNullOrWhiteSpace(resultado.Rama) && !string.IsNullOrWhiteSpace(resultado.ShaDespues))
-                    AddLine("info", "Después: " + resultado.Rama + " @ " + resultado.ShaDespues);
-
+                var posterior = await GitProcessRunner.RunAsync(carpeta, token, "rev-parse", "HEAD");
+                if (posterior.ExitCode != 0) { AddLine("error", posterior.Error); return; }
+                var shaPosterior = posterior.Output.Trim();
+                AddLine("info", "Después: " + branch + " @ " + shaPosterior);
                 AddSeparator();
 
-                if (!string.IsNullOrWhiteSpace(resultado.ShaAntes) && !string.IsNullOrWhiteSpace(resultado.ShaDespues) && string.Equals(resultado.ShaAntes, resultado.ShaDespues, StringComparison.OrdinalIgnoreCase))
-                {
-                    AddLine("success", "Ya estabas actualizado. No hubo cambios en tu carpeta local.");
-                }
+                if (string.Equals(shaAnterior, shaPosterior, StringComparison.OrdinalIgnoreCase))
+                    AddLine("success", "Ya estabas actualizado. No hubo commits nuevos.");
                 else
                 {
-                    AddLine("success", "Repositorio actualizado. Tu carpeta local cambió.");
-
-                    if (!string.IsNullOrWhiteSpace(resultado.CommitsAplicados))
-                    {
-                        AddLine("info", "Commits aplicados:");
-                        AddSeparator();
-                        foreach (var linea in resultado.CommitsAplicados.Split('\n'))
-                            if (!string.IsNullOrWhiteSpace(linea))
-                                AddLine("file", linea.Trim());
-                    }
+                    AddLine("success", "Repositorio actualizado.");
+                    var commits = await GitProcessRunner.RunAsync(carpeta, token, "log", "--oneline", shaAnterior + ".." + shaPosterior);
+                    if (commits.ExitCode == 0)
+                        foreach (var linea in commits.Output.Split('\n'))
+                            if (!string.IsNullOrWhiteSpace(linea)) AddLine("file", linea.Trim());
                 }
 
-                AddSeparator();
-                if (!string.IsNullOrWhiteSpace(resultado.Estado))
-                {
-                    AddLine("info", "Estado:");
-                    foreach (var linea in resultado.Estado.Split('\n'))
-                        if (!string.IsNullOrWhiteSpace(linea))
-                            AddLine("info", linea.Trim());
-                }
-
-                if (!string.IsNullOrWhiteSpace(resultado.SalidaPull))
-                {
-                    AddSeparator();
-                    AddLine("info", resultado.SalidaPull.Trim());
-                }
-
-                if (!string.IsNullOrWhiteSpace(resultado.WarningPull))
-                {
-                    AddSeparator();
-                    AddLine("warning", resultado.WarningPull.Trim());
-                }
+                var estado = await GitProcessRunner.RunAsync(carpeta, token, "status", "-sb");
+                if (estado.ExitCode == 0) AddLine("info", estado.Output.Trim());
+            }
+            catch (OperationCanceledException)
+            {
+                AddLine("warning", "Actualización cancelada. Comprueba el estado del repositorio antes de continuar: si se interrumpió pull, podrían existir cambios parciales.");
             }
             catch (Exception ex)
             {
-                AddLine("error", "Excepción en btnActualizar_Click: " + ex.Message);
-                Log("Excepción en btnActualizar_Click: " + ex.Message);
+                AddLine("error", "Error al actualizar: " + ex.Message);
             }
-            finally
-            {
-                OcultarProgreso();
-            }
+            finally { TerminarOperacionGit(); }
         }
 
         private void comprobarCambiosToolStripMenuItem_Click(object sender, EventArgs e)
@@ -782,138 +727,130 @@ namespace AOUpdate
             CambiarRama();
         }
 
-        private void VerCommitsRecientes()
+        private async void VerCommitsRecientes()
         {
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-            Log("Consulta de commits recientes realizada.");
-
-            var resultado = EjecutarCmd("git log --oneline -10", repoPath);
-            if (!string.IsNullOrWhiteSpace(resultado.Error))
+            AddLine("info", "Consultando los últimos commits...");
+            var token = IniciarOperacionGit();
+            var carpeta = repoPath;
+            try
             {
-                AddLine("error", resultado.Error);
-                return;
+                if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+                    throw new DirectoryNotFoundException("Selecciona primero un repositorio válido.");
+                var resultado = await GitProcessRunner.RunAsync(carpeta, token, "log", "--oneline", "-10");
+                if (resultado.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo consultar el historial: " + resultado.Error);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(resultado.Output))
+                {
+                    AddLine("info", "No hay commits en el repositorio.");
+                    return;
+                }
+                AddLine("info", "Últimos 10 commits:");
+                AddSeparator();
+                foreach (var linea in resultado.Output.Split('\n'))
+                    if (!string.IsNullOrWhiteSpace(linea)) AddLine("file", linea.Trim());
             }
-
-            if (string.IsNullOrWhiteSpace(resultado.Output))
+            catch (OperationCanceledException)
             {
-                AddLine("info", "No hay commits en el repositorio.");
-                return;
+                AddLine("warning", "Consulta del historial cancelada.");
             }
-
-            AddLine("info", "Últimos 10 commits:");
-            AddSeparator();
-
-            foreach (var linea in resultado.Output.Split('\n'))
-                if (!string.IsNullOrWhiteSpace(linea))
-                    AddLine("file", linea.Trim());
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al consultar el historial: " + ex.Message);
+            }
+            finally { TerminarOperacionGit(); }
         }
 
-        private void SubirCambios()
+        private async void SubirCambios()
         {
+            if (operacionGitCts != null) return;
             lvCambios.Items.Clear();
-            
-            // Primero comprobar si hay cambios
-            var statusCmd = EjecutarCmd("git status --porcelain", repoPath);
+
+            // El diálogo de confirmación se muestra antes de iniciar la operación cancelable.
+            // No se modifican estos controles preexistentes; en esta fase solo cambia el motor Git.
+            if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath))
+            {
+                AddLine("error", "Selecciona primero una carpeta de repositorio válida.");
+                return;
+            }
+            var statusCmd = EjecutarGit(repoPath, "status", "--porcelain");
+            if (statusCmd.ExitCode != 0)
+            {
+                AddLine("error", "No se pudo consultar el repositorio: " + statusCmd.Error);
+                return;
+            }
             if (string.IsNullOrWhiteSpace(statusCmd.Output))
             {
                 AddLine("info", "No hay cambios locales para subir.");
-                Log("Intento de push sin cambios locales.");
                 return;
             }
 
-            // Pedir mensaje del commit
             string mensajeCommit;
-            using (var form = new Form())
+            using (var dialogo = new FrmMensajeCommit(statusCmd.Output))
             {
-                form.Text = "Subir cambios";
-                form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                form.StartPosition = FormStartPosition.CenterParent;
-                form.ClientSize = new System.Drawing.Size(450, 250);
-                form.MinimizeBox = false;
-                form.MaximizeBox = false;
-                form.ShowInTaskbar = false;
-
-                var lbl = new Label();
-                lbl.Text = "Mensaje del commit:";
-                lbl.SetBounds(12, 12, 420, 20);
-
-                var txt = new TextBox();
-                txt.SetBounds(12, 35, 420, 120);
-                txt.Multiline = true;
-                txt.ScrollBars = ScrollBars.Vertical;
-                txt.Text = "feat: agregar opción Ver Commits Recientes en menú Git\n\n- Nueva función para mostrar últimos 10 commits del historial\n- Ejecuta git log --oneline -10\n- Icono de información azul para diferenciar\n- Actualización de README.md con nueva funcionalidad";
-
-                var btnAceptar = new Button();
-                btnAceptar.Text = "Subir";
-                btnAceptar.SetBounds(270, 170, 80, 32);
-                btnAceptar.DialogResult = DialogResult.OK;
-
-                var btnCancelar = new Button();
-                btnCancelar.Text = "Cancelar";
-                btnCancelar.SetBounds(360, 170, 80, 32);
-                btnCancelar.DialogResult = DialogResult.Cancel;
-
-                form.Controls.AddRange(new Control[] { lbl, txt, btnAceptar, btnCancelar });
-                form.AcceptButton = btnAceptar;
-                form.CancelButton = btnCancelar;
-
-                var resultado = form.ShowDialog(this);
-                if (resultado != DialogResult.OK)
+                if (dialogo.ShowDialog(this) != DialogResult.OK)
                 {
-                    AddLine("info", "Operación cancelada por el usuario.");
-                    Log("Push cancelado por el usuario.");
+                    AddLine("info", "Subida cancelada antes de crear el commit.");
                     return;
                 }
-
-                mensajeCommit = txt.Text?.Trim();
+                mensajeCommit = dialogo.Mensaje;
                 if (string.IsNullOrWhiteSpace(mensajeCommit))
-                    mensajeCommit = "Actualización " + DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                {
+                    MessageBox.Show(this, "Escribe un mensaje para el commit.",
+                        "Mensaje necesario", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
 
-            Log("Iniciando push de cambios: " + mensajeCommit);
-            MostrarProgreso();
-
+            var token = IniciarOperacionGit();
+            var carpeta = repoPath;
+            bool commitCreado = false;
             try
             {
                 AddLine("info", "Agregando cambios...");
-                var add = EjecutarCmd("git add .", repoPath);
+                var add = await GitProcessRunner.RunAsync(carpeta, token, "add", ".");
                 if (add.ExitCode != 0)
                 {
-                    AddLine("error", "Error al agregar archivos.");
-                    if (!string.IsNullOrWhiteSpace(add.Error))
-                        AddLine("error", add.Error);
+                    AddLine("error", "Error al agregar archivos: " + add.Error);
                     return;
                 }
 
                 AddLine("info", "Creando commit...");
-                var commit = EjecutarGit(repoPath, "commit", "-m", mensajeCommit);
+                var commit = await GitProcessRunner.RunAsync(carpeta, token, "commit", "-m", mensajeCommit);
                 if (commit.ExitCode != 0)
                 {
-                    AddLine("error", "Error al crear commit.");
-                    if (!string.IsNullOrWhiteSpace(commit.Error))
-                        AddLine("error", commit.Error);
+                    AddLine("error", "Error al crear commit: " + commit.Error + commit.Output);
                     return;
                 }
+                commitCreado = true;
+                AddLine("success", "Commit local creado.");
 
                 AddLine("info", "Subiendo a GitHub...");
-                var push = EjecutarCmd("git push", repoPath);
+                var push = await GitProcessRunner.RunAsync(carpeta, token, "push");
                 if (push.ExitCode != 0)
                 {
-                    AddLine("error", "Error al hacer push.");
-                    if (!string.IsNullOrWhiteSpace(push.Error))
-                        AddLine("error", push.Error);
-                    else if (!string.IsNullOrWhiteSpace(push.Output))
-                        AddLine("error", push.Output);
+                    AddLine("error", "Error al hacer push: " + push.Error + push.Output);
+                    AddLine("warning", "El commit local se conserva. Podrás volver a subirlo.");
                     return;
                 }
-
                 AddLine("success", "Cambios subidos correctamente.");
-                Log("Push completado exitosamente.");
             }
-            finally
+            catch (OperationCanceledException)
             {
-                OcultarProgreso();
+                AddLine("warning", commitCreado
+                    ? "Subida cancelada: el commit local se conserva. Comprueba si el push llegó al remoto antes de repetir."
+                    : "Operación cancelada antes de confirmar un commit. Comprueba git status: podrían quedar archivos preparados.");
             }
+            catch (Exception ex)
+            {
+                AddLine("error", "Error al subir cambios: " + ex.Message);
+                if (commitCreado) AddLine("warning", "El commit local se conserva.");
+            }
+            finally { TerminarOperacionGit(); }
         }
 
         private void verCommitsNuevosToolStripMenuItem_Click(object sender, EventArgs e)

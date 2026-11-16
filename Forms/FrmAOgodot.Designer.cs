@@ -84,6 +84,7 @@ namespace AOUpdate
             lblActividadHelp = new Label();
             btnSubir = new Button();
             btnCambiarRama = new Button();
+            btnCancelarOperacion = new Button();
             lineaCabecera = new Panel();
             lineaActividad = new Panel();
             barraAcciones = new TableLayoutPanel();
@@ -513,11 +514,26 @@ namespace AOUpdate
             lblActividadHelp.Location = new Point(434, 140);
             lblActividadHelp.Margin = new Padding(2, 0, 2, 0);
             lblActividadHelp.Name = "lblActividadHelp";
-            lblActividadHelp.Size = new Size(278, 13);
+            lblActividadHelp.Size = new Size(148, 13);
             lblActividadHelp.TabIndex = 29;
             lblActividadHelp.Text = "Resultados de operaciones y mensajes";
             lblActividadHelp.TextAlign = ContentAlignment.MiddleRight;
             // 
+            // btnCancelarOperacion
+            //
+            btnCancelarOperacion.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
+            btnCancelarOperacion.FlatStyle = FlatStyle.Flat;
+            btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
+            btnCancelarOperacion.Location = new Point(596, 135);
+            btnCancelarOperacion.Name = "btnCancelarOperacion";
+            btnCancelarOperacion.Size = new Size(116, 23);
+            btnCancelarOperacion.TabIndex = 31;
+            btnCancelarOperacion.Text = "■ Cancelar";
+            btnCancelarOperacion.UseVisualStyleBackColor = false;
+            btnCancelarOperacion.Visible = false;
+            btnCancelarOperacion.Click += btnCancelarOperacion_Click;
+            //
             // btnSubir
             // 
             btnSubir.Dock = DockStyle.Fill;
@@ -607,6 +623,7 @@ namespace AOUpdate
             Controls.Add(lineaCabecera);
             Controls.Add(lblActividad);
             Controls.Add(lblActividadHelp);
+            Controls.Add(btnCancelarOperacion);
             Controls.Add(lineaActividad);
             Controls.Add(lvCambios);
             Controls.Add(progressBar1);
@@ -618,6 +635,7 @@ namespace AOUpdate
             Margin = new Padding(2);
             MinimumSize = new Size(770, 448);
             Name = "FrmAOgodot";
+            FormClosing += FrmAOgodot_FormClosing;
             Text = "AOUpdate · Gestor Git";
             barraAcciones.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
@@ -642,6 +660,7 @@ namespace AOUpdate
         private TableLayoutPanel barraAcciones;
         private Button btnSubir;
         private Button btnCambiarRama;
+        private Button btnCancelarOperacion;
         private System.Windows.Forms.Button btnActualizar;
         private System.Windows.Forms.Button btnComprobar;
         private System.Windows.Forms.Label lblEstado;

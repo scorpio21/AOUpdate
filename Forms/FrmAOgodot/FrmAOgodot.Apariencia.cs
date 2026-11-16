@@ -133,6 +133,8 @@ namespace AOUpdate
                 if (c is Button btn) { btn.BackColor = Color.White; btn.ForeColor = Color.FromArgb(29, 55, 86); btn.FlatStyle = FlatStyle.Flat; btn.FlatAppearance.BorderColor = Color.FromArgb(208, 216, 226); }
             btnActualizar.BackColor = Color.FromArgb(225, 239, 255);
             btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
+            btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
+            btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
         }
 
         private void SetModoOscuro()
@@ -140,6 +142,8 @@ namespace AOUpdate
             var bgOscuro = Color.FromArgb(30, 30, 30);
             var bgSecundario = Color.FromArgb(40, 40, 40);
             var textoClaro = Color.White;
+            btnCancelarOperacion.BackColor = Color.FromArgb(85, 43, 43);
+            btnCancelarOperacion.ForeColor = Color.White;
             var acento = Color.FromArgb(60, 60, 60);
 
             this.BackColor = bgOscuro;

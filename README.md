@@ -19,6 +19,8 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ### 🔄 Gestión Git avanzada
 
+- **Cancelación (fase inicial)**: el botón Cancelar detiene Actualizar y Comprobar mientras están en marcha. Tras cancelar un pull se recomienda revisar el estado con `git status`.
+
 - **Actualización inteligente**: Detecta commits nuevos en remoto y aplica `git pull` con feedback detallado (SHA antes/después, commits aplicados)
 - **Comprobación de estado**: Verifica si estás adelantado/atrasado respecto a `origin` y detecta cambios locales
 - **Subida de cambios**: Flujo completo `add → commit → push` con mensaje de commit personalizado
@@ -226,3 +228,15 @@ Consulta las condiciones de licencia del repositorio. Antes de afirmar una licen
 🚀 Desarrollado con .NET 8.0 ❤️ WinForms
 
 </div>
+
+
+### Cancelación de Git (issue #7, en desarrollo)
+«Actualizar», «Comprobar», «Commit + Push» y «Cambiar rama» admiten cancelación. Tras cancelar un push, comprueba el estado local y remoto antes de repetirlo.
+
+### Cancelación de Git (issue #7, fase 3)
+
+Las acciones Actualizar, Comprobar, Commit + Push, Cambiar rama, Ver commits nuevos, Ver commits recientes y Descartar permiten solicitar cancelación. Antes de descartar cambios se muestra una vista previa de los archivos que se modificarían o borrarían. No hay reversión automática de operaciones destructivas interrumpidas. Crear repositorios GitHub todavía no admite cancelación.
+
+### Cancelar la creación de repositorios GitHub
+
+La creación y publicación puede cancelarse mediante el botón **Cancelar**. Si GitHub ya creó el repositorio, cancelar no lo elimina. Antes de volver a intentar, revisa el repositorio remoto y el estado del commit local.
