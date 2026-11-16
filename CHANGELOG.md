@@ -1,30 +1,30 @@
-# Changelog
+# Historial de cambios — AOUpdate
 
-## v1.0.3 — Issue #31: actividad y redimensionamiento (revisión)
-
-- Barra de seis acciones con TableLayoutPanel editable desde el diseñador.
-- Columna de actividad ajustable al tamaño del ListView.
-- Contraste de StatusBar corregido en modo oscuro.
-
-
-### Issue #31 — Ajuste de tema en configuración
-
-- `FrmConfiguracion` aplica el tema elegido (oscuro/claro) a todos sus grupos, campos y botones.
-- Vista previa al activar/desactivar Modo oscuro; Cancelar no guarda cambios.
-- Ningún control visual nuevo y sin modificar archivos `.Designer.cs`.
-
-
-All notable changes to AOUpdate will be documented in this file.
+Los cambios relevantes de cada versión se registran aquí.
 
 ## v1.0.3 - 2026-11-14
 
-### Diseño (issue #31, primera fase)
-- Rediseño de FrmAOgodot con cabecera, nombre del repositorio y barra de acciones.
-- Botones de actualizar, comprobar, commit + push, abrir carpeta, cambiar rama y descartar cambios.
-- Área de actividad ampliada y adaptada al tamaño de la ventana.
-- FrmConfiguracion organizado en secciones de Repositorio, Apariencia y Registro/Seguridad.
-- Todos los controles siguen definidos en archivos .Designer.cs editables visualmente en Visual Studio.
-- Sin cambios en el motor Git; pendiente validar diseñador y ejecución en Visual Studio 2022.
+### Rediseño de la interfaz — Issue #31 (cerrado)
+
+- Reorganización de `FrmAOgodot`: cabecera con el repositorio, área de actividad y barra de seis acciones (Actualizar, Comprobar, Commit + Push, Abrir carpeta, Cambiar rama y Descartar).
+- Barra de botones mediante `TableLayoutPanel`, editable desde el diseñador visual de Visual Studio.
+- Panel `ListView` de actividad con columna adaptable al ancho de la ventana y mejor comportamiento al redimensionar.
+- `FrmConfiguracion` reorganizado en grupos de Repositorio Git, Apariencia, Registro de actividad y Seguridad.
+- Controles y disposición de los formularios definidos en sus archivos `.Designer.cs`; la lógica y aplicación de temas permanece en los archivos `.cs`.
+- Restauración y conexión de opciones del menú Git: **Subir Cambios**, **Ver Commits Recientes** y **Actualizar Cambios**.
+
+### Correcciones visuales y de funcionamiento
+
+- Corregidos los colores de los submenús de Archivo, Git, Herramientas, Apariencia y Ayuda al volver al modo claro.
+- `FrmConfiguracion` aplica el tema claro u oscuro al abrirse y permite previsualizar el cambio.
+- **Guardar** conserva la configuración; **Cancelar** descarta los cambios sin guardar.
+- Mejorado el contraste de botones y barra de estado en modo oscuro.
+- Resueltos conflictos de nombres y eventos de controles que impedían abrir el diseñador de WinForms.
+
+### Validación
+
+- Confirmado por el usuario: guardado de Configuración, tema oscuro de Configuración y redimensionamiento de la ventana principal.
+- Issue #31 cerrado como completado. Las pruebas automatizadas siguen pendientes (issue #13).
 
 ## v1.0.2 - 2026-11-14
 

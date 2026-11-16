@@ -1,4 +1,4 @@
-# AOUpdate v1.0.2
+# AOUpdate v1.0.3
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -6,6 +6,8 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 ---
 
 ## 📸 Captura
+
+> La imagen puede corresponder a una versión anterior; pendiente actualizarla con una captura de v1.0.3.
 
 <p align="center">
   <img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="450" />
@@ -39,6 +41,14 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 - **Logs integrados**: Registro completo de operaciones con limpieza automática
 - **Configuración persistente**: Preferencias guardadas en JSON
 
+### 🖥️ Interfaz v1.0.3 (issue #31)
+
+- **Formulario principal:** cabecera del repositorio, barra de seis acciones y panel de actividad Git adaptable al tamaño de la ventana.
+- **Configuración:** apartados de Repositorio Git, Apariencia, Registro de actividad y Seguridad.
+- **Temas:** modos claro y oscuro coherentes en los dos formularios, menús desplegables incluidos.
+- **Diseño visual:** todos los controles se mantienen en los archivos `.Designer.cs` y se editan desde el diseñador de Windows Forms de Visual Studio; la lógica de eventos y los colores dinámicos permanecen en `.cs`.
+- **Comprobado en Windows:** guardado de configuración, modo oscuro de Configuración y redimensionamiento de la ventana principal.
+
 ### 🔐 Seguridad
 
 - **Windows DPAPI** para tokens PAT
@@ -60,12 +70,12 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 ## 🚀 Instalación
 
 ### Método recomendado: Instalador
-1. Descarga `AOUpdate_1.0.2_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
+1. Descarga `AOUpdate_1.0.3_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
 2. Ejecuta como administrador
 3. Sigue el asistente de instalación
 
 ### Método alternativo: Portable
-1. Descarga `AOUpdate_1.0.2_Portable.zip`
+1. Descarga `AOUpdate_1.0.3_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
 
@@ -81,7 +91,7 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 | Operación | Menú | Descripción |
 |-----------|------|-------------|
-| **Actualizar repositorio** | `Git → Actualizar AO` | Trae commits nuevos con ProgressBar y SHA tracking |
+| **Actualizar repositorio** | `Git → Actualizar Cambios` | Trae commits nuevos con ProgressBar y SHA tracking |
 | **Verificar estado** | `Git → Comprobar cambios` | Compara local vs remoto y detecta cambios locales |
 | **Subir cambios** | `Git → Subir Cambios` | Flujo completo add → commit → push |
 | **Cambiar rama** | `Git → Cambiar Rama` | Selector visual de ramas |
@@ -153,13 +163,15 @@ dotnet publish AOUpdate.csproj -c Release -r win-x64 --self-contained true /p:Pu
 
 ```text
 AOUpdate/
-├── 📁 Forms/FrmAOgodot/           # Formulario principal (arquitectura de parciales)
+├── 📁 Forms/FrmAOgodot/           # Lógica parcial del formulario principal
 │   ├── FrmAOgodot.Git.cs          # Operaciones Git (fetch, pull, push, etc.)
 │   ├── FrmAOgodot.Menu.cs         # Definición de menús y eventos
 │   ├── FrmAOgodot.Logging.cs      # Sistema de logs y ProgressBar
 │   ├── FrmAOgodot.Config.cs       # Gestión de configuración
 │   ├── FrmAOgodot.FileSystem.cs   # Operaciones de sistema de archivos
 │   └── FrmAOgodot.Apariencia.cs   # Temas visuales y personalización
+├── 📄 Forms/FrmAOgodot.Designer.cs  # Controles del formulario principal
+├── 📄 Forms/FrmConfiguracion.Designer.cs # Controles del formulario de configuración
 ├── 📁 Core/
 │   ├── Configuracion.cs           # Configuración general de la aplicación
 │   └── ConfigGit.cs              # Gestión segura de tokens GitHub
@@ -191,7 +203,7 @@ AOUpdate/
 
 ## 📄 Licencia
 
-Este proyecto está bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Consulta las condiciones de licencia del repositorio. Antes de afirmar una licencia MIT, comprueba que exista el archivo `LICENSE` correspondiente.
 
 ---
 
@@ -205,7 +217,7 @@ Este proyecto está bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE
 
 <div align="center">
 
-**AOUpdate v1.0.2** - *Gestión Git profesional para Windows*  
+**AOUpdate v1.0.3** - *Gestión Git profesional para Windows*  
 
 🚀 Desarrollado con .NET 8.0 ❤️ WinForms
 
