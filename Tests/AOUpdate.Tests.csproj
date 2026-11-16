@@ -18,5 +18,6 @@
     <Compile Include="..\Core\GitStashParser.cs" Link="GitStashParser.cs" />
     <Compile Include="..\Core\GitStatusParser.cs" Link="GitStatusParser.cs" />
     <Compile Include="..\Core\GitTagParser.cs" Link="GitTagParser.cs" />
+    <Compile Include="..\Core\GitToastPolicy.cs" Link="GitToastPolicy.cs" />
   </ItemGroup>
 </Project>

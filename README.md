@@ -17,6 +17,10 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## ✅ Características principales
 
+### 🔔 Notificaciones Toast (issue #5, en pruebas)
+
+AOUpdate muestra avisos emergentes **dentro de la aplicación** al concluir operaciones principales o cuando Git informa de un error. Se cierran automáticamente o con el botón × y respetan los temas claro y oscuro. La barra inferior muestra «Git en curso» durante una operación. No requiere permisos ni servicios de notificación de Windows.
+
 ### 🔄 Gestión Git avanzada
 
 - **Git Stash (issue #10, en pruebas)**: guardar, listar, previsualizar, aplicar, recuperar (pop) o eliminar cambios temporales desde `Git → Gestionar Stash...`.

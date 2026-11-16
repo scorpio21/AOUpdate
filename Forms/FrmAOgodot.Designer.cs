@@ -81,6 +81,11 @@ namespace AOUpdate
             toolStripStatusLabelCambios = new ToolStripStatusLabel();
             toolStripStatusLabelFecha = new ToolStripStatusLabel();
             timerFecha = new System.Windows.Forms.Timer(components);
+            timerToast = new System.Windows.Forms.Timer(components);
+            panelToast = new Panel();
+            lblToast = new Label();
+            btnCerrarToast = new Button();
+            toolStripStatusLabelOperacion = new ToolStripStatusLabel();
             lblAppName = new Label();
             lblAppSubtitle = new Label();
             lblRepoCaption = new Label();
@@ -94,6 +99,7 @@ namespace AOUpdate
             lineaActividad = new Panel();
             barraAcciones = new TableLayoutPanel();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
+            panelToast.SuspendLayout();
             barraAcciones.SuspendLayout();
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
@@ -438,7 +444,7 @@ namespace AOUpdate
             // 
             statusStrip1.BackColor = SystemColors.Control;
             statusStrip1.ImageScalingSize = new Size(0, 0);
-            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelRama, toolStripStatusLabelCambios, toolStripStatusLabelFecha });
+            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelRama, toolStripStatusLabelCambios, toolStripStatusLabelFecha, toolStripStatusLabelOperacion });
             statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
             statusStrip1.Location = new Point(0, 387);
             statusStrip1.Name = "statusStrip1";
@@ -490,6 +496,50 @@ namespace AOUpdate
             timerFecha.Interval = 30000;
             timerFecha.Tick += timerFecha_Tick;
             // 
+            // toolStripStatusLabelOperacion
+            //
+            toolStripStatusLabelOperacion.Alignment = ToolStripItemAlignment.Right;
+            toolStripStatusLabelOperacion.Name = "toolStripStatusLabelOperacion";
+            toolStripStatusLabelOperacion.Text = "● Git en curso";
+            toolStripStatusLabelOperacion.Visible = false;
+            //
+            // timerToast
+            //
+            timerToast.Interval = 4500;
+            timerToast.Tick += timerToast_Tick;
+            //
+            // panelToast (aviso no modal, diseñado en WinForms)
+            //
+            panelToast.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            panelToast.BackColor = Color.FromArgb(228, 244, 234);
+            panelToast.BorderStyle = BorderStyle.FixedSingle;
+            panelToast.Controls.Add(lblToast);
+            panelToast.Controls.Add(btnCerrarToast);
+            panelToast.Location = new Point(344, 320);
+            panelToast.Name = "panelToast";
+            panelToast.Size = new Size(365, 56);
+            panelToast.TabIndex = 40;
+            panelToast.Visible = false;
+            //
+            // lblToast
+            //
+            lblToast.Dock = DockStyle.Fill;
+            lblToast.ForeColor = Color.FromArgb(30, 75, 51);
+            lblToast.Name = "lblToast";
+            lblToast.Padding = new Padding(10, 4, 4, 4);
+            lblToast.Text = "Operación terminada";
+            lblToast.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // btnCerrarToast
+            //
+            btnCerrarToast.Dock = DockStyle.Right;
+            btnCerrarToast.FlatStyle = FlatStyle.Flat;
+            btnCerrarToast.Name = "btnCerrarToast";
+            btnCerrarToast.Size = new Size(30, 54);
+            btnCerrarToast.Text = "×";
+            btnCerrarToast.UseVisualStyleBackColor = false;
+            btnCerrarToast.Click += btnCerrarToast_Click;
+            //
             // lblAppName
             // 
             lblAppName.AutoSize = true;
@@ -660,6 +710,7 @@ namespace AOUpdate
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(246, 248, 251);
             ClientSize = new Size(729, 409);
+            Controls.Add(panelToast);
             Controls.Add(barraAcciones);
             Controls.Add(lblAppName);
             Controls.Add(lblAppSubtitle);
@@ -682,6 +733,7 @@ namespace AOUpdate
             Name = "FrmAOgodot";
             FormClosing += FrmAOgodot_FormClosing;
             Text = "AOUpdate · Gestor Git";
+            panelToast.ResumeLayout(false);
             barraAcciones.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
@@ -725,6 +777,11 @@ namespace AOUpdate
         private ToolStripStatusLabel toolStripStatusLabelCambios;
         private ToolStripStatusLabel toolStripStatusLabelVersion;
         private System.Windows.Forms.Timer timerFecha;
+        private System.Windows.Forms.Timer timerToast;
+        private Panel panelToast;
+        private Label lblToast;
+        private Button btnCerrarToast;
+        private ToolStripStatusLabel toolStripStatusLabelOperacion;
         private ToolStripMenuItem archivoToolStripMenuItem;
         private ToolStripMenuItem abrirCarpetaDelRepoToolStripMenuItem;
         private ToolStripMenuItem elegirRutaDelRepoToolStripMenuItem;

@@ -1,3 +1,12 @@
+## v1.0.3 — Issue #5: notificaciones Toast (pendiente de validar)
+
+- Avisos no modales de éxito al actualizar, publicar, cambiar rama o descartar cambios, y avisos de errores Git.
+- Toast superpuesto que desaparece a los 4,5 segundos o se puede cerrar manualmente.
+- Indicador «● Git en curso» visible durante las operaciones Git, sin confundirlo con la comprobación remota.
+- Controles y temporizador definidos en `FrmAOgodot.Designer.cs`; comportamiento en `FrmAOgodot.Notificaciones.cs`.
+- Temas claro y oscuro; el registro de actividad se mantiene íntegro.
+- Nueve casos adicionales de prueba de la política de notificaciones (ejecutar en Windows).
+
 ## v1.0.3 — Issue #4: atajos de teclado (pendiente de validar)
 
 - Corregido el modo oscuro del diálogo Subir cambios (FrmMensajeCommit).

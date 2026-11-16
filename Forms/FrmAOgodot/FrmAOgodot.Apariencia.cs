@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -75,6 +75,8 @@ namespace AOUpdate
                 SetModoOscuro();
             else
                 SetModoClaro();
+
+            AplicarTemaToast();
 
             var imgList = config.IconosModernos ? imageList1 : iconosModernos;
             

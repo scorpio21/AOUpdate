@@ -64,6 +64,7 @@ namespace AOUpdate
                 item.ImageKey = iconKey;
 
             lvCambios.Items.Add(item);
+            NotificarResultado(iconKey, text);
         }
 
         private void AddSeparator()

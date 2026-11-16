@@ -21,12 +21,14 @@ namespace AOUpdate
             btnCancelarOperacion.Enabled = true;
             btnCancelarOperacion.Visible = true;
             MostrarProgreso();
+            toolStripStatusLabelOperacion.Visible = true;
             return operacionGitCts.Token;
         }
 
         private void TerminarOperacionGit()
         {
             OcultarProgreso();
+            toolStripStatusLabelOperacion.Visible = false;
             btnCancelarOperacion.Visible = false;
             btnCancelarOperacion.Enabled = false;
             gitToolStripMenuItem.Enabled = true;
