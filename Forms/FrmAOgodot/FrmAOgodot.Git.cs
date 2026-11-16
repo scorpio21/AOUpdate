@@ -794,7 +794,7 @@ namespace AOUpdate
             }
 
             string mensajeCommit;
-            using (var dialogo = new FrmMensajeCommit(statusCmd.Output))
+            using (var dialogo = new FrmMensajeCommit(statusCmd.Output, config.ModoOscuro))
             {
                 if (dialogo.ShowDialog(this) != DialogResult.OK)
                 {

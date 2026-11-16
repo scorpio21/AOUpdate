@@ -51,6 +51,7 @@ namespace AOUpdate
             gitToolStripMenuItem = new ToolStripMenuItem();
             comprobarCambiosToolStripMenuItem = new ToolStripMenuItem();
             actualizarAOToolStripMenuItem = new ToolStripMenuItem();
+            refrescarEstadoToolStripMenuItem = new ToolStripMenuItem();
             descartarCambiosLocalesToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
             cambiarRamaToolStripMenuItem = new ToolStripMenuItem();
@@ -254,13 +255,14 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
             // 
             // comprobarCambiosToolStripMenuItem
             // 
+            comprobarCambiosToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.C;
             comprobarCambiosToolStripMenuItem.Name = "comprobarCambiosToolStripMenuItem";
             comprobarCambiosToolStripMenuItem.Size = new Size(215, 22);
             comprobarCambiosToolStripMenuItem.Text = "Comprobar Cambios";
@@ -268,11 +270,20 @@ namespace AOUpdate
             // 
             // actualizarAOToolStripMenuItem
             // 
+            actualizarAOToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.P;
             actualizarAOToolStripMenuItem.Name = "actualizarAOToolStripMenuItem";
             actualizarAOToolStripMenuItem.Size = new Size(215, 22);
             actualizarAOToolStripMenuItem.Text = "Actualizar Cambios";
             actualizarAOToolStripMenuItem.Click += btnActualizar_Click;
-            // 
+            //
+            // refrescarEstadoToolStripMenuItem
+            //
+            refrescarEstadoToolStripMenuItem.Name = "refrescarEstadoToolStripMenuItem";
+            refrescarEstadoToolStripMenuItem.ShortcutKeys = Keys.F5;
+            refrescarEstadoToolStripMenuItem.Size = new Size(245, 22);
+            refrescarEstadoToolStripMenuItem.Text = "Refrescar estado local";
+            refrescarEstadoToolStripMenuItem.Click += refrescarEstadoToolStripMenuItem_Click;
+            //
             // descartarCambiosLocalesToolStripMenuItem
             // 
             descartarCambiosLocalesToolStripMenuItem.Name = "descartarCambiosLocalesToolStripMenuItem";
@@ -287,6 +298,7 @@ namespace AOUpdate
             // 
             // cambiarRamaToolStripMenuItem
             // 
+            cambiarRamaToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.B;
             cambiarRamaToolStripMenuItem.Name = "cambiarRamaToolStripMenuItem";
             cambiarRamaToolStripMenuItem.Size = new Size(215, 22);
             cambiarRamaToolStripMenuItem.Text = "Cambiar Rama";
@@ -341,6 +353,7 @@ namespace AOUpdate
             // 
             // verLogsToolStripMenuItem
             // 
+            verLogsToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.L;
             verLogsToolStripMenuItem.Name = "verLogsToolStripMenuItem";
             verLogsToolStripMenuItem.Size = new Size(211, 22);
             verLogsToolStripMenuItem.Text = "Ver Logs";
@@ -360,6 +373,7 @@ namespace AOUpdate
             // 
             // comfiguraciònAvanzadaToolStripMenuItem
             // 
+            comfiguraciònAvanzadaToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Oemcomma;
             comfiguraciònAvanzadaToolStripMenuItem.Name = "comfiguraciònAvanzadaToolStripMenuItem";
             comfiguraciònAvanzadaToolStripMenuItem.Size = new Size(211, 22);
             comfiguraciònAvanzadaToolStripMenuItem.Text = "Configuración avanzada...";
@@ -604,6 +618,7 @@ namespace AOUpdate
             // 
             // subirCambiosToolStripMenuItem
             // 
+            subirCambiosToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.S;
             subirCambiosToolStripMenuItem.Name = "subirCambiosToolStripMenuItem";
             subirCambiosToolStripMenuItem.Size = new Size(215, 22);
             subirCambiosToolStripMenuItem.Text = "Subir Cambios";
@@ -711,6 +726,7 @@ namespace AOUpdate
         private ToolStripMenuItem gitToolStripMenuItem;
         private ToolStripMenuItem comprobarCambiosToolStripMenuItem;
         private ToolStripMenuItem actualizarAOToolStripMenuItem;
+        private ToolStripMenuItem refrescarEstadoToolStripMenuItem;
         private ToolStripMenuItem descartarCambiosLocalesToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem cambiarRamaToolStripMenuItem;

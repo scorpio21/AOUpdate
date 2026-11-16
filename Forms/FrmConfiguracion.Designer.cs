@@ -56,15 +56,148 @@
             panelFooter.SuspendLayout();
             SuspendLayout();
             // 
-            // lblIntro
+            // lblRuta
             // 
-            lblIntro.AutoSize = true;
-            lblIntro.Font = new Font("Segoe UI", 10F);
-            lblIntro.ForeColor = Color.FromArgb(94, 105, 120);
-            lblIntro.Location = new Point(24, 23);
-            lblIntro.Name = "lblIntro";
-            lblIntro.TabIndex = 0;
-            lblIntro.Text = "Configura tu repositorio, la apariencia y las opciones de seguridad.";
+            lblRuta.AutoSize = true;
+            lblRuta.Font = new Font("Segoe UI", 9F);
+            lblRuta.Location = new Point(13, 22);
+            lblRuta.Margin = new Padding(2, 0, 2, 0);
+            lblRuta.Name = "lblRuta";
+            lblRuta.Size = new Size(110, 15);
+            lblRuta.TabIndex = 0;
+            lblRuta.Text = "Ruta del repositorio";
+            // 
+            // txtRutaRepo
+            // 
+            txtRutaRepo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtRutaRepo.Font = new Font("Segoe UI", 9F);
+            txtRutaRepo.Location = new Point(13, 38);
+            txtRutaRepo.Margin = new Padding(2, 2, 2, 2);
+            txtRutaRepo.Name = "txtRutaRepo";
+            txtRutaRepo.Size = new Size(343, 23);
+            txtRutaRepo.TabIndex = 1;
+            // 
+            // btnExaminar
+            // 
+            btnExaminar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExaminar.Font = new Font("Segoe UI", 9F);
+            btnExaminar.Location = new Point(360, 38);
+            btnExaminar.Margin = new Padding(2, 2, 2, 2);
+            btnExaminar.Name = "btnExaminar";
+            btnExaminar.Size = new Size(40, 23);
+            btnExaminar.TabIndex = 2;
+            btnExaminar.Text = "...";
+            btnExaminar.UseVisualStyleBackColor = true;
+            btnExaminar.Click += BtnExaminar_Click;
+            // 
+            // lblRama
+            // 
+            lblRama.AutoSize = true;
+            lblRama.Font = new Font("Segoe UI", 9F);
+            lblRama.Location = new Point(13, 64);
+            lblRama.Margin = new Padding(2, 0, 2, 0);
+            lblRama.Name = "lblRama";
+            lblRama.Size = new Size(101, 15);
+            lblRama.TabIndex = 3;
+            lblRama.Text = "Rama por defecto";
+            // 
+            // cmbRamaPorDefecto
+            // 
+            cmbRamaPorDefecto.Font = new Font("Segoe UI", 9F);
+            cmbRamaPorDefecto.FormattingEnabled = true;
+            cmbRamaPorDefecto.Items.AddRange(new object[] { "main", "aolibre" });
+            cmbRamaPorDefecto.Location = new Point(13, 79);
+            cmbRamaPorDefecto.Margin = new Padding(2, 2, 2, 2);
+            cmbRamaPorDefecto.Name = "cmbRamaPorDefecto";
+            cmbRamaPorDefecto.Size = new Size(176, 23);
+            cmbRamaPorDefecto.TabIndex = 4;
+            // 
+            // chkModoOscuro
+            // 
+            chkModoOscuro.AutoSize = true;
+            chkModoOscuro.Font = new Font("Segoe UI", 9F);
+            chkModoOscuro.Location = new Point(13, 23);
+            chkModoOscuro.Margin = new Padding(2, 2, 2, 2);
+            chkModoOscuro.Name = "chkModoOscuro";
+            chkModoOscuro.Size = new Size(97, 19);
+            chkModoOscuro.TabIndex = 0;
+            chkModoOscuro.Text = "Modo oscuro";
+            chkModoOscuro.UseVisualStyleBackColor = true;
+            // 
+            // chkIconosModernos
+            // 
+            chkIconosModernos.AutoSize = true;
+            chkIconosModernos.Font = new Font("Segoe UI", 9F);
+            chkIconosModernos.Location = new Point(178, 23);
+            chkIconosModernos.Margin = new Padding(2, 2, 2, 2);
+            chkIconosModernos.Name = "chkIconosModernos";
+            chkIconosModernos.Size = new Size(118, 19);
+            chkIconosModernos.TabIndex = 1;
+            chkIconosModernos.Text = "Iconos modernos";
+            chkIconosModernos.UseVisualStyleBackColor = true;
+            // 
+            // chkLogsEnTiempoReal
+            // 
+            chkLogsEnTiempoReal.AutoSize = true;
+            chkLogsEnTiempoReal.Font = new Font("Segoe UI", 9F);
+            chkLogsEnTiempoReal.Location = new Point(13, 21);
+            chkLogsEnTiempoReal.Margin = new Padding(2, 2, 2, 2);
+            chkLogsEnTiempoReal.Name = "chkLogsEnTiempoReal";
+            chkLogsEnTiempoReal.Size = new Size(130, 19);
+            chkLogsEnTiempoReal.TabIndex = 0;
+            chkLogsEnTiempoReal.Text = "Logs en tiempo real";
+            chkLogsEnTiempoReal.UseVisualStyleBackColor = true;
+            // 
+            // chkAutoScroll
+            // 
+            chkAutoScroll.AutoSize = true;
+            chkAutoScroll.Font = new Font("Segoe UI", 9F);
+            chkAutoScroll.Location = new Point(178, 21);
+            chkAutoScroll.Margin = new Padding(2, 2, 2, 2);
+            chkAutoScroll.Name = "chkAutoScroll";
+            chkAutoScroll.Size = new Size(126, 19);
+            chkAutoScroll.TabIndex = 1;
+            chkAutoScroll.Text = "Auto-scroll en logs";
+            chkAutoScroll.UseVisualStyleBackColor = true;
+            // 
+            // chkConfirmarDestructivos
+            // 
+            chkConfirmarDestructivos.AutoSize = true;
+            chkConfirmarDestructivos.Font = new Font("Segoe UI", 9F);
+            chkConfirmarDestructivos.Location = new Point(13, 20);
+            chkConfirmarDestructivos.Margin = new Padding(2, 2, 2, 2);
+            chkConfirmarDestructivos.Name = "chkConfirmarDestructivos";
+            chkConfirmarDestructivos.Size = new Size(195, 19);
+            chkConfirmarDestructivos.TabIndex = 0;
+            chkConfirmarDestructivos.Text = "Confirmar acciones destructivas";
+            chkConfirmarDestructivos.UseVisualStyleBackColor = true;
+            // 
+            // btnGuardar
+            // 
+            btnGuardar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnGuardar.BackColor = Color.FromArgb(48, 116, 189);
+            btnGuardar.DialogResult = DialogResult.OK;
+            btnGuardar.FlatStyle = FlatStyle.Flat;
+            btnGuardar.ForeColor = Color.White;
+            btnGuardar.Location = new Point(274, 10);
+            btnGuardar.Margin = new Padding(2, 2, 2, 2);
+            btnGuardar.Name = "btnGuardar";
+            btnGuardar.Size = new Size(74, 23);
+            btnGuardar.TabIndex = 0;
+            btnGuardar.Text = "Guardar";
+            btnGuardar.UseVisualStyleBackColor = false;
+            // 
+            // btnCancelar
+            // 
+            btnCancelar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCancelar.DialogResult = DialogResult.Cancel;
+            btnCancelar.Location = new Point(356, 10);
+            btnCancelar.Margin = new Padding(2, 2, 2, 2);
+            btnCancelar.Name = "btnCancelar";
+            btnCancelar.Size = new Size(74, 23);
+            btnCancelar.TabIndex = 1;
+            btnCancelar.Text = "Cancelar";
+            btnCancelar.UseVisualStyleBackColor = true;
             // 
             // grpRepositorio
             // 
@@ -76,63 +209,14 @@
             grpRepositorio.Controls.Add(cmbRamaPorDefecto);
             grpRepositorio.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             grpRepositorio.ForeColor = Color.FromArgb(32, 64, 94);
-            grpRepositorio.Location = new Point(24, 67);
+            grpRepositorio.Location = new Point(17, 40);
+            grpRepositorio.Margin = new Padding(2, 2, 2, 2);
             grpRepositorio.Name = "grpRepositorio";
-            grpRepositorio.Padding = new Padding(12);
-            grpRepositorio.Size = new Size(592, 180);
+            grpRepositorio.Padding = new Padding(8, 7, 8, 7);
+            grpRepositorio.Size = new Size(414, 108);
             grpRepositorio.TabIndex = 1;
             grpRepositorio.TabStop = false;
             grpRepositorio.Text = "Repositorio Git";
-            // 
-            // lblRuta
-            // 
-            lblRuta.AutoSize = true;
-            lblRuta.Font = new Font("Segoe UI", 9F);
-            lblRuta.Location = new Point(18, 36);
-            lblRuta.Name = "lblRuta";
-            lblRuta.TabIndex = 0;
-            lblRuta.Text = "Ruta del repositorio";
-            // 
-            // txtRutaRepo
-            // 
-            txtRutaRepo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtRutaRepo.Font = new Font("Segoe UI", 9F);
-            txtRutaRepo.Location = new Point(18, 64);
-            txtRutaRepo.Name = "txtRutaRepo";
-            txtRutaRepo.Size = new Size(488, 27);
-            txtRutaRepo.TabIndex = 1;
-            // 
-            // btnExaminar
-            // 
-            btnExaminar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnExaminar.Font = new Font("Segoe UI", 9F);
-            btnExaminar.Location = new Point(515, 63);
-            btnExaminar.Name = "btnExaminar";
-            btnExaminar.Size = new Size(57, 29);
-            btnExaminar.TabIndex = 2;
-            btnExaminar.Text = "...";
-            btnExaminar.UseVisualStyleBackColor = true;
-            btnExaminar.Click += BtnExaminar_Click;
-            // 
-            // lblRama
-            // 
-            lblRama.AutoSize = true;
-            lblRama.Font = new Font("Segoe UI", 9F);
-            lblRama.Location = new Point(18, 107);
-            lblRama.Name = "lblRama";
-            lblRama.TabIndex = 3;
-            lblRama.Text = "Rama por defecto";
-            // 
-            // cmbRamaPorDefecto
-            // 
-            cmbRamaPorDefecto.DropDownStyle = ComboBoxStyle.DropDown;
-            cmbRamaPorDefecto.Font = new Font("Segoe UI", 9F);
-            cmbRamaPorDefecto.FormattingEnabled = true;
-            cmbRamaPorDefecto.Items.AddRange(new object[] { "main", "aolibre" });
-            cmbRamaPorDefecto.Location = new Point(18, 132);
-            cmbRamaPorDefecto.Name = "cmbRamaPorDefecto";
-            cmbRamaPorDefecto.Size = new Size(250, 28);
-            cmbRamaPorDefecto.TabIndex = 4;
             // 
             // grpApariencia
             // 
@@ -141,77 +225,30 @@
             grpApariencia.Controls.Add(chkIconosModernos);
             grpApariencia.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             grpApariencia.ForeColor = Color.FromArgb(32, 64, 94);
-            grpApariencia.Location = new Point(24, 261);
+            grpApariencia.Location = new Point(17, 157);
+            grpApariencia.Margin = new Padding(2, 2, 2, 2);
             grpApariencia.Name = "grpApariencia";
-            grpApariencia.Size = new Size(592, 102);
+            grpApariencia.Padding = new Padding(2, 2, 2, 2);
+            grpApariencia.Size = new Size(414, 61);
             grpApariencia.TabIndex = 2;
             grpApariencia.TabStop = false;
             grpApariencia.Text = "Apariencia";
-            // 
-            // chkModoOscuro
-            // 
-            chkModoOscuro.AutoSize = true;
-            chkModoOscuro.Font = new Font("Segoe UI", 9F);
-            chkModoOscuro.Location = new Point(18, 38);
-            chkModoOscuro.Name = "chkModoOscuro";
-            chkModoOscuro.TabIndex = 0;
-            chkModoOscuro.Text = "Modo oscuro";
-            chkModoOscuro.UseVisualStyleBackColor = true;
-            // 
-            // chkIconosModernos
-            // 
-            chkIconosModernos.AutoSize = true;
-            chkIconosModernos.Font = new Font("Segoe UI", 9F);
-            chkIconosModernos.Location = new Point(254, 38);
-            chkIconosModernos.Name = "chkIconosModernos";
-            chkIconosModernos.TabIndex = 1;
-            chkIconosModernos.Text = "Iconos modernos";
-            chkIconosModernos.UseVisualStyleBackColor = true;
             // 
             // grpRegistro
             // 
             grpRegistro.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             grpRegistro.Controls.Add(chkLogsEnTiempoReal);
             grpRegistro.Controls.Add(chkAutoScroll);
-            
             grpRegistro.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             grpRegistro.ForeColor = Color.FromArgb(32, 64, 94);
-            grpRegistro.Location = new Point(24, 378);
+            grpRegistro.Location = new Point(17, 227);
+            grpRegistro.Margin = new Padding(2, 2, 2, 2);
             grpRegistro.Name = "grpRegistro";
-            grpRegistro.Size = new Size(592, 101);
+            grpRegistro.Padding = new Padding(2, 2, 2, 2);
+            grpRegistro.Size = new Size(414, 61);
             grpRegistro.TabIndex = 3;
             grpRegistro.TabStop = false;
             grpRegistro.Text = "Registro de actividad";
-            // 
-            // chkLogsEnTiempoReal
-            // 
-            chkLogsEnTiempoReal.AutoSize = true;
-            chkLogsEnTiempoReal.Font = new Font("Segoe UI", 9F);
-            chkLogsEnTiempoReal.Location = new Point(18, 35);
-            chkLogsEnTiempoReal.Name = "chkLogsEnTiempoReal";
-            chkLogsEnTiempoReal.TabIndex = 0;
-            chkLogsEnTiempoReal.Text = "Logs en tiempo real";
-            chkLogsEnTiempoReal.UseVisualStyleBackColor = true;
-            // 
-            // chkAutoScroll
-            // 
-            chkAutoScroll.AutoSize = true;
-            chkAutoScroll.Font = new Font("Segoe UI", 9F);
-            chkAutoScroll.Location = new Point(254, 35);
-            chkAutoScroll.Name = "chkAutoScroll";
-            chkAutoScroll.TabIndex = 1;
-            chkAutoScroll.Text = "Auto-scroll en logs";
-            chkAutoScroll.UseVisualStyleBackColor = true;
-            // 
-            // chkConfirmarDestructivos
-            // 
-            chkConfirmarDestructivos.AutoSize = true;
-            chkConfirmarDestructivos.Font = new Font("Segoe UI", 9F);
-            chkConfirmarDestructivos.Location = new Point(18, 33);
-            chkConfirmarDestructivos.Name = "chkConfirmarDestructivos";
-            chkConfirmarDestructivos.TabIndex = 0;
-            chkConfirmarDestructivos.Text = "Confirmar acciones destructivas";
-            chkConfirmarDestructivos.UseVisualStyleBackColor = true;
             // 
             // grpSeguridad
             // 
@@ -220,9 +257,11 @@
             grpSeguridad.Controls.Add(lblNotaSeguridad);
             grpSeguridad.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
             grpSeguridad.ForeColor = Color.FromArgb(32, 64, 94);
-            grpSeguridad.Location = new Point(24, 493);
+            grpSeguridad.Location = new Point(17, 296);
+            grpSeguridad.Margin = new Padding(2, 2, 2, 2);
             grpSeguridad.Name = "grpSeguridad";
-            grpSeguridad.Size = new Size(592, 103);
+            grpSeguridad.Padding = new Padding(2, 2, 2, 2);
+            grpSeguridad.Size = new Size(414, 62);
             grpSeguridad.TabIndex = 4;
             grpSeguridad.TabStop = false;
             grpSeguridad.Text = "Seguridad";
@@ -232,57 +271,45 @@
             lblNotaSeguridad.AutoSize = true;
             lblNotaSeguridad.Font = new Font("Segoe UI", 8.5F);
             lblNotaSeguridad.ForeColor = Color.FromArgb(94, 105, 120);
-            lblNotaSeguridad.Location = new Point(39, 65);
+            lblNotaSeguridad.Location = new Point(27, 39);
+            lblNotaSeguridad.Margin = new Padding(2, 0, 2, 0);
             lblNotaSeguridad.Name = "lblNotaSeguridad";
-            lblNotaSeguridad.Size = new Size(483, 20);
+            lblNotaSeguridad.Size = new Size(375, 15);
             lblNotaSeguridad.TabIndex = 1;
             lblNotaSeguridad.Text = "Solicitar confirmación antes de eliminar archivos o descartar cambios.";
             // 
+            // lblIntro
+            // 
+            lblIntro.AutoSize = true;
+            lblIntro.Font = new Font("Segoe UI", 10F);
+            lblIntro.ForeColor = Color.FromArgb(94, 105, 120);
+            lblIntro.Location = new Point(17, 14);
+            lblIntro.Margin = new Padding(2, 0, 2, 0);
+            lblIntro.Name = "lblIntro";
+            lblIntro.Size = new Size(413, 19);
+            lblIntro.TabIndex = 0;
+            lblIntro.Text = "Configura tu repositorio, la apariencia y las opciones de seguridad.";
             // 
             // panelFooter
             // 
             panelFooter.BackColor = Color.FromArgb(237, 241, 246);
-            panelFooter.Dock = DockStyle.Bottom;
             panelFooter.Controls.Add(btnGuardar);
             panelFooter.Controls.Add(btnCancelar);
-            panelFooter.Location = new Point(0, 623);
+            panelFooter.Dock = DockStyle.Bottom;
+            panelFooter.Location = new Point(0, 374);
+            panelFooter.Margin = new Padding(2, 2, 2, 2);
             panelFooter.Name = "panelFooter";
-            panelFooter.Size = new Size(640, 69);
+            panelFooter.Size = new Size(448, 41);
             panelFooter.TabIndex = 5;
-            // 
-            // btnGuardar
-            // 
-            btnGuardar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnGuardar.BackColor = Color.FromArgb(48, 116, 189);
-            btnGuardar.DialogResult = DialogResult.OK;
-            btnGuardar.FlatStyle = FlatStyle.Flat;
-            btnGuardar.ForeColor = Color.White;
-            btnGuardar.Location = new Point(392, 16);
-            btnGuardar.Name = "btnGuardar";
-            btnGuardar.Size = new Size(106, 38);
-            btnGuardar.TabIndex = 0;
-            btnGuardar.Text = "Guardar";
-            btnGuardar.UseVisualStyleBackColor = false;
-            // 
-            // btnCancelar
-            // 
-            btnCancelar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCancelar.DialogResult = DialogResult.Cancel;
-            btnCancelar.Location = new Point(508, 16);
-            btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(106, 38);
-            btnCancelar.TabIndex = 1;
-            btnCancelar.Text = "Cancelar";
-            btnCancelar.UseVisualStyleBackColor = true;
             // 
             // FrmConfiguracion
             // 
             AcceptButton = btnGuardar;
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(246, 248, 251);
             CancelButton = btnCancelar;
-            ClientSize = new Size(640, 692);
+            ClientSize = new Size(448, 415);
             Controls.Add(lblIntro);
             Controls.Add(grpRepositorio);
             Controls.Add(grpApariencia);
@@ -292,6 +319,7 @@
             Font = new Font("Segoe UI", 9F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             Icon = (Icon)resources.GetObject("$this.Icon");
+            Margin = new Padding(2, 2, 2, 2);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "FrmConfiguracion";

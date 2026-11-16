@@ -37,6 +37,20 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 - **Visibilidad configurable**: Creación de repos públicos o privados
 - **Commit inicial**: Primer commit y `push` automáticos al crear repos
 
+### ⌨️ Atajos de teclado (issue #4)
+
+| Teclas | Acción |
+| --- | --- |
+| `Ctrl+P` | Actualizar repositorio (`pull`) |
+| `Ctrl+S` | Subir cambios (`commit` + `push`) |
+| `Ctrl+B` | Cambiar rama |
+| `Ctrl+L` | Ver logs |
+| `Ctrl+,` | Configuración avanzada |
+| `F5` | Refrescar el estado Git local (sin conexión a Internet) |
+| `Ctrl+Mayús+C` | Comprobar cambios (incluye consulta remota) |
+
+Los atajos se muestran en los menús. Las operaciones destructivas y de publicación conservan sus diálogos de confirmación y controles de cancelación.
+
 ### 📊 Barra de estado (issue #8)
 
 La barra inferior indica el repositorio, la rama actual, el número de archivos con cambios
@@ -253,3 +267,6 @@ Las acciones Actualizar, Comprobar, Commit + Push, Cambiar rama, Ver commits nue
 ### Cancelar la creación de repositorios GitHub
 
 La creación y publicación puede cancelarse mediante el botón **Cancelar**. Si GitHub ya creó el repositorio, cancelar no lo elimina. Antes de volver a intentar, revisa el repositorio remoto y el estado del commit local.
+
+
+El diálogo **Subir cambios** respeta el tema claro/oscuro seleccionado.

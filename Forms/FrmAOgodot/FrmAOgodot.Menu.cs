@@ -62,6 +62,12 @@ namespace AOUpdate
             this.Close();
         }
 
+        // F5: consulta el estado local sin hacer fetch, pull ni modificar archivos.
+        private void refrescarEstadoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ActualizarInfoRepo();
+        }
+
         private void verLogsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             VerLogs();

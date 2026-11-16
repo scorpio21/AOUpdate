@@ -1,3 +1,12 @@
+## v1.0.3 — Issue #4: atajos de teclado (pendiente de validar)
+
+- Corregido el modo oscuro del diálogo Subir cambios (FrmMensajeCommit).
+
+- Atajos en los menús WinForms: Ctrl+P (Actualizar/pull), Ctrl+S (Commit + Push), Ctrl+B (Cambiar rama), Ctrl+L (Ver logs), Ctrl+, (Configuración), F5 (refrescar estado Git local) y Ctrl+Mayús+C (Comprobar cambios).
+- Los menús muestran la combinación asignada mediante `ShortcutKeys`, configurada exclusivamente en `FrmAOgodot.Designer.cs`.
+- F5 no realiza operaciones remotas; las operaciones con cambios siguen usando sus confirmaciones y mecanismos de cancelación anteriores.
+- Sin nuevas dependencias ni modificaciones en los proyectos de pruebas; 55 pruebas previas pendientes de volver a ejecutar en Windows.
+
 ### Issue #8 — Corrección de sincronización de tema claro/oscuro
 - Al cambiar el tema desde Apariencia, se actualiza y guarda `config.ModoOscuro`.
 - Los formularios Git (incluido Gestión de Stash) usan el tema activo, sin quedarse con el valor anterior.
