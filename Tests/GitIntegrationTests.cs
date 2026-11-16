@@ -105,6 +105,38 @@ public sealed class GitIntegrationTests
         Assert.Equal(1, ahead);
     }
 
+    [Fact]
+    public void Stash_PushAndApply_RecoversTrackedChangesWithoutDropping()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        File.AppendAllText(Path.Combine(repo, "inicio.txt"), "\nmodificado");
+        AssertSuccess(sandbox.Run(repo, "stash", "push", "-m", "test stash"));
+        Assert.False(GitOutputParser.HasLocalChanges(sandbox.Run(repo, "status", "--porcelain").Output));
+        var items = GitStashParser.Parse(sandbox.Run(repo, "stash", "list", "--format=%gd%x09%gs").Output);
+        var stash = Assert.Single(items);
+        Assert.Equal("stash@{0}", stash.Reference);
+        AssertSuccess(sandbox.Run(repo, "stash", "apply", stash.Reference));
+        Assert.True(GitOutputParser.HasLocalChanges(sandbox.Run(repo, "status", "--porcelain").Output));
+        Assert.Single(GitStashParser.Parse(sandbox.Run(repo, "stash", "list", "--format=%gd%x09%gs").Output));
+    }
+
+    [Fact]
+    public void Stash_PushUntrackedAndPop_RecoversNewFilesAndRemovesStash()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string nuevo = Path.Combine(repo, "nuevo-stash.txt");
+        File.WriteAllText(nuevo, "no seguido");
+        AssertSuccess(sandbox.Run(repo, "stash", "push", "--include-untracked", "-m", "test no seguidos"));
+        Assert.False(File.Exists(nuevo));
+        AssertSuccess(sandbox.Run(repo, "stash", "pop", "stash@{0}"));
+        Assert.True(File.Exists(nuevo));
+        Assert.Empty(GitStashParser.Parse(sandbox.Run(repo, "stash", "list", "--format=%gd%x09%gs").Output));
+    }
+
     private static void AssertSuccess(GitResult result) =>
         Assert.True(result.ExitCode == 0,
             $"git devolvió {result.ExitCode}. stdout: {result.Output}; stderr: {result.Error}");

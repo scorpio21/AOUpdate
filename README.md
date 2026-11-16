@@ -19,6 +19,8 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ### 🔄 Gestión Git avanzada
 
+- **Git Stash (issue #10, en pruebas)**: guardar, listar, previsualizar, aplicar, recuperar (pop) o eliminar cambios temporales desde `Git → Gestionar Stash...`.
+
 - **Cancelación (fase inicial)**: el botón Cancelar detiene Actualizar y Comprobar mientras están en marcha. Tras cancelar un pull se recomienda revisar el estado con `git status`.
 
 - **Actualización inteligente**: Detecta commits nuevos en remoto y aplica `git pull` con feedback detallado (SHA antes/después, commits aplicados)

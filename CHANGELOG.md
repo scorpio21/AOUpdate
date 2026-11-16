@@ -1,4 +1,19 @@
-﻿<!-- Issue #7: aviso de cancelación — actualización de revisión -->
+### Issue #10 — Avisos claros al aplicar o recuperar stashes
+- Si existen cambios locales, mostrar los archivos detectados y recomendar guardarlos en otro stash antes de continuar.
+- La confirmación de Aplicar/Recuperar selecciona **No** por defecto para evitar acciones involuntarias.
+- Cuando Git impide recuperar un stash para proteger cambios locales, mostrar instrucciones claras en vez de la salida técnica de Git.
+- No se cambian los comandos Git ni los archivos `.Designer.cs`.
+
+## v1.0.3 — Issue #10: gestión de Git Stash (en validación)
+
+- Nueva ventana «Git → Gestionar Stash...» con lista y previsualización del diff.
+- Guardar cambios con mensaje opcional e inclusión opcional de archivos no seguidos.
+- Aplicar sin borrar, recuperar con `pop`, y eliminar tras confirmación.
+- Comprobación del SHA antes de aplicar/recuperar/eliminar para evitar actuar sobre un índice cambiado.
+- Ejecución asíncrona con botón de cancelación. Diálogo y controles definidos en `FrmStash.Designer.cs`.
+- Pruebas unitarias del parser de stashes; requiere validación con Git en Windows.
+
+<!-- Issue #7: aviso de cancelación — actualización de revisión -->
 - Mensajes de cancelación de creación en GitHub separados y legibles en el panel Git.
 - Si GitHub confirmó la creación: URL, publicación sin confirmar y aviso de no eliminación.
 - Si se canceló la solicitud HTTP sin respuesta: estado de creación desconocido, sin suponer éxito o fracaso.
@@ -155,3 +170,8 @@ Los cambios relevantes de cada versión se registran aquí.
 - Cabecera y visor separados mediante TableLayoutPanel para impedir que los controles de acción queden ocultos durante la ejecución.
 
 - Selector de rama editable: lista ramas locales y rama configurada; permite crear una rama inexistente tras confirmación.
+
+### Issue #10 — Vista previa de Stash
+- El panel del diff ocupa aproximadamente el 62 % del ancho inicial y puede ajustarse moviendo el separador.
+- Casilla «Ajustar líneas del diff» para mostrar líneas completas sin desplazamiento horizontal.
+- La interfaz permanece definida en `FrmStash.Designer.cs`.
