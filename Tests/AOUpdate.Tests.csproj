@@ -17,5 +17,6 @@
     <Compile Include="..\Core\GitProcessRunner.cs" Link="GitProcessRunner.cs" />
     <Compile Include="..\Core\GitStashParser.cs" Link="GitStashParser.cs" />
     <Compile Include="..\Core\GitStatusParser.cs" Link="GitStatusParser.cs" />
+    <Compile Include="..\Core\GitTagParser.cs" Link="GitTagParser.cs" />
   </ItemGroup>
 </Project>

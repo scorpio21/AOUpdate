@@ -114,6 +114,10 @@ Desde **Git → Ver diferencias (diff)…** puedes revisar cambios locales, sin 
 
 ---
 
+## 🏷️ Gestión de Tags
+
+Desde **Git → Gestionar Tags…** puedes crear etiquetas anotadas, consultar las locales y publicadas en `origin`, publicarlas, ver el commit de una etiqueta (HEAD separado) y eliminarlas con confirmación. El borrado remoto es opcional y requiere activarlo expresamente. El formulario respeta los temas claro y oscuro.
+
 ## 🔧 Guía de uso
 
 ### Configuración inicial
