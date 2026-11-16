@@ -1,6 +1,7 @@
 ## v1.0.3 - 2026-11-16
 
 ### Mejoras
+- Integración opcional con el menú contextual de Windows (issue #12), activación y eliminación por usuario desde Configuración.
 - Gestión de varios repositorios con panel lateral y pestañas, rutas persistentes y cambio seguro entre proyectos.
 - Historial independiente de actividad Git por repositorio durante la sesión, recuperado al cambiar de pestaña.
 - Notificaciones de operaciones Git, indicador de actividad y estado de sincronización en la barra inferior.

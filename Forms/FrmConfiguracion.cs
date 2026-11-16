@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
+using AOUpdate.Core;
 
 namespace AOUpdate
 {
@@ -38,6 +39,7 @@ namespace AOUpdate
             CargarValores();
             AplicarTema(chkModoOscuro.Checked);
             chkModoOscuro.CheckedChanged += ChkModoOscuro_CheckedChanged;
+            RefrescarEstadoContexto();
         }
 
         // Estilos en tiempo de ejecución; todos los controles y su disposición
@@ -60,7 +62,7 @@ namespace AOUpdate
             lblIntro.BackColor = fondo;
             lblIntro.ForeColor = secundario;
 
-            foreach (GroupBox grupo in new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad })
+            foreach (GroupBox grupo in new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad, grpExplorador })
             {
                 grupo.BackColor = fondo;
                 grupo.ForeColor = texto;
@@ -70,6 +72,16 @@ namespace AOUpdate
             {
                 etiqueta.BackColor = fondo;
                 etiqueta.ForeColor = texto;
+            }
+            lblExplorador.BackColor = fondo;
+            lblExplorador.ForeColor = secundario;
+            foreach (Button b in new[] { btnActivarContexto, btnDesactivarContexto })
+            {
+                b.UseVisualStyleBackColor = false;
+                b.BackColor = panel;
+                b.ForeColor = texto;
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderColor = borde;
             }
             lblNotaSeguridad.BackColor = fondo;
             lblNotaSeguridad.ForeColor = secundario;
@@ -105,6 +117,56 @@ namespace AOUpdate
             btnCancelar.ForeColor = texto;
             btnCancelar.FlatStyle = FlatStyle.Flat;
             btnCancelar.FlatAppearance.BorderColor = borde;
+        }
+
+        private void RefrescarEstadoContexto()
+        {
+            try
+            {
+                bool activo = WindowsContextMenuService.EstaActivado();
+                lblExplorador.Text = activo ? "Menú contextual: activado para este usuario" :
+                    "Menú contextual: desactivado";
+                btnActivarContexto.Enabled = !activo;
+                btnDesactivarContexto.Enabled = activo;
+            }
+            catch (Exception ex)
+            {
+                lblExplorador.Text = "No se pudo consultar el menú contextual";
+                btnActivarContexto.Enabled = btnDesactivarContexto.Enabled = false;
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+        }
+
+        private void BtnActivarContexto_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show(this,
+                "Añadir 'Abrir con AOUpdate' al menú contextual de las carpetas de Windows para este usuario?",
+                "Integración con Windows", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+            try
+            {
+                WindowsContextMenuService.Activar(Application.ExecutablePath);
+                MessageBox.Show(this, "Integración activada. En Windows 11 puede aparecer en 'Mostrar más opciones'.",
+                    "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "No se pudo activar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            RefrescarEstadoContexto();
+        }
+
+        private void BtnDesactivarContexto_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show(this, "¿Quitar 'Abrir con AOUpdate' del menú contextual de Windows?",
+                "Integración con Windows", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+            try { WindowsContextMenuService.Desactivar(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "No se pudo desactivar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            RefrescarEstadoContexto();
         }
 
         public Configuracion ObtenerConfiguracion() => config;

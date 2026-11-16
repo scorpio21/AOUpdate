@@ -288,3 +288,11 @@ El diálogo **Subir cambios** respeta el tema claro/oscuro seleccionado.
 ### Historial de actividad por repositorio (issue #9)
 
 Cada repositorio conserva sus mensajes de «Actividad Git» mientras AOUpdate permanece abierto. Al alternar entre la lista lateral o las pestañas, se recupera el historial del repositorio seleccionado sin repetir notificaciones Toast. Este historial no se guarda entre ejecuciones.
+
+### Menú contextual de Windows (issue #12)
+
+En **Herramientas → Configuración**, sección **Explorador de Windows**, puedes activar o desactivar la entrada «Abrir con AOUpdate» sin permisos de administrador.
+Aparece al hacer clic derecho sobre carpetas y sobre el fondo de una carpeta; en Windows 11 puede estar en **Mostrar más opciones**.
+La ruta seleccionada se incorpora a la lista de repositorios de AOUpdate solo si es un repositorio Git válido. No ejecuta pull, push ni comandos destructivos.
+Si mueves el ejecutable, desactiva y vuelve a activar la opción para actualizar su ruta.
+

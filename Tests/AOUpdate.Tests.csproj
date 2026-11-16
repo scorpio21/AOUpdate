@@ -21,5 +21,6 @@
     <Compile Include="..\Core\GitToastPolicy.cs" Link="GitToastPolicy.cs" />
     <Compile Include="..\Core\GitRepositoryCatalog.cs" Link="GitRepositoryCatalog.cs" />
     <Compile Include="..\Core\GitActivityHistory.cs" Link="GitActivityHistory.cs" />
+    <Compile Include="..\Core\WindowsContextMenuService.cs" Link="WindowsContextMenuService.cs" />
   </ItemGroup>
 </Project>

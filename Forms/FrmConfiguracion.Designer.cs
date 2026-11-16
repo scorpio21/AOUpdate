@@ -23,6 +23,10 @@
         private GroupBox grpApariencia;
         private GroupBox grpRegistro;
         private GroupBox grpSeguridad;
+        private GroupBox grpExplorador;
+        private Label lblExplorador;
+        private Button btnActivarContexto;
+        private Button btnDesactivarContexto;
         private Label lblNotaSeguridad;
         private Label lblIntro;
         private Panel panelFooter;
@@ -46,6 +50,10 @@
             grpApariencia = new GroupBox();
             grpRegistro = new GroupBox();
             grpSeguridad = new GroupBox();
+            grpExplorador = new GroupBox();
+            lblExplorador = new Label();
+            btnActivarContexto = new Button();
+            btnDesactivarContexto = new Button();
             lblNotaSeguridad = new Label();
             lblIntro = new Label();
             panelFooter = new Panel();
@@ -53,6 +61,7 @@
             grpApariencia.SuspendLayout();
             grpRegistro.SuspendLayout();
             grpSeguridad.SuspendLayout();
+            grpExplorador.SuspendLayout();
             panelFooter.SuspendLayout();
             SuspendLayout();
             // 
@@ -266,6 +275,42 @@
             grpSeguridad.TabStop = false;
             grpSeguridad.Text = "Seguridad";
             // 
+            // grpExplorador — controles editables desde el diseñador de Visual Studio
+            // 
+            grpExplorador.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpExplorador.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            grpExplorador.Location = new Point(17, 366);
+            grpExplorador.Name = "grpExplorador";
+            grpExplorador.Size = new Size(414, 88);
+            grpExplorador.TabIndex = 5;
+            grpExplorador.TabStop = false;
+            grpExplorador.Text = "Explorador de Windows";
+            grpExplorador.Controls.Add(btnActivarContexto);
+            grpExplorador.Controls.Add(btnDesactivarContexto);
+            grpExplorador.Controls.Add(lblExplorador);
+            lblExplorador.AutoSize = true;
+            lblExplorador.Font = new Font("Segoe UI", 8.5F);
+            lblExplorador.Location = new Point(13, 20);
+            lblExplorador.Name = "lblExplorador";
+            lblExplorador.Text = "Menú contextual: consultando...";
+            lblExplorador.TabIndex = 0;
+            btnActivarContexto.Font = new Font("Segoe UI", 9F);
+            btnActivarContexto.Location = new Point(13, 48);
+            btnActivarContexto.Name = "btnActivarContexto";
+            btnActivarContexto.Size = new Size(150, 27);
+            btnActivarContexto.TabIndex = 1;
+            btnActivarContexto.Text = "Activar en Windows";
+            btnActivarContexto.UseVisualStyleBackColor = false;
+            btnActivarContexto.Click += BtnActivarContexto_Click;
+            btnDesactivarContexto.Font = new Font("Segoe UI", 9F);
+            btnDesactivarContexto.Location = new Point(173, 48);
+            btnDesactivarContexto.Name = "btnDesactivarContexto";
+            btnDesactivarContexto.Size = new Size(155, 27);
+            btnDesactivarContexto.TabIndex = 2;
+            btnDesactivarContexto.Text = "Desactivar";
+            btnDesactivarContexto.UseVisualStyleBackColor = false;
+            btnDesactivarContexto.Click += BtnDesactivarContexto_Click;
+            // 
             // lblNotaSeguridad
             // 
             lblNotaSeguridad.AutoSize = true;
@@ -296,11 +341,11 @@
             panelFooter.Controls.Add(btnGuardar);
             panelFooter.Controls.Add(btnCancelar);
             panelFooter.Dock = DockStyle.Bottom;
-            panelFooter.Location = new Point(0, 374);
+            panelFooter.Location = new Point(0, 473);
             panelFooter.Margin = new Padding(2, 2, 2, 2);
             panelFooter.Name = "panelFooter";
             panelFooter.Size = new Size(448, 41);
-            panelFooter.TabIndex = 5;
+            panelFooter.TabIndex = 6;
             // 
             // FrmConfiguracion
             // 
@@ -309,12 +354,13 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(246, 248, 251);
             CancelButton = btnCancelar;
-            ClientSize = new Size(448, 415);
+            ClientSize = new Size(448, 514);
             Controls.Add(lblIntro);
             Controls.Add(grpRepositorio);
             Controls.Add(grpApariencia);
             Controls.Add(grpRegistro);
             Controls.Add(grpSeguridad);
+            Controls.Add(grpExplorador);
             Controls.Add(panelFooter);
             Font = new Font("Segoe UI", 9F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -333,6 +379,8 @@
             grpRegistro.ResumeLayout(false);
             grpRegistro.PerformLayout();
             grpSeguridad.ResumeLayout(false);
+            grpExplorador.ResumeLayout(false);
+            grpExplorador.PerformLayout();
             grpSeguridad.PerformLayout();
             panelFooter.ResumeLayout(false);
             ResumeLayout(false);

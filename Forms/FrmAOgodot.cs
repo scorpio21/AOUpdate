@@ -18,7 +18,7 @@ namespace AOUpdate
             string.IsNullOrWhiteSpace(Application.ProductVersion)
                 ? "1.0.0"
                 : Application.ProductVersion.Split('+')[0];
-        public FrmAOgodot()
+        public FrmAOgodot(string rutaInicio = null)
         {
             InitializeComponent();
             this.Text += $" - v{Version}";
@@ -28,7 +28,12 @@ namespace AOUpdate
             AplicarConfiguracion();
             ActualizarStatusBar();
             AjustarAnchoActividad();
-            Shown += (_, _) => ActualizarEstadoGitEnBarra();
+            Shown += (_, _) =>
+            {
+                if (!string.IsNullOrWhiteSpace(rutaInicio))
+                    RegistrarRepositorio(rutaInicio);
+                ActualizarEstadoGitEnBarra();
+            };
         }
 
         private void ActualizarStatusBar()
