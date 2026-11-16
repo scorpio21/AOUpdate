@@ -87,7 +87,16 @@ namespace AOUpdate
                 {
                     config = frm.ObtenerConfiguracion();
                     config.Guardar();
-                    repoPath = config.RutaRepo ?? repoPath;
+                    if (!string.IsNullOrWhiteSpace(config.RutaRepo) &&
+                        AOUpdate.Core.GitRepositoryCatalog.EsRepositorioLocal(config.RutaRepo))
+                    {
+                        RegistrarRepositorio(config.RutaRepo);
+                    }
+                    else
+                    {
+                        config.RutaRepo = repoPath;
+                        config.Guardar();
+                    }
                     AplicarConfiguracion();
                     ActualizarInfoRepo();
                     AddLine("success", "Configuración guardada correctamente.");

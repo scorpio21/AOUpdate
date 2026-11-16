@@ -1,0 +1,225 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using AOUpdate.Core;
+
+namespace AOUpdate
+{
+    public partial class FrmAOgodot : Form
+    {
+        private bool cambiandoRepositorio;
+        private string? repoCreadoPendiente;
+        private readonly GitActivityHistory historialActividad = new GitActivityHistory();
+
+        // Guardamos lo que muestra el ListView sin modificar el historial de otros repositorios.
+        private void GuardarActividadActual()
+        {
+            if (string.IsNullOrWhiteSpace(repoPath)) return;
+            historialActividad.Guardar(repoPath, lvCambios.Items.Cast<ListViewItem>()
+                .Select(item => new GitActivityEntry(item.ImageKey ?? string.Empty, item.Text)));
+        }
+
+        private void RestaurarActividad(string ruta)
+        {
+            lvCambios.BeginUpdate();
+            try
+            {
+                lvCambios.Items.Clear();
+                foreach (GitActivityEntry entrada in historialActividad.Obtener(ruta))
+                {
+                    var item = new ListViewItem(entrada.Texto);
+                    if (!string.IsNullOrEmpty(entrada.Icono)) item.ImageKey = entrada.Icono;
+                    lvCambios.Items.Add(item);
+                }
+            }
+            finally { lvCambios.EndUpdate(); }
+            // Restaurar entradas no llama a AddLine: evita duplicar Toast y resultados.
+            AutoScrollAlFinal();
+        }
+        private void AplicarTemaRepositorios(bool oscuro)
+        {
+            Color fondo = oscuro ? Color.FromArgb(40, 40, 40) : Color.White;
+            Color texto = oscuro ? Color.White : Color.FromArgb(29, 55, 86);
+            panelRepositorios.BackColor = fondo;
+            panelRepositorios.ForeColor = texto;
+            lblRepositorios.ForeColor = texto;
+            listaRepositorios.BackColor = fondo;
+            listaRepositorios.ForeColor = texto;
+            tabsRepositorios.BackColor = fondo;
+            tabsRepositorios.ForeColor = texto;
+            tabsRepositorios.Invalidate();
+            foreach (TabPage pagina in tabsRepositorios.TabPages)
+            {
+                pagina.BackColor = fondo;
+                pagina.ForeColor = texto;
+            }
+            foreach (Button boton in new[] { btnAgregarRepositorio, btnQuitarRepositorio })
+            {
+                boton.BackColor = oscuro ? Color.FromArgb(60, 60, 60) : Color.FromArgb(246, 248, 251);
+                boton.ForeColor = texto;
+                boton.FlatStyle = FlatStyle.Flat;
+                boton.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(85, 85, 85) : Color.FromArgb(208, 216, 226);
+            }
+        }
+
+        private void tabsRepositorios_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            bool oscuro = config?.ModoOscuro ?? true;
+            bool activa = e.Index == tabsRepositorios.SelectedIndex;
+            Color fondo = oscuro
+                ? (activa ? Color.FromArgb(62, 88, 121) : Color.FromArgb(43, 43, 43))
+                : (activa ? Color.FromArgb(225, 239, 255) : Color.FromArgb(235, 239, 245));
+            using var pincel = new SolidBrush(fondo);
+            e.Graphics.FillRectangle(pincel, e.Bounds);
+            TextRenderer.DrawText(e.Graphics, tabsRepositorios.TabPages[e.Index].Text,
+                tabsRepositorios.Font, e.Bounds, oscuro ? Color.White : Color.FromArgb(29, 55, 86),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
+        private void InicializarRepositorios()
+        {
+            config.Repositorios = GitRepositoryCatalog.Normalizar(config.Repositorios);
+            if (!string.IsNullOrWhiteSpace(repoPath))
+                config.Repositorios = GitRepositoryCatalog.Normalizar(config.Repositorios.Append(repoPath));
+            RefrescarRepositorios();
+        }
+
+        private void RefrescarRepositorios()
+        {
+            cambiandoRepositorio = true;
+            try
+            {
+                listaRepositorios.Items.Clear();
+                tabsRepositorios.TabPages.Clear();
+                foreach (string ruta in config.Repositorios)
+                    listaRepositorios.Items.Add(GitRepositoryCatalog.Nombre(ruta));
+                // Solo usamos las seis paginas creadas en el diseñador; nunca se crean controles en ejecución.
+                // La pestaña del repositorio activo se mantiene visible aunque haya mas de seis rutas.
+                var paginas = new[] { tabRepositorio1, tabRepositorio2, tabRepositorio3,
+                    tabRepositorio4, tabRepositorio5, tabRepositorio6 };
+                var visibles = config.Repositorios.Take(5).ToList();
+                if (config.Repositorios.Count > 5)
+                {
+                    if (!visibles.Any(r => string.Equals(r, repoPath, StringComparison.OrdinalIgnoreCase)) &&
+                        !string.IsNullOrWhiteSpace(repoPath))
+                        visibles.Add(repoPath);
+                    else
+                        visibles.Add(config.Repositorios[5]);
+                }
+                for (int i = 0; i < visibles.Count; i++)
+                {
+                    paginas[i].Text = GitRepositoryCatalog.Nombre(visibles[i]);
+                    paginas[i].Tag = visibles[i];
+                    paginas[i].ToolTipText = visibles[i];
+                    tabsRepositorios.TabPages.Add(paginas[i]);
+                }
+                int indice = config.Repositorios.FindIndex(r => string.Equals(r, repoPath, StringComparison.OrdinalIgnoreCase));
+                if (indice >= 0)
+                {
+                    listaRepositorios.SelectedIndex = indice;
+                    for (int i = 0; i < tabsRepositorios.TabPages.Count; i++)
+                        if (string.Equals(tabsRepositorios.TabPages[i].Tag as string, repoPath, StringComparison.OrdinalIgnoreCase))
+                            tabsRepositorios.SelectedIndex = i;
+                }
+                btnQuitarRepositorio.Enabled = indice >= 0;
+            }
+            finally { cambiandoRepositorio = false; }
+        }
+
+        private void RegistrarRepositorio(string ruta, bool activar = true)
+        {
+            if (operacionGitCts != null)
+            {
+                MessageBox.Show(this, "Espera a que termine la operación Git antes de cambiar de repositorio.", "Git en curso");
+                return;
+            }
+            if (!GitRepositoryCatalog.EsRepositorioLocal(ruta))
+            {
+                MessageBox.Show(this, "Selecciona la raíz de un repositorio Git válido (con carpeta o archivo .git).", "Ruta no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            config.Repositorios = GitRepositoryCatalog.Normalizar(config.Repositorios.Append(ruta));
+            if (activar) CambiarRepositorio(ruta, guardar: false);
+            config.Guardar();
+            RefrescarRepositorios();
+            AplicarTemaRepositorios(config.ModoOscuro);
+        }
+
+        private void CambiarRepositorio(string ruta, bool guardar = true)
+        {
+            if (cambiandoRepositorio || string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase)) return;
+            if (operacionGitCts != null)
+            {
+                MessageBox.Show(this, "No se puede cambiar de repositorio durante una operación Git.", "Git en curso");
+                RefrescarRepositorios();
+                return;
+            }
+            if (!GitRepositoryCatalog.EsRepositorioLocal(ruta))
+            {
+                MessageBox.Show(this, "El repositorio ya no existe o no contiene .git: " + ruta,
+                    "Repositorio no disponible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                RefrescarRepositorios();
+                return;
+            }
+            GuardarActividadActual();
+            estadoGitCts?.Cancel();
+            repoPath = ruta;
+            config.RutaRepo = ruta;
+            repositorioComprobado = null;
+            ultimaComprobacionRemota = null;
+            RestaurarActividad(ruta);
+            if (guardar) config.Guardar();
+            ActualizarInfoRepo();
+            RefrescarRepositorios();
+            AplicarTemaRepositorios(config.ModoOscuro);
+        }
+
+        private void listaRepositorios_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cambiandoRepositorio || listaRepositorios.SelectedIndex < 0) return;
+            CambiarRepositorio(config.Repositorios[listaRepositorios.SelectedIndex]);
+        }
+        private void tabsRepositorios_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cambiandoRepositorio || tabsRepositorios.SelectedIndex < 0) return;
+            string? ruta = tabsRepositorios.SelectedTab?.Tag as string;
+            if (ruta != null) CambiarRepositorio(ruta);
+        }
+        private void btnAgregarRepositorio_Click(object sender, EventArgs e)
+        {
+            if (operacionGitCts != null) return;
+            using var selector = new FolderBrowserDialog
+            {
+                Description = "Selecciona la raíz del repositorio Git",
+                ShowNewFolderButton = false,
+                SelectedPath = Directory.Exists(repoPath) ? repoPath : ""
+            };
+            if (selector.ShowDialog(this) == DialogResult.OK)
+                RegistrarRepositorio(selector.SelectedPath);
+        }
+        private void btnQuitarRepositorio_Click(object sender, EventArgs e)
+        {
+            if (operacionGitCts != null || listaRepositorios.SelectedIndex < 0) return;
+            string ruta = config.Repositorios[listaRepositorios.SelectedIndex];
+            if (MessageBox.Show(this, "¿Quitar de la lista el repositorio " + ruta + "?\nNo se eliminarán sus archivos.",
+                    "Quitar repositorio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            bool quitandoActual = string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase);
+            config.Repositorios.RemoveAt(listaRepositorios.SelectedIndex);
+            historialActividad.Quitar(ruta);
+            if (quitandoActual)
+            {
+                estadoGitCts?.Cancel();
+                repoPath = config.Repositorios.FirstOrDefault(GitRepositoryCatalog.EsRepositorioLocal) ?? string.Empty;
+                config.RutaRepo = repoPath;
+                repositorioComprobado = null;
+                ultimaComprobacionRemota = null;
+                RestaurarActividad(repoPath);
+                ActualizarInfoRepo();
+            }
+            config.Guardar();
+            RefrescarRepositorios();
+        }
+    }
+}

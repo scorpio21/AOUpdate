@@ -310,15 +310,19 @@ namespace AOUpdate
             {
                 if (await CrearRepoGitHubYPublicarAsync(carpeta, datos, token))
                 {
-                    repoPath = carpeta;
-                    config.RutaRepo = repoPath;
-                    config.Guardar();
-                    ActualizarInfoRepo();
+                    // La operación sigue activa; registrar la nueva ruta al terminar.
+                    repoCreadoPendiente = carpeta;
                 }
             }
             finally
             {
                 TerminarOperacionGit();
+                if (repoCreadoPendiente != null)
+                {
+                    string nuevo = repoCreadoPendiente;
+                    repoCreadoPendiente = null;
+                    RegistrarRepositorio(nuevo);
+                }
             }
         }
 

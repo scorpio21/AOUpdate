@@ -99,6 +99,20 @@ namespace AOUpdate
             lineaActividad = new Panel();
             barraAcciones = new TableLayoutPanel();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
+            panelRepositorios = new Panel();
+            lblRepositorios = new Label();
+            listaRepositorios = new ListBox();
+            btnAgregarRepositorio = new Button();
+            btnQuitarRepositorio = new Button();
+            tabsRepositorios = new TabControl();
+            tabRepositorio1 = new TabPage();
+            tabRepositorio2 = new TabPage();
+            tabRepositorio3 = new TabPage();
+            tabRepositorio4 = new TabPage();
+            tabRepositorio5 = new TabPage();
+            tabRepositorio6 = new TabPage();
+
+            panelRepositorios.SuspendLayout();
             panelToast.SuspendLayout();
             barraAcciones.SuspendLayout();
             menuStrip1.SuspendLayout();
@@ -190,10 +204,10 @@ namespace AOUpdate
             lvCambios.Font = new Font("Segoe UI", 10F);
             lvCambios.FullRowSelect = true;
             lvCambios.HeaderStyle = ColumnHeaderStyle.None;
-            lvCambios.Location = new Point(17, 160);
+            lvCambios.Location = new Point(212, 195);
             lvCambios.Margin = new Padding(2);
             lvCambios.Name = "lvCambios";
-            lvCambios.Size = new Size(696, 206);
+            lvCambios.Size = new Size(500, 171);
             lvCambios.SmallImageList = imageList1;
             lvCambios.TabIndex = 6;
             lvCambios.UseCompatibleStateImageBehavior = false;
@@ -704,6 +718,71 @@ namespace AOUpdate
             barraAcciones.Size = new Size(695, 36);
             barraAcciones.TabIndex = 0;
             // 
+            //
+            // Panel lateral y pestañas de repositorios (editables en el diseñador).
+            //
+            panelRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            panelRepositorios.BorderStyle = BorderStyle.FixedSingle;
+            panelRepositorios.Location = new Point(17, 160);
+            panelRepositorios.Name = "panelRepositorios";
+            panelRepositorios.Size = new Size(187, 206);
+            panelRepositorios.TabIndex = 41;
+            panelRepositorios.Controls.Add(lblRepositorios);
+            panelRepositorios.Controls.Add(listaRepositorios);
+            panelRepositorios.Controls.Add(btnAgregarRepositorio);
+            panelRepositorios.Controls.Add(btnQuitarRepositorio);
+            lblRepositorios.AutoSize = true;
+            lblRepositorios.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblRepositorios.Location = new Point(9, 9);
+            lblRepositorios.Name = "lblRepositorios";
+            lblRepositorios.Text = "REPOSITORIOS";
+            listaRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            listaRepositorios.FormattingEnabled = true;
+            listaRepositorios.IntegralHeight = false;
+            listaRepositorios.Location = new Point(7, 31);
+            listaRepositorios.Name = "listaRepositorios";
+            listaRepositorios.Size = new Size(171, 132);
+            listaRepositorios.TabIndex = 42;
+            listaRepositorios.SelectedIndexChanged += listaRepositorios_SelectedIndexChanged;
+            btnAgregarRepositorio.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnAgregarRepositorio.Location = new Point(7, 170);
+            btnAgregarRepositorio.Name = "btnAgregarRepositorio";
+            btnAgregarRepositorio.Size = new Size(82, 27);
+            btnAgregarRepositorio.Text = "+ Añadir";
+            btnAgregarRepositorio.TabIndex = 43;
+            btnAgregarRepositorio.UseVisualStyleBackColor = false;
+            btnAgregarRepositorio.Click += btnAgregarRepositorio_Click;
+            btnQuitarRepositorio.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnQuitarRepositorio.Location = new Point(96, 170);
+            btnQuitarRepositorio.Name = "btnQuitarRepositorio";
+            btnQuitarRepositorio.Size = new Size(82, 27);
+            btnQuitarRepositorio.Text = "− Quitar";
+            btnQuitarRepositorio.TabIndex = 44;
+            btnQuitarRepositorio.UseVisualStyleBackColor = false;
+            btnQuitarRepositorio.Click += btnQuitarRepositorio_Click;
+            tabsRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            tabsRepositorios.Location = new Point(212, 160);
+            tabsRepositorios.Name = "tabsRepositorios";
+            tabsRepositorios.Size = new Size(500, 29);
+            tabsRepositorios.TabIndex = 45;
+            tabsRepositorios.DrawMode = TabDrawMode.OwnerDrawFixed;
+            tabsRepositorios.DrawItem += tabsRepositorios_DrawItem;
+            tabRepositorio1.Name = "tabRepositorio1";
+            tabRepositorio1.Text = "Repositorio 1";
+            tabRepositorio2.Name = "tabRepositorio2";
+            tabRepositorio2.Text = "Repositorio 2";
+            tabRepositorio3.Name = "tabRepositorio3";
+            tabRepositorio3.Text = "Repositorio 3";
+            tabRepositorio4.Name = "tabRepositorio4";
+            tabRepositorio4.Text = "Repositorio 4";
+            tabRepositorio5.Name = "tabRepositorio5";
+            tabRepositorio5.Text = "Repositorio 5";
+            tabRepositorio6.Name = "tabRepositorio6";
+            tabRepositorio6.Text = "Repositorio 6";
+
+            tabsRepositorios.ShowToolTips = true;
+            tabsRepositorios.SelectedIndexChanged += tabsRepositorios_SelectedIndexChanged;
+            //
             // FrmAOgodot
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -711,6 +790,8 @@ namespace AOUpdate
             BackColor = Color.FromArgb(246, 248, 251);
             ClientSize = new Size(729, 409);
             Controls.Add(panelToast);
+            Controls.Add(panelRepositorios);
+            Controls.Add(tabsRepositorios);
             Controls.Add(barraAcciones);
             Controls.Add(lblAppName);
             Controls.Add(lblAppSubtitle);
@@ -733,6 +814,7 @@ namespace AOUpdate
             Name = "FrmAOgodot";
             FormClosing += FrmAOgodot_FormClosing;
             Text = "AOUpdate · Gestor Git";
+            panelRepositorios.ResumeLayout(false);
             panelToast.ResumeLayout(false);
             barraAcciones.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
@@ -813,6 +895,19 @@ namespace AOUpdate
         private ToolStripMenuItem acercaDeToolStripMenuItem;
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;
         private ToolStripMenuItem subirCambiosToolStripMenuItem;
+        private Panel panelRepositorios;
+        private Label lblRepositorios;
+        private ListBox listaRepositorios;
+        private Button btnAgregarRepositorio;
+        private Button btnQuitarRepositorio;
+        private TabControl tabsRepositorios;
+        private TabPage tabRepositorio1;
+        private TabPage tabRepositorio2;
+        private TabPage tabRepositorio3;
+        private TabPage tabRepositorio4;
+        private TabPage tabRepositorio5;
+        private TabPage tabRepositorio6;
+
     }
 }
 

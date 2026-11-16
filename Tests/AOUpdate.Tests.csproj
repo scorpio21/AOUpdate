@@ -19,5 +19,7 @@
     <Compile Include="..\Core\GitStatusParser.cs" Link="GitStatusParser.cs" />
     <Compile Include="..\Core\GitTagParser.cs" Link="GitTagParser.cs" />
     <Compile Include="..\Core\GitToastPolicy.cs" Link="GitToastPolicy.cs" />
+    <Compile Include="..\Core\GitRepositoryCatalog.cs" Link="GitRepositoryCatalog.cs" />
+    <Compile Include="..\Core\GitActivityHistory.cs" Link="GitActivityHistory.cs" />
   </ItemGroup>
 </Project>

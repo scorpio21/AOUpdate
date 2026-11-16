@@ -1,105 +1,16 @@
-## v1.0.3 — Issue #5: notificaciones Toast (pendiente de validar)
+## v1.0.3 - 2026-11-16
 
-- Avisos no modales de éxito al actualizar, publicar, cambiar rama o descartar cambios, y avisos de errores Git.
-- Toast superpuesto que desaparece a los 4,5 segundos o se puede cerrar manualmente.
-- Indicador «● Git en curso» visible durante las operaciones Git, sin confundirlo con la comprobación remota.
-- Controles y temporizador definidos en `FrmAOgodot.Designer.cs`; comportamiento en `FrmAOgodot.Notificaciones.cs`.
-- Temas claro y oscuro; el registro de actividad se mantiene íntegro.
-- Nueve casos adicionales de prueba de la política de notificaciones (ejecutar en Windows).
+### Mejoras
+- Gestión de varios repositorios con panel lateral y pestañas, rutas persistentes y cambio seguro entre proyectos.
+- Historial independiente de actividad Git por repositorio durante la sesión, recuperado al cambiar de pestaña.
+- Notificaciones de operaciones Git, indicador de actividad y estado de sincronización en la barra inferior.
+- Gestión de etiquetas Git, stashes, diferencias de archivos, cancelación y atajos de teclado.
+- Mejoras en el diseño de formularios WinForms, redimensionado y temas claro y oscuro.
 
-## v1.0.3 — Issue #4: atajos de teclado (pendiente de validar)
-
-- Corregido el modo oscuro del diálogo Subir cambios (FrmMensajeCommit).
-
-- Atajos en los menús WinForms: Ctrl+P (Actualizar/pull), Ctrl+S (Commit + Push), Ctrl+B (Cambiar rama), Ctrl+L (Ver logs), Ctrl+, (Configuración), F5 (refrescar estado Git local) y Ctrl+Mayús+C (Comprobar cambios).
-- Los menús muestran la combinación asignada mediante `ShortcutKeys`, configurada exclusivamente en `FrmAOgodot.Designer.cs`.
-- F5 no realiza operaciones remotas; las operaciones con cambios siguen usando sus confirmaciones y mecanismos de cancelación anteriores.
-- Sin nuevas dependencias ni modificaciones en los proyectos de pruebas; 55 pruebas previas pendientes de volver a ejecutar en Windows.
-
-### Issue #8 — Corrección de sincronización de tema claro/oscuro
-- Al cambiar el tema desde Apariencia, se actualiza y guarda `config.ModoOscuro`.
-- Los formularios Git (incluido Gestión de Stash) usan el tema activo, sin quedarse con el valor anterior.
-- Sin cambios en controles `.Designer.cs` ni comandos Git.
-
-## v1.0.3 — Issue #8: barra de estado Git (pendiente de validar en Windows)
-
-- Rama actual, número de archivos modificados y estado ahead/behind respecto al upstream.
-- Diferencia explícita entre remoto configurado y último fetch/push/pull correcto o fallido.
-- Consultas Git locales asíncronas cada 30 segundos, al abrir y tras las operaciones, sin realizar fetch periódico.
-- Barra y etiquetas nuevas definidas en `FrmAOgodot.Designer.cs`, editables desde Visual Studio.
-- Pruebas unitarias del parser de estado Git. El issue sigue abierto hasta validar en Visual Studio.
-
-### Issue #10 — Avisos claros al aplicar o recuperar stashes
-- Si existen cambios locales, mostrar los archivos detectados y recomendar guardarlos en otro stash antes de continuar.
-- La confirmación de Aplicar/Recuperar selecciona **No** por defecto para evitar acciones involuntarias.
-- Cuando Git impide recuperar un stash para proteger cambios locales, mostrar instrucciones claras en vez de la salida técnica de Git.
-- No se cambian los comandos Git ni los archivos `.Designer.cs`.
-
-## v1.0.3 — Issue #10: gestión de Git Stash (en validación)
-
-- Nueva ventana «Git → Gestionar Stash...» con lista y previsualización del diff.
-- Guardar cambios con mensaje opcional e inclusión opcional de archivos no seguidos.
-- Aplicar sin borrar, recuperar con `pop`, y eliminar tras confirmación.
-- Comprobación del SHA antes de aplicar/recuperar/eliminar para evitar actuar sobre un índice cambiado.
-- Ejecución asíncrona con botón de cancelación. Diálogo y controles definidos en `FrmStash.Designer.cs`.
-- Pruebas unitarias del parser de stashes; requiere validación con Git en Windows.
-
-<!-- Issue #7: aviso de cancelación — actualización de revisión -->
-- Mensajes de cancelación de creación en GitHub separados y legibles en el panel Git.
-- Si GitHub confirmó la creación: URL, publicación sin confirmar y aviso de no eliminación.
-- Si se canceló la solicitud HTTP sin respuesta: estado de creación desconocido, sin suponer éxito o fracaso.
-
-### Issue #7 — Fase 4: crear repositorio GitHub cancelable
-- Crear repositorio GitHub usa HTTP asíncrono cancelable y comandos Git cancelables.
-- El nombre y la URL del repositorio provienen de la respuesta de GitHub; se elimina el propietario fijo.
-- No se sobrescribe un remote `origin` existente; se comprueban los resultados de cada comando Git.
-- Nuevo formulario `FrmCrearRepoGitHub` editable mediante el diseñador de Visual Studio.
-- Cancelar después de crear el remoto no lo borra; se informa de las posibles operaciones parciales.
-
-## v1.0.3 — Issue #7, fase 3 (pendiente de validar)
-
-- Consultas «Ver commits nuevos» y «Ver commits recientes» asíncronas y cancelables.
-- «Descartar cambios» usa `git status --short` y `git clean -nd` para previsualizar los archivos afectados y requiere confirmación; `restore` y `clean` pasan a ser cancelables.
-- Sin cambios en los controles `.Designer.cs` ni en la creación de repositorios GitHub (todavía síncrona).
-- Cancelar un descarte iniciado no recupera archivos; comprobar siempre `git status`.
-
-## v1.0.3 — Corrección de contraste del selector de ramas
-
-- Aplicados colores explícitos a los botones Continuar/Cancelar y al ComboBox editable en modo claro y oscuro.
-- El tema se aplica también al contenedor de botones. Sin cambios en `FrmSelectorRama.Designer.cs` ni en los comandos Git.
-
-# Historial de cambios — AOUpdate
-
-Los cambios relevantes de cada versión se registran aquí.
-
-### Issue #6 — Visor de diferencias (ajuste de líneas)
-- Nueva opción «Ajustar líneas» en el encabezado de FrmDiff; activada por defecto.
-- Permite alternar entre texto ajustado al ancho y desplazamiento horizontal, sin modificar el diff.
-- Checkbox declarado en `FrmDiff.Designer.cs` y editable desde Visual Studio.
-
-## v1.0.3 - 2026-11-14
-
-### Rediseño de la interfaz — Issue #31 (cerrado)
-
-- Reorganización de `FrmAOgodot`: cabecera con el repositorio, área de actividad y barra de seis acciones (Actualizar, Comprobar, Commit + Push, Abrir carpeta, Cambiar rama y Descartar).
-- Barra de botones mediante `TableLayoutPanel`, editable desde el diseñador visual de Visual Studio.
-- Panel `ListView` de actividad con columna adaptable al ancho de la ventana y mejor comportamiento al redimensionar.
-- `FrmConfiguracion` reorganizado en grupos de Repositorio Git, Apariencia, Registro de actividad y Seguridad.
-- Controles y disposición de los formularios definidos en sus archivos `.Designer.cs`; la lógica y aplicación de temas permanece en los archivos `.cs`.
-- Restauración y conexión de opciones del menú Git: **Subir Cambios**, **Ver Commits Recientes** y **Actualizar Cambios**.
-
-### Correcciones visuales y de funcionamiento
-
-- Corregidos los colores de los submenús de Archivo, Git, Herramientas, Apariencia y Ayuda al volver al modo claro.
-- `FrmConfiguracion` aplica el tema claro u oscuro al abrirse y permite previsualizar el cambio.
-- **Guardar** conserva la configuración; **Cancelar** descarta los cambios sin guardar.
-- Mejorado el contraste de botones y barra de estado en modo oscuro.
-- Resueltos conflictos de nombres y eventos de controles que impedían abrir el diseñador de WinForms.
-
-### Validación
-
-- Confirmado por el usuario: guardado de Configuración, tema oscuro de Configuración y redimensionamiento de la ventana principal.
-- Issue #31 cerrado como completado. Las pruebas automatizadas siguen pendientes (issue #13).
+### Correcciones
+- Protección ante cambios locales al cambiar de rama o consultar una etiqueta.
+- Temas coherentes en las ventanas de operaciones y configuración.
+- Pruebas automatizadas de las funciones Git y de gestión de repositorios.
 
 ## v1.0.2 - 2026-11-14
 
@@ -196,13 +107,3 @@ Los cambios relevantes de cada versión se registran aquí.
 - Guía de compilación e instalador incluida
 - README.md actualizado con todas las funcionalidades
 - Scripts para generación de releases automáticas
-
-### Corrección de visualización del visor diff (issue #6)
-- Cabecera y visor separados mediante TableLayoutPanel para impedir que los controles de acción queden ocultos durante la ejecución.
-
-- Selector de rama editable: lista ramas locales y rama configurada; permite crear una rama inexistente tras confirmación.
-
-### Issue #10 — Vista previa de Stash
-- El panel del diff ocupa aproximadamente el 62 % del ancho inicial y puede ajustarse moviendo el separador.
-- Casilla «Ajustar líneas del diff» para mostrar líneas completas sin desplazamiento horizontal.
-- La interfaz permanece definida en `FrmStash.Designer.cs`.

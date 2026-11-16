@@ -8,7 +8,7 @@ namespace AOUpdate
         private void CargarConfig()
         {
             config = Configuracion.Cargar();
-            repoPath = config.RutaRepo ?? @"K:\AO_Jonathan\";
+            repoPath = config.RutaRepo ?? string.Empty;
         }
 
         private void GuardarConfig()
@@ -32,10 +32,8 @@ namespace AOUpdate
                     return;
                 }
 
-                repoPath = fbd.SelectedPath;
-                config.RutaRepo = repoPath;
-                config.Guardar();
-                ActualizarInfoRepo();
+                RegistrarRepositorio(fbd.SelectedPath);
+                if (!string.Equals(repoPath, fbd.SelectedPath, StringComparison.OrdinalIgnoreCase)) return;
                 AddLine("success", "Ruta del repositorio actualizada.");
                 AddLine("info", repoPath);
             }

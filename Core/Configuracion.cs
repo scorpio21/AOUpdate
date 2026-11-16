@@ -6,6 +6,7 @@ namespace AOUpdate
     public class Configuracion
     {
         public string RutaRepo { get; set; } = string.Empty;
+        public List<string> Repositorios { get; set; } = new();
         public string RamaPorDefecto { get; set; } = "main";
         public bool ModoOscuro { get; set; } = true;
         public bool IconosModernos { get; set; } = true;

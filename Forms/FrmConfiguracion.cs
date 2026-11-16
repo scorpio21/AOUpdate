@@ -25,6 +25,7 @@ namespace AOUpdate
         {
             config = new Configuracion();
             config.RutaRepo = configActual.RutaRepo;
+            config.Repositorios = new System.Collections.Generic.List<string>(configActual.Repositorios ?? new());
             config.RamaPorDefecto = configActual.RamaPorDefecto;
             config.ModoOscuro = configActual.ModoOscuro;
             config.IconosModernos = configActual.IconosModernos;

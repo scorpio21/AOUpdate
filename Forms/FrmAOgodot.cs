@@ -23,6 +23,7 @@ namespace AOUpdate
             InitializeComponent();
             this.Text += $" - v{Version}";
             CargarConfig();
+            InicializarRepositorios();
             InicializarIconos();
             AplicarConfiguracion();
             ActualizarStatusBar();

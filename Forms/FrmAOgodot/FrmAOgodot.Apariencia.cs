@@ -121,6 +121,7 @@ namespace AOUpdate
                     }
                 }
             }
+            AplicarTemaRepositorios(false);
             lvCambios.BackColor = Color.White;
             lvCambios.ForeColor = Color.Black;
 
@@ -164,6 +165,7 @@ namespace AOUpdate
             foreach (ToolStripItem statusItem in statusStrip1.Items)
                 statusItem.ForeColor = textoClaro;
 
+            AplicarTemaRepositorios(true);
             lvCambios.BackColor = bgSecundario;
             lvCambios.ForeColor = textoClaro;
             lvCambios.OwnerDraw = false;

@@ -1,3 +1,9 @@
+### Issue #9 — Múltiples repositorios (pendiente de validación)
+- Panel lateral y pestañas para alternar entre repositorios guardados.
+- Añadir y quitar rutas sin eliminar archivos; persistencia en `%LOCALAPPDATA%/AOUpdate/config.json`.
+- Bloqueo del cambio si hay una operación Git en curso; soporte claro/oscuro.
+- 8 pruebas nuevas del catálogo (82 pruebas previstas).
+
 # AOUpdate v1.0.3
 
 **Aplicación profesional de gestión Git para Windows**  
@@ -278,3 +284,7 @@ La creación y publicación puede cancelarse mediante el botón **Cancelar**. Si
 
 
 El diálogo **Subir cambios** respeta el tema claro/oscuro seleccionado.
+
+### Historial de actividad por repositorio (issue #9)
+
+Cada repositorio conserva sus mensajes de «Actividad Git» mientras AOUpdate permanece abierto. Al alternar entre la lista lateral o las pestañas, se recupera el historial del repositorio seleccionado sin repetir notificaciones Toast. Este historial no se guarda entre ejecuciones.
