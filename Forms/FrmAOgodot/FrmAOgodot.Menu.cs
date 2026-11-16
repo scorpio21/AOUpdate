@@ -8,7 +8,7 @@ namespace AOUpdate
     {
         private void VerLogs()
         {
-            if (!File.Exists("logs.txt"))
+            if (!File.Exists(RutaLogs))
             {
                 AddLine("info", "No hay logs.");
                 return;
@@ -18,13 +18,13 @@ namespace AOUpdate
             AddLine("info", "Logs:");
             AddSeparator();
 
-            foreach (var linea in File.ReadAllLines("logs.txt"))
+            foreach (var linea in File.ReadAllLines(RutaLogs))
                 AddLine("file", linea);
         }
 
         private void LimpiarLogs()
         {
-            File.WriteAllText("logs.txt", "");
+            File.WriteAllText(RutaLogs, "");
             AddLine("success", "Logs limpiados.");
         }
 
@@ -37,7 +37,7 @@ namespace AOUpdate
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
             {
-                FileName = "https://github.com/scorpio21/ArgentumOnlineGodot",
+                FileName = "https://github.com/scorpio21/AOUpdate",
                 UseShellExecute = true
             });
         }

@@ -13,12 +13,22 @@ namespace AOUpdate
         public bool RecordarToken { get; set; }
         public string Salt { get; set; }
 
-        private static readonly string RutaConfigGit = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "configGIT.json");
+        private static readonly string RutaConfigGit = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "configGIT.json");
+        private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "configGIT.json");
+        private static void MigrarConfig()
+        {
+            if (!File.Exists(RutaConfigGit) && File.Exists(RutaLegacy))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(RutaConfigGit)!);
+                File.Copy(RutaLegacy, RutaConfigGit, overwrite: false);
+            }
+        }
 
         public static ConfigGit Cargar()
         {
             try
             {
+                MigrarConfig();
                 var directorioJson = Path.GetDirectoryName(RutaConfigGit);
                 if (!Directory.Exists(directorioJson))
                 {
@@ -29,7 +39,13 @@ namespace AOUpdate
                     return new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
 
                 var json = File.ReadAllText(RutaConfigGit);
-                return JsonSerializer.Deserialize<ConfigGit>(json) ?? new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
+                var config = JsonSerializer.Deserialize<ConfigGit>(json) ?? new ConfigGit { RecordarToken = false, Salt = GenerarSalt() };
+                if (config.RecordarToken && !string.IsNullOrEmpty(config.TokenCifrado) && !config.TokenCifrado.StartsWith("dpapi:", StringComparison.Ordinal))
+                {
+                    var token = Descifrar(config.TokenCifrado, config.Salt);
+                    if (!string.IsNullOrEmpty(token)) { config.TokenCifrado = Cifrar(token, config.Salt); config.Guardar(); }
+                }
+                return config;
             }
             catch
             {
@@ -85,35 +101,12 @@ namespace AOUpdate
             return "AOUpdate2025Scorpio21-" + sid;
         }
 
+        // DPAPI liga el secreto a las credenciales de Windows, no al SID público.
         public static string Cifrar(string textoPlano, string saltBase64)
         {
             if (string.IsNullOrWhiteSpace(textoPlano)) return string.Empty;
-
-            byte[] key = DerivarClave(saltBase64);
-            byte[] iv = new byte[16]; // AES necesita 16 bytes de IV
-            RandomNumberGenerator.Fill(iv);
-
-            using (var aes = Aes.Create())
-            {
-                aes.Key = key;
-                aes.IV = iv;
-                aes.Mode = CipherMode.CBC;
-                aes.Padding = PaddingMode.PKCS7;
-
-                ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
-                using (var ms = new MemoryStream())
-                {
-                    ms.Write(iv, 0, iv.Length); // Escribir IV al principio
-                    using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
-                    {
-                        using (var sw = new StreamWriter(cs))
-                        {
-                            sw.Write(textoPlano);
-                        }
-                    }
-                    return Convert.ToBase64String(ms.ToArray());
-                }
-            }
+            var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(textoPlano), null, DataProtectionScope.CurrentUser);
+            return "dpapi:" + Convert.ToBase64String(bytes);
         }
 
         public static string Descifrar(string textoCifrado, string saltBase64)
@@ -122,6 +115,12 @@ namespace AOUpdate
 
             try
             {
+                if (textoCifrado.StartsWith("dpapi:", StringComparison.Ordinal))
+                {
+                    var clear = ProtectedData.Unprotect(Convert.FromBase64String(textoCifrado.Substring(6)), null, DataProtectionScope.CurrentUser);
+                    return Encoding.UTF8.GetString(clear);
+                }
+                // Formato histórico AES: lectura para migrar tokens existentes.
                 byte[] cipherBytes = Convert.FromBase64String(textoCifrado);
                 byte[] iv = new byte[16];
                 Array.Copy(cipherBytes, 0, iv, 0, iv.Length);

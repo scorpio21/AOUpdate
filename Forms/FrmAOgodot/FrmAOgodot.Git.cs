@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -12,8 +12,7 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
-        private ToolStripMenuItem subirCambiosToolStripMenuItem;
-        private ToolStripMenuItem verCommitsRecientesToolStripMenuItem;
+
 
         private sealed class DatosRepoGitHub
         {
@@ -134,27 +133,54 @@ namespace AOUpdate
             }
         }
 
-        private static (int ExitCode, string Output, string Error) EjecutarCmd(string argumentos, string workingDirectory)
+        // Evita cmd.exe: ningún argumento del usuario se interpreta como comando de shell.
+        private static (int ExitCode, string Output, string Error) EjecutarGit(string workingDirectory, params string[] args)
         {
-            var psi = new ProcessStartInfo
+            var psi = new ProcessStartInfo("git")
             {
-                FileName = "cmd.exe",
-                Arguments = "/C chcp 65001 > nul && " + argumentos,
                 WorkingDirectory = workingDirectory,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
+            foreach (var arg in args) psi.ArgumentList.Add(arg);
+            using var process = new Process { StartInfo = psi };
+            process.Start();
+            // Lecturas concurrentes para evitar bloqueos si se llenan stdout y stderr.
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+            process.WaitForExit();
+            Task.WaitAll(outputTask, errorTask);
+            return (process.ExitCode, outputTask.Result, errorTask.Result);
+        }
 
-            psi.StandardOutputEncoding = Encoding.UTF8;
-            psi.StandardErrorEncoding = Encoding.UTF8;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
-            return (p.ExitCode, output, error);
+        // Compatibilidad con las llamadas antiguas: solo admite órdenes Git simples.
+        private static (int ExitCode, string Output, string Error) EjecutarCmd(string comando, string workingDirectory)
+        {
+            if (!comando.StartsWith("git ", StringComparison.Ordinal))
+                throw new ArgumentException("Solo se permiten comandos git.", nameof(comando));
+            // Sin shell: las comillas son interpretadas como agrupación de argumentos por .NET.
+            var psi = new ProcessStartInfo("git")
+            {
+                Arguments = comando.Substring(4),
+                WorkingDirectory = workingDirectory,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var process = new Process { StartInfo = psi };
+            process.Start();
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+            process.WaitForExit();
+            Task.WaitAll(outputTask, errorTask);
+            return (process.ExitCode, outputTask.Result, errorTask.Result);
         }
 
         private static bool ExisteGitEnPath()
@@ -259,10 +285,10 @@ namespace AOUpdate
             EjecutarCmd("git commit -m \"Inicial\"", carpeta);
             EjecutarCmd("git branch -M main", carpeta);
 
-            var remoteAdd = EjecutarCmd("git remote add origin \"" + urlRepo + "\"", carpeta);
+            var remoteAdd = EjecutarGit(carpeta, "remote", "add", "origin", urlRepo);
             if (remoteAdd.ExitCode != 0)
             {
-                var remoteSet = EjecutarCmd("git remote set-url origin \"" + urlRepo + "\"", carpeta);
+                var remoteSet = EjecutarGit(carpeta, "remote", "set-url", "origin", urlRepo);
                 if (remoteSet.ExitCode != 0)
                 {
                     AddLine("error", "No se pudo configurar el remote 'origin'.");
@@ -403,19 +429,9 @@ namespace AOUpdate
             Log("Cambio de rama solicitado: " + rama);
             MostrarProgreso();
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git checkout " + rama;
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
+            var checkout = EjecutarGit(repoPath, "checkout", "--", rama);
+            string output = checkout.Output;
+            string error = checkout.ExitCode == 0 ? string.Empty : checkout.Error;
 
             OcultarProgreso();
             lvCambios.Items.Clear();
@@ -509,19 +525,10 @@ namespace AOUpdate
             AddSeparator();
             MostrarProgreso();
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git restore . && git clean -fd";
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
+            var restore = EjecutarGit(repoPath, "restore", ".");
+            var clean = restore.ExitCode == 0 ? EjecutarGit(repoPath, "clean", "-fd") : restore;
+            string output = restore.Output + clean.Output;
+            string error = clean.ExitCode == 0 ? string.Empty : clean.Error;
 
             OcultarProgreso();
 
@@ -550,34 +557,15 @@ namespace AOUpdate
                 return;
             }
 
-            var psiBranch = new ProcessStartInfo();
-            psiBranch.FileName = "cmd.exe";
-            psiBranch.Arguments = "/C git rev-parse --abbrev-ref HEAD";
-            psiBranch.WorkingDirectory = repoPath;
-            psiBranch.RedirectStandardOutput = true;
-            psiBranch.RedirectStandardError = true;
-            psiBranch.UseShellExecute = false;
-            psiBranch.CreateNoWindow = true;
-
-            var pBranch = Process.Start(psiBranch);
-            string branch = pBranch.StandardOutput.ReadToEnd().Trim();
-            pBranch.WaitForExit();
+            var ramaActual = EjecutarGit(repoPath, "rev-parse", "--abbrev-ref", "HEAD");
+            if (ramaActual.ExitCode != 0) { AddLine("error", ramaActual.Error); return; }
+            string branch = ramaActual.Output.Trim();
 
             AddLine("info", "Rama actual: " + branch);
             AddSeparator();
 
-            var psiAhead = new ProcessStartInfo();
-            psiAhead.FileName = "cmd.exe";
-            psiAhead.Arguments = "/C git rev-list --left-right --count origin/" + branch + "..." + branch;
-            psiAhead.WorkingDirectory = repoPath;
-            psiAhead.RedirectStandardOutput = true;
-            psiAhead.RedirectStandardError = true;
-            psiAhead.UseShellExecute = false;
-            psiAhead.CreateNoWindow = true;
-
-            var pAhead = Process.Start(psiAhead);
-            string aheadOutput = pAhead.StandardOutput.ReadToEnd().Trim();
-            pAhead.WaitForExit();
+            var divergencia = EjecutarGit(repoPath, "rev-list", "--left-right", "--count", "origin/" + branch + "..." + branch);
+            string aheadOutput = divergencia.ExitCode == 0 ? divergencia.Output.Trim() : string.Empty;
 
             if (!string.IsNullOrWhiteSpace(aheadOutput) && aheadOutput.Contains("\t"))
             {
@@ -605,19 +593,9 @@ namespace AOUpdate
 
             AddSeparator();
 
-            var psi = new ProcessStartInfo();
-            psi.FileName = "cmd.exe";
-            psi.Arguments = "/C git status --porcelain";
-            psi.WorkingDirectory = repoPath;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-
-            var p = Process.Start(psi);
-            string output = p.StandardOutput.ReadToEnd();
-            string error = p.StandardError.ReadToEnd();
-            p.WaitForExit();
+            var estado = EjecutarGit(repoPath, "status", "--porcelain");
+            string output = estado.Output;
+            string error = estado.ExitCode == 0 ? string.Empty : estado.Error;
 
             if (!string.IsNullOrWhiteSpace(error))
             {
@@ -911,8 +889,7 @@ namespace AOUpdate
                 }
 
                 AddLine("info", "Creando commit...");
-                var mensajeEscapado = mensajeCommit.Replace("\"", "\\\"").Replace("\n", "\\n");
-                var commit = EjecutarCmd($"git commit -m \"{mensajeEscapado}\"", repoPath);
+                var commit = EjecutarGit(repoPath, "commit", "-m", mensajeCommit);
                 if (commit.ExitCode != 0)
                 {
                     AddLine("error", "Error al crear commit.");

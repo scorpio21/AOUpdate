@@ -1,4 +1,4 @@
-# AOUpdate v1.0
+# AOUpdate v1.0.2
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -41,10 +41,10 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ### 🔐 Seguridad
 
-- **Cifrado AES-256-CBC** para tokens PAT
-- **Derivación PBKDF2** (100.000 iteraciones) con salt aleatorio
-- **Clave basada en SID de Windows**: no portable entre máquinas
-- **Almacenamiento local seguro**: `Json/configGIT.json` excluido del repositorio
+- **Windows DPAPI** para tokens PAT
+- **Migración compatible** desde el cifrado AES anterior
+- **Protección por usuario de Windows** mediante DPAPI
+- **Almacenamiento local seguro**: `%LOCALAPPDATA%\AOUpdate\configGIT.json` fuera del repositorio
 
 ---
 
@@ -60,12 +60,12 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 ## 🚀 Instalación
 
 ### Método recomendado: Instalador
-1. Descarga `AOUpdate_1.0_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
+1. Descarga `AOUpdate_1.0.2_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
 2. Ejecuta como administrador
 3. Sigue el asistente de instalación
 
 ### Método alternativo: Portable
-1. Descarga `AOUpdate_1.0_Portable.zip`
+1. Descarga `AOUpdate_1.0.2_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
 
@@ -112,8 +112,8 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ### ¿Cómo se protege el token?
 
-- **Cifrado AES-256-CBC** con clave derivada de tu usuario de Windows
-- **Almacenamiento local**: `Json/configGIT.json` (nunca se sube al repositorio)
+- **Protección DPAPI** asociada al usuario de Windows
+- **Almacenamiento local**: `%LOCALAPPDATA%\AOUpdate\configGIT.json` (nunca se sube al repositorio)
 - **No portable**: El cifrado es específico de la máquina y usuario actual
 
 ---
@@ -205,7 +205,7 @@ Este proyecto está bajo licencia **MIT**. Consulta el archivo [LICENSE](LICENSE
 
 <div align="center">
 
-**AOUpdate v1.0** - *Gestión Git profesional para Windows*  
+**AOUpdate v1.0.2** - *Gestión Git profesional para Windows*  
 
 🚀 Desarrollado con .NET 8.0 ❤️ WinForms
 

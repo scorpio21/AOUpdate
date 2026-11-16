@@ -14,12 +14,22 @@ namespace AOUpdate
         public bool ConfirmarDestructivos { get; set; } = true;
         public string Tema { get; set; } = "oscuro"; // "claro" | "oscuro"
 
-        private static readonly string RutaConfigJson = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");
+        private static readonly string RutaConfigJson = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "config.json");
+        private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");
+        private static void MigrarConfig()
+        {
+            if (!File.Exists(RutaConfigJson) && File.Exists(RutaLegacy))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(RutaConfigJson)!);
+                File.Copy(RutaLegacy, RutaConfigJson, overwrite: false);
+            }
+        }
 
         public static Configuracion Cargar()
         {
             try
             {
+                MigrarConfig();
                 var directorioJson = Path.GetDirectoryName(RutaConfigJson);
                 if (!Directory.Exists(directorioJson))
                 {

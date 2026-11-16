@@ -1,4 +1,4 @@
-using System.Windows.Forms;
+﻿using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -44,18 +44,12 @@ namespace AOUpdate
             columnHeader1 = new ColumnHeader();
             imageList1 = new ImageList(components);
             menuStrip1 = new MenuStrip();
-            statusStrip1 = new StatusStrip();
-            toolStripStatusLabelFecha = new ToolStripStatusLabel();
-            toolStripStatusLabelRepo = new ToolStripStatusLabel();
-            toolStripStatusLabelVersion = new ToolStripStatusLabel();
-            timerFecha = new System.Windows.Forms.Timer(components);
             archivoToolStripMenuItem = new ToolStripMenuItem();
             abrirCarpetaDelRepoToolStripMenuItem = new ToolStripMenuItem();
             elegirRutaDelRepoToolStripMenuItem = new ToolStripMenuItem();
             salirToolStripMenuItem = new ToolStripMenuItem();
             gitToolStripMenuItem = new ToolStripMenuItem();
             comprobarCambiosToolStripMenuItem = new ToolStripMenuItem();
-            subirCambiosToolStripMenuItem = new ToolStripMenuItem();
             actualizarAOToolStripMenuItem = new ToolStripMenuItem();
             descartarCambiosLocalesToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator1 = new ToolStripSeparator();
@@ -76,65 +70,87 @@ namespace AOUpdate
             ayudaToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
             abrirGitHubDelProyectoToolStripMenuItem = new ToolStripMenuItem();
+            statusStrip1 = new StatusStrip();
+            toolStripStatusLabelVersion = new ToolStripStatusLabel();
+            toolStripStatusLabelRepo = new ToolStripStatusLabel();
+            toolStripStatusLabelFecha = new ToolStripStatusLabel();
+            timerFecha = new System.Windows.Forms.Timer(components);
+            lblAppName = new Label();
+            lblAppSubtitle = new Label();
+            lblRepoCaption = new Label();
+            lblRepoActual = new Label();
+            lblActividad = new Label();
+            lblActividadHelp = new Label();
+            btnSubir = new Button();
+            btnCambiarRama = new Button();
+            lineaCabecera = new Panel();
+            lineaActividad = new Panel();
+            barraAcciones = new TableLayoutPanel();
+            subirCambiosToolStripMenuItem = new ToolStripMenuItem();
+            barraAcciones.SuspendLayout();
             menuStrip1.SuspendLayout();
+            statusStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // btnActualizar
             // 
-            btnActualizar.Location = new Point(729, 519);
-            btnActualizar.Margin = new Padding(3, 4, 3, 4);
+            btnActualizar.BackColor = Color.FromArgb(225, 239, 255);
+            btnActualizar.Dock = DockStyle.Fill;
+            btnActualizar.Cursor = Cursors.Hand;
+            btnActualizar.FlatStyle = FlatStyle.Flat;
+            btnActualizar.Margin = new Padding(3);
             btnActualizar.Name = "btnActualizar";
-            btnActualizar.Size = new Size(147, 50);
             btnActualizar.TabIndex = 0;
-            btnActualizar.Text = "Actualizar AO";
-            btnActualizar.UseVisualStyleBackColor = true;
-            btnActualizar.Visible = false;
+            btnActualizar.Text = "↻  Actualizar";
+            btnActualizar.UseVisualStyleBackColor = false;
             btnActualizar.Click += btnActualizar_Click;
             // 
             // btnComprobar
             // 
-            btnComprobar.Location = new Point(524, 512);
-            btnComprobar.Margin = new Padding(3, 4, 3, 4);
+            btnComprobar.Dock = DockStyle.Fill;
+            btnComprobar.Cursor = Cursors.Hand;
+            btnComprobar.FlatStyle = FlatStyle.Flat;
+            btnComprobar.Margin = new Padding(3);
             btnComprobar.Name = "btnComprobar";
-            btnComprobar.Size = new Size(198, 56);
             btnComprobar.TabIndex = 2;
-            btnComprobar.Text = "Comprobar Cambios";
+            btnComprobar.Text = "Comprobar";
             btnComprobar.UseVisualStyleBackColor = true;
-            btnComprobar.Visible = false;
             btnComprobar.Click += btnComprobar_Click;
             // 
             // lblEstado
             // 
             lblEstado.AutoSize = true;
             lblEstado.ForeColor = Color.Black;
-            lblEstado.Location = new Point(18, 504);
+            lblEstado.Location = new Point(13, 302);
+            lblEstado.Margin = new Padding(2, 0, 2, 0);
             lblEstado.Name = "lblEstado";
-            lblEstado.Size = new Size(0, 25);
+            lblEstado.Size = new Size(0, 15);
             lblEstado.TabIndex = 3;
             lblEstado.Visible = false;
             // 
             // btnDescartar
             // 
-            btnDescartar.Location = new Point(326, 512);
-            btnDescartar.Margin = new Padding(3, 4, 3, 4);
+            btnDescartar.Dock = DockStyle.Fill;
+            btnDescartar.Cursor = Cursors.Hand;
+            btnDescartar.FlatStyle = FlatStyle.Flat;
+            btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
+            btnDescartar.Margin = new Padding(3);
             btnDescartar.Name = "btnDescartar";
-            btnDescartar.Size = new Size(182, 56);
             btnDescartar.TabIndex = 4;
             btnDescartar.Text = "Descartar cambios";
-            btnDescartar.UseVisualStyleBackColor = true;
-            btnDescartar.Visible = false;
+            btnDescartar.UseVisualStyleBackColor = false;
             btnDescartar.Click += btnDescartar_Click;
             // 
             // btnAbrirCarpeta
             // 
-            btnAbrirCarpeta.Location = new Point(143, 510);
-            btnAbrirCarpeta.Margin = new Padding(3, 4, 3, 4);
+            btnAbrirCarpeta.Dock = DockStyle.Fill;
+            btnAbrirCarpeta.Cursor = Cursors.Hand;
+            btnAbrirCarpeta.FlatStyle = FlatStyle.Flat;
+            btnAbrirCarpeta.Margin = new Padding(3);
             btnAbrirCarpeta.Name = "btnAbrirCarpeta";
-            btnAbrirCarpeta.Size = new Size(167, 59);
             btnAbrirCarpeta.TabIndex = 5;
             btnAbrirCarpeta.Text = "Abrir carpeta";
             btnAbrirCarpeta.UseVisualStyleBackColor = true;
-            btnAbrirCarpeta.Visible = false;
             btnAbrirCarpeta.Click += btnAbrirCarpeta_Click;
             // 
             // timerAbrir
@@ -144,32 +160,37 @@ namespace AOUpdate
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(13, 531);
-            progressBar1.Margin = new Padding(3, 4, 3, 4);
+            progressBar1.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            progressBar1.Location = new Point(17, 372);
+            progressBar1.Margin = new Padding(2);
             progressBar1.Name = "progressBar1";
-            progressBar1.Size = new Size(859, 29);
+            progressBar1.Size = new Size(695, 5);
             progressBar1.TabIndex = 8;
             progressBar1.Visible = false;
             // 
             // lvCambios
             // 
+            lvCambios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lvCambios.BackColor = Color.White;
             lvCambios.BorderStyle = BorderStyle.FixedSingle;
             lvCambios.Columns.AddRange(new ColumnHeader[] { columnHeader1 });
+            lvCambios.Font = new Font("Segoe UI", 10F);
             lvCambios.FullRowSelect = true;
             lvCambios.HeaderStyle = ColumnHeaderStyle.None;
-            lvCambios.Location = new Point(13, 52);
-            lvCambios.Margin = new Padding(3, 4, 3, 4);
+            lvCambios.Location = new Point(17, 160);
+            lvCambios.Margin = new Padding(2);
             lvCambios.Name = "lvCambios";
-            lvCambios.Size = new Size(859, 458);
+            lvCambios.Size = new Size(696, 206);
             lvCambios.SmallImageList = imageList1;
             lvCambios.TabIndex = 6;
             lvCambios.UseCompatibleStateImageBehavior = false;
             lvCambios.View = View.Details;
+            lvCambios.Resize += lvCambios_Resize;
             // 
             // columnHeader1
             // 
             columnHeader1.Text = "";
-            columnHeader1.Width = 600;
+            columnHeader1.Width = 670;
             // 
             // imageList1
             // 
@@ -189,162 +210,106 @@ namespace AOUpdate
             // 
             // menuStrip1
             // 
-            menuStrip1.ImageScalingSize = new Size(16, 16);
             menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Padding = new Padding(7, 2, 0, 2);
+            menuStrip1.Padding = new Padding(5, 1, 0, 1);
             menuStrip1.RenderMode = ToolStripRenderMode.Professional;
-            menuStrip1.Size = new Size(889, 33);
+            menuStrip1.Size = new Size(729, 24);
             menuStrip1.TabIndex = 7;
             menuStrip1.Text = "menuStrip1";
-            // 
-            // statusStrip1
-            // 
-            statusStrip1.ImageScalingSize = new Size(0, 0);
-            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelFecha });
-            statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
-            statusStrip1.Location = new Point(0, 562);
-            statusStrip1.Name = "statusStrip1";
-            statusStrip1.Size = new Size(950, 22);
-            statusStrip1.TabIndex = 9;
-            statusStrip1.Text = "statusStrip1";
-            statusStrip1.BackColor = SystemColors.Control;
-            statusStrip1.RenderMode = ToolStripRenderMode.System;
-            statusStrip1.ShowItemToolTips = false;
-            statusStrip1.Stretch = false;
-            // 
-            // toolStripStatusLabelFecha
-            // 
-            toolStripStatusLabelFecha.Name = "toolStripStatusLabelFecha";
-            toolStripStatusLabelFecha.Size = new Size(0, 17);
-            toolStripStatusLabelFecha.Spring = true;
-            toolStripStatusLabelFecha.Text = "";
-            toolStripStatusLabelFecha.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // toolStripStatusLabelRepo
-            // 
-            toolStripStatusLabelRepo.Name = "toolStripStatusLabelRepo";
-            toolStripStatusLabelRepo.Size = new Size(180, 17);
-            toolStripStatusLabelRepo.Spring = false;
-            toolStripStatusLabelRepo.Text = "Repo: No configurado";
-            // 
-            // toolStripStatusLabelVersion
-            // 
-            toolStripStatusLabelVersion.Name = "toolStripStatusLabelVersion";
-            toolStripStatusLabelVersion.Size = new Size(150, 17);
-            toolStripStatusLabelVersion.Spring = false;
-            toolStripStatusLabelVersion.Text = "v1.0.1";
-            toolStripStatusLabelVersion.TextAlign = ContentAlignment.MiddleRight;
-            toolStripStatusLabelVersion.ForeColor = SystemColors.ControlText;
-            toolStripStatusLabelVersion.Alignment = ToolStripItemAlignment.Right;
-            // 
-            // timerFecha
-            // 
-            timerFecha.Enabled = true;
-            timerFecha.Interval = 1000;
-            timerFecha.Tick += timerFecha_Tick;
             // 
             // archivoToolStripMenuItem
             // 
             archivoToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { abrirCarpetaDelRepoToolStripMenuItem, elegirRutaDelRepoToolStripMenuItem, salirToolStripMenuItem });
             archivoToolStripMenuItem.Name = "archivoToolStripMenuItem";
-            archivoToolStripMenuItem.Size = new Size(88, 29);
+            archivoToolStripMenuItem.Size = new Size(60, 22);
             archivoToolStripMenuItem.Text = "Archivo";
             // 
             // abrirCarpetaDelRepoToolStripMenuItem
             // 
             abrirCarpetaDelRepoToolStripMenuItem.Name = "abrirCarpetaDelRepoToolStripMenuItem";
-            abrirCarpetaDelRepoToolStripMenuItem.Size = new Size(287, 34);
+            abrirCarpetaDelRepoToolStripMenuItem.Size = new Size(188, 22);
             abrirCarpetaDelRepoToolStripMenuItem.Text = "Abrir carpeta del repo";
             abrirCarpetaDelRepoToolStripMenuItem.Click += abrirCarpetaToolStripMenuItem_Click;
             // 
             // elegirRutaDelRepoToolStripMenuItem
             // 
             elegirRutaDelRepoToolStripMenuItem.Name = "elegirRutaDelRepoToolStripMenuItem";
-            elegirRutaDelRepoToolStripMenuItem.Size = new Size(287, 34);
+            elegirRutaDelRepoToolStripMenuItem.Size = new Size(188, 22);
             elegirRutaDelRepoToolStripMenuItem.Text = "Elegir ruta del repo";
             elegirRutaDelRepoToolStripMenuItem.Click += abrirCarpetaDelRepoToolStripMenuItem_Click;
             // 
             // salirToolStripMenuItem
             // 
             salirToolStripMenuItem.Name = "salirToolStripMenuItem";
-            salirToolStripMenuItem.Size = new Size(287, 34);
+            salirToolStripMenuItem.Size = new Size(188, 22);
             salirToolStripMenuItem.Text = "Salir";
             salirToolStripMenuItem.Click += salirToolStripMenuItem_Click;
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, subirCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
-            gitToolStripMenuItem.Size = new Size(50, 29);
+            gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
             // 
             // comprobarCambiosToolStripMenuItem
             // 
             comprobarCambiosToolStripMenuItem.Name = "comprobarCambiosToolStripMenuItem";
-            comprobarCambiosToolStripMenuItem.Size = new Size(325, 34);
+            comprobarCambiosToolStripMenuItem.Size = new Size(215, 22);
             comprobarCambiosToolStripMenuItem.Text = "Comprobar Cambios";
             comprobarCambiosToolStripMenuItem.Click += comprobarCambiosToolStripMenuItem_Click;
-            // 
-            // subirCambiosToolStripMenuItem
-            // 
-            subirCambiosToolStripMenuItem.Name = "subirCambiosToolStripMenuItem";
-            subirCambiosToolStripMenuItem.Size = new Size(325, 34);
-            subirCambiosToolStripMenuItem.Text = "Subir Cambios";
-            subirCambiosToolStripMenuItem.ImageIndex = 0;
-            subirCambiosToolStripMenuItem.Click += subirCambiosToolStripMenuItem_Click;
             // 
             // actualizarAOToolStripMenuItem
             // 
             actualizarAOToolStripMenuItem.Name = "actualizarAOToolStripMenuItem";
-            actualizarAOToolStripMenuItem.Size = new Size(325, 34);
-            actualizarAOToolStripMenuItem.Text = "Actualizar AO";
+            actualizarAOToolStripMenuItem.Size = new Size(215, 22);
+            actualizarAOToolStripMenuItem.Text = "Actualizar Cambios";
             actualizarAOToolStripMenuItem.Click += btnActualizar_Click;
             // 
             // descartarCambiosLocalesToolStripMenuItem
             // 
             descartarCambiosLocalesToolStripMenuItem.Name = "descartarCambiosLocalesToolStripMenuItem";
-            descartarCambiosLocalesToolStripMenuItem.Size = new Size(325, 34);
+            descartarCambiosLocalesToolStripMenuItem.Size = new Size(215, 22);
             descartarCambiosLocalesToolStripMenuItem.Text = "Descartar Cambios Locales";
             descartarCambiosLocalesToolStripMenuItem.Click += descartarCambiosLocalesToolStripMenuItem_Click;
             // 
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(322, 6);
+            toolStripSeparator1.Size = new Size(212, 6);
             // 
             // cambiarRamaToolStripMenuItem
             // 
             cambiarRamaToolStripMenuItem.Name = "cambiarRamaToolStripMenuItem";
-            cambiarRamaToolStripMenuItem.Size = new Size(325, 34);
+            cambiarRamaToolStripMenuItem.Size = new Size(215, 22);
             cambiarRamaToolStripMenuItem.Text = "Cambiar Rama";
             cambiarRamaToolStripMenuItem.Click += cambiarDeRamaToolStripMenuItem_Click;
             // 
             // verCommitsNuevosToolStripMenuItem
             // 
             verCommitsNuevosToolStripMenuItem.Name = "verCommitsNuevosToolStripMenuItem";
-            verCommitsNuevosToolStripMenuItem.Size = new Size(325, 34);
+            verCommitsNuevosToolStripMenuItem.Size = new Size(215, 22);
             verCommitsNuevosToolStripMenuItem.Text = "Ver Commits nuevos";
             verCommitsNuevosToolStripMenuItem.Click += verCommitsNuevosToolStripMenuItem_Click;
             // 
             // verCommitsRecientesToolStripMenuItem
             // 
             verCommitsRecientesToolStripMenuItem.Name = "verCommitsRecientesToolStripMenuItem";
-            verCommitsRecientesToolStripMenuItem.Size = new Size(325, 34);
+            verCommitsRecientesToolStripMenuItem.Size = new Size(215, 22);
             verCommitsRecientesToolStripMenuItem.Text = "Ver Commits Recientes";
-            verCommitsRecientesToolStripMenuItem.ImageIndex = 5;
             verCommitsRecientesToolStripMenuItem.Click += verCommitsRecientesToolStripMenuItem_Click;
             // 
             // toolStripSeparatorGitHub
             // 
             toolStripSeparatorGitHub.Name = "toolStripSeparatorGitHub";
-            toolStripSeparatorGitHub.Size = new Size(322, 6);
+            toolStripSeparatorGitHub.Size = new Size(212, 6);
             // 
             // crearRepoEnGitHubToolStripMenuItem
             // 
             crearRepoEnGitHubToolStripMenuItem.Name = "crearRepoEnGitHubToolStripMenuItem";
-            crearRepoEnGitHubToolStripMenuItem.Size = new Size(325, 34);
+            crearRepoEnGitHubToolStripMenuItem.Size = new Size(215, 22);
             crearRepoEnGitHubToolStripMenuItem.Text = "Crear repo en GitHub...";
             crearRepoEnGitHubToolStripMenuItem.Click += crearRepoEnGitHubToolStripMenuItem_Click;
             // 
@@ -352,60 +317,60 @@ namespace AOUpdate
             // 
             herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
-            herramientasToolStripMenuItem.Size = new Size(133, 29);
+            herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
             // 
             // verLogsToolStripMenuItem
             // 
             verLogsToolStripMenuItem.Name = "verLogsToolStripMenuItem";
-            verLogsToolStripMenuItem.Size = new Size(325, 34);
+            verLogsToolStripMenuItem.Size = new Size(211, 22);
             verLogsToolStripMenuItem.Text = "Ver Logs";
             verLogsToolStripMenuItem.Click += verLogsToolStripMenuItem_Click;
             // 
             // limpiarLogsToolStripMenuItem
             // 
             limpiarLogsToolStripMenuItem.Name = "limpiarLogsToolStripMenuItem";
-            limpiarLogsToolStripMenuItem.Size = new Size(325, 34);
+            limpiarLogsToolStripMenuItem.Size = new Size(211, 22);
             limpiarLogsToolStripMenuItem.Text = "Limpiar Logs";
             limpiarLogsToolStripMenuItem.Click += limpiarLogsToolStripMenuItem_Click;
             // 
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(322, 6);
+            toolStripSeparator2.Size = new Size(208, 6);
             // 
             // comfiguraciònAvanzadaToolStripMenuItem
             // 
             comfiguraciònAvanzadaToolStripMenuItem.Name = "comfiguraciònAvanzadaToolStripMenuItem";
-            comfiguraciònAvanzadaToolStripMenuItem.Size = new Size(325, 34);
-            comfiguraciònAvanzadaToolStripMenuItem.Text = "Comfiguraciòn Avanzada...";
+            comfiguraciònAvanzadaToolStripMenuItem.Size = new Size(211, 22);
+            comfiguraciònAvanzadaToolStripMenuItem.Text = "Configuración avanzada...";
             comfiguraciònAvanzadaToolStripMenuItem.Click += configuracionAvanzadaToolStripMenuItem_Click;
             // 
             // aparienciaToolStripMenuItem
             // 
             aparienciaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { modoClaroToolStripMenuItem, modoOscuroToolStripMenuItem, iconosModernosToolStripMenuItem });
             aparienciaToolStripMenuItem.Name = "aparienciaToolStripMenuItem";
-            aparienciaToolStripMenuItem.Size = new Size(110, 29);
+            aparienciaToolStripMenuItem.Size = new Size(75, 22);
             aparienciaToolStripMenuItem.Text = "Apariencia";
             // 
             // modoClaroToolStripMenuItem
             // 
             modoClaroToolStripMenuItem.Name = "modoClaroToolStripMenuItem";
-            modoClaroToolStripMenuItem.Size = new Size(254, 34);
+            modoClaroToolStripMenuItem.Size = new Size(166, 22);
             modoClaroToolStripMenuItem.Text = "Modo Claro";
             modoClaroToolStripMenuItem.Click += modoClaroToolStripMenuItem_Click;
             // 
             // modoOscuroToolStripMenuItem
             // 
             modoOscuroToolStripMenuItem.Name = "modoOscuroToolStripMenuItem";
-            modoOscuroToolStripMenuItem.Size = new Size(254, 34);
+            modoOscuroToolStripMenuItem.Size = new Size(166, 22);
             modoOscuroToolStripMenuItem.Text = "Modo Oscuro";
             modoOscuroToolStripMenuItem.Click += modoOscuroToolStripMenuItem_Click;
             // 
             // iconosModernosToolStripMenuItem
             // 
             iconosModernosToolStripMenuItem.Name = "iconosModernosToolStripMenuItem";
-            iconosModernosToolStripMenuItem.Size = new Size(254, 34);
+            iconosModernosToolStripMenuItem.Size = new Size(166, 22);
             iconosModernosToolStripMenuItem.Text = "Iconos Modernos";
             iconosModernosToolStripMenuItem.Click += iconosModernosToolStripMenuItem_Click;
             // 
@@ -413,41 +378,240 @@ namespace AOUpdate
             // 
             ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
             ayudaToolStripMenuItem.Name = "ayudaToolStripMenuItem";
-            ayudaToolStripMenuItem.Size = new Size(79, 29);
+            ayudaToolStripMenuItem.Size = new Size(53, 22);
             ayudaToolStripMenuItem.Text = "Ayuda";
             // 
             // acercaDeToolStripMenuItem
             // 
             acercaDeToolStripMenuItem.Name = "acercaDeToolStripMenuItem";
-            acercaDeToolStripMenuItem.Size = new Size(319, 34);
+            acercaDeToolStripMenuItem.Size = new Size(210, 22);
             acercaDeToolStripMenuItem.Text = "Acerca de...";
             acercaDeToolStripMenuItem.Click += acercaDeToolStripMenuItem_Click;
             // 
             // abrirGitHubDelProyectoToolStripMenuItem
             // 
             abrirGitHubDelProyectoToolStripMenuItem.Name = "abrirGitHubDelProyectoToolStripMenuItem";
-            abrirGitHubDelProyectoToolStripMenuItem.Size = new Size(319, 34);
+            abrirGitHubDelProyectoToolStripMenuItem.Size = new Size(210, 22);
             abrirGitHubDelProyectoToolStripMenuItem.Text = "Abrir GitHub del proyecto";
             abrirGitHubDelProyectoToolStripMenuItem.Click += abrirGitHubToolStripMenuItem_Click;
             // 
+            // statusStrip1
+            // 
+            statusStrip1.BackColor = SystemColors.Control;
+            statusStrip1.ImageScalingSize = new Size(0, 0);
+            statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelFecha });
+            statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
+            statusStrip1.Location = new Point(0, 387);
+            statusStrip1.Name = "statusStrip1";
+            statusStrip1.Padding = new Padding(1, 0, 10, 0);
+            statusStrip1.Size = new Size(729, 22);
+            statusStrip1.Stretch = false;
+            statusStrip1.TabIndex = 9;
+            statusStrip1.Text = "statusStrip1";
+            // 
+            // toolStripStatusLabelVersion
+            // 
+            toolStripStatusLabelVersion.Alignment = ToolStripItemAlignment.Right;
+            toolStripStatusLabelVersion.ForeColor = SystemColors.ControlText;
+            toolStripStatusLabelVersion.Name = "toolStripStatusLabelVersion";
+            toolStripStatusLabelVersion.Size = new Size(37, 17);
+            toolStripStatusLabelVersion.Text = "v1.0.3";
+            toolStripStatusLabelVersion.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // toolStripStatusLabelRepo
+            // 
+            toolStripStatusLabelRepo.Name = "toolStripStatusLabelRepo";
+            toolStripStatusLabelRepo.Size = new Size(124, 17);
+            toolStripStatusLabelRepo.Text = "Repo: No configurado";
+            // 
+            // toolStripStatusLabelFecha
+            // 
+            toolStripStatusLabelFecha.Name = "toolStripStatusLabelFecha";
+            toolStripStatusLabelFecha.Size = new Size(0, 17);
+            toolStripStatusLabelFecha.Spring = true;
+            toolStripStatusLabelFecha.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // timerFecha
+            // 
+            timerFecha.Enabled = true;
+            timerFecha.Interval = 1000;
+            timerFecha.Tick += timerFecha_Tick;
+            // 
+            // lblAppName
+            // 
+            lblAppName.AutoSize = true;
+            lblAppName.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold);
+            lblAppName.ForeColor = Color.FromArgb(29, 55, 86);
+            lblAppName.Location = new Point(17, 26);
+            lblAppName.Margin = new Padding(2, 0, 2, 0);
+            lblAppName.Name = "lblAppName";
+            lblAppName.Size = new Size(144, 37);
+            lblAppName.TabIndex = 20;
+            lblAppName.Text = "AOUpdate";
+            // 
+            // lblAppSubtitle
+            // 
+            lblAppSubtitle.AutoSize = true;
+            lblAppSubtitle.ForeColor = Color.FromArgb(97, 111, 128);
+            lblAppSubtitle.Location = new Point(18, 64);
+            lblAppSubtitle.Margin = new Padding(2, 0, 2, 0);
+            lblAppSubtitle.Name = "lblAppSubtitle";
+            lblAppSubtitle.Size = new Size(224, 15);
+            lblAppSubtitle.TabIndex = 21;
+            lblAppSubtitle.Text = "Gestión de repositorios Git para Windows";
+            // 
+            // lblRepoCaption
+            // 
+            lblRepoCaption.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblRepoCaption.AutoSize = true;
+            lblRepoCaption.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            lblRepoCaption.ForeColor = Color.FromArgb(97, 111, 128);
+            lblRepoCaption.Location = new Point(538, 35);
+            lblRepoCaption.Margin = new Padding(2, 0, 2, 0);
+            lblRepoCaption.Name = "lblRepoCaption";
+            lblRepoCaption.Size = new Size(122, 13);
+            lblRepoCaption.TabIndex = 22;
+            lblRepoCaption.Text = "REPOSITORIO ACTUAL";
+            // 
+            // lblRepoActual
+            // 
+            lblRepoActual.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblRepoActual.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            lblRepoActual.ForeColor = Color.FromArgb(29, 55, 86);
+            lblRepoActual.Location = new Point(485, 50);
+            lblRepoActual.Margin = new Padding(2, 0, 2, 0);
+            lblRepoActual.Name = "lblRepoActual";
+            lblRepoActual.Size = new Size(227, 20);
+            lblRepoActual.TabIndex = 23;
+            lblRepoActual.Text = "Sin repositorio configurado";
+            lblRepoActual.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // lblActividad
+            // 
+            lblActividad.AutoSize = true;
+            lblActividad.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            lblActividad.ForeColor = Color.FromArgb(29, 55, 86);
+            lblActividad.Location = new Point(17, 137);
+            lblActividad.Margin = new Padding(2, 0, 2, 0);
+            lblActividad.Name = "lblActividad";
+            lblActividad.Size = new Size(104, 21);
+            lblActividad.TabIndex = 28;
+            lblActividad.Text = "Actividad Git";
+            // 
+            // lblActividadHelp
+            // 
+            lblActividadHelp.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblActividadHelp.ForeColor = Color.FromArgb(97, 111, 128);
+            lblActividadHelp.Location = new Point(434, 140);
+            lblActividadHelp.Margin = new Padding(2, 0, 2, 0);
+            lblActividadHelp.Name = "lblActividadHelp";
+            lblActividadHelp.Size = new Size(278, 13);
+            lblActividadHelp.TabIndex = 29;
+            lblActividadHelp.Text = "Resultados de operaciones y mensajes";
+            lblActividadHelp.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // btnSubir
+            // 
+            btnSubir.Dock = DockStyle.Fill;
+            btnSubir.Cursor = Cursors.Hand;
+            btnSubir.FlatStyle = FlatStyle.Flat;
+            btnSubir.Margin = new Padding(3);
+            btnSubir.Name = "btnSubir";
+            btnSubir.TabIndex = 25;
+            btnSubir.Text = "Commit + Push";
+            btnSubir.UseVisualStyleBackColor = true;
+            btnSubir.Click += subirCambiosToolStripMenuItem_Click;
+            // 
+            // btnCambiarRama
+            // 
+            btnCambiarRama.Dock = DockStyle.Fill;
+            btnCambiarRama.Cursor = Cursors.Hand;
+            btnCambiarRama.FlatStyle = FlatStyle.Flat;
+            btnCambiarRama.Margin = new Padding(3);
+            btnCambiarRama.Name = "btnCambiarRama";
+            btnCambiarRama.TabIndex = 26;
+            btnCambiarRama.Text = "Cambiar rama";
+            btnCambiarRama.UseVisualStyleBackColor = true;
+            btnCambiarRama.Click += cambiarDeRamaToolStripMenuItem_Click;
+            // 
+            // lineaCabecera
+            // 
+            lineaCabecera.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lineaCabecera.BackColor = Color.FromArgb(223, 229, 236);
+            lineaCabecera.Location = new Point(17, 85);
+            lineaCabecera.Margin = new Padding(2);
+            lineaCabecera.Name = "lineaCabecera";
+            lineaCabecera.Size = new Size(695, 1);
+            lineaCabecera.TabIndex = 24;
+            // 
+            // lineaActividad
+            // 
+            lineaActividad.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lineaActividad.BackColor = Color.FromArgb(223, 229, 236);
+            lineaActividad.Location = new Point(17, 383);
+            lineaActividad.Margin = new Padding(2);
+            lineaActividad.Name = "lineaActividad";
+            lineaActividad.Size = new Size(695, 1);
+            lineaActividad.TabIndex = 30;
+            // 
+            // subirCambiosToolStripMenuItem
+            // 
+            subirCambiosToolStripMenuItem.Name = "subirCambiosToolStripMenuItem";
+            subirCambiosToolStripMenuItem.Size = new Size(215, 22);
+            subirCambiosToolStripMenuItem.Text = "Subir Cambios";
+            subirCambiosToolStripMenuItem.Click += subirCambiosToolStripMenuItem_Click;
+            // 
+            // barraAcciones
+            // 
+            barraAcciones.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            barraAcciones.ColumnCount = 6;
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66667F));
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66667F));
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66667F));
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66667F));
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66667F));
+            barraAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66665F));
+            barraAcciones.Controls.Add(btnActualizar, 0, 0);
+            barraAcciones.Controls.Add(btnComprobar, 1, 0);
+            barraAcciones.Controls.Add(btnSubir, 2, 0);
+            barraAcciones.Controls.Add(btnAbrirCarpeta, 3, 0);
+            barraAcciones.Controls.Add(btnCambiarRama, 4, 0);
+            barraAcciones.Controls.Add(btnDescartar, 5, 0);
+            barraAcciones.Location = new Point(17, 94);
+            barraAcciones.Margin = new Padding(0);
+            barraAcciones.Name = "barraAcciones";
+            barraAcciones.RowCount = 1;
+            barraAcciones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            barraAcciones.Size = new Size(695, 36);
+            barraAcciones.TabIndex = 0;
+            // 
             // FrmAOgodot
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(950, 584);
+            BackColor = Color.FromArgb(246, 248, 251);
+            ClientSize = new Size(729, 409);
+            Controls.Add(barraAcciones);
+            Controls.Add(lblAppName);
+            Controls.Add(lblAppSubtitle);
+            Controls.Add(lblRepoCaption);
+            Controls.Add(lblRepoActual);
+            Controls.Add(lineaCabecera);
+            Controls.Add(lblActividad);
+            Controls.Add(lblActividadHelp);
+            Controls.Add(lineaActividad);
             Controls.Add(lvCambios);
             Controls.Add(progressBar1);
-            Controls.Add(btnAbrirCarpeta);
-            Controls.Add(btnDescartar);
             Controls.Add(lblEstado);
-            Controls.Add(btnComprobar);
-            Controls.Add(btnActualizar);
             Controls.Add(menuStrip1);
             Controls.Add(statusStrip1);
+            Font = new Font("Segoe UI", 9F);
             Icon = (Icon)resources.GetObject("$this.Icon");
-            Margin = new Padding(3, 4, 3, 4);
+            Margin = new Padding(2);
+            MinimumSize = new Size(770, 448);
             Name = "FrmAOgodot";
-            Text = "Actualizar Repositorio";
+            Text = "AOUpdate · Gestor Git";
+            barraAcciones.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             statusStrip1.ResumeLayout(false);
@@ -459,6 +623,17 @@ namespace AOUpdate
 
         #endregion
 
+        private Label lblAppName;
+        private Label lblAppSubtitle;
+        private Label lblRepoCaption;
+        private Label lblRepoActual;
+        private Label lblActividad;
+        private Label lblActividadHelp;
+        private Panel lineaCabecera;
+        private Panel lineaActividad;
+        private TableLayoutPanel barraAcciones;
+        private Button btnSubir;
+        private Button btnCambiarRama;
         private System.Windows.Forms.Button btnActualizar;
         private System.Windows.Forms.Button btnComprobar;
         private System.Windows.Forms.Label lblEstado;
@@ -487,6 +662,7 @@ namespace AOUpdate
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripMenuItem cambiarRamaToolStripMenuItem;
         private ToolStripMenuItem verCommitsNuevosToolStripMenuItem;
+        private ToolStripMenuItem verCommitsRecientesToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;
@@ -501,6 +677,7 @@ namespace AOUpdate
         private ToolStripMenuItem ayudaToolStripMenuItem;
         private ToolStripMenuItem acercaDeToolStripMenuItem;
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;
+        private ToolStripMenuItem subirCambiosToolStripMenuItem;
     }
 }
 

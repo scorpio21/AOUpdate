@@ -1,6 +1,40 @@
 # Changelog
 
+## v1.0.3 — Issue #31: actividad y redimensionamiento (revisión)
+
+- Barra de seis acciones con TableLayoutPanel editable desde el diseñador.
+- Columna de actividad ajustable al tamaño del ListView.
+- Contraste de StatusBar corregido en modo oscuro.
+
+
+### Issue #31 — Ajuste de tema en configuración
+
+- `FrmConfiguracion` aplica el tema elegido (oscuro/claro) a todos sus grupos, campos y botones.
+- Vista previa al activar/desactivar Modo oscuro; Cancelar no guarda cambios.
+- Ningún control visual nuevo y sin modificar archivos `.Designer.cs`.
+
+
 All notable changes to AOUpdate will be documented in this file.
+
+## v1.0.3 - 2026-11-14
+
+### Diseño (issue #31, primera fase)
+- Rediseño de FrmAOgodot con cabecera, nombre del repositorio y barra de acciones.
+- Botones de actualizar, comprobar, commit + push, abrir carpeta, cambiar rama y descartar cambios.
+- Área de actividad ampliada y adaptada al tamaño de la ventana.
+- FrmConfiguracion organizado en secciones de Repositorio, Apariencia y Registro/Seguridad.
+- Todos los controles siguen definidos en archivos .Designer.cs editables visualmente en Visual Studio.
+- Sin cambios en el motor Git; pendiente validar diseñador y ejecución en Visual Studio 2022.
+
+## v1.0.2 - 2026-11-14
+
+### Correcciones
+- Ejecución directa de Git sin `cmd.exe` para reducir el riesgo de inyección de comandos.
+- Argumentos de rama, URL y mensajes de commit separados de los comandos.
+- Tokens protegidos con Windows DPAPI; migración automática desde el cifrado antiguo cuando se pueda descifrar.
+- Configuración y logs en `%LOCALAPPDATA%\AOUpdate` con migración desde `Json/` junto al ejecutable.
+- GitHub Actions preparado para `main` y versión 1.0.2.
+- Eliminación de `App.config` obsoleto de .NET Framework.
 
 ## v1.0.1 - 2026-09-30
 

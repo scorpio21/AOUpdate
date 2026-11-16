@@ -9,7 +9,7 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
-        
+
         private string repoPath;
         private ImageList iconosModernos;
         private Configuracion config;
@@ -26,6 +26,7 @@ namespace AOUpdate
             InicializarIconos();
             AplicarConfiguracion();
             ActualizarStatusBar();
+            AjustarAnchoActividad();
         }
 
         private void ActualizarStatusBar()
@@ -45,17 +46,32 @@ namespace AOUpdate
             if (string.IsNullOrWhiteSpace(repoPath))
             {
                 toolStripStatusLabelRepo.Text = "Repo: No configurado";
+                lblRepoActual.Text = "Sin repositorio configurado";
             }
             else
             {
                 var nombreRepo = Path.GetFileName(repoPath);
                 toolStripStatusLabelRepo.Text = $"Repo: {nombreRepo}";
+                lblRepoActual.Text = nombreRepo;
             }
+        }
+
+        // Mantiene visible todo el texto del ListView al cambiar el tamaño de la ventana.
+        // El control y su disposición se definen en FrmAOgodot.Designer.cs.
+        private void AjustarAnchoActividad()
+        {
+            if (lvCambios.Columns.Count > 0)
+                columnHeader1.Width = Math.Max(100, lvCambios.ClientSize.Width - 5);
+        }
+
+        private void lvCambios_Resize(object sender, EventArgs e)
+        {
+            AjustarAnchoActividad();
         }
 
         private void timerFecha_Tick(object sender, EventArgs e)
         {
             ActualizarFecha();
         }
-    }
+}
 }

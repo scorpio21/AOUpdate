@@ -16,3 +16,7 @@ Json/configGIT.json
 
 # Ficheros de compilación/instalador (locales)
 publish/
+
+# Diagnósticos y copias de seguridad
+log.txt
+*.resx.bak

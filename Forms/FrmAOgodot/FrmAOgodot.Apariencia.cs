@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -39,7 +39,8 @@ namespace AOUpdate
             descartarCambiosLocalesToolStripMenuItem.ImageKey = "error";
             cambiarRamaToolStripMenuItem.ImageKey = "line";
             verCommitsNuevosToolStripMenuItem.ImageKey = "info";
-            verCommitsRecientesToolStripMenuItem.ImageKey = "info";
+            if (verCommitsRecientesToolStripMenuItem != null)
+                verCommitsRecientesToolStripMenuItem.ImageKey = "info";
             crearRepoEnGitHubToolStripMenuItem.ImageKey = "file";
 
             verLogsToolStripMenuItem.ImageKey = "file";
@@ -89,7 +90,35 @@ namespace AOUpdate
 
         private void SetModoClaro()
         {
-            this.BackColor = Color.White;
+            this.BackColor = Color.FromArgb(246, 248, 251);
+            this.ForeColor = Color.FromArgb(29, 55, 86);
+            lblAppName.ForeColor = Color.FromArgb(29, 55, 86);
+            lblRepoActual.ForeColor = Color.FromArgb(29, 55, 86);
+            lblActividad.ForeColor = Color.FromArgb(29, 55, 86);
+            lblAppSubtitle.ForeColor = Color.FromArgb(97, 111, 128);
+            lblRepoCaption.ForeColor = Color.FromArgb(97, 111, 128);
+            lblActividadHelp.ForeColor = Color.FromArgb(97, 111, 128);
+            lineaCabecera.BackColor = Color.FromArgb(223, 229, 236);
+            lineaActividad.BackColor = Color.FromArgb(223, 229, 236);
+            menuStrip1.BackColor = Color.FromArgb(246, 248, 251);
+            menuStrip1.ForeColor = Color.FromArgb(29, 55, 86);
+            // Al cambiar desde modo oscuro, restablecer tambien los submenus.
+            // Los controles siguen definidos exclusivamente en FrmAOgodot.Designer.cs.
+            foreach (ToolStripItem item in menuStrip1.Items)
+            {
+                item.ForeColor = menuStrip1.ForeColor;
+                item.BackColor = menuStrip1.BackColor;
+                if (item is ToolStripMenuItem menuItem)
+                {
+                    menuItem.DropDown.BackColor = Color.White;
+                    menuItem.DropDown.ForeColor = Color.FromArgb(29, 55, 86);
+                    foreach (ToolStripItem subItem in menuItem.DropDownItems)
+                    {
+                        subItem.BackColor = Color.White;
+                        subItem.ForeColor = Color.FromArgb(29, 55, 86);
+                    }
+                }
+            }
             lvCambios.BackColor = Color.White;
             lvCambios.ForeColor = Color.Black;
 
@@ -100,8 +129,10 @@ namespace AOUpdate
                 item.ForeColor = SystemColors.ControlText;
             }
 
-            foreach (Control c in this.Controls)
-                if (c is Button) c.BackColor = Color.Gainsboro;
+            foreach (Control c in barraAcciones.Controls)
+                if (c is Button btn) { btn.BackColor = Color.White; btn.ForeColor = Color.FromArgb(29, 55, 86); btn.FlatStyle = FlatStyle.Flat; btn.FlatAppearance.BorderColor = Color.FromArgb(208, 216, 226); }
+            btnActualizar.BackColor = Color.FromArgb(225, 239, 255);
+            btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
         }
 
         private void SetModoOscuro()
@@ -113,6 +144,19 @@ namespace AOUpdate
 
             this.BackColor = bgOscuro;
             this.ForeColor = textoClaro;
+            lblAppName.ForeColor = textoClaro;
+            lblRepoActual.ForeColor = textoClaro;
+            lblActividad.ForeColor = textoClaro;
+            lblAppSubtitle.ForeColor = Color.FromArgb(171, 182, 197);
+            lblRepoCaption.ForeColor = Color.FromArgb(171, 182, 197);
+            lblActividadHelp.ForeColor = Color.FromArgb(171, 182, 197);
+            lineaCabecera.BackColor = Color.FromArgb(65, 70, 80);
+            lineaActividad.BackColor = Color.FromArgb(65, 70, 80);
+
+            statusStrip1.BackColor = bgOscuro;
+            statusStrip1.ForeColor = textoClaro;
+            foreach (ToolStripItem statusItem in statusStrip1.Items)
+                statusItem.ForeColor = textoClaro;
 
             lvCambios.BackColor = bgSecundario;
             lvCambios.ForeColor = textoClaro;
@@ -122,7 +166,7 @@ namespace AOUpdate
             lvCambios.FullRowSelect = true;
             lvCambios.GridLines = false;
 
-            foreach (Control c in this.Controls)
+            foreach (Control c in barraAcciones.Controls)
             {
                 if (c is Button btn)
                 {

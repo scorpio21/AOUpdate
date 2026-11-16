@@ -6,9 +6,12 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
+        private static readonly string RutaLogs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "logs.txt");
+
         private void Log(string mensaje)
         {
-            File.AppendAllText("logs.txt",
+            Directory.CreateDirectory(Path.GetDirectoryName(RutaLogs)!);
+            File.AppendAllText(RutaLogs,
                 DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " - " + mensaje + Environment.NewLine);
 
             if (lvCambios.InvokeRequired)

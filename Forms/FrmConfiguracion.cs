@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -34,6 +35,75 @@ namespace AOUpdate
 
             InitializeComponent();
             CargarValores();
+            AplicarTema(chkModoOscuro.Checked);
+            chkModoOscuro.CheckedChanged += ChkModoOscuro_CheckedChanged;
+        }
+
+        // Estilos en tiempo de ejecución; todos los controles y su disposición
+        // permanecen definidos por el diseñador en FrmConfiguracion.Designer.cs.
+        private void ChkModoOscuro_CheckedChanged(object sender, EventArgs e)
+        {
+            AplicarTema(chkModoOscuro.Checked);
+        }
+
+        private void AplicarTema(bool oscuro)
+        {
+            Color fondo = oscuro ? Color.FromArgb(30, 30, 30) : Color.FromArgb(246, 248, 251);
+            Color panel = oscuro ? Color.FromArgb(40, 40, 40) : Color.White;
+            Color texto = oscuro ? Color.FromArgb(242, 245, 249) : Color.FromArgb(29, 55, 86);
+            Color secundario = oscuro ? Color.FromArgb(171, 182, 197) : Color.FromArgb(94, 105, 120);
+            Color borde = oscuro ? Color.FromArgb(85, 90, 100) : Color.FromArgb(208, 216, 226);
+
+            BackColor = fondo;
+            ForeColor = texto;
+            lblIntro.BackColor = fondo;
+            lblIntro.ForeColor = secundario;
+
+            foreach (GroupBox grupo in new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad })
+            {
+                grupo.BackColor = fondo;
+                grupo.ForeColor = texto;
+            }
+
+            foreach (Label etiqueta in new[] { lblRuta, lblRama })
+            {
+                etiqueta.BackColor = fondo;
+                etiqueta.ForeColor = texto;
+            }
+            lblNotaSeguridad.BackColor = fondo;
+            lblNotaSeguridad.ForeColor = secundario;
+
+            foreach (CheckBox opcion in new[] { chkModoOscuro, chkIconosModernos,
+                                                  chkLogsEnTiempoReal, chkAutoScroll,
+                                                  chkConfirmarDestructivos })
+            {
+                opcion.BackColor = fondo;
+                opcion.ForeColor = texto;
+            }
+
+            txtRutaRepo.BackColor = panel;
+            txtRutaRepo.ForeColor = texto;
+            cmbRamaPorDefecto.BackColor = panel;
+            cmbRamaPorDefecto.ForeColor = texto;
+
+            btnExaminar.UseVisualStyleBackColor = false;
+            btnExaminar.BackColor = panel;
+            btnExaminar.ForeColor = texto;
+            btnExaminar.FlatStyle = FlatStyle.Flat;
+            btnExaminar.FlatAppearance.BorderColor = borde;
+
+            panelFooter.BackColor = oscuro ? Color.FromArgb(36, 36, 36) : Color.FromArgb(237, 241, 246);
+            btnGuardar.UseVisualStyleBackColor = false;
+            btnGuardar.BackColor = oscuro ? Color.FromArgb(41, 100, 169) : Color.FromArgb(48, 116, 189);
+            btnGuardar.ForeColor = Color.White;
+            btnGuardar.FlatStyle = FlatStyle.Flat;
+            btnGuardar.FlatAppearance.BorderColor = btnGuardar.BackColor;
+
+            btnCancelar.UseVisualStyleBackColor = false;
+            btnCancelar.BackColor = panel;
+            btnCancelar.ForeColor = texto;
+            btnCancelar.FlatStyle = FlatStyle.Flat;
+            btnCancelar.FlatAppearance.BorderColor = borde;
         }
 
         public Configuracion ObtenerConfiguracion() => config;
