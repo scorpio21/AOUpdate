@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -567,11 +567,8 @@ namespace AOUpdate
             var divergencia = EjecutarGit(repoPath, "rev-list", "--left-right", "--count", "origin/" + branch + "..." + branch);
             string aheadOutput = divergencia.ExitCode == 0 ? divergencia.Output.Trim() : string.Empty;
 
-            if (!string.IsNullOrWhiteSpace(aheadOutput) && aheadOutput.Contains("\t"))
+            if (AOUpdate.Core.GitOutputParser.TryParseDivergence(aheadOutput, out int behind, out int ahead))
             {
-                string[] parts = aheadOutput.Split('\t');
-                int behind = int.Parse(parts[0]);
-                int ahead = int.Parse(parts[1]);
 
                 if (behind == 0 && ahead == 0)
                 {

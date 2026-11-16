@@ -41,6 +41,10 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 - **Logs integrados**: Registro completo de operaciones con limpieza automática
 - **Configuración persistente**: Preferencias guardadas en JSON
 
+### Visor de diferencias (issue #6)
+
+Desde **Git → Ver diferencias (diff)…** puedes revisar cambios locales, sin modificar archivos. La opción **Ajustar líneas** está activada por defecto para ver líneas largas sin desplazamiento horizontal. Desactívala si prefieres conservar el formato original del diff.
+
 ### 🖥️ Interfaz v1.0.3 (issue #31)
 
 - **Formulario principal:** cabecera del repositorio, barra de seis acciones y panel de actividad Git adaptable al tamaño de la ventana.

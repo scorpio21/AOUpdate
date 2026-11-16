@@ -56,6 +56,7 @@ namespace AOUpdate
             cambiarRamaToolStripMenuItem = new ToolStripMenuItem();
             verCommitsNuevosToolStripMenuItem = new ToolStripMenuItem();
             verCommitsRecientesToolStripMenuItem = new ToolStripMenuItem();
+            verDiffToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
@@ -249,7 +250,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -300,6 +301,13 @@ namespace AOUpdate
             verCommitsRecientesToolStripMenuItem.Size = new Size(215, 22);
             verCommitsRecientesToolStripMenuItem.Text = "Ver Commits Recientes";
             verCommitsRecientesToolStripMenuItem.Click += verCommitsRecientesToolStripMenuItem_Click;
+            // 
+            // verDiffToolStripMenuItem
+            // 
+            verDiffToolStripMenuItem.Name = "verDiffToolStripMenuItem";
+            verDiffToolStripMenuItem.Size = new Size(215, 22);
+            verDiffToolStripMenuItem.Text = "Ver diferencias (diff)...";
+            verDiffToolStripMenuItem.Click += verDiffToolStripMenuItem_Click;
             // 
             // toolStripSeparatorGitHub
             // 
@@ -663,6 +671,7 @@ namespace AOUpdate
         private ToolStripMenuItem cambiarRamaToolStripMenuItem;
         private ToolStripMenuItem verCommitsNuevosToolStripMenuItem;
         private ToolStripMenuItem verCommitsRecientesToolStripMenuItem;
+        private ToolStripMenuItem verDiffToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;

@@ -20,3 +20,6 @@ publish/
 # Diagnósticos y copias de seguridad
 log.txt
 *.resx.bak
+
+# Paquetes descargados / entregables
+*.zip

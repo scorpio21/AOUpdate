@@ -2,6 +2,11 @@
 
 Los cambios relevantes de cada versión se registran aquí.
 
+### Issue #6 — Visor de diferencias (ajuste de líneas)
+- Nueva opción «Ajustar líneas» en el encabezado de FrmDiff; activada por defecto.
+- Permite alternar entre texto ajustado al ancho y desplazamiento horizontal, sin modificar el diff.
+- Checkbox declarado en `FrmDiff.Designer.cs` y editable desde Visual Studio.
+
 ## v1.0.3 - 2026-11-14
 
 ### Rediseño de la interfaz — Issue #31 (cerrado)
@@ -121,3 +126,6 @@ Los cambios relevantes de cada versión se registran aquí.
 - Guía de compilación e instalador incluida
 - README.md actualizado con todas las funcionalidades
 - Scripts para generación de releases automáticas
+
+### Corrección de visualización del visor diff (issue #6)
+- Cabecera y visor separados mediante TableLayoutPanel para impedir que los controles de acción queden ocultos durante la ejecución.
