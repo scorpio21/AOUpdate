@@ -323,6 +323,8 @@ En **Git → GitLab — Proyectos...** se pueden consultar proyectos accesibles 
 
 Desde **Git → Estadísticas del repositorio…** consulta hasta 2.000 commits de las ramas locales (sin `fetch`). Muestra los autores principales, una línea de actividad de los últimos 12 meses, total de commits, merges y días activos. La ventana es de solo lectura, admite cancelación y respeta el tema claro/oscuro. No se presentan estas cifras como una calificación de calidad del código.
 
-### Distribución de las pestañas (issue #31)
+### Actualizaciones desde GitHub Releases (issue #18)
 
-La ventana principal abre con mayor superficie útil (1040 × 650 píxeles). Las pestañas de repositorio y las de Cambios, Historial y Consola Git tienen separación y encabezados más amplios. El contenido se adapta al redimensionar la ventana, respetando los temas claro y oscuro.
+Al abrir AOUpdate se realiza una comprobación discreta (sin bloquear el inicio) y se muestra un aviso si existe una versión nueva. Desde **Ayuda → Buscar actualizaciones...** se consulta la última Release de `scorpio21/AOUpdate` y se comparan las versiones. Se muestran las notas y el enlace a GitHub. Si GitHub publica un instalador `.exe` con `digest: sha256:...`, se permite descargarlo, verificar la huella digital y ejecutar Inno Setup **solo tras dos confirmaciones expresas**. No se ejecutan ZIP ni instaladores sin digest verificable. Se puede cancelar la consulta/descarga. El instalador se guarda temporalmente fuera del repositorio y el programa se cierra tras lanzarlo.
+
+Para repositorios privados, la consulta utiliza el PAT de GitHub previamente guardado y protegido con DPAPI (si está disponible). **La descarga directa de assets privados puede requerir autenticación adicional**; si falla, abre la Release en GitHub y descarga manualmente. Un lanzamiento exitoso del instalador no garantiza que termine de instalarse: hay que comprobar la versión tras volver a abrir AOUpdate. No se comprueba firma Authenticode, por lo que conviene revisar la procedencia del instalador.

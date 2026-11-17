@@ -1,6 +1,7 @@
 ## v1.0.3 - 2026-11-16
 
 ### Mejoras
+- Comprobación de actualizaciones desde GitHub Releases, descarga de instalador con validación SHA-256 y ejecución únicamente tras confirmación (issue #18).
 - Interfaz principal con pestañas Cambios, Historial y Consola Git, con historial local y consola por repositorio.
 - Estadísticas de commits por autor, actividad mensual y métricas objetivas del historial local (issue #17).
 - GitLab: consulta y creación de proyectos mediante la API REST, con token temporal y URL de clonación sin credenciales (issue #16, en pruebas).
@@ -15,7 +16,6 @@
 - Mejoras en el diseño de formularios WinForms, redimensionado y temas claro y oscuro.
 
 ### Correcciones
-- Ajustada la ventana principal a un tamaño inicial más cómodo y separadas las pestañas de repositorios y actividad, con encabezados de actividad más amplios (issue #31).
 - Protección ante cambios locales al cambiar de rama o consultar una etiqueta.
 - Temas coherentes en las ventanas de operaciones y configuración.
 - Pruebas automatizadas de las funciones Git y de gestión de repositorios.

@@ -28,5 +28,6 @@
     <Compile Include="..\Core\GitConflictService.cs" Link="GitConflictService.cs" />
     <Compile Include="..\Core\GitLabApi.cs" Link="GitLabApi.cs" />
     <Compile Include="..\Core\GitRepositoryStatistics.cs" Link="GitRepositoryStatistics.cs" />
+    <Compile Include="..\Core\GitHubReleaseUpdate.cs" Link="GitHubReleaseUpdate.cs" />
   </ItemGroup>
 </Project>

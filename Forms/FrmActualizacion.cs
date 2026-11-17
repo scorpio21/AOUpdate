@@ -1,0 +1,157 @@
+using AOUpdate.Core;
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace AOUpdate
+{
+    public partial class FrmActualizacion : Form
+    {
+        private readonly string versionActual;
+        private readonly bool oscuro;
+        private GitHubReleaseInfo ultima;
+        private GitHubReleaseAsset instalador;
+        private CancellationTokenSource operacion;
+
+        public FrmActualizacion(string versionActual, bool modoOscuro)
+        {
+            InitializeComponent();
+            this.versionActual = versionActual;
+            oscuro = modoOscuro;
+            lblVersion.Text = $"Versión instalada: v{versionActual}";
+            AplicarTema();
+        }
+
+        private void AplicarTema()
+        {
+            var fondo = oscuro ? Color.FromArgb(30, 30, 32) : Color.FromArgb(248, 249, 251);
+            var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(35, 45, 57);
+            BackColor = fondo;
+            ForeColor = texto;
+            foreach (var label in new[] { lblTitulo, lblVersion, lblEstado }) label.ForeColor = texto;
+            txtNotas.BackColor = oscuro ? Color.FromArgb(42, 42, 45) : Color.White;
+            txtNotas.ForeColor = texto;
+            foreach (Control c in panelBotones.Controls)
+            {
+                c.BackColor = oscuro ? Color.FromArgb(64, 64, 68) : Color.White;
+                c.ForeColor = texto;
+                if (c is Button b) { b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = oscuro ? Color.Gray : Color.LightGray; }
+            }
+        }
+
+        private void Ocupado(bool busy)
+        {
+            btnBuscar.Enabled = !busy;
+            btnInstalar.Enabled = !busy && instalador != null;
+            btnCerrar.Enabled = !busy;
+            btnCancelar.Visible = busy;
+            barraProgreso.Visible = busy;
+            barraProgreso.Style = ProgressBarStyle.Marquee;
+        }
+
+        private async void btnBuscar_Click(object sender, EventArgs e)
+        {
+            if (operacion != null) return;
+            operacion = new CancellationTokenSource();
+            ultima = null;
+            instalador = null;
+            Ocupado(true);
+            lblEstado.Text = "Consultando Releases...";
+            try
+            {
+                var cfg = ConfigGit.Cargar();
+                string token = cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : "";
+                ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token);
+                var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
+                lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";
+                txtNotas.Text = string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas;
+                if (hayNueva)
+                {
+                    instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
+                    if (instalador == null)
+                        txtNotas.Text += "\r\n\r\nNo hay instalador .exe con digest SHA-256 válido. Abre GitHub para instalar manualmente.";
+                }
+            }
+            catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
+            catch (Exception ex) { lblEstado.Text = "No se pudo comprobar la versión."; txtNotas.Text = ex.Message; }
+            finally { operacion.Dispose(); operacion = null; Ocupado(false); }
+        }
+
+        private async void btnInstalar_Click(object sender, EventArgs e)
+        {
+            if (operacion != null || instalador == null) return;
+            if (MessageBox.Show(this,
+                $"Se descargará AOUpdate v{ultima.Version} desde GitHub y se verificará su SHA-256.\n\nTras verificarlo, se ejecutará el instalador en modo silencioso y AOUpdate se cerrará.\n\n¿Continuar?",
+                "Instalar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            string esperado = GitHubReleaseUpdate.ExtraerSha256(instalador.Sha256);
+            if (esperado == null) { lblEstado.Text = "Instalador sin SHA-256 válido."; return; }
+            var uri = new Uri(instalador.UrlDescarga);
+            if (uri.Scheme != "https" || uri.Host != "github.com") return;
+            string dir = Path.Combine(Path.GetTempPath(), "AOUpdate", "updates");
+            Directory.CreateDirectory(dir);
+            string destino = Path.Combine(dir, $"AOUpdate_v{ultima.Version}_setup.exe");
+            operacion = new CancellationTokenSource();
+            Ocupado(true);
+            lblEstado.Text = "Descargando instalador verificado...";
+            bool lanzado = false;
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("AOUpdate-UpdateChecker/1.0");
+                using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, operacion.Token);
+                response.EnsureSuccessStatusCode();
+                using var entrada = await response.Content.ReadAsStreamAsync(operacion.Token);
+                using (var salida = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None))
+                    await entrada.CopyToAsync(salida, operacion.Token);
+                using var sha = SHA256.Create();
+                using var archivo = File.OpenRead(destino);
+                string calculado = Convert.ToHexString(sha.ComputeHash(archivo)).ToLowerInvariant();
+                if (!string.Equals(calculado, esperado, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("La comprobación SHA-256 del instalador ha fallado. No se ejecutará.");
+                if (MessageBox.Show(this, "SHA-256 verificado. ¿Ejecutar el instalador y cerrar AOUpdate?", "Confirmar instalación",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                { lblEstado.Text = "Instalación cancelada por el usuario."; return; }
+                // Inno Setup. No se pasa el token ni argumentos de archivos del usuario.
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = destino,
+                    Arguments = "/SILENT /NORESTART /CLOSEAPPLICATIONS",
+                    UseShellExecute = true
+                });
+                lanzado = true;
+                operacion.Dispose();
+                operacion = null;
+                DialogResult = DialogResult.OK;
+                Application.Exit();
+            }
+            catch (OperationCanceledException) { lblEstado.Text = "Descarga cancelada."; }
+            catch (Exception ex) { lblEstado.Text = "Actualización no instalada."; txtNotas.Text = ex.Message; }
+            finally
+            {
+                operacion?.Dispose(); operacion = null;
+                if (!lanzado)
+                {
+                    try { if (File.Exists(destino)) File.Delete(destino); } catch { }
+                    Ocupado(false);
+                }
+            }
+        }
+
+        private void btnVerRelease_Click(object sender, EventArgs e)
+        {
+            Process.Start(new ProcessStartInfo { FileName = ultima?.UrlWeb ?? GitHubReleaseUpdate.PaginaReleases, UseShellExecute = true });
+        }
+        private void btnCancelar_Click(object sender, EventArgs e) => operacion?.Cancel();
+        private void btnCerrar_Click(object sender, EventArgs e) => Close();
+        private void FrmActualizacion_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (operacion != null) { operacion.Cancel(); e.Cancel = true; }
+        }
+    }
+}

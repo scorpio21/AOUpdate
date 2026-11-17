@@ -88,6 +88,7 @@ namespace AOUpdate
             ayudaToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
             abrirGitHubDelProyectoToolStripMenuItem = new ToolStripMenuItem();
+            buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             toolStripStatusLabelVersion = new ToolStripStatusLabel();
             toolStripStatusLabelRepo = new ToolStripStatusLabel();
@@ -565,10 +566,17 @@ namespace AOUpdate
             // 
             // ayudaToolStripMenuItem
             // 
-            ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
+            ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
             ayudaToolStripMenuItem.Name = "ayudaToolStripMenuItem";
             ayudaToolStripMenuItem.Size = new Size(53, 22);
             ayudaToolStripMenuItem.Text = "Ayuda";
+            // 
+            // buscarActualizacionesToolStripMenuItem
+            // 
+            buscarActualizacionesToolStripMenuItem.Name = "buscarActualizacionesToolStripMenuItem";
+            buscarActualizacionesToolStripMenuItem.Size = new Size(210, 22);
+            buscarActualizacionesToolStripMenuItem.Text = "Buscar actualizaciones...";
+            buscarActualizacionesToolStripMenuItem.Click += buscarActualizacionesToolStripMenuItem_Click;
             // 
             // acercaDeToolStripMenuItem
             // 
@@ -1097,6 +1105,7 @@ namespace AOUpdate
         private ToolStripMenuItem modoOscuroToolStripMenuItem;
         private ToolStripMenuItem iconosModernosToolStripMenuItem;
         private ToolStripMenuItem ayudaToolStripMenuItem;
+        private ToolStripMenuItem buscarActualizacionesToolStripMenuItem;
         private ToolStripMenuItem acercaDeToolStripMenuItem;
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;
         private ToolStripMenuItem subirCambiosToolStripMenuItem;

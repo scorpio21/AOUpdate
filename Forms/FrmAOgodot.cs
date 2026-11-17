@@ -34,6 +34,7 @@ namespace AOUpdate
                 if (!string.IsNullOrWhiteSpace(rutaInicio))
                     RegistrarRepositorio(rutaInicio);
                 ActualizarEstadoGitEnBarra();
+                _ = ComprobarActualizacionesInicioAsync();
             };
         }
 
