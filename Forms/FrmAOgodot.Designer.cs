@@ -77,6 +77,7 @@ namespace AOUpdate
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
+            gestionarPluginsToolStripMenuItem = new ToolStripMenuItem();
             verLogsToolStripMenuItem = new ToolStripMenuItem();
             limpiarLogsToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator2 = new ToolStripSeparator();
@@ -523,11 +524,17 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarPluginsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
             // 
+            // gestionarPluginsToolStripMenuItem
+            gestionarPluginsToolStripMenuItem.Name = "gestionarPluginsToolStripMenuItem";
+            gestionarPluginsToolStripMenuItem.Size = new Size(312, 22);
+            gestionarPluginsToolStripMenuItem.Text = "Gestionar complementos...";
+            gestionarPluginsToolStripMenuItem.Click += gestionarPluginsToolStripMenuItem_Click;
+            //
             // verLogsToolStripMenuItem
             // 
             verLogsToolStripMenuItem.Name = "verLogsToolStripMenuItem";
@@ -1116,6 +1123,7 @@ namespace AOUpdate
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;
+        private ToolStripMenuItem gestionarPluginsToolStripMenuItem;
         private ToolStripMenuItem verLogsToolStripMenuItem;
         private ToolStripMenuItem limpiarLogsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;
