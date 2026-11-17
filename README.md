@@ -304,3 +304,7 @@ Si mueves el ejecutable, desactiva y vuelve a activar la opción para actualizar
 ### Gráfico visual de commits (issue #14)
 
 En **Git → Gráfico de commits…**, los commits se muestran como nodos unidos por líneas de color según relaciones padre-hijo; los merges presentan conexiones múltiples. Haz clic en un nodo o fila para ver los detalles y copiar el SHA. El visor consulta hasta 200 commits locales y no modifica el repositorio.
+
+### Resolución visual de conflictos (issue #15)
+
+Desde **Git → Resolver conflictos...**, AOUpdate lista archivos sin fusionar, permite comparar base, local (*ours*) y el otro lado (*theirs*), editar el resultado y guardarlo tras confirmación con `git add`. Comprueba que el archivo no haya cambiado durante la edición. No hace `merge --continue`, `rebase --continue` ni commits automáticos. La función está destinada a conflictos de texto UTF-8; los binarios y algunos conflictos de borrado deben resolverse con Git externamente. En un rebase, *ours* y *theirs* pueden referirse a lados distintos de los esperados.

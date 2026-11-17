@@ -1,6 +1,7 @@
 ## v1.0.3 - 2026-11-16
 
 ### Mejoras
+- Visor de conflictos Git con comparador de tres versiones y editor de resolución confirmada (issue #15).
 - Gráfico visual de commits con nodos y conexiones de ramas/merges dibujados en GDI+ (issue #14).
 - Gráfico local de commits con ramas, merges, detalles de SHA y lectura cancelable (issue #14).
 - Integración opcional con el menú contextual de Windows (issue #12), activación y eliminación por usuario desde Configuración.
