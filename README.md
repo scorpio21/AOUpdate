@@ -314,3 +314,7 @@ Desde **Git → Resolver conflictos...**, AOUpdate lista archivos sin fusionar, 
 En **Git → GitLab — Proyectos...** se pueden consultar proyectos accesibles con un token personal (ámbito `api`), crear proyectos privados o públicos y copiar la URL HTTPS de clonación. Admite `https://gitlab.com` y servidores HTTPS propios (en la raíz del dominio). El token se usa en la petición y **no se guarda** ni se incluye en URLs ni logs. El botón Crear solicita confirmación. 
 
 **Alcance:** la creación mediante la API no publica los archivos locales ni configura `origin` automáticamente. Para trabajar con un repositorio GitLab ya clonado, añádelo al panel lateral de AOUpdate: las operaciones Git existentes funcionan con su remoto configurado. La API devuelve hasta 500 proyectos, en 5 páginas.
+
+### Estadísticas del repositorio (issue #17)
+
+Desde **Git → Estadísticas del repositorio…** consulta hasta 2.000 commits de las ramas locales (sin `fetch`). Muestra los autores principales, una línea de actividad de los últimos 12 meses, total de commits, merges y días activos. La ventana es de solo lectura, admite cancelación y respeta el tema claro/oscuro. No se presentan estas cifras como una calificación de calidad del código.

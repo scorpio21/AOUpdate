@@ -26,5 +26,6 @@
     <Compile Include="..\Core\WindowsContextMenuService.cs" Link="WindowsContextMenuService.cs" />
     <Compile Include="..\Core\GitConflictService.cs" Link="GitConflictService.cs" />
     <Compile Include="..\Core\GitLabApi.cs" Link="GitLabApi.cs" />
+    <Compile Include="..\Core\GitRepositoryStatistics.cs" Link="GitRepositoryStatistics.cs" />
   </ItemGroup>
 </Project>
