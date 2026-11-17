@@ -40,6 +40,15 @@ namespace AOUpdate
             btnAbrirCarpeta = new Button();
             timerAbrir = new System.Windows.Forms.Timer(components);
             progressBar1 = new ProgressBar();
+            tabsActividad = new TabControl();
+            tabCambios = new TabPage();
+            tabHistorial = new TabPage();
+            tabConsola = new TabPage();
+            lvHistorial = new ListView();
+            colHistorialSha = new ColumnHeader();
+            colHistorialFecha = new ColumnHeader();
+            colHistorialMensaje = new ColumnHeader();
+            txtConsola = new TextBox();
             lvCambios = new ListView();
             columnHeader1 = new ColumnHeader();
             imageList1 = new ImageList(components);
@@ -118,6 +127,10 @@ namespace AOUpdate
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
             panelToast.SuspendLayout();
+            tabsActividad.SuspendLayout();
+            tabCambios.SuspendLayout();
+            tabHistorial.SuspendLayout();
+            tabConsola.SuspendLayout();
             barraAcciones.SuspendLayout();
             panelRepositorios.SuspendLayout();
             SuspendLayout();
@@ -195,32 +208,104 @@ namespace AOUpdate
             // progressBar1
             // 
             progressBar1.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            progressBar1.Location = new Point(17, 372);
+            progressBar1.Location = new Point(17, 610);
             progressBar1.Margin = new Padding(2);
             progressBar1.Name = "progressBar1";
-            progressBar1.Size = new Size(695, 5);
+            progressBar1.Size = new Size(1006, 5);
             progressBar1.TabIndex = 8;
             progressBar1.Visible = false;
             // 
             // lvCambios
             // 
-            lvCambios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lvCambios.Dock = DockStyle.Fill;
             lvCambios.BackColor = Color.White;
             lvCambios.BorderStyle = BorderStyle.FixedSingle;
             lvCambios.Columns.AddRange(new ColumnHeader[] { columnHeader1 });
             lvCambios.Font = new Font("Segoe UI", 10F);
             lvCambios.FullRowSelect = true;
             lvCambios.HeaderStyle = ColumnHeaderStyle.None;
-            lvCambios.Location = new Point(212, 195);
+            lvCambios.Location = new Point(3, 3);
             lvCambios.Margin = new Padding(2);
             lvCambios.Name = "lvCambios";
-            lvCambios.Size = new Size(500, 171);
+            lvCambios.Size = new Size(791, 361);
             lvCambios.SmallImageList = imageList1;
             lvCambios.TabIndex = 6;
             lvCambios.UseCompatibleStateImageBehavior = false;
             lvCambios.View = View.Details;
             lvCambios.Resize += lvCambios_Resize;
             // 
+            // tabsActividad: pestañas de contenido, distintas de las pestañas de repositorios.
+            tabsActividad.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
+            tabsActividad.Controls.Add(tabCambios);
+            tabsActividad.Controls.Add(tabHistorial);
+            tabsActividad.Controls.Add(tabConsola);
+            tabsActividad.Location = new Point(212, 205);
+            tabsActividad.Name = "tabsActividad";
+            tabsActividad.ItemSize = new Size(118, 28);
+            tabsActividad.SizeMode = TabSizeMode.Fixed;
+            tabsActividad.SelectedIndex = 0;
+            tabsActividad.Size = new Size(805, 402);
+            tabsActividad.TabIndex = 46;
+            tabsActividad.SelectedIndexChanged += tabsActividad_SelectedIndexChanged;
+            tabsActividad.DrawItem += tabsActividad_DrawItem;
+            // tabCambios
+            tabCambios.Controls.Add(lvCambios);
+            tabCambios.Location = new Point(4, 31);
+            tabCambios.Name = "tabCambios";
+            tabCambios.Padding = new Padding(3);
+            tabCambios.Size = new Size(797, 367);
+            tabCambios.TabIndex = 0;
+            tabCambios.Text = "Cambios";
+            tabCambios.UseVisualStyleBackColor = true;
+            // tabHistorial
+            tabHistorial.Controls.Add(lvHistorial);
+            tabHistorial.Location = new Point(4, 31);
+            tabHistorial.Name = "tabHistorial";
+            tabHistorial.Padding = new Padding(3);
+            tabHistorial.Size = new Size(797, 367);
+            tabHistorial.TabIndex = 1;
+            tabHistorial.Text = "Historial";
+            tabHistorial.UseVisualStyleBackColor = true;
+            // tabConsola
+            tabConsola.Controls.Add(txtConsola);
+            tabConsola.Location = new Point(4, 31);
+            tabConsola.Name = "tabConsola";
+            tabConsola.Padding = new Padding(3);
+            tabConsola.Size = new Size(797, 367);
+            tabConsola.TabIndex = 2;
+            tabConsola.Text = "Consola Git";
+            tabConsola.UseVisualStyleBackColor = true;
+            // lvHistorial
+            lvHistorial.Columns.AddRange(new ColumnHeader[] { colHistorialSha, colHistorialFecha, colHistorialMensaje });
+            lvHistorial.Dock = DockStyle.Fill;
+            lvHistorial.FullRowSelect = true;
+            lvHistorial.HideSelection = false;
+            lvHistorial.Location = new Point(3, 3);
+            lvHistorial.Name = "lvHistorial";
+            lvHistorial.Size = new Size(791, 361);
+            lvHistorial.TabIndex = 0;
+            lvHistorial.UseCompatibleStateImageBehavior = false;
+            lvHistorial.View = View.Details;
+            lvHistorial.DoubleClick += lvHistorial_DoubleClick;
+            colHistorialSha.Text = "SHA";
+            colHistorialSha.Width = 85;
+            colHistorialFecha.Text = "Fecha";
+            colHistorialFecha.Width = 95;
+            colHistorialMensaje.Text = "Mensaje";
+            colHistorialMensaje.Width = 285;
+            lvHistorial.Resize += lvHistorial_Resize;
+            // txtConsola
+            txtConsola.Dock = DockStyle.Fill;
+            txtConsola.Font = new Font("Consolas", 9F);
+            txtConsola.Location = new Point(3, 3);
+            txtConsola.Multiline = true;
+            txtConsola.Name = "txtConsola";
+            txtConsola.ReadOnly = true;
+            txtConsola.ScrollBars = ScrollBars.Both;
+            txtConsola.Size = new Size(791, 361);
+            txtConsola.TabIndex = 0;
+            txtConsola.WordWrap = false;
             // columnHeader1
             // 
             columnHeader1.Text = "";
@@ -249,7 +334,7 @@ namespace AOUpdate
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Padding = new Padding(5, 1, 0, 1);
             menuStrip1.RenderMode = ToolStripRenderMode.Professional;
-            menuStrip1.Size = new Size(754, 24);
+            menuStrip1.Size = new Size(1040, 24);
             menuStrip1.TabIndex = 7;
             menuStrip1.Text = "menuStrip1";
             // 
@@ -505,10 +590,10 @@ namespace AOUpdate
             statusStrip1.ImageScalingSize = new Size(0, 0);
             statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelVersion, toolStripStatusLabelRepo, toolStripStatusLabelRama, toolStripStatusLabelCambios, toolStripStatusLabelFecha, toolStripStatusLabelOperacion });
             statusStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
-            statusStrip1.Location = new Point(0, 387);
+            statusStrip1.Location = new Point(0, 628);
             statusStrip1.Name = "statusStrip1";
             statusStrip1.Padding = new Padding(1, 0, 10, 0);
-            statusStrip1.Size = new Size(754, 22);
+            statusStrip1.Size = new Size(1040, 22);
             statusStrip1.Stretch = false;
             statusStrip1.TabIndex = 9;
             statusStrip1.Text = "statusStrip1";
@@ -577,7 +662,7 @@ namespace AOUpdate
             panelToast.BorderStyle = BorderStyle.FixedSingle;
             panelToast.Controls.Add(lblToast);
             panelToast.Controls.Add(btnCerrarToast);
-            panelToast.Location = new Point(344, 320);
+            panelToast.Location = new Point(655, 551);
             panelToast.Name = "panelToast";
             panelToast.Size = new Size(365, 56);
             panelToast.TabIndex = 40;
@@ -636,7 +721,7 @@ namespace AOUpdate
             lblRepoCaption.AutoSize = true;
             lblRepoCaption.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             lblRepoCaption.ForeColor = Color.FromArgb(97, 111, 128);
-            lblRepoCaption.Location = new Point(538, 35);
+            lblRepoCaption.Location = new Point(824, 35);
             lblRepoCaption.Margin = new Padding(2, 0, 2, 0);
             lblRepoCaption.Name = "lblRepoCaption";
             lblRepoCaption.Size = new Size(122, 13);
@@ -648,7 +733,7 @@ namespace AOUpdate
             lblRepoActual.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblRepoActual.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
             lblRepoActual.ForeColor = Color.FromArgb(29, 55, 86);
-            lblRepoActual.Location = new Point(485, 50);
+            lblRepoActual.Location = new Point(771, 50);
             lblRepoActual.Margin = new Padding(2, 0, 2, 0);
             lblRepoActual.Name = "lblRepoActual";
             lblRepoActual.Size = new Size(227, 20);
@@ -672,12 +757,12 @@ namespace AOUpdate
             // 
             lblActividadHelp.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblActividadHelp.ForeColor = Color.FromArgb(97, 111, 128);
-            lblActividadHelp.Location = new Point(434, 140);
+            lblActividadHelp.Location = new Point(720, 140);
             lblActividadHelp.Margin = new Padding(2, 0, 2, 0);
             lblActividadHelp.Name = "lblActividadHelp";
             lblActividadHelp.Size = new Size(148, 13);
             lblActividadHelp.TabIndex = 29;
-            lblActividadHelp.Text = "Resultados de operaciones y mensajes";
+            lblActividadHelp.Text = "Cambios, historial y mensajes Git";
             lblActividadHelp.TextAlign = ContentAlignment.MiddleRight;
             // 
             // btnSubir
@@ -712,7 +797,7 @@ namespace AOUpdate
             btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
             btnCancelarOperacion.FlatStyle = FlatStyle.Flat;
             btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
-            btnCancelarOperacion.Location = new Point(596, 135);
+            btnCancelarOperacion.Location = new Point(882, 135);
             btnCancelarOperacion.Name = "btnCancelarOperacion";
             btnCancelarOperacion.Size = new Size(116, 23);
             btnCancelarOperacion.TabIndex = 31;
@@ -728,17 +813,17 @@ namespace AOUpdate
             lineaCabecera.Location = new Point(17, 85);
             lineaCabecera.Margin = new Padding(2);
             lineaCabecera.Name = "lineaCabecera";
-            lineaCabecera.Size = new Size(695, 1);
+            lineaCabecera.Size = new Size(1006, 1);
             lineaCabecera.TabIndex = 24;
             // 
             // lineaActividad
             // 
             lineaActividad.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lineaActividad.BackColor = Color.FromArgb(223, 229, 236);
-            lineaActividad.Location = new Point(17, 383);
+            lineaActividad.Location = new Point(17, 619);
             lineaActividad.Margin = new Padding(2);
             lineaActividad.Name = "lineaActividad";
-            lineaActividad.Size = new Size(695, 1);
+            lineaActividad.Size = new Size(1006, 1);
             lineaActividad.TabIndex = 30;
             // 
             // barraAcciones
@@ -762,7 +847,7 @@ namespace AOUpdate
             barraAcciones.Name = "barraAcciones";
             barraAcciones.RowCount = 1;
             barraAcciones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            barraAcciones.Size = new Size(695, 36);
+            barraAcciones.Size = new Size(1006, 36);
             barraAcciones.TabIndex = 0;
             // 
             // panelRepositorios
@@ -775,7 +860,7 @@ namespace AOUpdate
             panelRepositorios.Controls.Add(btnQuitarRepositorio);
             panelRepositorios.Location = new Point(17, 160);
             panelRepositorios.Name = "panelRepositorios";
-            panelRepositorios.Size = new Size(187, 206);
+            panelRepositorios.Size = new Size(187, 447);
             panelRepositorios.TabIndex = 41;
             // 
             // lblRepositorios
@@ -796,14 +881,14 @@ namespace AOUpdate
             listaRepositorios.ItemHeight = 15;
             listaRepositorios.Location = new Point(7, 31);
             listaRepositorios.Name = "listaRepositorios";
-            listaRepositorios.Size = new Size(171, 132);
+            listaRepositorios.Size = new Size(171, 373);
             listaRepositorios.TabIndex = 42;
             listaRepositorios.SelectedIndexChanged += listaRepositorios_SelectedIndexChanged;
             // 
             // btnAgregarRepositorio
             // 
             btnAgregarRepositorio.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnAgregarRepositorio.Location = new Point(7, 170);
+            btnAgregarRepositorio.Location = new Point(7, 411);
             btnAgregarRepositorio.Name = "btnAgregarRepositorio";
             btnAgregarRepositorio.Size = new Size(82, 27);
             btnAgregarRepositorio.TabIndex = 43;
@@ -814,7 +899,7 @@ namespace AOUpdate
             // btnQuitarRepositorio
             // 
             btnQuitarRepositorio.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnQuitarRepositorio.Location = new Point(96, 170);
+            btnQuitarRepositorio.Location = new Point(96, 411);
             btnQuitarRepositorio.Name = "btnQuitarRepositorio";
             btnQuitarRepositorio.Size = new Size(82, 27);
             btnQuitarRepositorio.TabIndex = 44;
@@ -830,7 +915,7 @@ namespace AOUpdate
             tabsRepositorios.Name = "tabsRepositorios";
             tabsRepositorios.SelectedIndex = 0;
             tabsRepositorios.ShowToolTips = true;
-            tabsRepositorios.Size = new Size(500, 29);
+            tabsRepositorios.Size = new Size(805, 29);
             tabsRepositorios.TabIndex = 45;
             tabsRepositorios.DrawItem += tabsRepositorios_DrawItem;
             tabsRepositorios.SelectedIndexChanged += tabsRepositorios_SelectedIndexChanged;
@@ -888,7 +973,7 @@ namespace AOUpdate
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(246, 248, 251);
-            ClientSize = new Size(754, 409);
+            ClientSize = new Size(1040, 650);
             Controls.Add(panelToast);
             Controls.Add(panelRepositorios);
             Controls.Add(tabsRepositorios);
@@ -902,7 +987,7 @@ namespace AOUpdate
             Controls.Add(lblActividadHelp);
             Controls.Add(btnCancelarOperacion);
             Controls.Add(lineaActividad);
-            Controls.Add(lvCambios);
+            Controls.Add(tabsActividad);
             Controls.Add(progressBar1);
             Controls.Add(lblEstado);
             Controls.Add(menuStrip1);
@@ -910,7 +995,7 @@ namespace AOUpdate
             Font = new Font("Segoe UI", 9F);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(2);
-            MinimumSize = new Size(770, 448);
+            MinimumSize = new Size(900, 570);
             Name = "FrmAOgodot";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "AOUpdate · Gestor Git";
@@ -920,6 +1005,11 @@ namespace AOUpdate
             statusStrip1.ResumeLayout(false);
             statusStrip1.PerformLayout();
             panelToast.ResumeLayout(false);
+            tabsActividad.ResumeLayout(false);
+            tabCambios.ResumeLayout(false);
+            tabHistorial.ResumeLayout(false);
+            tabConsola.ResumeLayout(false);
+            tabConsola.PerformLayout();
             barraAcciones.ResumeLayout(false);
             panelRepositorios.ResumeLayout(false);
             panelRepositorios.PerformLayout();
@@ -949,6 +1039,15 @@ namespace AOUpdate
         private System.Windows.Forms.Button btnAbrirCarpeta;
         private System.Windows.Forms.Timer timerAbrir;
         private System.Windows.Forms.ProgressBar progressBar1;
+        private TabControl tabsActividad;
+        private TabPage tabCambios;
+        private TabPage tabHistorial;
+        private TabPage tabConsola;
+        private ListView lvHistorial;
+        private ColumnHeader colHistorialSha;
+        private ColumnHeader colHistorialFecha;
+        private ColumnHeader colHistorialMensaje;
+        private TextBox txtConsola;
         private System.Windows.Forms.ListView lvCambios;
         private System.Windows.Forms.ColumnHeader columnHeader1;
         private System.Windows.Forms.ImageList imageList1;

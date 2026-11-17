@@ -122,6 +122,7 @@ namespace AOUpdate
                 }
             }
             AplicarTemaRepositorios(false);
+            AplicarTemaActividad(false);
             lvCambios.BackColor = Color.White;
             lvCambios.ForeColor = Color.Black;
 
@@ -166,6 +167,7 @@ namespace AOUpdate
                 statusItem.ForeColor = textoClaro;
 
             AplicarTemaRepositorios(true);
+            AplicarTemaActividad(true);
             lvCambios.BackColor = bgSecundario;
             lvCambios.ForeColor = textoClaro;
             lvCambios.OwnerDraw = false;

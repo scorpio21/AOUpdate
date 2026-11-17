@@ -23,6 +23,7 @@
     <Compile Include="..\Core\GitToastPolicy.cs" Link="GitToastPolicy.cs" />
     <Compile Include="..\Core\GitRepositoryCatalog.cs" Link="GitRepositoryCatalog.cs" />
     <Compile Include="..\Core\GitActivityHistory.cs" Link="GitActivityHistory.cs" />
+    <Compile Include="..\Core\GitRecentHistoryParser.cs" Link="GitRecentHistoryParser.cs" />
     <Compile Include="..\Core\WindowsContextMenuService.cs" Link="WindowsContextMenuService.cs" />
     <Compile Include="..\Core\GitConflictService.cs" Link="GitConflictService.cs" />
     <Compile Include="..\Core\GitLabApi.cs" Link="GitLabApi.cs" />

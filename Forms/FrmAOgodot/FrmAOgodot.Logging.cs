@@ -64,6 +64,8 @@ namespace AOUpdate
                 item.ImageKey = iconKey;
 
             lvCambios.Items.Add(item);
+            RegistrarEnConsola(iconKey, text);
+            ActualizarEstadoActividad();
             NotificarResultado(iconKey, text);
         }
 

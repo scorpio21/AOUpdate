@@ -76,6 +76,10 @@ terminar operaciones y periódicamente, sin bloquear la interfaz.
 la existencia de `origin` no garantiza conectividad. Las cifras ahead/behind son locales
 respecto a las referencias remotas guardadas por el último `fetch` (no una consulta en vivo).
 
+### Pestañas de actividad (mejora issue #31)
+
+La pantalla principal distingue las pestañas **Cambios**, **Historial** (últimos 50 commits locales, sin conexión de red) y **Consola Git** (mensajes de la sesión). Las pestañas superiores siguen sirviendo para cambiar de repositorio. El historial de actividad y la consola se conservan por repositorio durante la sesión. Doble clic sobre un commit copia su SHA.
+
 ### 🎨 Experiencia de usuario
 
 - **Actualización sin bloqueo**: Operaciones Git en segundo plano con ProgressBar animado
@@ -318,3 +322,7 @@ En **Git → GitLab — Proyectos...** se pueden consultar proyectos accesibles 
 ### Estadísticas del repositorio (issue #17)
 
 Desde **Git → Estadísticas del repositorio…** consulta hasta 2.000 commits de las ramas locales (sin `fetch`). Muestra los autores principales, una línea de actividad de los últimos 12 meses, total de commits, merges y días activos. La ventana es de solo lectura, admite cancelación y respeta el tema claro/oscuro. No se presentan estas cifras como una calificación de calidad del código.
+
+### Distribución de las pestañas (issue #31)
+
+La ventana principal abre con mayor superficie útil (1040 × 650 píxeles). Las pestañas de repositorio y las de Cambios, Historial y Consola Git tienen separación y encabezados más amplios. El contenido se adapta al redimensionar la ventana, respetando los temas claro y oscuro.

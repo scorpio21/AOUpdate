@@ -164,12 +164,17 @@ namespace AOUpdate
                 return;
             }
             GuardarActividadActual();
+            GuardarConsolaActual();
+            CancelarConsultaHistorial();
             estadoGitCts?.Cancel();
             repoPath = ruta;
             config.RutaRepo = ruta;
             repositorioComprobado = null;
             ultimaComprobacionRemota = null;
             RestaurarActividad(ruta);
+            RestaurarConsola(ruta);
+            LimpiarHistorialVisible();
+            if (tabsActividad.SelectedTab == tabHistorial) _ = CargarHistorialRecienteAsync();
             if (guardar) config.Guardar();
             ActualizarInfoRepo();
             RefrescarRepositorios();

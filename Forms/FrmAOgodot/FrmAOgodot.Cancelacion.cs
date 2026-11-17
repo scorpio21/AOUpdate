@@ -36,6 +36,10 @@ namespace AOUpdate
             barraAcciones.Enabled = true;
             operacionGitCts?.Dispose();
             operacionGitCts = null;
+            // Un commit, pull o cambio de rama puede alterar el historial local.
+            historialRepoCargado = null;
+            if (tabsActividad.SelectedTab == tabHistorial)
+                _ = CargarHistorialRecienteAsync();
             ActualizarEstadoGitEnBarra();
         }
 

@@ -24,6 +24,7 @@ namespace AOUpdate
             this.Text += $" - v{Version}";
             CargarConfig();
             InicializarRepositorios();
+            PrepararPestanasActividad();
             InicializarIconos();
             AplicarConfiguracion();
             ActualizarStatusBar();
