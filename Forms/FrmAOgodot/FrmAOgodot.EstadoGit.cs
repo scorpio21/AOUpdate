@@ -48,7 +48,21 @@ namespace AOUpdate
                 }
 
                 var rama = await GitProcessRunner.RunAsync(carpeta, token, "branch", "--show-current");
-                var cambios = await GitProcessRunner.RunAsync(carpeta, token, "status", "--porcelain", "--untracked-files=all");
+                // Cache breve: evita repetir consultas consecutivas sin ocultar cambios duraderos.
+                var cache = GitRepositoryCache.Shared;
+                string salidaCambios;
+                bool cambiosCorrectos;
+                if (cache.TryGet(carpeta, "status", "porcelain-all", out salidaCambios))
+                    cambiosCorrectos = true;
+                else
+                {
+                    var consultaCambios = await GitProcessRunner.RunAsync(carpeta, token,
+                        "status", "--porcelain", "--untracked-files=all");
+                    salidaCambios = consultaCambios.Output;
+                    cambiosCorrectos = consultaCambios.ExitCode == 0;
+                    if (cambiosCorrectos && !token.IsCancellationRequested)
+                        cache.Set(carpeta, "status", "porcelain-all", salidaCambios, TimeSpan.FromSeconds(2));
+                }
                 var remoto = await GitProcessRunner.RunAsync(carpeta, token, "remote", "get-url", "origin");
                 string sincronizacion = "Sin remoto";
                 if (remoto.ExitCode == 0)
@@ -74,8 +88,8 @@ namespace AOUpdate
                 toolStripStatusLabelRama.Text = rama.ExitCode == 0 && !string.IsNullOrWhiteSpace(rama.Output)
                     ? "Rama: " + rama.Output.Trim() : "Rama: (HEAD separado)";
                 toolStripStatusLabelRama.ToolTipText = toolStripStatusLabelRama.Text;
-                toolStripStatusLabelCambios.Text = cambios.ExitCode == 0
-                    ? "Cambios: " + GitStatusParser.ContarArchivos(cambios.Output)
+                toolStripStatusLabelCambios.Text = cambiosCorrectos
+                    ? "Cambios: " + GitStatusParser.ContarArchivos(salidaCambios)
                     : "Cambios: ?";
                 toolStripStatusLabelCambios.ToolTipText = "Archivos locales modificados, añadidos o sin seguimiento";
                 string conexion = remoto.ExitCode != 0 ? "Sin origin" :

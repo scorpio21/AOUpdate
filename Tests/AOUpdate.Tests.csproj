@@ -33,5 +33,6 @@
     <Compile Include="..\Core\PluginActionPolicy.cs" Link="PluginActionPolicy.cs" />
     <Compile Include="..\Core\ReleaseNotesMarkdown.cs" Link="ReleaseNotesMarkdown.cs" />
     <Compile Include="..\Core\HttpRetryClient.cs" Link="HttpRetryClient.cs" />
+    <Compile Include="..\Core\GitRepositoryCache.cs" Link="GitRepositoryCache.cs" />
   </ItemGroup>
 </Project>

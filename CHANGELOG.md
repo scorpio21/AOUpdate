@@ -1,6 +1,8 @@
 ## v1.0.5 - En desarrollo
 
 ### Mejoras
+- Issue #28: caché aislada por repositorio para estado local (2 segundos) e historial reciente persistido, validado con HEAD y caducidad.
+- Invalidación al terminar operaciones Git, control de tamaño y tolerancia a archivos de caché dañados.
 - Issue #27: reintentos HTTP GET con backoff exponencial y cancelación en GitHub Releases, descarga de actualizaciones y consulta de proyectos GitLab.
 - Máximo tres intentos ante errores transitorios (408, 429, 500, 502, 503, 504), fallos de conexión o timeout; se respeta Retry-After con límite de 10 segundos.
 - Sin reintentos en POST ni respuestas permanentes (400, 401, 403, 404, etc.).

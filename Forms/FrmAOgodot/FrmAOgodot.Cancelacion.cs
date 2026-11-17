@@ -36,7 +36,9 @@ namespace AOUpdate
             barraAcciones.Enabled = true;
             operacionGitCts?.Dispose();
             operacionGitCts = null;
-            // Un commit, pull o cambio de rama puede alterar el historial local.
+            // Cualquier operación Git (también cancelada) puede alterar estado o historial.
+            if (!string.IsNullOrWhiteSpace(repoPath))
+                AOUpdate.Core.GitRepositoryCache.Shared.Invalidate(repoPath);
             historialRepoCargado = null;
             if (tabsActividad.SelectedTab == tabHistorial)
                 _ = CargarHistorialRecienteAsync();

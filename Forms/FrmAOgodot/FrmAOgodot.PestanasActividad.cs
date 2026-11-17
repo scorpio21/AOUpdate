@@ -101,19 +101,38 @@ namespace AOUpdate
             finally { lvHistorial.EndUpdate(); }
             try
             {
-                var resultado = await GitProcessRunner.RunAsync(ruta, cts.Token,
-                    "log", "-n", "50", "--date=short", "--pretty=format:%h%x09%ad%x09%s");
+                // Validar HEAD antes de recuperar historial persistido.
+                var head = await GitProcessRunner.RunAsync(ruta, cts.Token, "rev-parse", "HEAD");
+                string salidaHistorial = "";
+                int codigoHistorial = 0;
+                string errorHistorial = "";
+                if (head.ExitCode == 0 && GitRepositoryCache.Shared.TryGet(
+                    ruta, "history", head.Output.Trim(), out salidaHistorial, persistent: true))
+                {
+                    // Historial en cache: no es necesario ejecutar git log.
+                }
+                else
+                {
+                    var resultado = await GitProcessRunner.RunAsync(ruta, cts.Token,
+                        "log", "-n", "50", "--date=short", "--pretty=format:%h%x09%ad%x09%s");
+                    codigoHistorial = resultado.ExitCode;
+                    errorHistorial = resultado.Error;
+                    salidaHistorial = resultado.Output;
+                    if (codigoHistorial == 0 && head.ExitCode == 0 && !cts.IsCancellationRequested)
+                        GitRepositoryCache.Shared.Set(ruta, "history", head.Output.Trim(),
+                            salidaHistorial, TimeSpan.FromHours(12), persistent: true);
+                }
                 if (cts.IsCancellationRequested || !string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase)) return;
                 lvHistorial.BeginUpdate();
                 try
                 {
                     lvHistorial.Items.Clear();
-                    if (resultado.ExitCode != 0)
+                    if (codigoHistorial != 0)
                     {
-                        lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "Error Git: " + resultado.Error.Trim() }));
+                        lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "Error Git: " + errorHistorial.Trim() }));
                         return;
                     }
-                    foreach (var commit in GitRecentHistoryParser.Parsear(resultado.Output))
+                    foreach (var commit in GitRecentHistoryParser.Parsear(salidaHistorial))
                         lvHistorial.Items.Add(new ListViewItem(new[] { commit.Sha, commit.Fecha, commit.Mensaje }));
                     if (lvHistorial.Items.Count == 0)
                         lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "Este repositorio todavía no tiene commits." }));
