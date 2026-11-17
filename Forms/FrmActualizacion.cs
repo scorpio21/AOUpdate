@@ -149,7 +149,8 @@ namespace AOUpdate
             {
                 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("AOUpdate-UpdateChecker/1.0");
-                using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, operacion.Token);
+                using var response = await HttpRetryClient.EnviarGetAsync(http,
+                    () => new HttpRequestMessage(HttpMethod.Get, uri), operacion.Token);
                 response.EnsureSuccessStatusCode();
                 using var entrada = await response.Content.ReadAsStreamAsync(operacion.Token);
                 using (var salida = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None))

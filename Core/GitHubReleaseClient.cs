@@ -13,11 +13,15 @@ namespace AOUpdate.Core
         {
             using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true });
             http.Timeout = TimeSpan.FromSeconds(15);
-            using var req = new HttpRequestMessage(HttpMethod.Get, GitHubReleaseUpdate.ApiLatest);
-            req.Headers.UserAgent.ParseAdd("AOUpdate-UpdateChecker/1.0");
-            req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-            if (!string.IsNullOrWhiteSpace(token)) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            using var respuesta = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            using var respuesta = await HttpRetryClient.EnviarGetAsync(http, () =>
+            {
+                var req = new HttpRequestMessage(HttpMethod.Get, GitHubReleaseUpdate.ApiLatest);
+                req.Headers.UserAgent.ParseAdd("AOUpdate-UpdateChecker/1.0");
+                req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+                if (!string.IsNullOrWhiteSpace(token))
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                return req;
+            }, cancelacion).ConfigureAwait(false);
             if (respuesta.StatusCode == HttpStatusCode.NotFound)
                 throw new InvalidOperationException("No hay Releases publicadas o el repositorio es privado y no tienes acceso con el token guardado.");
             respuesta.EnsureSuccessStatusCode();

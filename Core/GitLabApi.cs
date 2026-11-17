@@ -69,9 +69,9 @@ namespace AOUpdate.Core
             // Limitar páginas para no bloquear la aplicación con cuentas enormes.
             for (int pagina = 1; pagina <= 5; pagina++)
             {
-                using var req = Peticion(HttpMethod.Get,
-                    new Uri(baseUri, $"projects?membership=true&simple=true&per_page=100&page={pagina}"), token);
-                using var resp = await http.SendAsync(req, ct).ConfigureAwait(false);
+                var url = new Uri(baseUri, $"projects?membership=true&simple=true&per_page=100&page={pagina}");
+                using var resp = await HttpRetryClient.EnviarGetAsync(http,
+                    () => Peticion(HttpMethod.Get, url, token), ct).ConfigureAwait(false);
                 var body = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
                 VerificarRespuesta(resp.StatusCode);
                 var lote = LeerProyectos(body);

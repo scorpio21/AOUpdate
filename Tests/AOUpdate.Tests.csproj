@@ -32,5 +32,6 @@
     <Compile Include="..\Core\PluginCatalog.cs" Link="PluginCatalog.cs" />
     <Compile Include="..\Core\PluginActionPolicy.cs" Link="PluginActionPolicy.cs" />
     <Compile Include="..\Core\ReleaseNotesMarkdown.cs" Link="ReleaseNotesMarkdown.cs" />
+    <Compile Include="..\Core\HttpRetryClient.cs" Link="HttpRetryClient.cs" />
   </ItemGroup>
 </Project>
