@@ -1,3 +1,11 @@
+## v1.0.4 - 2026-11-17
+
+### Mejoras
+- Segunda fase de plugins (issue #19): acciones declarativas `copiar_texto` y `copiar_ruta_repo`, siempre con confirmación del usuario. Se mantiene `abrir_enlace` y la compatibilidad con el JSON anterior.
+- Base del sistema de complementos declarativos (issue #19): catálogo local, activación por usuario y enlaces HTTPS con ejecución explícita.
+- Gestor visual de complementos compatible con modo claro y oscuro.
+- Documentación del formato JSON y restricciones de seguridad.
+
 ## v1.0.3 - 2026-11-16
 
 ### Mejoras

@@ -29,5 +29,7 @@
     <Compile Include="..\Core\GitLabApi.cs" Link="GitLabApi.cs" />
     <Compile Include="..\Core\GitRepositoryStatistics.cs" Link="GitRepositoryStatistics.cs" />
     <Compile Include="..\Core\GitHubReleaseUpdate.cs" Link="GitHubReleaseUpdate.cs" />
+    <Compile Include="..\Core\PluginCatalog.cs" Link="PluginCatalog.cs" />
+    <Compile Include="..\Core\PluginActionPolicy.cs" Link="PluginActionPolicy.cs" />
   </ItemGroup>
 </Project>
