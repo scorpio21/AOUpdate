@@ -42,6 +42,7 @@ namespace AOUpdate
         {
             Color fondo = oscuro ? Color.FromArgb(40, 40, 40) : Color.White;
             Color texto = oscuro ? Color.White : Color.FromArgb(29, 55, 86);
+            separadorRepositorios.BackColor = oscuro ? Color.FromArgb(85, 85, 85) : Color.FromArgb(208, 216, 226);
             panelRepositorios.BackColor = fondo;
             panelRepositorios.ForeColor = texto;
             lblRepositorios.ForeColor = texto;

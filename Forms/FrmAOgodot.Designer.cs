@@ -52,6 +52,8 @@ namespace AOUpdate
             colHistorialMensaje = new ColumnHeader();
             tabConsola = new TabPage();
             txtConsola = new TextBox();
+            menuActividad = new ContextMenuStrip(components);
+            menuDesacoplarConsola = new ToolStripMenuItem();
             menuStrip1 = new MenuStrip();
             archivoToolStripMenuItem = new ToolStripMenuItem();
             abrirCarpetaDelRepoToolStripMenuItem = new ToolStripMenuItem();
@@ -115,6 +117,7 @@ namespace AOUpdate
             lineaActividad = new Panel();
             barraAcciones = new TableLayoutPanel();
             panelRepositorios = new Panel();
+            separadorRepositorios = new Panel();
             lblRepositorios = new Label();
             listaRepositorios = new ListBox();
             btnAgregarRepositorio = new Button();
@@ -223,6 +226,7 @@ namespace AOUpdate
             tabsActividad.Controls.Add(tabCambios);
             tabsActividad.Controls.Add(tabHistorial);
             tabsActividad.Controls.Add(tabConsola);
+            tabsActividad.ContextMenuStrip = menuActividad;
             tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
             tabsActividad.ItemSize = new Size(118, 28);
             tabsActividad.Location = new Point(212, 205);
@@ -349,6 +353,18 @@ namespace AOUpdate
             txtConsola.TabIndex = 0;
             txtConsola.WordWrap = false;
             // 
+            // menuActividad
+            //
+            menuActividad.Items.AddRange(new ToolStripItem[] { menuDesacoplarConsola });
+            menuActividad.Name = "menuActividad";
+            menuActividad.Opening += menuActividad_Opening;
+            //
+            // menuDesacoplarConsola
+            //
+            menuDesacoplarConsola.Name = "menuDesacoplarConsola";
+            menuDesacoplarConsola.Text = "Desacoplar Consola Git";
+            menuDesacoplarConsola.Click += menuDesacoplarConsola_Click;
+            //
             // menuStrip1
             // 
             menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem });
@@ -524,7 +540,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarPluginsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -898,6 +914,20 @@ namespace AOUpdate
             panelRepositorios.Size = new Size(187, 447);
             panelRepositorios.TabIndex = 41;
             // 
+            // separadorRepositorios
+            // 
+            separadorRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            separadorRepositorios.BackColor = Color.FromArgb(208, 216, 226);
+            separadorRepositorios.Cursor = Cursors.VSplit;
+            separadorRepositorios.Location = new Point(205, 160);
+            separadorRepositorios.Name = "separadorRepositorios";
+            separadorRepositorios.Size = new Size(6, 447);
+            separadorRepositorios.TabIndex = 47;
+            separadorRepositorios.MouseDown += separadorRepositorios_MouseDown;
+            separadorRepositorios.MouseMove += separadorRepositorios_MouseMove;
+            separadorRepositorios.MouseUp += separadorRepositorios_MouseUp;
+            separadorRepositorios.DoubleClick += separadorRepositorios_DoubleClick;
+            // 
             // lblRepositorios
             // 
             lblRepositorios.AutoSize = true;
@@ -1011,6 +1041,7 @@ namespace AOUpdate
             ClientSize = new Size(1040, 650);
             Controls.Add(panelToast);
             Controls.Add(panelRepositorios);
+            Controls.Add(separadorRepositorios);
             Controls.Add(tabsRepositorios);
             Controls.Add(barraAcciones);
             Controls.Add(lblAppName);
@@ -1035,6 +1066,7 @@ namespace AOUpdate
             StartPosition = FormStartPosition.CenterScreen;
             Text = "AOUpdate · Gestor Git";
             FormClosing += FrmAOgodot_FormClosing;
+            Resize += FrmAOgodot_ResizeDisposicion;
             tabsActividad.ResumeLayout(false);
             tabCambios.ResumeLayout(false);
             tabHistorial.ResumeLayout(false);
@@ -1083,6 +1115,8 @@ namespace AOUpdate
         private ColumnHeader colHistorialFecha;
         private ColumnHeader colHistorialMensaje;
         private TextBox txtConsola;
+        private ContextMenuStrip menuActividad;
+        private ToolStripMenuItem menuDesacoplarConsola;
         private System.Windows.Forms.ListView lvCambios;
         private System.Windows.Forms.ColumnHeader columnHeader1;
         private System.Windows.Forms.ImageList imageList1;
@@ -1138,6 +1172,7 @@ namespace AOUpdate
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;
         private ToolStripMenuItem subirCambiosToolStripMenuItem;
         private Panel panelRepositorios;
+        private Panel separadorRepositorios;
         private Label lblRepositorios;
         private ListBox listaRepositorios;
         private Button btnAgregarRepositorio;

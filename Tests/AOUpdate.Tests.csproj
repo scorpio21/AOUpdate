@@ -34,5 +34,7 @@
     <Compile Include="..\Core\ReleaseNotesMarkdown.cs" Link="ReleaseNotesMarkdown.cs" />
     <Compile Include="..\Core\HttpRetryClient.cs" Link="HttpRetryClient.cs" />
     <Compile Include="..\Core\GitRepositoryCache.cs" Link="GitRepositoryCache.cs" />
+    <Compile Include="..\Core\RepositoryLayoutPolicy.cs" Link="RepositoryLayoutPolicy.cs" />
+    <Compile Include="..\Core\ConsoleDockPolicy.cs" Link="ConsoleDockPolicy.cs" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,19 @@
+# Mantener finales de linea consistentes en Windows y en GitHub.
+# Visual Studio 2022 admite LF en los archivos de codigo y proyecto.
+*.cs      text eol=lf
+*.csproj  text eol=lf
+*.props   text eol=lf
+*.targets text eol=lf
+*.resx    text eol=lf
+*.md      text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.config  text eol=lf
+*.sln     text eol=crlf
+*.ps1     text eol=crlf
+*.png     binary
+*.ico     binary
+*.jpg     binary
+*.jpeg    binary
+*.zip     binary

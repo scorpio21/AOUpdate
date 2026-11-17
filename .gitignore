@@ -23,3 +23,9 @@ log.txt
 
 # Paquetes descargados / entregables
 *.zip
+
+# Apuntes y scripts locales de seguimiento (no incorporar al repositorio)
+/ISSUE_*_PRUEBAS.md
+/ISSUE_*_VISTA_PREVIA.md
+/ISSUE_*_HISTORIAL.md
+/Crear-Issues-AOUpdate*.ps1

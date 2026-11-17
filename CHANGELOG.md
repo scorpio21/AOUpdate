@@ -1,6 +1,9 @@
 ## v1.0.5 - En desarrollo
 
 ### Mejoras
+- Issue #22 (fase 1): separador arrastrable para repositorios, tamaño guardado y doble clic para restablecer.
+- Issue #22 (fase 2): consola Git desacoplable con menú contextual, ventana flotante, botón Acoplar y tamaño persistente.
+- Las pestañas se adaptan al espacio disponible, conservando los temas y los controles del diseñador.
 - Issue #28: caché aislada por repositorio para estado local (2 segundos) e historial reciente persistido, validado con HEAD y caducidad.
 - Invalidación al terminar operaciones Git, control de tamaño y tolerancia a archivos de caché dañados.
 - Issue #27: reintentos HTTP GET con backoff exponencial y cancelación en GitHub Releases, descarga de actualizaciones y consulta de proyectos GitLab.

@@ -14,6 +14,9 @@ namespace AOUpdate
         public bool AutoScroll { get; set; } = true;
         public bool ConfirmarDestructivos { get; set; } = true;
         public string Tema { get; set; } = "oscuro"; // "claro" | "oscuro"
+        public int AnchoPanelRepositorios { get; set; } = 187; // Issue #22: disposición guardada
+        public int ConsolaFlotanteAncho { get; set; } = 780;
+        public int ConsolaFlotanteAlto { get; set; } = 420;
 
         private static readonly string RutaConfigJson = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "config.json");
         private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");
