@@ -27,6 +27,10 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 AOUpdate muestra avisos emergentes **dentro de la aplicación** al concluir operaciones principales o cuando Git informa de un error. Se cierran automáticamente o con el botón × y respetan los temas claro y oscuro. La barra inferior muestra «Git en curso» durante una operación. No requiere permisos ni servicios de notificación de Windows.
 
+### Gráfico de commits (issue #14)
+
+Desde **Git → Gráfico de commits…** se abre un historial local de hasta 200 commits con líneas de ramas y merges (`git log --all --graph`). Al seleccionar un commit puedes consultar los detalles y copiar su SHA. Es una operación de solo lectura, cancelable y compatible con modo claro y oscuro; no ejecuta `fetch`.
+
 ### 🔄 Gestión Git avanzada
 
 - **Git Stash (issue #10, en pruebas)**: guardar, listar, previsualizar, aplicar, recuperar (pop) o eliminar cambios temporales desde `Git → Gestionar Stash...`.
@@ -296,3 +300,7 @@ Aparece al hacer clic derecho sobre carpetas y sobre el fondo de una carpeta; en
 La ruta seleccionada se incorpora a la lista de repositorios de AOUpdate solo si es un repositorio Git válido. No ejecuta pull, push ni comandos destructivos.
 Si mueves el ejecutable, desactiva y vuelve a activar la opción para actualizar su ruta.
 
+
+### Gráfico visual de commits (issue #14)
+
+En **Git → Gráfico de commits…**, los commits se muestran como nodos unidos por líneas de color según relaciones padre-hijo; los merges presentan conexiones múltiples. Haz clic en un nodo o fila para ver los detalles y copiar el SHA. El visor consulta hasta 200 commits locales y no modifica el repositorio.

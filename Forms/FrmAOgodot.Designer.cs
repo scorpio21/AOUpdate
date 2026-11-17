@@ -60,6 +60,7 @@ namespace AOUpdate
             verDiffToolStripMenuItem = new ToolStripMenuItem();
             gestionarStashToolStripMenuItem = new ToolStripMenuItem();
             gestionarTagsToolStripMenuItem = new ToolStripMenuItem();
+            verGraficoCommitsToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
@@ -276,7 +277,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -357,6 +358,11 @@ namespace AOUpdate
             gestionarTagsToolStripMenuItem.Size = new Size(215, 22);
             gestionarTagsToolStripMenuItem.Text = "Gestionar Tags...";
             gestionarTagsToolStripMenuItem.Click += gestionarTagsToolStripMenuItem_Click;
+            // verGraficoCommitsToolStripMenuItem
+            verGraficoCommitsToolStripMenuItem.Name = "verGraficoCommitsToolStripMenuItem";
+            verGraficoCommitsToolStripMenuItem.Size = new Size(245, 22);
+            verGraficoCommitsToolStripMenuItem.Text = "Gráfico de commits...";
+            verGraficoCommitsToolStripMenuItem.Click += verGraficoCommitsToolStripMenuItem_Click;
             //
             // toolStripSeparatorGitHub
             // 
@@ -880,6 +886,7 @@ namespace AOUpdate
         private ToolStripMenuItem verDiffToolStripMenuItem;
         private ToolStripMenuItem gestionarStashToolStripMenuItem;
         private ToolStripMenuItem gestionarTagsToolStripMenuItem;
+        private ToolStripMenuItem verGraficoCommitsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;

@@ -1,6 +1,8 @@
 ## v1.0.3 - 2026-11-16
 
 ### Mejoras
+- Gráfico visual de commits con nodos y conexiones de ramas/merges dibujados en GDI+ (issue #14).
+- Gráfico local de commits con ramas, merges, detalles de SHA y lectura cancelable (issue #14).
 - Integración opcional con el menú contextual de Windows (issue #12), activación y eliminación por usuario desde Configuración.
 - Gestión de varios repositorios con panel lateral y pestañas, rutas persistentes y cambio seguro entre proyectos.
 - Historial independiente de actividad Git por repositorio durante la sesión, recuperado al cambiar de pestaña.
