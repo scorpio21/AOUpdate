@@ -36,5 +36,6 @@
     <Compile Include="..\Core\GitRepositoryCache.cs" Link="GitRepositoryCache.cs" />
     <Compile Include="..\Core\RepositoryLayoutPolicy.cs" Link="RepositoryLayoutPolicy.cs" />
     <Compile Include="..\Core\ConsoleDockPolicy.cs" Link="ConsoleDockPolicy.cs" />
+    <Compile Include="..\Core\WindowLayoutPolicy.cs" Link="WindowLayoutPolicy.cs" />
   </ItemGroup>
 </Project>

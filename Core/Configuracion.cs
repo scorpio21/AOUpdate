@@ -17,6 +17,18 @@ namespace AOUpdate
         public int AnchoPanelRepositorios { get; set; } = 187; // Issue #22: disposición guardada
         public int ConsolaFlotanteAncho { get; set; } = 780;
         public int ConsolaFlotanteAlto { get; set; } = 420;
+        // Issue #22 (fase 3): disposición completa, sin afectar configuraciones existentes.
+        public bool ConsolaFlotantePosicionGuardada { get; set; }
+        public int ConsolaFlotanteX { get; set; }
+        public int ConsolaFlotanteY { get; set; }
+        public bool ConsolaFlotanteDesacoplada { get; set; }
+        public bool VentanaPrincipalPosicionGuardada { get; set; }
+        public int VentanaPrincipalX { get; set; }
+        public int VentanaPrincipalY { get; set; }
+        public int VentanaPrincipalAncho { get; set; } = 1040;
+        public int VentanaPrincipalAlto { get; set; } = 650;
+        public bool VentanaPrincipalMaximizada { get; set; }
+
 
         private static readonly string RutaConfigJson = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "config.json");
         private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");

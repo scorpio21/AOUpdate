@@ -331,3 +331,9 @@ Para repositorios privados, la consulta utiliza el PAT de GitHub previamente gua
 
 ### Disposición del espacio de trabajo (Issue #22, en desarrollo)
 En la zona de actividad, pulsa con el botón derecho sobre las pestañas y elige **Desacoplar Consola Git**. La ventana independiente permite consultar los mensajes mientras trabajas. Pulsa **Acoplar** o cierra esa ventana para devolver la pestaña al programa. La ventana recuerda su tamaño.
+
+### Disposición de ventanas (issue #22, fase 3)
+- Se recuerda la posición, tamaño y maximización de la ventana principal.
+- Se recuerda la posición y el tamaño de la Consola Git flotante. Si la aplicación se cierra con la consola flotante abierta, volverá a abrirse así.
+- Si se desconecta un monitor, ambas ventanas se recolocan dentro de una pantalla disponible.
+- Pulsar «Acoplar» o cerrar la consola con X deja la consola integrada para el próximo inicio.

@@ -1,6 +1,7 @@
 ## v1.0.5 - En desarrollo
 
 ### Mejoras
+- Issue #22 (fase 3): ubicación, tamaño y maximización de la ventana principal; posición y estado desacoplado de la consola Git restaurados al reiniciar, con ajuste a monitores disponibles.
 - Issue #22 (fase 1): separador arrastrable para repositorios, tamaño guardado y doble clic para restablecer.
 - Issue #22 (fase 2): consola Git desacoplable con menú contextual, ventana flotante, botón Acoplar y tamaño persistente.
 - Las pestañas se adaptan al espacio disponible, conservando los temas y los controles del diseñador.

@@ -21,8 +21,10 @@ namespace AOUpdate
         public FrmAOgodot(string rutaInicio = null)
         {
             InitializeComponent();
+            FormClosing += GuardarVentanaPrincipal_FormClosing;
             this.Text += $" - v{Version}";
             CargarConfig();
+            RestaurarVentanaPrincipal();
             AplicarDisposicionRepositorios();
             InicializarRepositorios();
             PrepararPestanasActividad();
@@ -34,6 +36,7 @@ namespace AOUpdate
             {
                 if (!string.IsNullOrWhiteSpace(rutaInicio))
                     RegistrarRepositorio(rutaInicio);
+                RestaurarConsolaFlotante();
                 ActualizarEstadoGitEnBarra();
                 _ = ComprobarActualizacionesInicioAsync();
             };
