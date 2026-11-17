@@ -11,7 +11,7 @@ on:
       version:
         description: 'Versión (ej. 1.0.0)'
         required: true
-        default: '1.0.4'
+        default: '1.0'
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      RELEASE_VERSION: ${{ github.event.inputs.version || '1.0.4' }}
+      RELEASE_VERSION: ${{ github.event.inputs.version || '1.0' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

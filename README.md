@@ -4,28 +4,7 @@
 - Bloqueo del cambio si hay una operación Git en curso; soporte claro/oscuro.
 - 8 pruebas nuevas del catálogo (82 pruebas previstas).
 
-# AOUpdate v1.0.4
-
-### Complementos declarativos (v1.0.4, issue #19)
-
-Desde **Herramientas → Gestionar complementos...** puedes recargar, activar y desactivar complementos locales.
-La carpeta es `%LOCALAPPDATA%\AOUpdate\plugins` y cada complemento es un archivo `.json` con este formato:
-
-```json
-{
-  "id": "mi-documentacion",
-  "nombre": "Documentación de Git",
-  "descripcion": "Acceso rápido a la documentación oficial",
-  "url": "https://git-scm.com/docs"
-}
-```
-
-**API v1:** solo metadatos y apertura de enlaces HTTPS previa confirmación; no se carga código de terceros,
-no se ejecutan scripts, DLL, comandos de Git ni procesos externos definidos por el complemento.
-Los complementos están **inactivos por defecto**. La activación se guarda por usuario.
-Esto es una **primera fase del issue #19**, no un sandbox de ejecución de código arbitrario.
-
-
+# AOUpdate v1.0.3
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -34,7 +13,7 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## 📸 Captura
 
-> La imagen puede corresponder a una versión anterior; pendiente actualizarla con una captura de v1.0.4.
+> La imagen puede corresponder a una versión anterior; pendiente actualizarla con una captura de v1.0.3.
 
 <p align="center">
   <img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="450" />
@@ -142,12 +121,12 @@ Desde **Git → Ver diferencias (diff)…** puedes revisar cambios locales, sin 
 ## 🚀 Instalación
 
 ### Método recomendado: Instalador
-1. Descarga `AOUpdate_1.0.4_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
+1. Descarga `AOUpdate_1.0.3_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
 2. Ejecuta como administrador
 3. Sigue el asistente de instalación
 
 ### Método alternativo: Portable
-1. Descarga `AOUpdate_1.0.4_Portable.zip`
+1. Descarga `AOUpdate_1.0.3_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
 
@@ -293,7 +272,7 @@ Consulta las condiciones de licencia del repositorio. Antes de afirmar una licen
 
 <div align="center">
 
-**AOUpdate v1.0.4** - *Gestión Git profesional para Windows*  
+**AOUpdate v1.0.3** - *Gestión Git profesional para Windows*  
 
 🚀 Desarrollado con .NET 8.0 ❤️ WinForms
 
@@ -349,15 +328,3 @@ Desde **Git → Estadísticas del repositorio…** consulta hasta 2.000 commits 
 Al abrir AOUpdate se realiza una comprobación discreta (sin bloquear el inicio) y se muestra un aviso si existe una versión nueva. Desde **Ayuda → Buscar actualizaciones...** se consulta la última Release de `scorpio21/AOUpdate` y se comparan las versiones. Se muestran las notas y el enlace a GitHub. Si GitHub publica un instalador `.exe` con `digest: sha256:...`, se permite descargarlo, verificar la huella digital y ejecutar Inno Setup **solo tras dos confirmaciones expresas**. No se ejecutan ZIP ni instaladores sin digest verificable. Se puede cancelar la consulta/descarga. El instalador se guarda temporalmente fuera del repositorio y el programa se cierra tras lanzarlo.
 
 Para repositorios privados, la consulta utiliza el PAT de GitHub previamente guardado y protegido con DPAPI (si está disponible). **La descarga directa de assets privados puede requerir autenticación adicional**; si falla, abre la Release en GitHub y descarga manualmente. Un lanzamiento exitoso del instalador no garantiza que termine de instalarse: hay que comprobar la versión tras volver a abrir AOUpdate. No se comprueba firma Authenticode, por lo que conviene revisar la procedencia del instalador.
-
-### Complementos — fase 2 (v1.0.4, issue #19)
-
-El catálogo `%LOCALAPPDATA%\AOUpdate\plugins` admite tres acciones JSON: `abrir_enlace` (valor `url` HTTPS), `copiar_texto` (valor `texto`, máximo 1200 caracteres) y `copiar_ruta_repo` (sin parámetros, utiliza únicamente la ruta del proyecto activo).
-
-Todos los complementos requieren activación y confirmación antes de abrir o copiar. No ejecutan comandos, DLL, scripts ni operaciones Git. Los manifiestos anteriores con solo `url` siguen funcionando.
-
-Ejemplo:
-
-```json
-{"id":"copiar-mensaje","nombre":"Copiar mensaje","descripcion":"Texto de prueba","accion":"copiar_texto","texto":"Hola desde AOUpdate"}
-```

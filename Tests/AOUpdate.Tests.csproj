@@ -31,5 +31,6 @@
     <Compile Include="..\Core\GitHubReleaseUpdate.cs" Link="GitHubReleaseUpdate.cs" />
     <Compile Include="..\Core\PluginCatalog.cs" Link="PluginCatalog.cs" />
     <Compile Include="..\Core\PluginActionPolicy.cs" Link="PluginActionPolicy.cs" />
+    <Compile Include="..\Core\ReleaseNotesMarkdown.cs" Link="ReleaseNotesMarkdown.cs" />
   </ItemGroup>
 </Project>

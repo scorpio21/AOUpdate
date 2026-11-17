@@ -30,7 +30,8 @@ namespace AOUpdate
 
         private void MostrarAcercaDe()
         {
-            MessageBox.Show("Argentum Godot Updater\nCreado por scorpio21", "Acerca de");
+            using var ventana = new FrmAcercaDe(Version, config.ModoOscuro);
+            ventana.ShowDialog(this);
         }
 
         private void AbrirGitHub()

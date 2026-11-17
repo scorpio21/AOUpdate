@@ -26,6 +26,7 @@ namespace AOUpdate
             oscuro = modoOscuro;
             lblVersion.Text = $"Versión instalada: v{versionActual}";
             AplicarTema();
+            MostrarNotas(txtNotas.Text);
         }
 
         private void AplicarTema()
@@ -43,6 +44,50 @@ namespace AOUpdate
                 c.ForeColor = texto;
                 if (c is Button b) { b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = oscuro ? Color.Gray : Color.LightGray; }
             }
+        }
+
+        // Presentación segura del subconjunto Markdown admitido; nunca interpreta HTML.
+        private void MostrarNotas(string markdown)
+        {
+            txtNotas.SuspendLayout();
+            try
+            {
+                txtNotas.Clear();
+                var normal = oscuro ? Color.FromArgb(237, 239, 244) : Color.FromArgb(38, 44, 55);
+                var acento = oscuro ? Color.FromArgb(119, 186, 255) : Color.FromArgb(28, 96, 174);
+                var fuente = txtNotas.Font;
+                using var titulo = new Font(fuente.FontFamily, 13.5F, FontStyle.Bold);
+                using var subtitulo = new Font(fuente.FontFamily, 11F, FontStyle.Bold);
+                using var negrita = new Font(fuente, FontStyle.Bold);
+                using var codigo = new Font(FontFamily.GenericMonospace, fuente.Size, FontStyle.Regular);
+                txtNotas.SelectionColor = normal;
+                foreach (var linea in ReleaseNotesMarkdown.Parse(markdown ?? ""))
+                {
+                    if (linea.IsBullet) Agregar("  •  ", fuente, acento);
+                    foreach (var parte in linea.Parts)
+                    {
+                        var estilo = linea.HeadingLevel == 1 || linea.HeadingLevel == 2 ? titulo
+                            : linea.HeadingLevel > 2 ? subtitulo : parte.Code ? codigo
+                            : parte.Bold ? negrita : fuente;
+                        var color = linea.HeadingLevel > 0 || parte.Code ? acento : normal;
+                        Agregar(parte.Text, estilo, color);
+                    }
+                    Agregar("\n", fuente, normal);
+                }
+                txtNotas.SelectionStart = 0;
+                txtNotas.SelectionLength = 0;
+                txtNotas.ScrollToCaret();
+            }
+            finally { txtNotas.ResumeLayout(); }
+        }
+
+        private void Agregar(string texto, Font fuente, Color color)
+        {
+            txtNotas.SelectionStart = txtNotas.TextLength;
+            txtNotas.SelectionLength = 0;
+            txtNotas.SelectionFont = fuente;
+            txtNotas.SelectionColor = color;
+            txtNotas.AppendText(texto);
         }
 
         private void Ocupado(bool busy)
@@ -70,16 +115,16 @@ namespace AOUpdate
                 ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token);
                 var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
                 lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";
-                txtNotas.Text = string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas;
+                MostrarNotas(string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas);
                 if (hayNueva)
                 {
                     instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
                     if (instalador == null)
-                        txtNotas.Text += "\r\n\r\nNo hay instalador .exe con digest SHA-256 válido. Abre GitHub para instalar manualmente.";
+                        MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con digest SHA-256 válido. Abre GitHub para instalar manualmente.");
                 }
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
-            catch (Exception ex) { lblEstado.Text = "No se pudo comprobar la versión."; txtNotas.Text = ex.Message; }
+            catch (Exception ex) { lblEstado.Text = "No se pudo comprobar la versión."; MostrarNotas(ex.Message); }
             finally { operacion.Dispose(); operacion = null; Ocupado(false); }
         }
 
@@ -131,7 +176,7 @@ namespace AOUpdate
                 Application.Exit();
             }
             catch (OperationCanceledException) { lblEstado.Text = "Descarga cancelada."; }
-            catch (Exception ex) { lblEstado.Text = "Actualización no instalada."; txtNotas.Text = ex.Message; }
+            catch (Exception ex) { lblEstado.Text = "Actualización no instalada."; MostrarNotas(ex.Message); }
             finally
             {
                 operacion?.Dispose(); operacion = null;

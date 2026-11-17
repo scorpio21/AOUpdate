@@ -10,7 +10,7 @@ namespace AOUpdate
         private Label lblTitulo;
         private Label lblVersion;
         private Label lblEstado;
-        private TextBox txtNotas;
+        private RichTextBox txtNotas;
         private ProgressBar barraProgreso;
         private FlowLayoutPanel panelBotones;
         private Button btnBuscar;
@@ -31,7 +31,7 @@ namespace AOUpdate
             lblTitulo = new Label();
             lblVersion = new Label();
             lblEstado = new Label();
-            txtNotas = new TextBox();
+            txtNotas = new RichTextBox();
             barraProgreso = new ProgressBar();
             panelBotones = new FlowLayoutPanel();
             btnBuscar = new Button();
@@ -78,9 +78,12 @@ namespace AOUpdate
             lblEstado.TextAlign = ContentAlignment.MiddleLeft;
             // txtNotas
             txtNotas.Dock = DockStyle.Fill;
-            txtNotas.Multiline = true;
+            txtNotas.BorderStyle = BorderStyle.FixedSingle;
+            txtNotas.DetectUrls = false;
+            txtNotas.WordWrap = true;
+            txtNotas.Font = new Font("Segoe UI", 10F);
             txtNotas.ReadOnly = true;
-            txtNotas.ScrollBars = ScrollBars.Vertical;
+            txtNotas.ScrollBars = RichTextBoxScrollBars.Vertical;
             txtNotas.Text = "Las actualizaciones requieren una Release publicada en GitHub.\r\nNo se modifica el código fuente del repositorio local.";
             // barraProgreso
             barraProgreso.Dock = DockStyle.Fill;

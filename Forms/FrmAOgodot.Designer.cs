@@ -42,16 +42,16 @@ namespace AOUpdate
             progressBar1 = new ProgressBar();
             tabsActividad = new TabControl();
             tabCambios = new TabPage();
+            lvCambios = new ListView();
+            columnHeader1 = new ColumnHeader();
+            imageList1 = new ImageList(components);
             tabHistorial = new TabPage();
-            tabConsola = new TabPage();
             lvHistorial = new ListView();
             colHistorialSha = new ColumnHeader();
             colHistorialFecha = new ColumnHeader();
             colHistorialMensaje = new ColumnHeader();
+            tabConsola = new TabPage();
             txtConsola = new TextBox();
-            lvCambios = new ListView();
-            columnHeader1 = new ColumnHeader();
-            imageList1 = new ImageList(components);
             menuStrip1 = new MenuStrip();
             archivoToolStripMenuItem = new ToolStripMenuItem();
             abrirCarpetaDelRepoToolStripMenuItem = new ToolStripMenuItem();
@@ -77,7 +77,6 @@ namespace AOUpdate
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
-            gestionarPluginsToolStripMenuItem = new ToolStripMenuItem();
             verLogsToolStripMenuItem = new ToolStripMenuItem();
             limpiarLogsToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator2 = new ToolStripSeparator();
@@ -87,9 +86,9 @@ namespace AOUpdate
             modoOscuroToolStripMenuItem = new ToolStripMenuItem();
             iconosModernosToolStripMenuItem = new ToolStripMenuItem();
             ayudaToolStripMenuItem = new ToolStripMenuItem();
+            buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
             abrirGitHubDelProyectoToolStripMenuItem = new ToolStripMenuItem();
-            buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             toolStripStatusLabelVersion = new ToolStripStatusLabel();
             toolStripStatusLabelRepo = new ToolStripStatusLabel();
@@ -126,13 +125,13 @@ namespace AOUpdate
             tabRepositorio4 = new TabPage();
             tabRepositorio5 = new TabPage();
             tabRepositorio6 = new TabPage();
-            menuStrip1.SuspendLayout();
-            statusStrip1.SuspendLayout();
-            panelToast.SuspendLayout();
             tabsActividad.SuspendLayout();
             tabCambios.SuspendLayout();
             tabHistorial.SuspendLayout();
             tabConsola.SuspendLayout();
+            menuStrip1.SuspendLayout();
+            statusStrip1.SuspendLayout();
+            panelToast.SuspendLayout();
             barraAcciones.SuspendLayout();
             panelRepositorios.SuspendLayout();
             SuspendLayout();
@@ -145,7 +144,7 @@ namespace AOUpdate
             btnActualizar.FlatStyle = FlatStyle.Flat;
             btnActualizar.Location = new Point(3, 3);
             btnActualizar.Name = "btnActualizar";
-            btnActualizar.Size = new Size(109, 30);
+            btnActualizar.Size = new Size(161, 30);
             btnActualizar.TabIndex = 0;
             btnActualizar.Text = "↻  Actualizar";
             btnActualizar.UseVisualStyleBackColor = false;
@@ -156,9 +155,9 @@ namespace AOUpdate
             btnComprobar.Cursor = Cursors.Hand;
             btnComprobar.Dock = DockStyle.Fill;
             btnComprobar.FlatStyle = FlatStyle.Flat;
-            btnComprobar.Location = new Point(118, 3);
+            btnComprobar.Location = new Point(170, 3);
             btnComprobar.Name = "btnComprobar";
-            btnComprobar.Size = new Size(109, 30);
+            btnComprobar.Size = new Size(161, 30);
             btnComprobar.TabIndex = 2;
             btnComprobar.Text = "Comprobar";
             btnComprobar.UseVisualStyleBackColor = true;
@@ -181,9 +180,9 @@ namespace AOUpdate
             btnDescartar.Dock = DockStyle.Fill;
             btnDescartar.FlatStyle = FlatStyle.Flat;
             btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
-            btnDescartar.Location = new Point(578, 3);
+            btnDescartar.Location = new Point(838, 3);
             btnDescartar.Name = "btnDescartar";
-            btnDescartar.Size = new Size(114, 30);
+            btnDescartar.Size = new Size(165, 30);
             btnDescartar.TabIndex = 4;
             btnDescartar.Text = "Descartar cambios";
             btnDescartar.UseVisualStyleBackColor = false;
@@ -194,9 +193,9 @@ namespace AOUpdate
             btnAbrirCarpeta.Cursor = Cursors.Hand;
             btnAbrirCarpeta.Dock = DockStyle.Fill;
             btnAbrirCarpeta.FlatStyle = FlatStyle.Flat;
-            btnAbrirCarpeta.Location = new Point(348, 3);
+            btnAbrirCarpeta.Location = new Point(504, 3);
             btnAbrirCarpeta.Name = "btnAbrirCarpeta";
-            btnAbrirCarpeta.Size = new Size(109, 30);
+            btnAbrirCarpeta.Size = new Size(161, 30);
             btnAbrirCarpeta.TabIndex = 5;
             btnAbrirCarpeta.Text = "Abrir carpeta";
             btnAbrirCarpeta.UseVisualStyleBackColor = true;
@@ -217,97 +216,53 @@ namespace AOUpdate
             progressBar1.TabIndex = 8;
             progressBar1.Visible = false;
             // 
+            // tabsActividad
+            // 
+            tabsActividad.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            tabsActividad.Controls.Add(tabCambios);
+            tabsActividad.Controls.Add(tabHistorial);
+            tabsActividad.Controls.Add(tabConsola);
+            tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
+            tabsActividad.ItemSize = new Size(118, 28);
+            tabsActividad.Location = new Point(212, 205);
+            tabsActividad.Name = "tabsActividad";
+            tabsActividad.SelectedIndex = 0;
+            tabsActividad.Size = new Size(805, 402);
+            tabsActividad.SizeMode = TabSizeMode.Fixed;
+            tabsActividad.TabIndex = 46;
+            tabsActividad.DrawItem += tabsActividad_DrawItem;
+            tabsActividad.SelectedIndexChanged += tabsActividad_SelectedIndexChanged;
+            // 
+            // tabCambios
+            // 
+            tabCambios.Controls.Add(lvCambios);
+            tabCambios.Location = new Point(4, 32);
+            tabCambios.Name = "tabCambios";
+            tabCambios.Padding = new Padding(3);
+            tabCambios.Size = new Size(797, 366);
+            tabCambios.TabIndex = 0;
+            tabCambios.Text = "Cambios";
+            tabCambios.UseVisualStyleBackColor = true;
+            // 
             // lvCambios
             // 
-            lvCambios.Dock = DockStyle.Fill;
             lvCambios.BackColor = Color.White;
             lvCambios.BorderStyle = BorderStyle.FixedSingle;
             lvCambios.Columns.AddRange(new ColumnHeader[] { columnHeader1 });
+            lvCambios.Dock = DockStyle.Fill;
             lvCambios.Font = new Font("Segoe UI", 10F);
             lvCambios.FullRowSelect = true;
             lvCambios.HeaderStyle = ColumnHeaderStyle.None;
             lvCambios.Location = new Point(3, 3);
             lvCambios.Margin = new Padding(2);
             lvCambios.Name = "lvCambios";
-            lvCambios.Size = new Size(791, 361);
+            lvCambios.Size = new Size(791, 360);
             lvCambios.SmallImageList = imageList1;
             lvCambios.TabIndex = 6;
             lvCambios.UseCompatibleStateImageBehavior = false;
             lvCambios.View = View.Details;
             lvCambios.Resize += lvCambios_Resize;
             // 
-            // tabsActividad: pestañas de contenido, distintas de las pestañas de repositorios.
-            tabsActividad.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
-            tabsActividad.Controls.Add(tabCambios);
-            tabsActividad.Controls.Add(tabHistorial);
-            tabsActividad.Controls.Add(tabConsola);
-            tabsActividad.Location = new Point(212, 205);
-            tabsActividad.Name = "tabsActividad";
-            tabsActividad.ItemSize = new Size(118, 28);
-            tabsActividad.SizeMode = TabSizeMode.Fixed;
-            tabsActividad.SelectedIndex = 0;
-            tabsActividad.Size = new Size(805, 402);
-            tabsActividad.TabIndex = 46;
-            tabsActividad.SelectedIndexChanged += tabsActividad_SelectedIndexChanged;
-            tabsActividad.DrawItem += tabsActividad_DrawItem;
-            // tabCambios
-            tabCambios.Controls.Add(lvCambios);
-            tabCambios.Location = new Point(4, 31);
-            tabCambios.Name = "tabCambios";
-            tabCambios.Padding = new Padding(3);
-            tabCambios.Size = new Size(797, 367);
-            tabCambios.TabIndex = 0;
-            tabCambios.Text = "Cambios";
-            tabCambios.UseVisualStyleBackColor = true;
-            // tabHistorial
-            tabHistorial.Controls.Add(lvHistorial);
-            tabHistorial.Location = new Point(4, 31);
-            tabHistorial.Name = "tabHistorial";
-            tabHistorial.Padding = new Padding(3);
-            tabHistorial.Size = new Size(797, 367);
-            tabHistorial.TabIndex = 1;
-            tabHistorial.Text = "Historial";
-            tabHistorial.UseVisualStyleBackColor = true;
-            // tabConsola
-            tabConsola.Controls.Add(txtConsola);
-            tabConsola.Location = new Point(4, 31);
-            tabConsola.Name = "tabConsola";
-            tabConsola.Padding = new Padding(3);
-            tabConsola.Size = new Size(797, 367);
-            tabConsola.TabIndex = 2;
-            tabConsola.Text = "Consola Git";
-            tabConsola.UseVisualStyleBackColor = true;
-            // lvHistorial
-            lvHistorial.Columns.AddRange(new ColumnHeader[] { colHistorialSha, colHistorialFecha, colHistorialMensaje });
-            lvHistorial.Dock = DockStyle.Fill;
-            lvHistorial.FullRowSelect = true;
-            lvHistorial.HideSelection = false;
-            lvHistorial.Location = new Point(3, 3);
-            lvHistorial.Name = "lvHistorial";
-            lvHistorial.Size = new Size(791, 361);
-            lvHistorial.TabIndex = 0;
-            lvHistorial.UseCompatibleStateImageBehavior = false;
-            lvHistorial.View = View.Details;
-            lvHistorial.DoubleClick += lvHistorial_DoubleClick;
-            colHistorialSha.Text = "SHA";
-            colHistorialSha.Width = 85;
-            colHistorialFecha.Text = "Fecha";
-            colHistorialFecha.Width = 95;
-            colHistorialMensaje.Text = "Mensaje";
-            colHistorialMensaje.Width = 285;
-            lvHistorial.Resize += lvHistorial_Resize;
-            // txtConsola
-            txtConsola.Dock = DockStyle.Fill;
-            txtConsola.Font = new Font("Consolas", 9F);
-            txtConsola.Location = new Point(3, 3);
-            txtConsola.Multiline = true;
-            txtConsola.Name = "txtConsola";
-            txtConsola.ReadOnly = true;
-            txtConsola.ScrollBars = ScrollBars.Both;
-            txtConsola.Size = new Size(791, 361);
-            txtConsola.TabIndex = 0;
-            txtConsola.WordWrap = false;
             // columnHeader1
             // 
             columnHeader1.Text = "";
@@ -328,6 +283,70 @@ namespace AOUpdate
             imageList1.Images.SetKeyName(7, "size");
             imageList1.Images.SetKeyName(8, "time");
             imageList1.Images.SetKeyName(9, "salir");
+            // 
+            // tabHistorial
+            // 
+            tabHistorial.Controls.Add(lvHistorial);
+            tabHistorial.Location = new Point(4, 32);
+            tabHistorial.Name = "tabHistorial";
+            tabHistorial.Padding = new Padding(3);
+            tabHistorial.Size = new Size(797, 366);
+            tabHistorial.TabIndex = 1;
+            tabHistorial.Text = "Historial";
+            tabHistorial.UseVisualStyleBackColor = true;
+            // 
+            // lvHistorial
+            // 
+            lvHistorial.Columns.AddRange(new ColumnHeader[] { colHistorialSha, colHistorialFecha, colHistorialMensaje });
+            lvHistorial.Dock = DockStyle.Fill;
+            lvHistorial.FullRowSelect = true;
+            lvHistorial.Location = new Point(3, 3);
+            lvHistorial.Name = "lvHistorial";
+            lvHistorial.Size = new Size(791, 360);
+            lvHistorial.TabIndex = 0;
+            lvHistorial.UseCompatibleStateImageBehavior = false;
+            lvHistorial.View = View.Details;
+            lvHistorial.DoubleClick += lvHistorial_DoubleClick;
+            lvHistorial.Resize += lvHistorial_Resize;
+            // 
+            // colHistorialSha
+            // 
+            colHistorialSha.Text = "SHA";
+            colHistorialSha.Width = 85;
+            // 
+            // colHistorialFecha
+            // 
+            colHistorialFecha.Text = "Fecha";
+            colHistorialFecha.Width = 95;
+            // 
+            // colHistorialMensaje
+            // 
+            colHistorialMensaje.Text = "Mensaje";
+            colHistorialMensaje.Width = 285;
+            // 
+            // tabConsola
+            // 
+            tabConsola.Controls.Add(txtConsola);
+            tabConsola.Location = new Point(4, 32);
+            tabConsola.Name = "tabConsola";
+            tabConsola.Padding = new Padding(3);
+            tabConsola.Size = new Size(797, 366);
+            tabConsola.TabIndex = 2;
+            tabConsola.Text = "Consola Git";
+            tabConsola.UseVisualStyleBackColor = true;
+            // 
+            // txtConsola
+            // 
+            txtConsola.Dock = DockStyle.Fill;
+            txtConsola.Font = new Font("Consolas", 9F);
+            txtConsola.Location = new Point(3, 3);
+            txtConsola.Multiline = true;
+            txtConsola.Name = "txtConsola";
+            txtConsola.ReadOnly = true;
+            txtConsola.ScrollBars = ScrollBars.Both;
+            txtConsola.Size = new Size(791, 360);
+            txtConsola.TabIndex = 0;
+            txtConsola.WordWrap = false;
             // 
             // menuStrip1
             // 
@@ -504,17 +523,11 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarPluginsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
             // 
-            // gestionarPluginsToolStripMenuItem
-            gestionarPluginsToolStripMenuItem.Name = "gestionarPluginsToolStripMenuItem";
-            gestionarPluginsToolStripMenuItem.Size = new Size(312, 22);
-            gestionarPluginsToolStripMenuItem.Text = "Gestionar complementos...";
-            gestionarPluginsToolStripMenuItem.Click += gestionarPluginsToolStripMenuItem_Click;
-            //
             // verLogsToolStripMenuItem
             // 
             verLogsToolStripMenuItem.Name = "verLogsToolStripMenuItem";
@@ -785,9 +798,9 @@ namespace AOUpdate
             btnSubir.Cursor = Cursors.Hand;
             btnSubir.Dock = DockStyle.Fill;
             btnSubir.FlatStyle = FlatStyle.Flat;
-            btnSubir.Location = new Point(233, 3);
+            btnSubir.Location = new Point(337, 3);
             btnSubir.Name = "btnSubir";
-            btnSubir.Size = new Size(109, 30);
+            btnSubir.Size = new Size(161, 30);
             btnSubir.TabIndex = 25;
             btnSubir.Text = "Commit + Push";
             btnSubir.UseVisualStyleBackColor = true;
@@ -798,9 +811,9 @@ namespace AOUpdate
             btnCambiarRama.Cursor = Cursors.Hand;
             btnCambiarRama.Dock = DockStyle.Fill;
             btnCambiarRama.FlatStyle = FlatStyle.Flat;
-            btnCambiarRama.Location = new Point(463, 3);
+            btnCambiarRama.Location = new Point(671, 3);
             btnCambiarRama.Name = "btnCambiarRama";
-            btnCambiarRama.Size = new Size(109, 30);
+            btnCambiarRama.Size = new Size(161, 30);
             btnCambiarRama.TabIndex = 26;
             btnCambiarRama.Text = "Cambiar rama";
             btnCambiarRama.UseVisualStyleBackColor = true;
@@ -1015,16 +1028,16 @@ namespace AOUpdate
             StartPosition = FormStartPosition.CenterScreen;
             Text = "AOUpdate · Gestor Git";
             FormClosing += FrmAOgodot_FormClosing;
-            menuStrip1.ResumeLayout(false);
-            menuStrip1.PerformLayout();
-            statusStrip1.ResumeLayout(false);
-            statusStrip1.PerformLayout();
-            panelToast.ResumeLayout(false);
             tabsActividad.ResumeLayout(false);
             tabCambios.ResumeLayout(false);
             tabHistorial.ResumeLayout(false);
             tabConsola.ResumeLayout(false);
             tabConsola.PerformLayout();
+            menuStrip1.ResumeLayout(false);
+            menuStrip1.PerformLayout();
+            statusStrip1.ResumeLayout(false);
+            statusStrip1.PerformLayout();
+            panelToast.ResumeLayout(false);
             barraAcciones.ResumeLayout(false);
             panelRepositorios.ResumeLayout(false);
             panelRepositorios.PerformLayout();
@@ -1103,7 +1116,6 @@ namespace AOUpdate
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;
-        private ToolStripMenuItem gestionarPluginsToolStripMenuItem;
         private ToolStripMenuItem verLogsToolStripMenuItem;
         private ToolStripMenuItem limpiarLogsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;
