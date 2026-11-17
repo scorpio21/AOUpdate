@@ -308,3 +308,9 @@ En **Git → Gráfico de commits…**, los commits se muestran como nodos unidos
 ### Resolución visual de conflictos (issue #15)
 
 Desde **Git → Resolver conflictos...**, AOUpdate lista archivos sin fusionar, permite comparar base, local (*ours*) y el otro lado (*theirs*), editar el resultado y guardarlo tras confirmación con `git add`. Comprueba que el archivo no haya cambiado durante la edición. No hace `merge --continue`, `rebase --continue` ni commits automáticos. La función está destinada a conflictos de texto UTF-8; los binarios y algunos conflictos de borrado deben resolverse con Git externamente. En un rebase, *ours* y *theirs* pueden referirse a lados distintos de los esperados.
+
+### GitLab — proyectos (issue #16, pendiente de validar)
+
+En **Git → GitLab — Proyectos...** se pueden consultar proyectos accesibles con un token personal (ámbito `api`), crear proyectos privados o públicos y copiar la URL HTTPS de clonación. Admite `https://gitlab.com` y servidores HTTPS propios (en la raíz del dominio). El token se usa en la petición y **no se guarda** ni se incluye en URLs ni logs. El botón Crear solicita confirmación. 
+
+**Alcance:** la creación mediante la API no publica los archivos locales ni configura `origin` automáticamente. Para trabajar con un repositorio GitLab ya clonado, añádelo al panel lateral de AOUpdate: las operaciones Git existentes funcionan con su remoto configurado. La API devuelve hasta 500 proyectos, en 5 páginas.
