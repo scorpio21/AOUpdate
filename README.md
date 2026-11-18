@@ -347,3 +347,13 @@ Desde **Apariencia → Personalizar color de acento...** se puede elegir color d
 
 ### Perfiles de temas (issue #21, fase 3)
 En Apariencia → Editor de temas puedes poner nombre a un perfil, guardarlo, cargarlo o eliminarlo. Al cargarlo pulsa **Guardar** en el editor para aplicarlo. Los fondos JPG/PNG se copian a `%LOCALAPPDATA%\AOUpdate\temas\imagenes` para conservarlos aunque se mueva la imagen original. Los perfiles se guardan en `%LOCALAPPDATA%\AOUpdate\temas\perfiles.json`. Al aplicar una imagen desde un perfil, se conserva una copia activa independiente para que eliminar el perfil no quite el fondo aplicado.
+
+### Pull Requests y Merge Requests (issue #20, fase 1)
+En **Git → Pull Requests / Merge Requests...** se pueden consultar solicitudes abiertas o cerradas de GitHub y GitLab. El token es opcional para repositorios públicos, se introduce solo durante la consulta y no se guarda. La primera fase permite abrir solicitudes en el navegador, pero no comenta ni aprueba.
+
+
+### Revisiones de código (issue #20, fase 2)
+En **Git → Pull Requests / Merge Requests**, selecciona una solicitud y pulsa **Comentarios**.
+GitHub muestra comentarios generales y estados de revisión. GitLab muestra notas del Merge Request.
+Solo lectura; no se publican comentarios ni aprobaciones. El token no se guarda.
+Se muestran como máximo 100 entradas por endpoint.

@@ -40,5 +40,7 @@
     <Compile Include="..\Core\ThemeAccentPolicy.cs" Link="ThemeAccentPolicy.cs" />
     <Compile Include="..\Core\ThemePalettePolicy.cs" Link="ThemePalettePolicy.cs" />
     <Compile Include="..\Core\ThemeProfileStore.cs" Link="ThemeProfileStore.cs" />
+    <Compile Include="..\Core\ReviewRequestApi.cs" Link="ReviewRequestApi.cs" />
+    <Compile Include="..\Core\ReviewDiscussionApi.cs" Link="ReviewDiscussionApi.cs" />
   </ItemGroup>
 </Project>

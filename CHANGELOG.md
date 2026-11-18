@@ -1,4 +1,14 @@
 ## v1.0.5 - En desarrollo
+### Issue #20 (fase 2) — Comentarios y revisiones
+- Visor de comentarios y estados de revisión en Pull Requests de GitHub y notas de Merge Requests de GitLab, de solo lectura.
+- El token se mantiene solo en memoria durante la ventana; cancelación, errores de autenticación y temas claro/oscuro.
+- Consulta limitada a 100 registros por endpoint para evitar peticiones excesivas.
+
+### Issue #20 (fase 1) — Revisiones
+- Mensajes diferenciados para errores 401, 403 y 404 en GitHub/GitLab; el error 404 no se interpreta como prueba de que el proyecto sea privado.
+- Consulta de Pull Requests de GitHub y Merge Requests de GitLab (abiertas/cerradas) con visor de solo lectura, cancelación y apertura segura en el navegador.
+- Token opcional solo durante la sesión; no se guarda en configuración.
+
 
 ### Mejoras
 - Issue #21 (fase 3): perfiles de temas con nombre, guardar/cargar/eliminar, copia privada de imágenes y pruebas de persistencia.

@@ -75,6 +75,7 @@ namespace AOUpdate
             estadisticasRepositorioToolStripMenuItem = new ToolStripMenuItem();
             resolverConflictosToolStripMenuItem = new ToolStripMenuItem();
             gestionarGitLabToolStripMenuItem = new ToolStripMenuItem();
+            solicitudesRevisionToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
@@ -407,7 +408,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -518,6 +519,12 @@ namespace AOUpdate
             gestionarGitLabToolStripMenuItem.Size = new Size(297, 22);
             gestionarGitLabToolStripMenuItem.Text = "GitLab — Proyectos...";
             gestionarGitLabToolStripMenuItem.Click += gestionarGitLabToolStripMenuItem_Click;
+            // 
+            // solicitudesRevisionToolStripMenuItem
+            solicitudesRevisionToolStripMenuItem.Name = "solicitudesRevisionToolStripMenuItem";
+            solicitudesRevisionToolStripMenuItem.Size = new Size(297, 22);
+            solicitudesRevisionToolStripMenuItem.Text = "Pull Requests / Merge Requests...";
+            solicitudesRevisionToolStripMenuItem.Click += solicitudesRevisionToolStripMenuItem_Click;
             // 
             // toolStripSeparatorGitHub
             // 
@@ -1160,6 +1167,7 @@ namespace AOUpdate
         private ToolStripMenuItem verGraficoCommitsToolStripMenuItem;
         private ToolStripMenuItem resolverConflictosToolStripMenuItem;
         private ToolStripMenuItem gestionarGitLabToolStripMenuItem;
+        private ToolStripMenuItem solicitudesRevisionToolStripMenuItem;
         private ToolStripMenuItem estadisticasRepositorioToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
