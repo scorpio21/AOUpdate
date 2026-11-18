@@ -11,6 +11,7 @@ namespace AOUpdate
     public partial class FrmDetalleRevision : Form
     {
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        private readonly bool oscuro;
         private readonly bool gitLab;
         private readonly string servidor;
         private readonly string proyecto;
@@ -23,6 +24,7 @@ namespace AOUpdate
             int numero, string token, string titulo)
         {
             InitializeComponent();
+            this.oscuro = oscuro;
             this.gitLab = gitLab;
             this.servidor = servidor;
             this.proyecto = proyecto;
@@ -37,7 +39,7 @@ namespace AOUpdate
             { c.BackColor = fondo; c.ForeColor = texto; }
             listaEntradas.BackColor = panel; listaEntradas.ForeColor = texto;
             txtComentario.BackColor = panel; txtComentario.ForeColor = texto;
-            foreach (Button boton in new[] { btnActualizar, btnCancelar, btnCerrar })
+            foreach (Button boton in new[] { btnActualizar, btnPublicar, btnCancelar, btnCerrar })
             {
                 boton.FlatStyle = FlatStyle.Flat;
                 boton.UseVisualStyleBackColor = false;
@@ -72,6 +74,7 @@ namespace AOUpdate
             var actual = new CancellationTokenSource();
             operacion = actual;
             btnActualizar.Enabled = false;
+            btnPublicar.Enabled = false;
             btnCancelar.Enabled = true;
             try
             {
@@ -108,6 +111,7 @@ namespace AOUpdate
                 operacion = null;
                 actual.Dispose();
                 btnActualizar.Enabled = true;
+                btnPublicar.Enabled = true;
                 btnCancelar.Enabled = false;
             }
         }
@@ -118,6 +122,19 @@ namespace AOUpdate
             var entrada = entradas[i];
             txtComentario.Text = string.IsNullOrWhiteSpace(entrada.Texto)
                 ? "(Sin comentario de texto)" : entrada.Texto;
+        }
+        private async void btnPublicar_Click(object sender, EventArgs e)
+        {
+            if (operacion != null) return;
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                MessageBox.Show(this, "Para publicar necesitas un token con permisos de escritura.\nVuelve a abrir el visor e introduce el token.",
+                    "Autenticación requerida", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            using var ventana = new FrmPublicarRevision(oscuro, gitLab, servidor, proyecto, numero, token);
+            if (ventana.ShowDialog(this) == DialogResult.OK && ventana.Publicado)
+                await ConsultarAsync();
         }
         private async void btnActualizar_Click(object sender, EventArgs e) => await ConsultarAsync();
         private void btnCancelar_Click(object sender, EventArgs e) => operacion?.Cancel();

@@ -17,6 +17,7 @@ namespace AOUpdate
         private TextBox txtComentario;
         private FlowLayoutPanel filaBotones;
         private Button btnActualizar;
+        private Button btnPublicar;
         private Button btnCancelar;
         private Button btnCerrar;
         private Label lblEstado;
@@ -41,6 +42,7 @@ namespace AOUpdate
             txtComentario = new TextBox();
             filaBotones = new FlowLayoutPanel();
             btnActualizar = new Button();
+            btnPublicar = new Button();
             btnCancelar = new Button();
             btnCerrar = new Button();
             lblEstado = new Label();
@@ -93,7 +95,9 @@ namespace AOUpdate
             btnCerrar.Click += btnCerrar_Click;
             lblEstado.AutoSize = true; lblEstado.Margin = new Padding(12, 10, 0, 0);
             lblEstado.Text = "Solo lectura. No se guarda el token.";
-            filaBotones.Controls.AddRange(new Control[] { btnActualizar, btnCancelar, btnCerrar, lblEstado });
+            btnPublicar.Text = "Publicar..."; btnPublicar.Size = new Size(125, 34);
+            btnPublicar.Click += btnPublicar_Click;
+            filaBotones.Controls.AddRange(new Control[] { btnActualizar, btnPublicar, btnCancelar, btnCerrar, lblEstado });
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(850, 610);
             MinimumSize = new Size(650, 480);

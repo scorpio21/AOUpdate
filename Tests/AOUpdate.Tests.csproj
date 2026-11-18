@@ -42,5 +42,6 @@
     <Compile Include="..\Core\ThemeProfileStore.cs" Link="ThemeProfileStore.cs" />
     <Compile Include="..\Core\ReviewRequestApi.cs" Link="ReviewRequestApi.cs" />
     <Compile Include="..\Core\ReviewDiscussionApi.cs" Link="ReviewDiscussionApi.cs" />
+    <Compile Include="..\Core\ReviewWriteApi.cs" Link="ReviewWriteApi.cs" />
   </ItemGroup>
 </Project>

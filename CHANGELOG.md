@@ -1,4 +1,9 @@
 ## v1.0.5 - En desarrollo
+### Issue #20 (fase 3) — Publicar comentarios y revisiones
+- Publicar comentarios y aprobaciones desde GitHub y GitLab; solicitar cambios en GitHub. Requiere token de escritura y confirmación expresa.
+- Sin reintentos en POST para evitar duplicados; las respuestas ambiguas requieren comprobación en la web.
+- Ventana de redacción propia con modo claro/oscuro y controles en .Designer.cs.
+
 ### Issue #20 (fase 2) — Comentarios y revisiones
 - Visor de comentarios y estados de revisión en Pull Requests de GitHub y notas de Merge Requests de GitLab, de solo lectura.
 - El token se mantiene solo en memoria durante la ventana; cancelación, errores de autenticación y temas claro/oscuro.

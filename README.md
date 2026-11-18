@@ -360,3 +360,6 @@ En **Git → Pull Requests / Merge Requests**, selecciona una solicitud y pulsa 
 GitHub muestra comentarios generales y estados de revisión. GitLab muestra notas del Merge Request.
 Solo lectura; no se publican comentarios ni aprobaciones. El token no se guarda.
 Se muestran como máximo 100 entradas por endpoint.
+
+### Publicar comentarios y revisiones (issue #20, fase 3)
+En **Git → Pull Requests / Merge Requests → Comentarios → Publicar...** puedes enviar comentarios a GitHub o GitLab, aprobar solicitudes y (solo en GitHub) solicitar cambios. Es necesario introducir un token con permisos de escritura en el visor. Cada envío requiere confirmación; no se reintentan las operaciones POST para evitar duplicados. Si la conexión falla, comprueba en el navegador si se publicó antes de repetir la operación. El token no se guarda.
