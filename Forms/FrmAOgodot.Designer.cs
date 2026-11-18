@@ -88,6 +88,7 @@ namespace AOUpdate
             modoClaroToolStripMenuItem = new ToolStripMenuItem();
             modoOscuroToolStripMenuItem = new ToolStripMenuItem();
             iconosModernosToolStripMenuItem = new ToolStripMenuItem();
+            editarColorAcentoToolStripMenuItem = new ToolStripMenuItem();
             ayudaToolStripMenuItem = new ToolStripMenuItem();
             buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
@@ -581,7 +582,7 @@ namespace AOUpdate
             // 
             // aparienciaToolStripMenuItem
             // 
-            aparienciaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { modoClaroToolStripMenuItem, modoOscuroToolStripMenuItem, iconosModernosToolStripMenuItem });
+            aparienciaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { modoClaroToolStripMenuItem, modoOscuroToolStripMenuItem, iconosModernosToolStripMenuItem, editarColorAcentoToolStripMenuItem });
             aparienciaToolStripMenuItem.Name = "aparienciaToolStripMenuItem";
             aparienciaToolStripMenuItem.Size = new Size(75, 22);
             aparienciaToolStripMenuItem.Text = "Apariencia";
@@ -607,6 +608,12 @@ namespace AOUpdate
             iconosModernosToolStripMenuItem.Text = "Iconos Modernos";
             iconosModernosToolStripMenuItem.Click += iconosModernosToolStripMenuItem_Click;
             // 
+            // editarColorAcentoToolStripMenuItem
+            editarColorAcentoToolStripMenuItem.Name = "editarColorAcentoToolStripMenuItem";
+            editarColorAcentoToolStripMenuItem.Size = new Size(235, 22);
+            editarColorAcentoToolStripMenuItem.Text = "Personalizar color de acento...";
+            editarColorAcentoToolStripMenuItem.Click += editarColorAcentoToolStripMenuItem_Click;
+            //
             // ayudaToolStripMenuItem
             // 
             ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
@@ -1166,6 +1173,7 @@ namespace AOUpdate
         private ToolStripMenuItem modoClaroToolStripMenuItem;
         private ToolStripMenuItem modoOscuroToolStripMenuItem;
         private ToolStripMenuItem iconosModernosToolStripMenuItem;
+        private ToolStripMenuItem editarColorAcentoToolStripMenuItem;
         private ToolStripMenuItem ayudaToolStripMenuItem;
         private ToolStripMenuItem buscarActualizacionesToolStripMenuItem;
         private ToolStripMenuItem acercaDeToolStripMenuItem;

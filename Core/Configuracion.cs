@@ -14,6 +14,13 @@ namespace AOUpdate
         public bool AutoScroll { get; set; } = true;
         public bool ConfirmarDestructivos { get; set; } = true;
         public string Tema { get; set; } = "oscuro"; // "claro" | "oscuro"
+        public string ColorAcentoPersonalizado { get; set; } = ""; // #RRGGBB o vacio (predeterminado)
+        // Issue #21 fase 2: paleta y fondo personalizado, sin alterar los modos base.
+        public string ColorFondoPersonalizado { get; set; } = "";
+        public string ColorPanelPersonalizado { get; set; } = "";
+        public string ColorTextoPersonalizado { get; set; } = "";
+        public string ImagenFondoTema { get; set; } = "";
+
         public int AnchoPanelRepositorios { get; set; } = 187; // Issue #22: disposición guardada
         public int ConsolaFlotanteAncho { get; set; } = 780;
         public int ConsolaFlotanteAlto { get; set; } = 420;

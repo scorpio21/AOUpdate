@@ -37,5 +37,8 @@
     <Compile Include="..\Core\RepositoryLayoutPolicy.cs" Link="RepositoryLayoutPolicy.cs" />
     <Compile Include="..\Core\ConsoleDockPolicy.cs" Link="ConsoleDockPolicy.cs" />
     <Compile Include="..\Core\WindowLayoutPolicy.cs" Link="WindowLayoutPolicy.cs" />
+    <Compile Include="..\Core\ThemeAccentPolicy.cs" Link="ThemeAccentPolicy.cs" />
+    <Compile Include="..\Core\ThemePalettePolicy.cs" Link="ThemePalettePolicy.cs" />
+    <Compile Include="..\Core\ThemeProfileStore.cs" Link="ThemeProfileStore.cs" />
   </ItemGroup>
 </Project>

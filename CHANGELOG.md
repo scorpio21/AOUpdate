@@ -1,6 +1,9 @@
 ## v1.0.5 - En desarrollo
 
 ### Mejoras
+- Issue #21 (fase 3): perfiles de temas con nombre, guardar/cargar/eliminar, copia privada de imágenes y pruebas de persistencia.
+- Issue #21 (fase 2): personalización de paleta de fondo, paneles, texto y acento; selección de imagen JPG/PNG de fondo con límites de seguridad y contraste automático.
+- Issue #21 (fase 1): editor de color de acento con vista previa, guardado, restauración del color predeterminado y contraste automático en ambos temas.
 - Issue #22 (fase 3): ubicación, tamaño y maximización de la ventana principal; posición y estado desacoplado de la consola Git restaurados al reiniciar, con ajuste a monitores disponibles.
 - Issue #22 (fase 1): separador arrastrable para repositorios, tamaño guardado y doble clic para restablecer.
 - Issue #22 (fase 2): consola Git desacoplable con menú contextual, ventana flotante, botón Acoplar y tamaño persistente.

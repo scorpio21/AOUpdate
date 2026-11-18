@@ -77,6 +77,9 @@ namespace AOUpdate
                 SetModoClaro();
 
             AplicarTemaToast();
+            AplicarAcentoPersonalizado();
+            // Evita resaltados blancos con texto blanco en la barra de menús.
+            menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(config.ModoOscuro));
 
             var imgList = config.IconosModernos ? imageList1 : iconosModernos;
             
@@ -139,6 +142,9 @@ namespace AOUpdate
             btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
             btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
             btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
+            AplicarAcentoPersonalizado();
+            menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(false));
+            menuStrip1.Invalidate(true);
         }
 
         private void SetModoOscuro()
@@ -201,6 +207,8 @@ namespace AOUpdate
                         item.ForeColor = textoClaro;
                         if (item is ToolStripMenuItem dropdown)
                         {
+                            dropdown.DropDown.BackColor = bgSecundario;
+                            dropdown.DropDown.ForeColor = textoClaro;
                             foreach (ToolStripItem subItem in dropdown.DropDownItems)
                             {
                                 subItem.BackColor = bgSecundario;
@@ -210,6 +218,206 @@ namespace AOUpdate
                     }
                 }
             }
+            AplicarAcentoPersonalizado();
+            menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(true));
+            menuStrip1.Invalidate(true);
+        }
+
+        // Aplica todos los colores a controles existentes, nunca crea controles nuevos.
+        private void AplicarAcentoPersonalizado()
+        {
+            if (config == null) return;
+            // Los Label situados directamente sobre el formulario deben dejar ver
+            // el fondo pintado por OnPaintBackground (color o foto de cabecera).
+            // WinForms simula la transparencia pintando el fondo del control padre.
+            foreach (Label etiqueta in new[] { lblAppName, lblAppSubtitle,
+                lblRepoActual, lblRepoCaption, lblActividad, lblActividadHelp })
+            {
+                etiqueta.BackColor = Color.Transparent;
+            }
+            lblRepositorios.BackColor = Color.Transparent;
+            // Al restablecer la paleta, preservar los colores originales que acaba
+            // de aplicar SetModoOscuro/SetModoClaro. No sustituirlos por defaults
+            // aproximados (sobre todo el menú y los botones).
+            bool hayPersonalizacion =
+                AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorFondoPersonalizado).HasValue ||
+                AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorPanelPersonalizado).HasValue ||
+                AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorTextoPersonalizado).HasValue ||
+                AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorAcentoPersonalizado).HasValue;
+            if (!hayPersonalizacion)
+            {
+                AplicarImagenFondoTema();
+                if (imagenTemaCargada != null)
+                    foreach (var cabecera in new[] { lblAppName, lblAppSubtitle, lblRepoActual,
+                        lblRepoCaption }) cabecera.ForeColor = Color.White;
+                tabsRepositorios.Invalidate();
+                tabsActividad.Invalidate();
+                return;
+            }
+            int? fondo = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorFondoPersonalizado);
+            int? panel = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorPanelPersonalizado);
+            int? texto = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorTextoPersonalizado);
+            int? acento = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config.ColorAcentoPersonalizado);
+            Color Convertir(int rgb) => Color.FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+            Color colorPanel = Convertir(panel ?? (config.ModoOscuro ? 0x282828 : 0xFFFFFF));
+            Color colorTexto = Convertir(AOUpdate.Core.ThemePalettePolicy.TextoLegibleOAutomatico(
+                panel ?? (config.ModoOscuro ? 0x282828 : 0xFFFFFF), texto));
+            Color colorFondo = Convertir(fondo ?? (config.ModoOscuro ? 0x1E1E1E : 0xF6F8FB));
+            BackColor = colorFondo;
+            menuStrip1.BackColor = colorFondo;
+            menuStrip1.ForeColor = Convertir(AOUpdate.Core.ThemePalettePolicy.TextoLegibleOAutomatico(
+                fondo ?? (config.ModoOscuro ? 0x1E1E1E : 0xF6F8FB), texto));
+            foreach (ToolStripItem item in menuStrip1.Items)
+            {
+                item.BackColor = menuStrip1.BackColor;
+                item.ForeColor = menuStrip1.ForeColor;
+                if (item is ToolStripMenuItem menu)
+                {
+                    menu.DropDown.BackColor = colorPanel;
+                    menu.DropDown.ForeColor = colorTexto;
+                    foreach (ToolStripItem sub in menu.DropDownItems)
+                    {
+                        sub.BackColor = colorPanel;
+                        sub.ForeColor = colorTexto;
+                    }
+                }
+            }
+            foreach (var label in new[] { lblAppName, lblActividad, lblRepoActual, lblAppSubtitle,
+                lblRepoCaption, lblActividadHelp })
+                label.ForeColor = Convertir(AOUpdate.Core.ThemePalettePolicy.TextoLegibleOAutomatico(
+                    fondo ?? (config.ModoOscuro ? 0x1E1E1E : 0xF6F8FB), texto));
+            panelRepositorios.BackColor = colorPanel;
+            panelRepositorios.ForeColor = colorTexto;
+            lblRepositorios.ForeColor = colorTexto;
+            listaRepositorios.BackColor = colorPanel;
+            listaRepositorios.ForeColor = colorTexto;
+            tabsRepositorios.BackColor = colorPanel;
+            tabsRepositorios.ForeColor = colorTexto;
+            tabsActividad.BackColor = colorPanel;
+            tabsActividad.ForeColor = colorTexto;
+            lvCambios.BackColor = colorPanel;
+            lvCambios.ForeColor = colorTexto;
+            lvHistorial.BackColor = colorPanel;
+            lvHistorial.ForeColor = colorTexto;
+            txtConsola.BackColor = colorPanel;
+            txtConsola.ForeColor = colorTexto;
+            foreach (TabPage page in tabsActividad.TabPages) { page.BackColor = colorPanel; page.ForeColor = colorTexto; }
+            foreach (TabPage page in tabsRepositorios.TabPages) { page.BackColor = colorPanel; page.ForeColor = colorTexto; }
+            statusStrip1.BackColor = colorFondo;
+            statusStrip1.ForeColor = menuStrip1.ForeColor;
+            foreach (ToolStripItem item in statusStrip1.Items) item.ForeColor = statusStrip1.ForeColor;
+            foreach (Control control in barraAcciones.Controls)
+            {
+                if (control is Button button)
+                {
+                    button.BackColor = colorPanel;
+                    button.ForeColor = colorTexto;
+                    button.FlatStyle = FlatStyle.Flat;
+                    button.FlatAppearance.BorderColor = fondo.HasValue ? colorFondo : (config.ModoOscuro ? Color.DimGray : Color.LightGray);
+                }
+            }
+            foreach (Button button in new[] { btnAgregarRepositorio, btnQuitarRepositorio })
+            {
+                button.BackColor = colorPanel;
+                button.ForeColor = colorTexto;
+                button.FlatAppearance.BorderColor = colorFondo;
+            }
+            if (acento.HasValue)
+            {
+                Color colorAcento = Convertir(acento.Value);
+                btnActualizar.BackColor = colorAcento;
+                btnActualizar.ForeColor = Convertir(AOUpdate.Core.ThemeAccentPolicy.TextoContraste(acento.Value));
+                btnActualizar.FlatAppearance.BorderColor = colorAcento;
+                lineaCabecera.BackColor = colorAcento;
+                lineaActividad.BackColor = colorAcento;
+            }
+            else
+            {
+                btnActualizar.BackColor = config.ModoOscuro ? Color.FromArgb(60, 60, 60) : Color.FromArgb(225, 239, 255);
+                btnActualizar.ForeColor = config.ModoOscuro ? Color.White : Color.FromArgb(29, 55, 86);
+            }
+            tabsRepositorios.Invalidate();
+            tabsActividad.Invalidate();
+            AplicarImagenFondoTema();
+            menuStrip1.Invalidate(true);
+            if (imagenTemaCargada != null)
+            {
+                foreach (var cabecera in new[] { lblAppName, lblAppSubtitle, lblRepoActual,
+                    lblRepoCaption }) cabecera.ForeColor = Color.White;
+            }
+        }
+
+        // La fotografía queda limitada a una cabecera sobria: nunca ocupa el área de trabajo.
+        // Sin controles superpuestos ni fondos dibujados a mano en el diseñador.
+        private Bitmap imagenTemaCargada;
+        private string rutaImagenTemaCargada = "";
+
+        private void AplicarImagenFondoTema()
+        {
+            string ruta = config?.ImagenFondoTema ?? "";
+            if (string.Equals(ruta, rutaImagenTemaCargada, System.StringComparison.OrdinalIgnoreCase))
+                return;
+
+            Bitmap anterior = imagenTemaCargada;
+            imagenTemaCargada = null;
+            rutaImagenTemaCargada = "";
+            anterior?.Dispose();
+
+            if (!string.IsNullOrWhiteSpace(ruta) && AOUpdate.Core.ThemePalettePolicy.ImagenAdmitida(ruta))
+            {
+                try
+                {
+                    var archivo = new System.IO.FileInfo(ruta);
+                    if (archivo.Exists && archivo.Length <= 8 * 1024 * 1024)
+                    {
+                        using var original = Image.FromFile(ruta);
+                        if ((long)original.Width * original.Height <= 16000000)
+                        {
+                            imagenTemaCargada = new Bitmap(original);
+                            rutaImagenTemaCargada = ruta;
+                        }
+                    }
+                }
+                catch (System.Exception ex) when (ex is System.IO.IOException ||
+                    ex is System.ArgumentException || ex is System.UnauthorizedAccessException ||
+                    ex is System.OutOfMemoryException)
+                {
+                    // Una imagen no disponible no debe bloquear la aplicación.
+                }
+            }
+            BackgroundImage = null;
+            Invalidate();
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            base.OnPaintBackground(e);
+            if (imagenTemaCargada == null || menuStrip1 == null || barraAcciones == null)
+                return;
+
+            int inicio = menuStrip1.Bottom;
+            int alto = System.Math.Max(0, barraAcciones.Bottom - inicio + 8);
+            var destino = new Rectangle(0, inicio, ClientSize.Width, alto);
+            if (destino.Width <= 0 || destino.Height <= 0)
+                return;
+
+            var estado = e.Graphics.Save();
+            try
+            {
+                e.Graphics.SetClip(destino);
+                // Cover: sin deformar la fotografía al cambiar el tamaño de ventana.
+                float escala = System.Math.Max((float)destino.Width / imagenTemaCargada.Width,
+                    (float)destino.Height / imagenTemaCargada.Height);
+                int ancho = (int)System.Math.Ceiling(imagenTemaCargada.Width * escala);
+                int altura = (int)System.Math.Ceiling(imagenTemaCargada.Height * escala);
+                var areaImagen = new Rectangle((destino.Width - ancho) / 2,
+                    inicio + (destino.Height - altura) / 2, ancho, altura);
+                e.Graphics.DrawImage(imagenTemaCargada, areaImagen);
+                // Veladura uniforme para que los textos blancos sean legibles.
+                using var veladura = new SolidBrush(Color.FromArgb(185, 12, 17, 25));
+                e.Graphics.FillRectangle(veladura, destino);
+            }
+            finally { e.Graphics.Restore(estado); }
         }
 
         private void ActivarIconosModernos()
@@ -218,5 +426,33 @@ namespace AOUpdate
             menuStrip1.ImageList = imageList1;
             AddLine("info", "Iconos modernos activados (desde diseñador).");
         }
+    }
+    // Solo personaliza el render del menú; ningún control se crea en tiempo de ejecución.
+    internal sealed class TemaMenuColorTable : ProfessionalColorTable
+    {
+        private readonly bool oscuro;
+        public TemaMenuColorTable(bool modoOscuro) { oscuro = modoOscuro; UseSystemColors = false; }
+        private Color Resaltado => oscuro ? Color.FromArgb(67, 85, 109) : Color.FromArgb(225, 239, 255);
+        public override Color MenuItemSelected => Resaltado;
+        public override Color MenuItemSelectedGradientBegin => Resaltado;
+        public override Color MenuItemSelectedGradientEnd => Resaltado;
+        public override Color MenuItemPressedGradientBegin => Resaltado;
+        public override Color MenuItemPressedGradientMiddle => Resaltado;
+        public override Color MenuItemPressedGradientEnd => Resaltado;
+        public override Color MenuItemBorder => oscuro ? Color.FromArgb(99, 113, 132) : Color.FromArgb(208, 216, 226);
+        public override Color MenuBorder => oscuro ? Color.FromArgb(85, 85, 85) : Color.FromArgb(208, 216, 226);
+        private Color FondoMenu => oscuro ? Color.FromArgb(40, 40, 40) : Color.White;
+        private Color FondoBarra => oscuro ? Color.FromArgb(30, 30, 30) : Color.FromArgb(246, 248, 251);
+        public override Color ToolStripDropDownBackground => FondoMenu;
+        public override Color ImageMarginGradientBegin => FondoMenu;
+        public override Color ImageMarginGradientMiddle => FondoMenu;
+        public override Color ImageMarginGradientEnd => FondoMenu;
+        public override Color MenuStripGradientBegin => FondoBarra;
+        public override Color MenuStripGradientEnd => FondoBarra;
+        public override Color ToolStripGradientBegin => FondoBarra;
+        public override Color ToolStripGradientMiddle => FondoBarra;
+        public override Color ToolStripGradientEnd => FondoBarra;
+        public override Color SeparatorDark => oscuro ? Color.FromArgb(75, 75, 75) : Color.FromArgb(208, 216, 226);
+        public override Color SeparatorLight => FondoMenu;
     }
 }

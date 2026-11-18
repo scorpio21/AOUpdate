@@ -119,6 +119,48 @@ namespace AOUpdate
             SetModoOscuro();
         }
 
+        private void editarColorAcentoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var editor = new FrmEditorTema(config.ColorAcentoPersonalizado, config.ColorFondoPersonalizado,
+                config.ColorPanelPersonalizado, config.ColorTextoPersonalizado, config.ImagenFondoTema, config.ModoOscuro);
+            if (editor.ShowDialog(this) != DialogResult.OK) return;
+            config.ColorAcentoPersonalizado = editor.ColorSeleccionado;
+            config.ColorFondoPersonalizado = editor.ColorFondo;
+            config.ColorPanelPersonalizado = editor.ColorPanel;
+            config.ColorTextoPersonalizado = editor.ColorTexto;
+            // La imagen activa se independiza del perfil para que al borrar un perfil
+            // no desaparezca el fondo que ya se aplicó en AOUpdate.
+            string imagenElegida = editor.RutaImagen;
+            if (!string.IsNullOrEmpty(imagenElegida) && File.Exists(imagenElegida))
+            {
+                string carpetaTemas = Path.Combine(Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "temas");
+                string carpetaPerfiles = Path.Combine(carpetaTemas, "imagenes") + Path.DirectorySeparatorChar;
+                if (Path.GetFullPath(imagenElegida).StartsWith(carpetaPerfiles, StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        string carpetaActiva = Path.Combine(carpetaTemas, "activos");
+                        Directory.CreateDirectory(carpetaActiva);
+                        string destino = Path.Combine(carpetaActiva,
+                            "fondo-" + Guid.NewGuid().ToString("N") + Path.GetExtension(imagenElegida));
+                        File.Copy(imagenElegida, destino);
+                        imagenElegida = destino;
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        MessageBox.Show(this, "No se pudo conservar el fondo: " + ex.Message,
+                            "Editor de temas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+            }
+            config.ImagenFondoTema = imagenElegida;
+            config.Guardar();
+            // Restaurar primero el tema base (también al quitar el acento).
+            AplicarConfiguracion();
+        }
+
         private void iconosModernosToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ActivarIconosModernos();

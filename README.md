@@ -337,3 +337,13 @@ En la zona de actividad, pulsa con el botón derecho sobre las pestañas y elige
 - Se recuerda la posición y el tamaño de la Consola Git flotante. Si la aplicación se cierra con la consola flotante abierta, volverá a abrirse así.
 - Si se desconecta un monitor, ambas ventanas se recolocan dentro de una pantalla disponible.
 - Pulsar «Acoplar» o cerrar la consola con X deja la consola integrada para el próximo inicio.
+
+### Personalizar el acento (issue #21, fase 1)
+En **Apariencia → Personalizar color de acento…** se puede elegir un color, previsualizarlo, guardarlo o restaurar el predeterminado. Se conserva entre sesiones sin alterar los fondos y textos de los temas claro/oscuro.
+
+
+### Temas personalizados (issue #21, fase 2)
+Desde **Apariencia → Personalizar color de acento...** se puede elegir color de acento, fondo, paneles y texto, además de un fondo JPG/PNG de hasta 8 MB y 16 megapíxeles. Los paneles se mantienen opacos para preservar la legibilidad; un color de texto con contraste insuficiente se sustituye automáticamente. **Restablecer** recupera los valores por defecto. El perfil de temas guardados está previsto para la fase 3.
+
+### Perfiles de temas (issue #21, fase 3)
+En Apariencia → Editor de temas puedes poner nombre a un perfil, guardarlo, cargarlo o eliminarlo. Al cargarlo pulsa **Guardar** en el editor para aplicarlo. Los fondos JPG/PNG se copian a `%LOCALAPPDATA%\AOUpdate\temas\imagenes` para conservarlos aunque se mueva la imagen original. Los perfiles se guardan en `%LOCALAPPDATA%\AOUpdate\temas\perfiles.json`. Al aplicar una imagen desde un perfil, se conserva una copia activa independiente para que eliminar el perfil no quite el fondo aplicado.

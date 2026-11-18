@@ -183,10 +183,19 @@ namespace AOUpdate
             var fondo = oscuro
                 ? (seleccionado ? Color.FromArgb(62, 88, 121) : Color.FromArgb(43, 43, 43))
                 : (seleccionado ? Color.FromArgb(225, 239, 255) : Color.FromArgb(235, 239, 245));
+            int? rgbAcento = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config?.ColorAcentoPersonalizado);
+            int? rgbPanel = AOUpdate.Core.ThemePalettePolicy.ColorRgb(config?.ColorPanelPersonalizado);
+            if (seleccionado && rgbAcento.HasValue)
+                fondo = Color.FromArgb((rgbAcento.Value >> 16) & 255, (rgbAcento.Value >> 8) & 255, rgbAcento.Value & 255);
+            else if (rgbPanel.HasValue)
+                fondo = Color.FromArgb((rgbPanel.Value >> 16) & 255, (rgbPanel.Value >> 8) & 255, rgbPanel.Value & 255);
+            int textoRgb = AOUpdate.Core.ThemePalettePolicy.TextoLegibleOAutomatico(fondo.ToArgb() & 0xFFFFFF,
+                (seleccionado && rgbAcento.HasValue) ? null : AOUpdate.Core.ThemePalettePolicy.ColorRgb(config?.ColorTextoPersonalizado));
+            Color colorTexto = Color.FromArgb((textoRgb >> 16) & 255, (textoRgb >> 8) & 255, textoRgb & 255);
             using var brush = new SolidBrush(fondo);
             e.Graphics.FillRectangle(brush, e.Bounds);
             TextRenderer.DrawText(e.Graphics, tabsActividad.TabPages[e.Index].Text,
-                tabsActividad.Font, e.Bounds, oscuro ? Color.White : Color.FromArgb(29, 55, 86),
+                tabsActividad.Font, e.Bounds, colorTexto,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
