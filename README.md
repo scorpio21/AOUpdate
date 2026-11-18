@@ -1,10 +1,4 @@
-### Issue #9 — Múltiples repositorios (pendiente de validación)
-- Panel lateral y pestañas para alternar entre repositorios guardados.
-- Añadir y quitar rutas sin eliminar archivos; persistencia en `%LOCALAPPDATA%/AOUpdate/config.json`.
-- Bloqueo del cambio si hay una operación Git en curso; soporte claro/oscuro.
-- 8 pruebas nuevas del catálogo (82 pruebas previstas).
-
-# AOUpdate v1.0.3
+# AOUpdate — v1.0.5 en desarrollo
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -13,7 +7,7 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## 📸 Captura
 
-> La imagen puede corresponder a una versión anterior; pendiente actualizarla con una captura de v1.0.3.
+> La imagen puede corresponder a una versión anterior; puede no reflejar las mejoras de v1.0.5.
 
 <p align="center">
   <img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="450" />
@@ -21,9 +15,18 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ---
 
+## Novedades de v1.0.5 (en desarrollo)
+
+- **Revisiones (issue #20):** `Git → Pull Requests / Merge Requests...` permite consultar solicitudes abiertas y cerradas de GitHub y GitLab, abrirlas en la web y examinar comentarios y estados de revisión desde **Comentarios**. **Solo lectura**: no publica comentarios ni aprobaciones. Los repositorios privados requieren token con permisos de lectura; el token de este visor no se guarda.
+- **Editor de temas (issue #21):** `Apariencia → Editor de temas` ofrece colores, imágenes JPG/PNG y perfiles para guardar, recuperar y eliminar configuraciones. Admite modos claro y oscuro.
+- **Disposición (issue #22):** panel lateral redimensionable, consola Git desacoplable y recuperación de posición y tamaño de ventanas.
+- **Rendimiento y red (issues #27 y #28):** reintentos limitados para consultas HTTP y caché del estado/historial local con invalidación.
+
+La versión publicada más reciente es **v1.0.4**; estas mejoras pertenecen al desarrollo de **v1.0.5**.
+
 ## ✅ Características principales
 
-### 🔔 Notificaciones Toast (issue #5, en pruebas)
+### 🔔 Notificaciones Toast (issue #5)
 
 AOUpdate muestra avisos emergentes **dentro de la aplicación** al concluir operaciones principales o cuando Git informa de un error. Se cierran automáticamente o con el botón × y respetan los temas claro y oscuro. La barra inferior muestra «Git en curso» durante una operación. No requiere permisos ni servicios de notificación de Windows.
 
@@ -33,7 +36,7 @@ Desde **Git → Gráfico de commits…** se abre un historial local de hasta 200
 
 ### 🔄 Gestión Git avanzada
 
-- **Git Stash (issue #10, en pruebas)**: guardar, listar, previsualizar, aplicar, recuperar (pop) o eliminar cambios temporales desde `Git → Gestionar Stash...`.
+- **Git Stash (issue #10)**: guardar, listar, previsualizar, aplicar, recuperar (pop) o eliminar cambios temporales desde `Git → Gestionar Stash...`.
 
 - **Cancelación (fase inicial)**: el botón Cancelar detiene Actualizar y Comprobar mientras están en marcha. Tras cancelar un pull se recomienda revisar el estado con `git status`.
 
@@ -92,7 +95,7 @@ La pantalla principal distingue las pestañas **Cambios**, **Historial** (últim
 
 Desde **Git → Ver diferencias (diff)…** puedes revisar cambios locales, sin modificar archivos. La opción **Ajustar líneas** está activada por defecto para ver líneas largas sin desplazamiento horizontal. Desactívala si prefieres conservar el formato original del diff.
 
-### 🖥️ Interfaz v1.0.3 (issue #31)
+### 🖥️ Interfaz adaptable (issue #31)
 
 - **Formulario principal:** cabecera del repositorio, barra de seis acciones y panel de actividad Git adaptable al tamaño de la ventana.
 - **Configuración:** apartados de Repositorio Git, Apariencia, Registro de actividad y Seguridad.
@@ -121,12 +124,12 @@ Desde **Git → Ver diferencias (diff)…** puedes revisar cambios locales, sin 
 ## 🚀 Instalación
 
 ### Método recomendado: Instalador
-1. Descarga `AOUpdate_1.0.3_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
+1. Descarga `AOUpdate_1.0.4_Setup.exe` desde [Releases](https://github.com/scorpio21/AOUpdate/releases)
 2. Ejecuta como administrador
 3. Sigue el asistente de instalación
 
 ### Método alternativo: Portable
-1. Descarga `AOUpdate_1.0.3_Portable.zip`
+1. Descarga `AOUpdate_1.0.4_Portable.zip`
 2. Extrae en la carpeta deseada
 3. Ejecuta `AOUpdate.exe`
 
@@ -272,14 +275,14 @@ Consulta las condiciones de licencia del repositorio. Antes de afirmar una licen
 
 <div align="center">
 
-**AOUpdate v1.0.3** - *Gestión Git profesional para Windows*  
+**AOUpdate v1.0.5 (en desarrollo)** - *Gestión Git profesional para Windows*  
 
 🚀 Desarrollado con .NET 8.0 ❤️ WinForms
 
 </div>
 
 
-### Cancelación de Git (issue #7, en desarrollo)
+### Cancelación de Git (issue #7, fase inicial)
 «Actualizar», «Comprobar», «Commit + Push» y «Cambiar rama» admiten cancelación. Tras cancelar un push, comprueba el estado local y remoto antes de repetirlo.
 
 ### Cancelación de Git (issue #7, fase 3)
@@ -313,7 +316,7 @@ En **Git → Gráfico de commits…**, los commits se muestran como nodos unidos
 
 Desde **Git → Resolver conflictos...**, AOUpdate lista archivos sin fusionar, permite comparar base, local (*ours*) y el otro lado (*theirs*), editar el resultado y guardarlo tras confirmación con `git add`. Comprueba que el archivo no haya cambiado durante la edición. No hace `merge --continue`, `rebase --continue` ni commits automáticos. La función está destinada a conflictos de texto UTF-8; los binarios y algunos conflictos de borrado deben resolverse con Git externamente. En un rebase, *ours* y *theirs* pueden referirse a lados distintos de los esperados.
 
-### GitLab — proyectos (issue #16, pendiente de validar)
+### GitLab — proyectos (issue #16)
 
 En **Git → GitLab — Proyectos...** se pueden consultar proyectos accesibles con un token personal (ámbito `api`), crear proyectos privados o públicos y copiar la URL HTTPS de clonación. Admite `https://gitlab.com` y servidores HTTPS propios (en la raíz del dominio). El token se usa en la petición y **no se guarda** ni se incluye en URLs ni logs. El botón Crear solicita confirmación. 
 
@@ -329,7 +332,7 @@ Al abrir AOUpdate se realiza una comprobación discreta (sin bloquear el inicio)
 
 Para repositorios privados, la consulta utiliza el PAT de GitHub previamente guardado y protegido con DPAPI (si está disponible). **La descarga directa de assets privados puede requerir autenticación adicional**; si falla, abre la Release en GitHub y descarga manualmente. Un lanzamiento exitoso del instalador no garantiza que termine de instalarse: hay que comprobar la versión tras volver a abrir AOUpdate. No se comprueba firma Authenticode, por lo que conviene revisar la procedencia del instalador.
 
-### Disposición del espacio de trabajo (Issue #22, en desarrollo)
+### Disposición del espacio de trabajo (issue #22)
 En la zona de actividad, pulsa con el botón derecho sobre las pestañas y elige **Desacoplar Consola Git**. La ventana independiente permite consultar los mensajes mientras trabajas. Pulsa **Acoplar** o cierra esa ventana para devolver la pestaña al programa. La ventana recuerda su tamaño.
 
 ### Disposición de ventanas (issue #22, fase 3)
@@ -343,13 +346,13 @@ En **Apariencia → Personalizar color de acento…** se puede elegir un color, 
 
 
 ### Temas personalizados (issue #21, fase 2)
-Desde **Apariencia → Personalizar color de acento...** se puede elegir color de acento, fondo, paneles y texto, además de un fondo JPG/PNG de hasta 8 MB y 16 megapíxeles. Los paneles se mantienen opacos para preservar la legibilidad; un color de texto con contraste insuficiente se sustituye automáticamente. **Restablecer** recupera los valores por defecto. El perfil de temas guardados está previsto para la fase 3.
+Desde **Apariencia → Personalizar color de acento...** se puede elegir color de acento, fondo, paneles y texto, además de un fondo JPG/PNG de hasta 8 MB y 16 megapíxeles. Los paneles se mantienen opacos para preservar la legibilidad; un color de texto con contraste insuficiente se sustituye automáticamente. **Restablecer** recupera los valores por defecto. Los perfiles guardados se describen en la fase 3.
 
 ### Perfiles de temas (issue #21, fase 3)
 En Apariencia → Editor de temas puedes poner nombre a un perfil, guardarlo, cargarlo o eliminarlo. Al cargarlo pulsa **Guardar** en el editor para aplicarlo. Los fondos JPG/PNG se copian a `%LOCALAPPDATA%\AOUpdate\temas\imagenes` para conservarlos aunque se mueva la imagen original. Los perfiles se guardan en `%LOCALAPPDATA%\AOUpdate\temas\perfiles.json`. Al aplicar una imagen desde un perfil, se conserva una copia activa independiente para que eliminar el perfil no quite el fondo aplicado.
 
 ### Pull Requests y Merge Requests (issue #20, fase 1)
-En **Git → Pull Requests / Merge Requests...** se pueden consultar solicitudes abiertas o cerradas de GitHub y GitLab. El token es opcional para repositorios públicos, se introduce solo durante la consulta y no se guarda. La primera fase permite abrir solicitudes en el navegador, pero no comenta ni aprueba.
+En **Git → Pull Requests / Merge Requests...** se pueden consultar solicitudes abiertas o cerradas de GitHub y GitLab. El token es opcional para repositorios públicos, se introduce solo durante la consulta y no se guarda. Permite abrir solicitudes en el navegador. La publicación de comentarios y las aprobaciones todavía no están implementadas.
 
 
 ### Revisiones de código (issue #20, fase 2)
