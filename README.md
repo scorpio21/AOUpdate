@@ -378,3 +378,11 @@ Los tokens del visor se guardan en `%LOCALAPPDATA%\AOUpdate\review_tokens.json`,
 ### Auditoría de operaciones Git (issue #26, fases 1 y 2)
 
 Desde **Herramientas → Auditoría Git…** se pueden consultar las operaciones Git registradas por AOUpdate, filtrarlas por fecha, repositorio, acción y resultado, y exportarlas a CSV. El registro se almacena localmente en `%LOCALAPPDATA%\AOUpdate\auditoria-git.jsonl`. No guarda tokens, argumentos ni salida de comandos. El historial solo incorpora operaciones futuras ejecutadas por el proceso auditado; no reconstruye operaciones anteriores.
+
+### GitHub Issues en commits (Issue #29, fase 1)
+
+En «Commit + Push» puedes escribir una incidencia GitHub (`29` o `#29`). Sin activar la casilla se añade `Refs #29` al mensaje. Al marcar «Solicitar cierre al hacer push» se añade `Fixes #29`. GitHub interpreta esta palabra clave cuando el commit se integra en la rama predeterminada del repositorio; subir a otras ramas no asegura el cierre. No se consulta ni modifica Jira, y no hay cierre directo vía API en esta fase.
+
+### Selección de archivos al subir cambios
+
+En **Commit + Push** se muestran casillas por archivo (incluye altas, bajas y renombrados). Solo los marcados se añaden al commit. Antes de preparar la selección, AOUpdate desmarca en el índice los cambios previamente preparados (`git reset --mixed -q`), **sin eliminar archivos ni modificaciones del directorio de trabajo**. El estado staged de los elementos excluidos no se conserva. Los archivos ZIP generados deberían mantenerse excluidos mediante `.gitignore`.

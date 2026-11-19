@@ -1,3 +1,17 @@
+## En desarrollo — Selección de archivos para Commit + Push
+
+- Ventana de commit con casillas para incluir/excluir archivos individualmente.
+- Preparación selectiva de cambios y protección contra inclusión accidental de archivos ya staged.
+- Soporte para archivos nuevos, borrados y renombrados usando Git porcelain `-z`.
+- Pruebas para análisis de rutas y selección.
+
+## Issue #29 — Vinculación de commits con GitHub Issues (fase 1)
+
+- El diálogo «Commit + Push» permite añadir un número de issue GitHub opcional.
+- Se añade `Refs #N` al mensaje para vincularlo, o `Fixes #N` si el usuario marca explícitamente solicitar su cierre.
+- El cierre lo gestiona GitHub cuando el commit llega a su rama predeterminada; AOUpdate no modifica issues mediante API.
+- Validación del número y pruebas del generador de mensajes, sin alterar el flujo existente de Git.
+
 ## Auditoría Git: distinguir `pull` sin cambios (Issue #26)
 - Cuando Git devuelve `Already up to date.`, el `pull` se registra como `sin cambios` en lugar de `correcto`.
 - Se puede filtrar y exportar `sin cambios` desde la ventana de auditoría.

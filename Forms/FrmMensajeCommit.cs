@@ -1,18 +1,42 @@
 using System;
+using AOUpdate.Core;
 using System.Drawing;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace AOUpdate
 {
     public partial class FrmMensajeCommit : Form
     {
-        public string Mensaje => txtMensaje.Text.Trim();
+        public string Mensaje => GitIssueCommitMessage.Crear(txtMensaje.Text, txtIncidencia.Text, chkCerrarIncidencia.Checked);
 
-        public FrmMensajeCommit(string archivos, bool modoOscuro)
+        public string[] ArchivosSeleccionados => GitCommitFileSelection.RutasSeleccionadas(
+            listaArchivos.CheckedItems.Cast<GitCommitFileSelection.Item>());
+
+        public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro)
         {
             InitializeComponent();
-            txtArchivos.Text = archivos;
+            foreach (var archivo in archivos)
+                listaArchivos.Items.Add(archivo, true);
+            listaArchivos.DisplayMember = nameof(GitCommitFileSelection.Item.Etiqueta);
             AplicarTema(modoOscuro);
+            btnSubir.Click += ValidarAntesDeSubir;
+        }
+
+        private void ValidarAntesDeSubir(object sender, EventArgs e)
+        {
+            try
+            {
+                _ = Mensaje;
+                if (ArchivosSeleccionados.Length == 0)
+                    throw new ArgumentException("Selecciona al menos un archivo para el commit.");
+            }
+            catch (ArgumentException ex)
+            {
+                DialogResult = DialogResult.None;
+                MessageBox.Show(this, ex.Message, "Mensaje de commit", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void AplicarTema(bool oscuro)
@@ -31,10 +55,15 @@ namespace AOUpdate
             lblArchivos.BackColor = fondo;
             lblArchivos.ForeColor = texto;
 
+            txtIncidencia.BackColor = campo;
+            txtIncidencia.ForeColor = textoCampo;
+            chkCerrarIncidencia.ForeColor = texto;
+            lblIncidencia.ForeColor = texto;
+            lblNotaIncidencia.ForeColor = texto;
             txtMensaje.BackColor = campo;
             txtMensaje.ForeColor = textoCampo;
-            txtArchivos.BackColor = campo;
-            txtArchivos.ForeColor = textoCampo;
+            listaArchivos.BackColor = campo;
+            listaArchivos.ForeColor = textoCampo;
 
             foreach (Button boton in new[] { btnSubir, btnCancelar })
             {

@@ -13,6 +13,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Core\GitIssueCommitMessage.cs" Link="GitIssueCommitMessage.cs" />
+    <Compile Include="..\Core\GitCommitFileSelection.cs" Link="GitCommitFileSelection.cs" />
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
     <Compile Include="..\Core\GitProcessRunner.cs" Link="GitProcessRunner.cs" />

@@ -785,7 +785,7 @@ namespace AOUpdate
                 AddLine("error", "Selecciona primero una carpeta de repositorio válida.");
                 return;
             }
-            var statusCmd = EjecutarGit(repoPath, "status", "--porcelain");
+            var statusCmd = EjecutarGit(repoPath, "status", "--porcelain=v1", "-z", "--untracked-files=all");
             if (statusCmd.ExitCode != 0)
             {
                 AddLine("error", "No se pudo consultar el repositorio: " + statusCmd.Error);
@@ -797,8 +797,16 @@ namespace AOUpdate
                 return;
             }
 
+            System.Collections.Generic.IReadOnlyList<GitCommitFileSelection.Item> archivos;
+            try { archivos = GitCommitFileSelection.Parsear(statusCmd.Output); }
+            catch (FormatException ex)
+            {
+                AddLine("error", "No se pudo interpretar la lista de archivos: " + ex.Message);
+                return;
+            }
             string mensajeCommit;
-            using (var dialogo = new FrmMensajeCommit(statusCmd.Output, config.ModoOscuro))
+            string[] rutasSeleccionadas;
+            using (var dialogo = new FrmMensajeCommit(archivos, config.ModoOscuro))
             {
                 if (dialogo.ShowDialog(this) != DialogResult.OK)
                 {
@@ -806,6 +814,7 @@ namespace AOUpdate
                     return;
                 }
                 mensajeCommit = dialogo.Mensaje;
+                rutasSeleccionadas = dialogo.ArchivosSeleccionados;
                 if (string.IsNullOrWhiteSpace(mensajeCommit))
                 {
                     MessageBox.Show(this, "Escribe un mensaje para el commit.",
@@ -819,8 +828,18 @@ namespace AOUpdate
             bool commitCreado = false;
             try
             {
-                AddLine("info", "Agregando cambios...");
-                var add = await GitProcessRunner.RunAsync(carpeta, token, "add", ".");
+                AddLine("info", "Preparando únicamente los archivos seleccionados...");
+                // git reset solo modifica el índice, no borra cambios del disco.
+                // Necesario para que un archivo ya preparado pero desmarcado no entre en el commit.
+                var limpiarIndice = await GitProcessRunner.RunAsync(carpeta, token, "reset", "--mixed", "-q");
+                if (limpiarIndice.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo preparar la selección: " + limpiarIndice.Error);
+                    return;
+                }
+                var argsAdd = new System.Collections.Generic.List<string> { "add", "-A", "--" };
+                argsAdd.AddRange(rutasSeleccionadas);
+                var add = await GitProcessRunner.RunAsync(carpeta, token, argsAdd.ToArray());
                 if (add.ExitCode != 0)
                 {
                     AddLine("error", "Error al agregar archivos: " + add.Error);
@@ -828,6 +847,7 @@ namespace AOUpdate
                 }
 
                 AddLine("info", "Creando commit...");
+                // El índice contiene exclusivamente la selección; admite altas, borrados y renombrados.
                 var commit = await GitProcessRunner.RunAsync(carpeta, token, "commit", "-m", mensajeCommit);
                 if (commit.ExitCode != 0)
                 {
