@@ -1,6 +1,7 @@
 using System;
 using System.Net;
 using System.Net.Http;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -71,6 +72,54 @@ namespace AOUpdate.Core
                 !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(uri.UserInfo))
                 throw new FormatException("GitHub devolvió una URL no válida.");
             return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url);
+        }
+
+        /// <summary>Lista las primeras 100 incidencias abiertas, excluyendo pull requests.</summary>
+        public static Uri CrearUrlAbiertas(string repositorio)
+        {
+            if (!Ruta.IsMatch(repositorio ?? "") || repositorio.Contains(".."))
+                throw new ArgumentException("Repositorio GitHub no válido.");
+            return new Uri($"https://api.github.com/repos/{repositorio}/issues?state=open&per_page=100");
+        }
+
+        public static IReadOnlyList<Incidencia> ParsearAbiertas(string json)
+        {
+            using var documento = JsonDocument.Parse(json);
+            if (documento.RootElement.ValueKind != JsonValueKind.Array)
+                throw new FormatException("GitHub no devolvió una lista de incidencias.");
+            var resultado = new List<Incidencia>();
+            foreach (var entrada in documento.RootElement.EnumerateArray())
+            {
+                if (entrada.ValueKind != JsonValueKind.Object || entrada.TryGetProperty("pull_request", out _)) continue;
+                if (!entrada.TryGetProperty("number", out var numero) || !numero.TryGetInt32(out int n))
+                    throw new FormatException("Issue incompleta en la lista.");
+                var issue = Parsear(entrada.GetRawText(), n);
+                if (issue.Estado == "open") resultado.Add(issue);
+            }
+            return resultado;
+        }
+
+        public static async Task<IReadOnlyList<Incidencia>> ListarAbiertasAsync(
+            HttpClient http, string repositorio, CancellationToken token, string? credencial = null)
+        {
+            if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
+                credencial.IndexOfAny(new[] { '\r', '\n' }) >= 0))
+                throw new ArgumentException("Token de GitHub no válido.");
+            using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrlAbiertas(repositorio));
+            if (!string.IsNullOrWhiteSpace(credencial))
+                solicitud.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credencial.Trim());
+            solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
+            solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var respuesta = await http.SendAsync(solicitud, token).ConfigureAwait(false);
+            if (respuesta.StatusCode == HttpStatusCode.NotFound)
+                throw new InvalidOperationException("Repositorio no encontrado o sin acceso (404). Revisa el token y sus permisos.");
+            if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
+                throw new InvalidOperationException("GitHub rechazó el token (401).");
+            if (respuesta.StatusCode == HttpStatusCode.Forbidden)
+                throw new InvalidOperationException("Acceso denegado por GitHub (403). Revisa permisos Issues: Read.");
+            if (!respuesta.IsSuccessStatusCode)
+                throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
+            return ParsearAbiertas(await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false));
         }
 
         public static async Task<Incidencia> ConsultarAsync(HttpClient http, string repositorio, int numero, CancellationToken token, string? credencial = null)

@@ -394,3 +394,6 @@ En «Commit + Push», escribe el número de issue y pulsa «Consultar» para vis
 ### Consultar GitHub Issues de repositorios privados
 
 En «Commit + Push», escribe la incidencia y pulsa «Consultar». AOUpdate puede cargar el token GitHub que ya se guardó (optativamente) en el visor de revisiones, cifrado con DPAPI para el usuario de Windows. También puedes pegar un token temporal en el nuevo campo (oculto); no se guarda desde esta ventana ni se añade al commit. Para repositorios privados el token debe tener acceso al repositorio y permiso **Issues: Read** (o acceso equivalente). Si no tienes token, las incidencias públicas siguen pudiendo consultarse.
+
+### Seleccionar una Issue abierta (Issue #29)
+En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 100 incidencias abiertas del repositorio `origin`. Selecciona una con doble clic o con **Seleccionar**; se rellenará el número. Usa un token con permiso de lectura de Issues para repositorios privados. No se muestran pull requests. La consulta no modifica ni cierra incidencias.

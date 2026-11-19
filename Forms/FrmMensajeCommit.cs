@@ -31,6 +31,7 @@ namespace AOUpdate
                 System.Text.Json.JsonException or System.Security.Cryptography.CryptographicException)
             { lblEstadoIssue.Text = "No se pudo leer el token guardado. Puedes introducir uno temporal."; }
             btnConsultarIssue.Click += ConsultarIssue_Click;
+            btnListarIssues.Click += ListarIssues_Click;
             txtIncidencia.TextChanged += (_, _) => lblEstadoIssue.Text = "Issue sin consultar.";
             FormClosed += (_, _) =>
             {
@@ -61,6 +62,7 @@ namespace AOUpdate
             var cts = new CancellationTokenSource();
             consultaCts = cts;
             btnConsultarIssue.Enabled = false;
+            btnListarIssues.Enabled = false;
             lblEstadoIssue.Text = "Consultando GitHub...";
             try
             {
@@ -68,7 +70,7 @@ namespace AOUpdate
                 string repositorio = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
                 var issue = await GitHubIssueLookup.ConsultarAsync(clienteIssues, repositorio, numero,
                     cts.Token, txtTokenIssue.Text);
-                if (!IsDisposed && consultaCts == cts)
+                if (!IsDisposed && !Disposing && consultaCts == cts)
                 {
                     lblEstadoIssue.Text = $"#{issue.Numero} [{(issue.Estado == "open" ? "Abierta" : "Cerrada")}] {issue.Titulo}";
                     lblEstadoIssue.Tag = issue.Url;
@@ -77,7 +79,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException)
             {
-                if (!IsDisposed && consultaCts == cts) lblEstadoIssue.Text = ex.Message;
+                if (!IsDisposed && !Disposing && consultaCts == cts) lblEstadoIssue.Text = ex.Message;
             }
             finally
             {
@@ -86,10 +88,75 @@ namespace AOUpdate
                 if (ReferenceEquals(consultaCts, cts))
                 {
                     consultaCts = null;
-                    if (!IsDisposed && !Disposing) btnConsultarIssue.Enabled = true;
+                    if (!IsDisposed && !Disposing) { btnConsultarIssue.Enabled = true; btnListarIssues.Enabled = true; }
                 }
                 cts.Dispose();
             }
+        }
+
+        private async void ListarIssues_Click(object sender, EventArgs e)
+        {
+            CancelarConsultaPendiente();
+            var cts = new CancellationTokenSource();
+            consultaCts = cts;
+            btnConsultarIssue.Enabled = false;
+            btnListarIssues.Enabled = false;
+            lblEstadoIssue.Text = "Buscando incidencias abiertas...";
+            try
+            {
+                var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
+                var issues = await GitHubIssueLookup.ListarAbiertasAsync(clienteIssues, repo, cts.Token, txtTokenIssue.Text);
+                if (IsDisposed || Disposing || consultaCts != cts) return;
+                if (issues.Count == 0) { lblEstadoIssue.Text = "No se encontraron incidencias abiertas."; return; }
+                using var selector = new Form
+                {
+                    Text = "Seleccionar Issue de GitHub", StartPosition = FormStartPosition.CenterParent,
+                    MinimumSize = new Size(500, 330), Size = new Size(690, 440),
+                    BackColor = BackColor, ForeColor = ForeColor
+                };
+                var lista = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false,
+                    BackColor = txtMensaje.BackColor, ForeColor = txtMensaje.ForeColor };
+                foreach (var issue in issues) lista.Items.Add(new ElementoIssue(issue));
+                var botonesSeleccion = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44,
+                    FlowDirection = FlowDirection.RightToLeft };
+                var elegir = new Button { Text = "Seleccionar", Width = 110, DialogResult = DialogResult.OK };
+                var cancelar = new Button { Text = "Cancelar", Width = 100, DialogResult = DialogResult.Cancel };
+                botonesSeleccion.Controls.Add(cancelar);
+                botonesSeleccion.Controls.Add(elegir);
+                selector.Controls.Add(lista);
+                selector.Controls.Add(botonesSeleccion);
+                selector.AcceptButton = elegir;
+                selector.CancelButton = cancelar;
+                lista.DoubleClick += (_, _) => { if (lista.SelectedItem != null) selector.DialogResult = DialogResult.OK; };
+                if (selector.ShowDialog(this) == DialogResult.OK && lista.SelectedItem is ElementoIssue elegido)
+                {
+                    txtIncidencia.Text = $"#{elegido.Issue.Numero}";
+                    lblEstadoIssue.Text = $"#{elegido.Issue.Numero} [Abierta] {elegido.Issue.Titulo}";
+                    lblEstadoIssue.Tag = elegido.Issue.Url;
+                }
+                else lblEstadoIssue.Text = $"{issues.Count} incidencias abiertas (primeras 100 como máximo).";
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            {
+                if (!IsDisposed && !Disposing && consultaCts == cts) lblEstadoIssue.Text = ex.Message;
+            }
+            finally
+            {
+                if (ReferenceEquals(consultaCts, cts))
+                {
+                    consultaCts = null;
+                    if (!IsDisposed && !Disposing) { btnConsultarIssue.Enabled = true; btnListarIssues.Enabled = true; }
+                }
+                cts.Dispose();
+            }
+        }
+
+        private sealed class ElementoIssue
+        {
+            public GitHubIssueLookup.Incidencia Issue { get; }
+            public ElementoIssue(GitHubIssueLookup.Incidencia issue) => Issue = issue;
+            public override string ToString() => $"#{Issue.Numero} — {Issue.Titulo}";
         }
 
         private void ValidarAntesDeSubir(object sender, EventArgs e)
@@ -134,6 +201,8 @@ namespace AOUpdate
             lblEstadoIssue.ForeColor = texto;
             btnConsultarIssue.BackColor = oscuro ? Color.FromArgb(65, 65, 68) : Color.FromArgb(235, 235, 235);
             btnConsultarIssue.ForeColor = texto;
+            btnListarIssues.BackColor = btnConsultarIssue.BackColor;
+            btnListarIssues.ForeColor = texto;
             txtMensaje.BackColor = campo;
             txtMensaje.ForeColor = textoCampo;
             listaArchivos.BackColor = campo;

@@ -14,6 +14,7 @@ namespace AOUpdate
         private TextBox txtIncidencia;
         private CheckBox chkCerrarIncidencia;
         private Button btnConsultarIssue;
+        private Button btnListarIssues;
         private Label lblEstadoIssue;
         private Label lblTokenIssue;
         private TextBox txtTokenIssue;
@@ -41,6 +42,7 @@ namespace AOUpdate
             txtIncidencia = new TextBox();
             chkCerrarIncidencia = new CheckBox();
             btnConsultarIssue = new Button();
+            btnListarIssues = new Button();
             lblEstadoIssue = new Label();
             lblTokenIssue = new Label();
             txtTokenIssue = new TextBox();
@@ -109,6 +111,9 @@ namespace AOUpdate
             btnConsultarIssue.Text = "Consultar";
             btnConsultarIssue.Size = new Size(82, 26);
             btnConsultarIssue.Margin = new Padding(8, 1, 0, 0);
+            btnListarIssues.Text = "Ver abiertas";
+            btnListarIssues.Size = new Size(97, 26);
+            btnListarIssues.Margin = new Padding(5, 1, 0, 0);
             lblNotaIncidencia.AutoSize = true;
             lblNotaIncidencia.Text = "GitHub cierra la issue al integrar el commit en la rama predeterminada.";
             lblNotaIncidencia.Anchor = AnchorStyles.Left;
@@ -116,6 +121,7 @@ namespace AOUpdate
             panelIncidencia.Controls.Add(lblIncidencia);
             panelIncidencia.Controls.Add(txtIncidencia);
             panelIncidencia.Controls.Add(btnConsultarIssue);
+            panelIncidencia.Controls.Add(btnListarIssues);
             panelIncidencia.Controls.Add(chkCerrarIncidencia);
             //
             // btnSubir
@@ -171,7 +177,7 @@ namespace AOUpdate
             AcceptButton = btnSubir;
             CancelButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(625, 554);
+            ClientSize = new Size(745, 554);
             Controls.Add(tabla);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

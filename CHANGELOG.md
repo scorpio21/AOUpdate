@@ -1,3 +1,8 @@
+## Issue #29 — Selector de incidencias abiertas (19-11-2026)
+- Botón «Ver abiertas» en Commit + Push para seleccionar una Issue de GitHub sin recordar su número.
+- Soporte para repositorios privados mediante token; listado de hasta 100 issues y exclusión de pull requests.
+- Cinco pruebas nuevas para listado, autenticación y errores.
+
 - Fix Issue #29: evitar ObjectDisposedException al cancelar/cerrar el formulario tras consultar GitHub Issues.
 ## Issue #29 — Consulta de incidencias privadas (fase 2.1)
 
