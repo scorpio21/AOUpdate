@@ -1,4 +1,9 @@
 ## v1.0.5 - En desarrollo
+### Issue #26 — Auditoría Git (fases 1 y 2)
+- Registro local de operaciones Git ejecutadas desde GitProcessRunner con fecha, repositorio, operación y resultado, sin argumentos ni salida.
+- Visor de auditoría con filtros por fecha, repositorio, operación y resultado y exportación CSV segura.
+- Menú Herramientas → Auditoría Git, compatible con temas claro y oscuro.
+
 ### Credenciales locales del visor de revisiones
 - Casilla opt-in para recordar tokens del visor con Windows DPAPI CurrentUser, por proveedor y servidor GitLab.
 - Carga automática del token guardado y botón para eliminarlo; archivo privado en `%LOCALAPPDATA%\AOUpdate`.

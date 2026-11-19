@@ -352,13 +352,13 @@ Desde **Apariencia → Personalizar color de acento...** se puede elegir color d
 En Apariencia → Editor de temas puedes poner nombre a un perfil, guardarlo, cargarlo o eliminarlo. Al cargarlo pulsa **Guardar** en el editor para aplicarlo. Los fondos JPG/PNG se copian a `%LOCALAPPDATA%\AOUpdate\temas\imagenes` para conservarlos aunque se mueva la imagen original. Los perfiles se guardan en `%LOCALAPPDATA%\AOUpdate\temas\perfiles.json`. Al aplicar una imagen desde un perfil, se conserva una copia activa independiente para que eliminar el perfil no quite el fondo aplicado.
 
 ### Pull Requests y Merge Requests (issue #20, fase 1)
-En **Git → Pull Requests / Merge Requests...** se pueden consultar solicitudes abiertas o cerradas de GitHub y GitLab. El token es opcional para repositorios públicos, se introduce solo durante la consulta y no se guarda. Permite abrir solicitudes en el navegador. La publicación de comentarios y las aprobaciones todavía no están implementadas.
+En **Git → Pull Requests / Merge Requests...** se pueden consultar solicitudes abiertas o cerradas de GitHub y GitLab. El token es opcional para repositorios públicos, se introduce solo durante la consulta y no se guarda. Permite abrir solicitudes en el navegador. La publicación de comentarios y revisiones está disponible en la fase 3.
 
 
 ### Revisiones de código (issue #20, fase 2)
 En **Git → Pull Requests / Merge Requests**, selecciona una solicitud y pulsa **Comentarios**.
 GitHub muestra comentarios generales y estados de revisión. GitLab muestra notas del Merge Request.
-Solo lectura; no se publican comentarios ni aprobaciones. El token no se guarda.
+La consulta es de solo lectura; la publicación se realiza por separado en «Publicar…».
 Se muestran como máximo 100 entradas por endpoint.
 
 ### Publicar comentarios y revisiones (issue #20, fase 3)
@@ -373,3 +373,8 @@ Si GitHub o GitLab rechazan una operación, AOUpdate muestra el código HTTP y, 
 En el visor, marca **Recordar token en este PC (DPAPI)** y pulsa **Consultar** para guardar el token cifrado. Al abrir de nuevo la ventana se carga automáticamente. **Eliminar token guardado** borra únicamente la credencial del proveedor o servidor seleccionado. Si desmarcas la casilla, el token actual se utiliza solo durante esta sesión; el token anteriormente guardado permanece hasta eliminarlo expresamente. Para GitLab, cada servidor HTTPS tiene su propia credencial.
 
 Los tokens del visor se guardan en `%LOCALAPPDATA%\AOUpdate\review_tokens.json`, fuera del repositorio Git. El archivo solo contiene datos cifrados con DPAPI de la cuenta actual de Windows. No exportar ese archivo ni registrarlo en logs. Si un token se revoca, debe eliminarse también de AOUpdate.
+
+
+### Auditoría de operaciones Git (issue #26, fases 1 y 2)
+
+Desde **Herramientas → Auditoría Git…** se pueden consultar las operaciones Git registradas por AOUpdate, filtrarlas por fecha, repositorio, acción y resultado, y exportarlas a CSV. El registro se almacena localmente en `%LOCALAPPDATA%\AOUpdate\auditoria-git.jsonl`. No guarda tokens, argumentos ni salida de comandos. El historial solo incorpora operaciones futuras ejecutadas por el proceso auditado; no reconstruye operaciones anteriores.

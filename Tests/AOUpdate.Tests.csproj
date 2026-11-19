@@ -16,6 +16,8 @@
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
     <Compile Include="..\Core\GitProcessRunner.cs" Link="GitProcessRunner.cs" />
+    <Compile Include="..\Core\GitAuditTrail.cs" Link="GitAuditTrail.cs" />
+    <Compile Include="..\Core\GitAuditReport.cs" Link="GitAuditReport.cs" />
     <Compile Include="..\Core\GitStashParser.cs" Link="GitStashParser.cs" />
     <Compile Include="..\Core\GitStatusParser.cs" Link="GitStatusParser.cs" />
     <Compile Include="..\Core\GitTagParser.cs" Link="GitTagParser.cs" />

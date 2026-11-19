@@ -13,6 +13,7 @@ namespace AOUpdate.Core
             string workingDirectory, CancellationToken cancellationToken, params string[] arguments)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var auditOperation = GitAuditTrail.Clasificar(arguments);
             var psi = new ProcessStartInfo("git")
             {
                 WorkingDirectory = workingDirectory,
@@ -29,14 +30,24 @@ namespace AOUpdate.Core
                 psi.ArgumentList.Add(argument);
 
             using var process = new Process { StartInfo = psi };
-            process.Start();
+            try
+            {
+                process.Start();
+            }
+            catch
+            {
+                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, "error");
+                throw;
+            }
             try
             {
                 // Leer ambas tuberías desde el principio para evitar interbloqueos.
                 var stdout = process.StandardOutput.ReadToEndAsync();
                 var stderr = process.StandardError.ReadToEndAsync();
                 await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-                return (process.ExitCode, await stdout.ConfigureAwait(false), await stderr.ConfigureAwait(false));
+                var resultado = (process.ExitCode, await stdout.ConfigureAwait(false), await stderr.ConfigureAwait(false));
+                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, resultado.ExitCode == 0 ? "correcto" : "error");
+                return resultado;
             }
             catch (OperationCanceledException)
             {
@@ -45,6 +56,7 @@ namespace AOUpdate.Core
                 // Esperar el final después de enviar la señal, antes de disponer el proceso.
                 try { await process.WaitForExitAsync().ConfigureAwait(false); }
                 catch (InvalidOperationException) { }
+                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, "cancelado");
                 throw;
             }
         }

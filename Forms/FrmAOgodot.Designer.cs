@@ -82,6 +82,7 @@ namespace AOUpdate
             herramientasToolStripMenuItem = new ToolStripMenuItem();
             gestionarPluginsToolStripMenuItem = new ToolStripMenuItem();
             verLogsToolStripMenuItem = new ToolStripMenuItem();
+            auditoriaGitToolStripMenuItem = new ToolStripMenuItem();
             limpiarLogsToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator2 = new ToolStripSeparator();
             comfiguraciònAvanzadaToolStripMenuItem = new ToolStripMenuItem();
@@ -548,7 +549,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -558,6 +559,13 @@ namespace AOUpdate
             gestionarPluginsToolStripMenuItem.Size = new Size(312, 22);
             gestionarPluginsToolStripMenuItem.Text = "Gestionar complementos...";
             gestionarPluginsToolStripMenuItem.Click += gestionarPluginsToolStripMenuItem_Click;
+            //
+            // auditoriaGitToolStripMenuItem
+            //
+            auditoriaGitToolStripMenuItem.Name = "auditoriaGitToolStripMenuItem";
+            auditoriaGitToolStripMenuItem.Size = new Size(312, 22);
+            auditoriaGitToolStripMenuItem.Text = "Auditoría Git...";
+            auditoriaGitToolStripMenuItem.Click += auditoriaGitToolStripMenuItem_Click;
             //
             // verLogsToolStripMenuItem
             // 
@@ -1174,6 +1182,7 @@ namespace AOUpdate
         private ToolStripMenuItem herramientasToolStripMenuItem;
         private ToolStripMenuItem gestionarPluginsToolStripMenuItem;
         private ToolStripMenuItem verLogsToolStripMenuItem;
+        private ToolStripMenuItem auditoriaGitToolStripMenuItem;
         private ToolStripMenuItem limpiarLogsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem comfiguraciònAvanzadaToolStripMenuItem;

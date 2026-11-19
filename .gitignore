@@ -29,3 +29,11 @@ log.txt
 /ISSUE_*_VISTA_PREVIA.md
 /ISSUE_*_HISTORIAL.md
 /Crear-Issues-AOUpdate*.ps1
+
+auditoria-git.jsonl
+
+review_tokens.json
+
+config.json
+
+*.csproj.user
