@@ -1,3 +1,9 @@
+## Auditoría Git: distinguir `pull` sin cambios (Issue #26)
+- Cuando Git devuelve `Already up to date.`, el `pull` se registra como `sin cambios` en lugar de `correcto`.
+- Se puede filtrar y exportar `sin cambios` desde la ventana de auditoría.
+- Las operaciones `fetch` siguen auditándose como ejecuciones reales; no se borran ni fusionan registros anteriores.
+- Añadidas pruebas de clasificación de resultados y filtrado.
+
 ## v1.0.5 - En desarrollo
 ### Issue #26 — Auditoría Git (fases 1 y 2)
 - Registro local de operaciones Git ejecutadas desde GitProcessRunner con fecha, repositorio, operación y resultado, sin argumentos ni salida.

@@ -12,15 +12,17 @@ namespace AOUpdate.Core
     {
         public static IReadOnlyList<GitAuditTrail.Entry> Filtrar(
             IEnumerable<GitAuditTrail.Entry> entradas, DateTime? desde, DateTime? hasta,
-            string? repositorio, string? operacion, string? resultado)
+            string? repositorio, string? operacion, string? resultado, string? usuario = null, bool incluirSinUsuario = true)
         {
             if (entradas == null) throw new ArgumentNullException(nameof(entradas));
             if (desde.HasValue && hasta.HasValue && desde.Value.Date > hasta.Value.Date)
                 throw new ArgumentException("La fecha inicial no puede superar la final.");
             return entradas.Where(e =>
+                (incluirSinUsuario || !string.IsNullOrWhiteSpace(e.Usuario)) &&
                 (!desde.HasValue || e.FechaUtc.ToLocalTime().Date >= desde.Value.Date) &&
                 (!hasta.HasValue || e.FechaUtc.ToLocalTime().Date <= hasta.Value.Date) &&
                 (string.IsNullOrWhiteSpace(repositorio) || e.Repositorio.Contains(repositorio.Trim(), StringComparison.OrdinalIgnoreCase)) &&
+                (string.IsNullOrWhiteSpace(usuario) || (e.Usuario ?? "").Contains(usuario.Trim(), StringComparison.OrdinalIgnoreCase)) &&
                 (string.IsNullOrWhiteSpace(operacion) || operacion == "Todas" || string.Equals(e.Operacion, operacion, StringComparison.OrdinalIgnoreCase)) &&
                 (string.IsNullOrWhiteSpace(resultado) || resultado == "Todos" || string.Equals(e.Resultado, resultado, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(e => e.FechaUtc).ToArray();
@@ -39,12 +41,12 @@ namespace AOUpdate.Core
         public static string CrearCsv(IEnumerable<GitAuditTrail.Entry> entradas)
         {
             if (entradas == null) throw new ArgumentNullException(nameof(entradas));
-            var sb = new StringBuilder("Fecha local;Repositorio;Operación;Resultado\r\n");
+            var sb = new StringBuilder("Fecha local;Repositorio;Operación;Resultado;Usuario\r\n");
             foreach (var e in entradas)
             {
                 sb.Append(Celda(e.FechaUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))).Append(';')
                   .Append(Celda(e.Repositorio)).Append(';').Append(Celda(e.Operacion)).Append(';')
-                  .Append(Celda(e.Resultado)).Append("\r\n");
+                  .Append(Celda(e.Resultado)).Append(';').Append(Celda(e.Usuario)).Append("\r\n");
             }
             return sb.ToString();
         }

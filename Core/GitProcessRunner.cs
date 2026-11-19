@@ -46,7 +46,8 @@ namespace AOUpdate.Core
                 var stderr = process.StandardError.ReadToEndAsync();
                 await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
                 var resultado = (process.ExitCode, await stdout.ConfigureAwait(false), await stderr.ConfigureAwait(false));
-                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, resultado.ExitCode == 0 ? "correcto" : "error");
+                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation,
+                    GitAuditTrail.ClasificarResultado(auditOperation, resultado.ExitCode, resultado.Item2));
                 return resultado;
             }
             catch (OperationCanceledException)

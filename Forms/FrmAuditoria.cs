@@ -19,7 +19,7 @@ namespace AOUpdate
             cboOperacion.Items.Add("Todas");
             foreach (var op in new[] { "fetch", "pull", "push", "commit", "checkout", "switch", "merge", "rebase", "reset", "clean", "stash", "branch", "tag", "add", "rm", "mv", "init", "cherry-pick", "revert" })
                 cboOperacion.Items.Add(op);
-            cboResultado.Items.AddRange(new object[] { "Todos", "correcto", "error", "cancelado" });
+            cboResultado.Items.AddRange(new object[] { "Todos", "correcto", "sin cambios", "error", "cancelado" });
             cboOperacion.SelectedIndex = 0; cboResultado.SelectedIndex = 0;
             fechaDesde.Value = DateTime.Today.AddDays(-30); fechaHasta.Value = DateTime.Today;
             AplicarTema(oscuro);
@@ -32,9 +32,9 @@ namespace AOUpdate
             var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
-            foreach (Control c in new Control[] { layout, filtros, botones, lblDesde, lblHasta, lblRepo, lblOperacion, lblResultado, lblEstado, chkFechas })
+            foreach (Control c in new Control[] { layout, filtros, botones, lblDesde, lblHasta, lblRepo, lblOperacion, lblResultado, lblUsuario, lblEstado, chkFechas, chkOcultarSinUsuario, filaFechas, filaFiltros })
             { c.BackColor = fondo; c.ForeColor = texto; }
-            foreach (Control c in new Control[] { txtRepo, cboOperacion, cboResultado, lista })
+            foreach (Control c in new Control[] { txtRepo, txtUsuario, cboOperacion, cboResultado, lista })
             { c.BackColor = panel; c.ForeColor = texto; }
             foreach (Button b in new[] { btnAplicar, btnActualizar, btnExportar, btnCerrar })
             { b.FlatStyle = FlatStyle.Flat; b.UseVisualStyleBackColor = false; b.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243); b.ForeColor = texto; }
@@ -56,7 +56,7 @@ namespace AOUpdate
             {
                 visibles = GitAuditReport.Filtrar(entradas, chkFechas.Checked ? fechaDesde.Value : null,
                     chkFechas.Checked ? fechaHasta.Value : null, txtRepo.Text,
-                    cboOperacion.SelectedItem?.ToString(), cboResultado.SelectedItem?.ToString());
+                    cboOperacion.SelectedItem?.ToString(), cboResultado.SelectedItem?.ToString(), txtUsuario.Text, !chkOcultarSinUsuario.Checked);
                 lista.BeginUpdate();
                 try
                 {
@@ -65,6 +65,7 @@ namespace AOUpdate
                     {
                         var fila = new ListViewItem(e.FechaUtc.ToLocalTime().ToString("g"));
                         fila.SubItems.Add(e.Repositorio); fila.SubItems.Add(e.Operacion); fila.SubItems.Add(e.Resultado);
+                        fila.SubItems.Add(string.IsNullOrWhiteSpace(e.Usuario) ? "(sin usuario - histórico)" : e.Usuario);
                         lista.Items.Add(fila);
                     }
                 }

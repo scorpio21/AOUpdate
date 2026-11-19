@@ -14,7 +14,7 @@ namespace AOUpdate.Core
         public static string DefaultFile => Path.Combine(Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "auditoria-git.jsonl");
 
-        public sealed record Entry(DateTimeOffset FechaUtc, string Repositorio, string Operacion, string Resultado);
+        public sealed record Entry(DateTimeOffset FechaUtc, string Repositorio, string Operacion, string Resultado, string Usuario = "");
 
         // Lista cerrada: los argumentos pueden contener tokens, URL con credenciales o textos privados.
         public static string? Clasificar(string[]? arguments)
@@ -65,11 +65,34 @@ namespace AOUpdate.Core
             }
         }
 
+        // "Sin cambios" solo cuando Git lo confirma expresamente. Un fetch exitoso
+        // no implica necesariamente que hayan cambiado las referencias remotas.
+        public static string ClasificarResultado(string? operacion, int exitCode, string? salida)
+        {
+            if (exitCode != 0) return "error";
+            if (string.Equals(operacion, "pull", StringComparison.OrdinalIgnoreCase))
+            {
+                var texto = (salida ?? "").Trim();
+                if (string.Equals(texto, "Already up to date.", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(texto, "Already up-to-date.", StringComparison.OrdinalIgnoreCase))
+                    return "sin cambios";
+            }
+            return "correcto";
+        }
+
         // La auditoría es auxiliar: un disco sin espacio no debe impedir la operación Git.
         public static void RegistrarSeguro(string repo, string? operacion, string resultado)
         {
             if (operacion == null) return;
-            try { Registrar(DefaultFile, new Entry(DateTimeOffset.UtcNow, repo, operacion, resultado)); }
+            try
+            {
+                Registrar(DefaultFile, new Entry(
+                    DateTimeOffset.UtcNow,
+                    repo,
+                    operacion,
+                    resultado,
+                    Environment.UserName));
+            }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
             catch (ArgumentException) { }
