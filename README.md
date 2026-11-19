@@ -363,3 +363,13 @@ Se muestran como máximo 100 entradas por endpoint.
 
 ### Publicar comentarios y revisiones (issue #20, fase 3)
 En **Git → Pull Requests / Merge Requests → Comentarios → Publicar...** puedes enviar comentarios a GitHub o GitLab, aprobar solicitudes y (solo en GitHub) solicitar cambios. Es necesario introducir un token con permisos de escritura en el visor. Cada envío requiere confirmación; no se reintentan las operaciones POST para evitar duplicados. Si la conexión falla, comprueba en el navegador si se publicó antes de repetir la operación. El token no se guarda.
+
+### Navegación en revisiones y errores de API (v1.0.5)
+Al abrir Pull Requests/Merge Requests, **Comentarios** o **Publicar**, la ventana anterior se oculta temporalmente. Al cerrar la siguiente vuelve a mostrarse conservando filtros, selección y texto. Esta navegación se aplica al flujo de revisiones, sin alterar las demás herramientas.
+Si GitHub o GitLab rechazan una operación, AOUpdate muestra el código HTTP y, cuando está disponible, un mensaje resumido de la API; no muestra respuestas completas ni tokens.
+
+### Recordar tokens de Pull Requests / Merge Requests (v1.0.5)
+
+En el visor, marca **Recordar token en este PC (DPAPI)** y pulsa **Consultar** para guardar el token cifrado. Al abrir de nuevo la ventana se carga automáticamente. **Eliminar token guardado** borra únicamente la credencial del proveedor o servidor seleccionado. Si desmarcas la casilla, el token actual se utiliza solo durante esta sesión; el token anteriormente guardado permanece hasta eliminarlo expresamente. Para GitLab, cada servidor HTTPS tiene su propia credencial.
+
+Los tokens del visor se guardan en `%LOCALAPPDATA%\AOUpdate\review_tokens.json`, fuera del repositorio Git. El archivo solo contiene datos cifrados con DPAPI de la cuenta actual de Windows. No exportar ese archivo ni registrarlo en logs. Si un token se revoca, debe eliminarse también de AOUpdate.

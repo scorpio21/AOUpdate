@@ -1,4 +1,14 @@
 ## v1.0.5 - En desarrollo
+### Credenciales locales del visor de revisiones
+- Casilla opt-in para recordar tokens del visor con Windows DPAPI CurrentUser, por proveedor y servidor GitLab.
+- Carga automática del token guardado y botón para eliminarlo; archivo privado en `%LOCALAPPDATA%\AOUpdate`.
+- La opción temporal no crea un archivo ni envía credenciales al repositorio; nuevas pruebas de almacenamiento y validación de servidor.
+
+### Navegación de revisiones y mensajes HTTP
+- Ventanas de solicitudes, detalle y publicación en navegación secuencial: la anterior se oculta y se recupera al cerrar sin perder filtros.
+- Los errores HTTP de GitHub/GitLab muestran el motivo enviado por la API cuando es seguro, sin imprimir la respuesta completa ni tokens.
+- Pruebas unitarias de mensajes HTTP y protección de credenciales.
+
 ### Issue #20 (fase 3) — Publicar comentarios y revisiones
 - Publicar comentarios y aprobaciones desde GitHub y GitLab; solicitar cambios en GitHub. Requiere token de escritura y confirmación expresa.
 - Sin reintentos en POST para evitar duplicados; las respuestas ambiguas requieren comprobación en la web.

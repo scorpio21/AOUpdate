@@ -133,7 +133,7 @@ namespace AOUpdate
                 return;
             }
             using var ventana = new FrmPublicarRevision(oscuro, gitLab, servidor, proyecto, numero, token);
-            if (ventana.ShowDialog(this) == DialogResult.OK && ventana.Publicado)
+            if (ReviewNavigation.Mostrar(this, ventana) == DialogResult.OK && ventana.Publicado)
                 await ConsultarAsync();
         }
         private async void btnActualizar_Click(object sender, EventArgs e) => await ConsultarAsync();

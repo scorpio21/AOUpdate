@@ -69,8 +69,8 @@ namespace AOUpdate.Core
             // Una única petición POST, sin HttpRetryClient ni reintentos automáticos.
             using var resp = await http.SendAsync(req, ct).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode)
-                throw new HttpRequestException(ReviewRequestApi.MensajeErrorHttp(resp.StatusCode, gitLab, true),
-                    null, resp.StatusCode);
+                throw new HttpRequestException(await ReviewHttpError.DesdeRespuestaAsync(resp, gitLab, token, ct)
+                    .ConfigureAwait(false), null, resp.StatusCode);
         }
     }
 }

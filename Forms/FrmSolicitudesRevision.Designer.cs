@@ -15,6 +15,9 @@ namespace AOUpdate
         private Label lblProyecto;
         private Label lblToken;
         private Label lblEstado;
+        private FlowLayoutPanel filaToken;
+        private CheckBox chkRecordarToken;
+        private Button btnOlvidarToken;
         private ComboBox cboProveedor;
         private ComboBox cboEstado;
         private TextBox txtServidor;
@@ -50,6 +53,9 @@ namespace AOUpdate
             txtServidor = new TextBox();
             lblToken = new Label();
             txtToken = new TextBox();
+            filaToken = new FlowLayoutPanel();
+            chkRecordarToken = new CheckBox();
+            btnOlvidarToken = new Button();
             lista = new ListView();
             colNumero = new ColumnHeader();
             colTitulo = new ColumnHeader();
@@ -83,7 +89,7 @@ namespace AOUpdate
             layout.Padding = new Padding(15);
             layout.RowCount = 4;
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 134F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
             layout.Size = new Size(1030, 600);
@@ -115,13 +121,16 @@ namespace AOUpdate
             filaFiltros.Controls.Add(txtServidor, 1, 1);
             filaFiltros.Controls.Add(lblToken, 2, 1);
             filaFiltros.Controls.Add(txtToken, 3, 1);
+            filaFiltros.Controls.Add(filaToken, 0, 2);
+            filaFiltros.SetColumnSpan(filaToken, 4);
             filaFiltros.Dock = DockStyle.Fill;
             filaFiltros.Location = new Point(18, 66);
             filaFiltros.Name = "filaFiltros";
-            filaFiltros.RowCount = 2;
-            filaFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            filaFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            filaFiltros.Size = new Size(994, 94);
+            filaFiltros.RowCount = 3;
+            filaFiltros.RowStyles.Add(new RowStyle(SizeType.Absolute, 47F));
+            filaFiltros.RowStyles.Add(new RowStyle(SizeType.Absolute, 47F));
+            filaFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            filaFiltros.Size = new Size(994, 128);
             filaFiltros.TabIndex = 1;
             // 
             // lblProveedor
@@ -201,6 +210,23 @@ namespace AOUpdate
             txtToken.Size = new Size(415, 23);
             txtToken.TabIndex = 7;
             txtToken.UseSystemPasswordChar = true;
+            //
+            // filaToken - controles editables en el diseñador
+            //
+            filaToken.Dock = DockStyle.Fill;
+            filaToken.Name = "filaToken";
+            filaToken.WrapContents = false;
+            filaToken.Controls.Add(chkRecordarToken);
+            filaToken.Controls.Add(btnOlvidarToken);
+            chkRecordarToken.AutoSize = true;
+            chkRecordarToken.Name = "chkRecordarToken";
+            chkRecordarToken.Text = "Recordar token en este PC (DPAPI)";
+            chkRecordarToken.Margin = new Padding(3, 8, 15, 0);
+            chkRecordarToken.CheckedChanged += chkRecordarToken_CheckedChanged;
+            btnOlvidarToken.AutoSize = true;
+            btnOlvidarToken.Name = "btnOlvidarToken";
+            btnOlvidarToken.Text = "Eliminar token guardado";
+            btnOlvidarToken.Click += btnOlvidarToken_Click;
             // 
             // lista
             // 
@@ -323,7 +349,7 @@ namespace AOUpdate
             lblEstado.Name = "lblEstado";
             lblEstado.Size = new Size(256, 15);
             lblEstado.TabIndex = 6;
-            lblEstado.Text = "Consulta de solo lectura. El token no se guarda.";
+            lblEstado.Text = "Tokens cifrados solo si marcas Recordar.";
             // 
             // FrmSolicitudesRevision
             // 

@@ -8,7 +8,7 @@ namespace AOUpdate
         private void solicitudesRevisionToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using var form = new FrmSolicitudesRevision(config.ModoOscuro);
-            form.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, form);
         }
     }
 }

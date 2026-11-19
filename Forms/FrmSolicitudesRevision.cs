@@ -15,6 +15,9 @@ namespace AOUpdate
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
         private readonly List<ReviewRequestApi.Solicitud> solicitudes = new();
         private readonly bool oscuro;
+        private readonly ReviewTokenStore tokenStore = new ReviewTokenStore();
+        private bool cargandoToken;
+        private string claveCargada;
         private CancellationTokenSource operacion;
 
         public FrmSolicitudesRevision(bool oscuro)
@@ -22,9 +25,11 @@ namespace AOUpdate
             InitializeComponent();
             this.oscuro = oscuro;
             AplicarTema(oscuro);
-            // DropDownList sin selección devuelve -1; no usarlo como valor implícito.
             cboProveedor.SelectedIndex = 0; // GitHub
             cboEstado.SelectedIndex = 0; // Abiertas
+            txtServidor.Leave += (_, __) => CargarTokenDeProveedor();
+            txtToken.TextChanged += (_, __) => { if (!cargandoToken && chkRecordarToken.Checked) lblEstado.Text = "Token pendiente de guardar: pulsa Consultar."; };
+            CargarTokenDeProveedor();
         }
 
         private void AplicarTema(bool oscuro)
@@ -33,15 +38,16 @@ namespace AOUpdate
             var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
-            foreach (Control control in new Control[] { layout, filaFiltros, filaBotones, lblTitulo,
+            foreach (Control control in new Control[] { layout, filaFiltros, filaBotones, filaToken, lblTitulo,
                 lblProveedor, lblServidor, lblProyecto, lblToken, lblEstado })
             { control.BackColor = fondo; control.ForeColor = texto; }
+            chkRecordarToken.ForeColor = texto; chkRecordarToken.BackColor = fondo;
             foreach (TextBox campo in new[] { txtServidor, txtProyecto, txtToken })
             { campo.BackColor = panel; campo.ForeColor = texto; }
             foreach (ComboBox combo in new[] { cboProveedor, cboEstado })
             { combo.BackColor = panel; combo.ForeColor = texto; }
             lista.BackColor = panel; lista.ForeColor = texto;
-            foreach (Button btn in new[] { btnConsultar, btnAbrir, btnDetalles, btnCancelar, btnCerrar })
+            foreach (Button btn in new[] { btnConsultar, btnAbrir, btnDetalles, btnCancelar, btnCerrar, btnOlvidarToken })
             {
                 btn.FlatStyle = FlatStyle.Flat;
                 btn.UseVisualStyleBackColor = false;
@@ -58,16 +64,29 @@ namespace AOUpdate
             // Solo el campo de servidor se deshabilita cuando se usa GitHub.
             lblServidor.Enabled = true;
             txtProyecto.PlaceholderText = gitlab ? "grupo/proyecto" : "usuario/repositorio";
+            CargarTokenDeProveedor();
         }
 
         private async void btnConsultar_Click(object sender, EventArgs e)
         {
             if (operacion != null) return;
-            if (cboProveedor.SelectedIndex < 0 || cboEstado.SelectedIndex < 0)
+            if (cboProveedor.SelectedIndex < 0 || cboEstado.SelectedIndex < 0) return;
+            // Guardado opt-in, nunca antes de la confirmación del usuario.
+            if (chkRecordarToken.Checked)
             {
-                MessageBox.Show(this, "Selecciona una plataforma y un estado antes de consultar.",
-                    "Solicitudes de revisión", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
+                try
+                {
+                    tokenStore.Guardar(cboProveedor.SelectedIndex == 1, txtServidor.Text, txtToken.Text);
+                    lblEstado.Text = "Token protegido con DPAPI en este equipo.";
+                }
+                catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
+                    System.UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or
+                    System.Text.Json.JsonException)
+                {
+                    MessageBox.Show(this, "No se pudo guardar el token en este PC: " + ex.Message,
+                        "Credenciales", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
             operacion = new CancellationTokenSource();
             btnConsultar.Enabled = false;
@@ -128,7 +147,7 @@ namespace AOUpdate
             var solicitud = solicitudes[indice];
             using var detalle = new FrmDetalleRevision(oscuro, cboProveedor.SelectedIndex == 1,
                 txtServidor.Text, txtProyecto.Text, solicitud.Numero, txtToken.Text, solicitud.Titulo);
-            detalle.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, detalle);
         }
 
         private void btnAbrir_Click(object sender, EventArgs e)
@@ -138,6 +157,67 @@ namespace AOUpdate
             var url = solicitudes[indice].Url;
             if (!ReviewRequestApi.UrlSegura(url, cboProveedor.SelectedIndex == 1)) return;
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+
+        private void CargarTokenDeProveedor()
+        {
+            if (cargandoToken || cboProveedor.SelectedIndex < 0) return;
+            string nuevaClave;
+            try { nuevaClave = ReviewTokenStore.Clave(cboProveedor.SelectedIndex == 1, txtServidor.Text); }
+            catch (ArgumentException) { return; }
+            if (nuevaClave == claveCargada) return;
+            claveCargada = nuevaClave;
+            cargandoToken = true;
+            try
+            {
+                var gitlab = cboProveedor.SelectedIndex == 1;
+                // Al cambiar de servidor/proveedor nunca conservar un token de otro destino.
+                txtToken.Clear();
+                chkRecordarToken.Checked = false;
+                try
+                {
+                    var guardado = tokenStore.Cargar(gitlab, txtServidor.Text);
+                    if (!string.IsNullOrEmpty(guardado))
+                    {
+                        txtToken.Text = guardado;
+                        chkRecordarToken.Checked = true;
+                    }
+                    btnOlvidarToken.Enabled = tokenStore.Existe(gitlab, txtServidor.Text);
+                }
+                catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
+                    System.UnauthorizedAccessException or System.Text.Json.JsonException)
+                {
+                    btnOlvidarToken.Enabled = false;
+                    lblEstado.Text = "No se pudo leer el token protegido: " + ex.Message;
+                }
+            }
+            finally { cargandoToken = false; }
+        }
+
+        private void chkRecordarToken_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!cargandoToken && !chkRecordarToken.Checked)
+                lblEstado.Text = "Token temporal. El guardado existente se mantiene hasta eliminarlo.";
+        }
+
+        private void btnOlvidarToken_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show(this, "¿Eliminar el token guardado para esta plataforma/servidor?",
+                "Eliminar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try
+            {
+                tokenStore.Eliminar(cboProveedor.SelectedIndex == 1, txtServidor.Text);
+                txtToken.Clear();
+                chkRecordarToken.Checked = false;
+                btnOlvidarToken.Enabled = false;
+                lblEstado.Text = "Token guardado eliminado de este PC.";
+            }
+            catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
+                System.UnauthorizedAccessException or System.Text.Json.JsonException)
+            {
+                MessageBox.Show(this, ex.Message, "Eliminar credencial", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void btnCancelar_Click(object sender, EventArgs e) => operacion?.Cancel();
