@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using AOUpdate.Core;
@@ -12,7 +12,7 @@ public class GitAuditTrailTests
     [InlineData("pull", "pull")]
     [InlineData("status", null)]
     [InlineData("log", null)]
-    [InlineData("fetch", null)]
+    [InlineData("fetch", "fetch")]
     public void Clasificacion(string verbo, string? esperado) =>
         Assert.Equal(esperado, GitAuditTrail.Clasificar(new[] { verbo }));
 

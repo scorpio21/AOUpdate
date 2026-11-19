@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,6 +23,7 @@ namespace AOUpdate.Core
             var verb = arguments[0].ToLowerInvariant();
             switch (verb)
             {
+                case "fetch": return "fetch";
                 case "pull": return "pull";
                 case "push": return "push";
                 case "commit": return "commit";
