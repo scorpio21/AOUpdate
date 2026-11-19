@@ -386,3 +386,11 @@ En «Commit + Push» puedes escribir una incidencia GitHub (`29` o `#29`). Sin a
 ### Selección de archivos al subir cambios
 
 En **Commit + Push** se muestran casillas por archivo (incluye altas, bajas y renombrados). Solo los marcados se añaden al commit. Antes de preparar la selección, AOUpdate desmarca en el índice los cambios previamente preparados (`git reset --mixed -q`), **sin eliminar archivos ni modificaciones del directorio de trabajo**. El estado staged de los elementos excluidos no se conserva. Los archivos ZIP generados deberían mantenerse excluidos mediante `.gitignore`.
+
+### Consulta de Issues GitHub (Issue #29, fase 2)
+
+En «Commit + Push», escribe el número de issue y pulsa «Consultar» para visualizar su título y estado. Se consulta el repositorio GitHub configurado como `origin`, sin token; por ahora solo funciona para incidencias públicas. No modifica la issue, no obliga a consultarla antes de subir y no implementa Jira.
+
+### Consultar GitHub Issues de repositorios privados
+
+En «Commit + Push», escribe la incidencia y pulsa «Consultar». AOUpdate puede cargar el token GitHub que ya se guardó (optativamente) en el visor de revisiones, cifrado con DPAPI para el usuario de Windows. También puedes pegar un token temporal en el nuevo campo (oculto); no se guarda desde esta ventana ni se añade al commit. Para repositorios privados el token debe tener acceso al repositorio y permiso **Issues: Read** (o acceso equivalente). Si no tienes token, las incidencias públicas siguen pudiendo consultarse.

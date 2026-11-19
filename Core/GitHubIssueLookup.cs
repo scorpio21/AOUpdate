@@ -1,0 +1,101 @@
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AOUpdate.Core
+{
+    /// <summary>Issue #29: consulta de incidencias GitHub públicas o privadas, solo lectura.</summary>
+    public static class GitHubIssueLookup
+    {
+        public sealed record Incidencia(int Numero, string Titulo, string Estado, string Url);
+        private static readonly Regex Ruta = new(@"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.CultureInvariant);
+        private static readonly Regex Numero = new(@"^#?([1-9][0-9]{0,8})$", RegexOptions.CultureInvariant);
+
+        public static int ParsearNumero(string entrada)
+        {
+            var coincidencia = Numero.Match((entrada ?? "").Trim());
+            if (!coincidencia.Success || !int.TryParse(coincidencia.Groups[1].Value, out int numero))
+                throw new ArgumentException("Escribe un número de issue válido, por ejemplo #29.");
+            return numero;
+        }
+
+        public static string ObtenerRepositorio(string remote)
+        {
+            if (string.IsNullOrWhiteSpace(remote)) throw new ArgumentException("Este repositorio no tiene origen GitHub configurado.");
+            string ruta;
+            var valor = remote.Trim();
+            if (valor.StartsWith("git@github.com:", StringComparison.OrdinalIgnoreCase))
+                ruta = valor.Substring("git@github.com:".Length);
+            else
+            {
+                if (!Uri.TryCreate(valor, UriKind.Absolute, out var uri) ||
+                    !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+                    (uri.Scheme != "https" && uri.Scheme != "ssh") ||
+                    !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) ||
+                    (uri.Scheme == "https" && !string.IsNullOrEmpty(uri.UserInfo)) ||
+                    (uri.Scheme == "ssh" && uri.UserInfo != "git"))
+                    throw new ArgumentException("El origen no es un repositorio de github.com compatible.");
+                ruta = uri.AbsolutePath.Trim('/');
+            }
+            ruta = ruta.TrimEnd('/');
+            if (ruta.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) ruta = ruta.Substring(0, ruta.Length - 4);
+            if (!Ruta.IsMatch(ruta) || ruta.Contains(".."))
+                throw new ArgumentException("No se ha podido identificar usuario/repositorio del origen GitHub.");
+            return ruta;
+        }
+
+        public static Uri CrearUrl(string repositorio, int numero)
+        {
+            if (!Ruta.IsMatch(repositorio ?? "") || repositorio.Contains("..") || numero < 1)
+                throw new ArgumentException("Repositorio o número de issue no válido.");
+            return new Uri($"https://api.github.com/repos/{repositorio}/issues/{numero}");
+        }
+
+        public static Incidencia Parsear(string json, int numero)
+        {
+            using var documento = JsonDocument.Parse(json);
+            var raiz = documento.RootElement;
+            if (raiz.ValueKind != JsonValueKind.Object || raiz.TryGetProperty("pull_request", out _))
+                throw new FormatException("El número indicado no corresponde a una issue (podría ser un pull request).");
+            if (!raiz.TryGetProperty("number", out var n) || !n.TryGetInt32(out int recibido) || recibido != numero ||
+                !raiz.TryGetProperty("title", out var titulo) || titulo.ValueKind != JsonValueKind.String ||
+                !raiz.TryGetProperty("state", out var estado) || estado.ValueKind != JsonValueKind.String ||
+                !raiz.TryGetProperty("html_url", out var enlace) || enlace.ValueKind != JsonValueKind.String)
+                throw new FormatException("GitHub devolvió una incidencia incompleta.");
+            var url = enlace.GetString() ?? "";
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
+                !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(uri.UserInfo))
+                throw new FormatException("GitHub devolvió una URL no válida.");
+            return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url);
+        }
+
+        public static async Task<Incidencia> ConsultarAsync(HttpClient http, string repositorio, int numero, CancellationToken token, string? credencial = null)
+        {
+            if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
+                credencial.IndexOfAny(new[] { '\r', '\n' }) >= 0))
+                throw new ArgumentException("Token de GitHub no válido.");
+            using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrl(repositorio, numero));
+            if (!string.IsNullOrWhiteSpace(credencial))
+                solicitud.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credencial.Trim());
+            solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
+            solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
+            using var respuesta = await http.SendAsync(solicitud, token).ConfigureAwait(false);
+            if (respuesta.StatusCode == HttpStatusCode.NotFound)
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(credencial)
+                    ? "Issue no encontrada o sin acceso (404). Si el repositorio es privado, introduce un token con permiso de lectura."
+                    : "Issue no encontrada o token sin acceso (404). Comprueba el repositorio y permisos Issues: Read.");
+            if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
+                throw new InvalidOperationException("GitHub rechazó la autenticación (401). Revisa el token.");
+            if (respuesta.StatusCode == HttpStatusCode.Forbidden)
+                throw new InvalidOperationException("GitHub denegó el acceso (403). Revisa permisos Issues: Read o límites de API.");
+            if (!respuesta.IsSuccessStatusCode)
+                throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
+            var json = await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+            return Parsear(json, numero);
+        }
+    }
+}

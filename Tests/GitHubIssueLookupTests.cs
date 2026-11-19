@@ -1,0 +1,123 @@
+using AOUpdate.Core;
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
+
+public class GitHubIssueLookupTests
+{
+    [Theory]
+    [InlineData("https://github.com/scorpio21/AOUpdate.git", "scorpio21/AOUpdate")]
+    [InlineData("git@github.com:scorpio21/AOUpdate.git", "scorpio21/AOUpdate")]
+    [InlineData("ssh://git@github.com/scorpio21/AOUpdate", "scorpio21/AOUpdate")]
+    public void ObtieneRepositorio(string remote, string esperado) =>
+        Assert.Equal(esperado, GitHubIssueLookup.ObtenerRepositorio(remote));
+
+    [Theory]
+    [InlineData("https://evil.example/x/y")]
+    [InlineData("https://token@github.com/x/y")]
+    [InlineData("https://github.com/x/y/z")]
+    [InlineData("")]
+    public void RechazaRemoteInvalido(string remote) =>
+        Assert.Throws<ArgumentException>(() => GitHubIssueLookup.ObtenerRepositorio(remote));
+
+    [Theory]
+    [InlineData("#29", 29)]
+    [InlineData("29", 29)]
+    public void NumeroValido(string dato, int esperado) => Assert.Equal(esperado, GitHubIssueLookup.ParsearNumero(dato));
+
+    [Fact]
+    public void ParseaRespuesta()
+    {
+        const string json = "{\"number\":29,\"title\":\"Integrar issues\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"}";
+        var issue = GitHubIssueLookup.Parsear(json, 29);
+        Assert.Equal("Integrar issues", issue.Titulo);
+        Assert.Equal("open", issue.Estado);
+    }
+
+    [Fact]
+    public void RechazaPullRequest()
+    {
+        const string json = "{\"number\":29,\"title\":\"PR\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/pull/29\",\"pull_request\":{}}";
+        Assert.Throws<FormatException>(() => GitHubIssueLookup.Parsear(json, 29));
+    }
+
+    [Fact]
+    public async Task ConsultaHttpSimulada()
+    {
+        using var http = new HttpClient(new Simulado());
+        var resultado = await GitHubIssueLookup.ConsultarAsync(http, "scorpio21/AOUpdate", 29, CancellationToken.None);
+        Assert.Equal(29, resultado.Numero);
+    }
+
+
+    [Fact]
+    public async Task ConsultaPrivadaEnviaTokenBearerSoloEnSolicitud()
+    {
+        using var http = new HttpClient(new SimuladoConToken());
+        var issue = await GitHubIssueLookup.ConsultarAsync(http, "scorpio21/AOUpdate", 29,
+            CancellationToken.None, "  token-de-prueba  ");
+        Assert.Equal(29, issue.Numero);
+    }
+
+    [Theory]
+    [InlineData("abc\ndef")]
+    [InlineData("abc\rdef")]
+    public async Task RechazaTokensConSaltosDeLinea(string secreto)
+    {
+        using var http = new HttpClient(new Simulado());
+        await Assert.ThrowsAsync<ArgumentException>(() => GitHubIssueLookup.ConsultarAsync(
+            http, "scorpio21/AOUpdate", 29, CancellationToken.None, secreto));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "404")]
+    [InlineData(HttpStatusCode.Unauthorized, "401")]
+    [InlineData(HttpStatusCode.Forbidden, "403")]
+    public async Task MensajesDeErrorNoFiltranToken(HttpStatusCode codigo, string esperado)
+    {
+        using var http = new HttpClient(new SimuladoError(codigo));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            GitHubIssueLookup.ConsultarAsync(http, "scorpio21/AOUpdate", 29,
+                CancellationToken.None, "secreto-unico"));
+        Assert.Contains(esperado, ex.Message);
+        Assert.DoesNotContain("secreto-unico", ex.Message);
+    }
+
+    private sealed class SimuladoConToken : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            Assert.Equal("Bearer", req.Headers.Authorization?.Scheme);
+            Assert.Equal("token-de-prueba", req.Headers.Authorization?.Parameter);
+            Assert.Equal("api.github.com", req.RequestUri?.Host);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"number\":29,\"title\":\"Privada\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"}")
+            });
+        }
+    }
+
+    private sealed class SimuladoError : HttpMessageHandler
+    {
+        private readonly HttpStatusCode codigo;
+        public SimuladoError(HttpStatusCode codigo) => this.codigo = codigo;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(codigo));
+    }
+
+    private sealed class Simulado : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Assert.Equal("https://api.github.com/repos/scorpio21/AOUpdate/issues/29", request.RequestUri!.ToString());
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"number\":29,\"title\":\"Issue\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"}")
+            });
+        }
+    }
+}

@@ -1,3 +1,16 @@
+- Fix Issue #29: evitar ObjectDisposedException al cancelar/cerrar el formulario tras consultar GitHub Issues.
+## Issue #29 — Consulta de incidencias privadas (fase 2.1)
+
+- Reutiliza el token GitHub guardado cifrado por el visor de revisiones y admite token temporal en «Subir cambios».
+- Consulta autenticada mediante Bearer sobre api.github.com para repositorios públicos y privados.
+- Distingue errores 401, 403 y 404, sin mostrar ni registrar credenciales. Pruebas HTTP simuladas.
+
+## Issue #29 — Consulta de incidencias GitHub (fase 2)
+
+- Botón Consultar en la ventana de commit: muestra título y estado de incidencias públicas del remoto origin.
+- Consulta de solo lectura, con manejo de errores y pruebas sin conexión.
+- No se envían tokens ni se modifica el comportamiento de Commit + Push.
+
 ## En desarrollo — Selección de archivos para Commit + Push
 
 - Ventana de commit con casillas para incluir/excluir archivos individualmente.

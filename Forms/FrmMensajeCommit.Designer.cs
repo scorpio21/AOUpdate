@@ -13,6 +13,11 @@ namespace AOUpdate
         private Label lblIncidencia;
         private TextBox txtIncidencia;
         private CheckBox chkCerrarIncidencia;
+        private Button btnConsultarIssue;
+        private Label lblEstadoIssue;
+        private Label lblTokenIssue;
+        private TextBox txtTokenIssue;
+        private FlowLayoutPanel panelTokenIssue;
         private Label lblNotaIncidencia;
         private FlowLayoutPanel panelIncidencia;
         private Button btnSubir;
@@ -35,6 +40,11 @@ namespace AOUpdate
             lblIncidencia = new Label();
             txtIncidencia = new TextBox();
             chkCerrarIncidencia = new CheckBox();
+            btnConsultarIssue = new Button();
+            lblEstadoIssue = new Label();
+            lblTokenIssue = new Label();
+            txtTokenIssue = new TextBox();
+            panelTokenIssue = new FlowLayoutPanel();
             lblNotaIncidencia = new Label();
             panelIncidencia = new FlowLayoutPanel();
             btnSubir = new Button();
@@ -82,12 +92,30 @@ namespace AOUpdate
             chkCerrarIncidencia.Text = "Solicitar cierre al hacer push";
             chkCerrarIncidencia.AutoSize = true;
             chkCerrarIncidencia.Margin = new Padding(12, 4, 0, 0);
+            lblEstadoIssue.AutoSize = false;
+            lblEstadoIssue.Dock = DockStyle.Fill;
+            lblEstadoIssue.AutoEllipsis = true;
+            lblEstadoIssue.Text = "Introduce una issue y pulsa Consultar.";
+            lblTokenIssue.Text = "Token GitHub (opcional):";
+            lblTokenIssue.AutoSize = true;
+            lblTokenIssue.Margin = new Padding(0, 6, 6, 0);
+            txtTokenIssue.Width = 310;
+            txtTokenIssue.UseSystemPasswordChar = true;
+            txtTokenIssue.PlaceholderText = "Temporal o cargado de Revisiones (DPAPI)";
+            panelTokenIssue.Dock = DockStyle.Fill;
+            panelTokenIssue.Controls.Add(lblTokenIssue);
+            panelTokenIssue.Controls.Add(txtTokenIssue);
+            lblEstadoIssue.TextAlign = ContentAlignment.MiddleLeft;
+            btnConsultarIssue.Text = "Consultar";
+            btnConsultarIssue.Size = new Size(82, 26);
+            btnConsultarIssue.Margin = new Padding(8, 1, 0, 0);
             lblNotaIncidencia.AutoSize = true;
             lblNotaIncidencia.Text = "GitHub cierra la issue al integrar el commit en la rama predeterminada.";
             lblNotaIncidencia.Anchor = AnchorStyles.Left;
             panelIncidencia.Dock = DockStyle.Fill;
             panelIncidencia.Controls.Add(lblIncidencia);
             panelIncidencia.Controls.Add(txtIncidencia);
+            panelIncidencia.Controls.Add(btnConsultarIssue);
             panelIncidencia.Controls.Add(chkCerrarIncidencia);
             //
             // btnSubir
@@ -118,28 +146,32 @@ namespace AOUpdate
             tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tabla.Dock = DockStyle.Fill;
             tabla.Padding = new Padding(12);
-            tabla.RowCount = 7;
+            tabla.RowCount = 9;
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
             tabla.Controls.Add(lblMensaje, 0, 0);
             tabla.Controls.Add(txtMensaje, 0, 1);
             tabla.Controls.Add(lblArchivos, 0, 2);
             tabla.Controls.Add(listaArchivos, 0, 3);
             tabla.Controls.Add(panelIncidencia, 0, 4);
-            tabla.Controls.Add(lblNotaIncidencia, 0, 5);
-            tabla.Controls.Add(botones, 0, 6);
+            tabla.Controls.Add(panelTokenIssue, 0, 5);
+            tabla.Controls.Add(lblEstadoIssue, 0, 6);
+            tabla.Controls.Add(lblNotaIncidencia, 0, 7);
+            tabla.Controls.Add(botones, 0, 8);
             //
             // FrmMensajeCommit
             //
             AcceptButton = btnSubir;
             CancelButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(570, 490);
+            ClientSize = new Size(625, 554);
             Controls.Add(tabla);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
