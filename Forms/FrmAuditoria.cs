@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -17,7 +17,7 @@ namespace AOUpdate
         {
             InitializeComponent();
             cboOperacion.Items.Add("Todas");
-            foreach (var op in new[] { "pull", "push", "commit", "checkout", "switch", "merge", "rebase", "reset", "clean", "stash", "branch", "tag", "add", "rm", "mv", "init", "cherry-pick", "revert" })
+            foreach (var op in new[] { "fetch", "pull", "push", "commit", "checkout", "switch", "merge", "rebase", "reset", "clean", "stash", "branch", "tag", "add", "rm", "mv", "init", "cherry-pick", "revert" })
                 cboOperacion.Items.Add(op);
             cboResultado.Items.AddRange(new object[] { "Todos", "correcto", "error", "cancelado" });
             cboOperacion.SelectedIndex = 0; cboResultado.SelectedIndex = 0;
