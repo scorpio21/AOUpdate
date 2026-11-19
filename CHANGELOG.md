@@ -1,3 +1,9 @@
+## Issue #29 — Detalles de incidencias y enlace a GitHub (19-11-2026)
+- Botones «Detalles» y «Abrir GitHub» en la ventana de Commit + Push, habilitados después de consultar o elegir una incidencia.
+- Detalles de solo lectura con descripción, autor, etiquetas, estado y enlace; manejo de campos opcionales.
+- Limpieza de la selección anterior cuando se modifica el número o inicia una nueva consulta.
+- Dos pruebas de interpretación de metadatos de Issues.
+
 ## Issue #29 — Selector de incidencias abiertas (19-11-2026)
 - Botón «Ver abiertas» en Commit + Push para seleccionar una Issue de GitHub sin recordar su número.
 - Soporte para repositorios privados mediante token; listado de hasta 100 issues y exclusión de pull requests.

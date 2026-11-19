@@ -12,7 +12,8 @@ namespace AOUpdate.Core
     /// <summary>Issue #29: consulta de incidencias GitHub públicas o privadas, solo lectura.</summary>
     public static class GitHubIssueLookup
     {
-        public sealed record Incidencia(int Numero, string Titulo, string Estado, string Url);
+        public sealed record Incidencia(int Numero, string Titulo, string Estado, string Url,
+            string Descripcion = "", string Autor = "", string Etiquetas = "");
         private static readonly Regex Ruta = new(@"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.CultureInvariant);
         private static readonly Regex Numero = new(@"^#?([1-9][0-9]{0,8})$", RegexOptions.CultureInvariant);
 
@@ -71,7 +72,22 @@ namespace AOUpdate.Core
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
                 !uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(uri.UserInfo))
                 throw new FormatException("GitHub devolvió una URL no válida.");
-            return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url);
+            string descripcion = raiz.TryGetProperty("body", out var cuerpo) && cuerpo.ValueKind == JsonValueKind.String
+                ? cuerpo.GetString() ?? "" : "";
+            string autor = "";
+            if (raiz.TryGetProperty("user", out var usuario) && usuario.ValueKind == JsonValueKind.Object &&
+                usuario.TryGetProperty("login", out var login) && login.ValueKind == JsonValueKind.String)
+                autor = login.GetString() ?? "";
+            var etiquetas = new List<string>();
+            if (raiz.TryGetProperty("labels", out var labels) && labels.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var label in labels.EnumerateArray())
+                    if (label.ValueKind == JsonValueKind.Object &&
+                        label.TryGetProperty("name", out var nombre) && nombre.ValueKind == JsonValueKind.String)
+                        etiquetas.Add(nombre.GetString() ?? "");
+            }
+            return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url,
+                descripcion, autor, string.Join(", ", etiquetas));
         }
 
         /// <summary>Lista las primeras 100 incidencias abiertas, excluyendo pull requests.</summary>

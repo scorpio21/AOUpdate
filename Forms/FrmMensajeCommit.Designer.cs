@@ -15,6 +15,8 @@ namespace AOUpdate
         private CheckBox chkCerrarIncidencia;
         private Button btnConsultarIssue;
         private Button btnListarIssues;
+        private Button btnDetallesIssue;
+        private Button btnAbrirIssue;
         private Label lblEstadoIssue;
         private Label lblTokenIssue;
         private TextBox txtTokenIssue;
@@ -43,6 +45,8 @@ namespace AOUpdate
             chkCerrarIncidencia = new CheckBox();
             btnConsultarIssue = new Button();
             btnListarIssues = new Button();
+            btnDetallesIssue = new Button();
+            btnAbrirIssue = new Button();
             lblEstadoIssue = new Label();
             lblTokenIssue = new Label();
             txtTokenIssue = new TextBox();
@@ -107,6 +111,18 @@ namespace AOUpdate
             panelTokenIssue.Dock = DockStyle.Fill;
             panelTokenIssue.Controls.Add(lblTokenIssue);
             panelTokenIssue.Controls.Add(txtTokenIssue);
+            btnDetallesIssue.Name = "btnDetallesIssue";
+            btnDetallesIssue.Text = "Detalles";
+            btnDetallesIssue.Size = new Size(80, 26);
+            btnDetallesIssue.Margin = new Padding(8, 1, 0, 0);
+            btnDetallesIssue.Enabled = false;
+            btnAbrirIssue.Name = "btnAbrirIssue";
+            btnAbrirIssue.Text = "Abrir GitHub";
+            btnAbrirIssue.Size = new Size(105, 26);
+            btnAbrirIssue.Margin = new Padding(6, 1, 0, 0);
+            btnAbrirIssue.Enabled = false;
+            panelTokenIssue.Controls.Add(btnDetallesIssue);
+            panelTokenIssue.Controls.Add(btnAbrirIssue);
             lblEstadoIssue.TextAlign = ContentAlignment.MiddleLeft;
             btnConsultarIssue.Text = "Consultar";
             btnConsultarIssue.Size = new Size(82, 26);

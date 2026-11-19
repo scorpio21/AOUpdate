@@ -1,6 +1,7 @@
 using System;
 using AOUpdate.Core;
 using System.Drawing;
+using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -15,6 +16,7 @@ namespace AOUpdate
         private readonly string remoteGitHub;
         private readonly HttpClient clienteIssues = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         private CancellationTokenSource consultaCts;
+        private GitHubIssueLookup.Incidencia issueActual;
         public string Mensaje => GitIssueCommitMessage.Crear(txtMensaje.Text, txtIncidencia.Text, chkCerrarIncidencia.Checked);
 
         public string[] ArchivosSeleccionados => GitCommitFileSelection.RutasSeleccionadas(
@@ -32,7 +34,13 @@ namespace AOUpdate
             { lblEstadoIssue.Text = "No se pudo leer el token guardado. Puedes introducir uno temporal."; }
             btnConsultarIssue.Click += ConsultarIssue_Click;
             btnListarIssues.Click += ListarIssues_Click;
-            txtIncidencia.TextChanged += (_, _) => lblEstadoIssue.Text = "Issue sin consultar.";
+            btnDetallesIssue.Click += (_, _) => MostrarDetalles();
+            btnAbrirIssue.Click += (_, _) => AbrirIssue();
+            txtIncidencia.TextChanged += (_, _) =>
+            {
+                LimpiarIssueActual();
+                lblEstadoIssue.Text = "Issue sin consultar.";
+            };
             FormClosed += (_, _) =>
             {
                 CancelarConsultaPendiente();
@@ -59,6 +67,7 @@ namespace AOUpdate
         private async void ConsultarIssue_Click(object sender, EventArgs e)
         {
             CancelarConsultaPendiente();
+            LimpiarIssueActual();
             var cts = new CancellationTokenSource();
             consultaCts = cts;
             btnConsultarIssue.Enabled = false;
@@ -72,8 +81,7 @@ namespace AOUpdate
                     cts.Token, txtTokenIssue.Text);
                 if (!IsDisposed && !Disposing && consultaCts == cts)
                 {
-                    lblEstadoIssue.Text = $"#{issue.Numero} [{(issue.Estado == "open" ? "Abierta" : "Cerrada")}] {issue.Titulo}";
-                    lblEstadoIssue.Tag = issue.Url;
+                    EstablecerIssueActual(issue);
                 }
             }
             catch (OperationCanceledException) { }
@@ -97,6 +105,7 @@ namespace AOUpdate
         private async void ListarIssues_Click(object sender, EventArgs e)
         {
             CancelarConsultaPendiente();
+            LimpiarIssueActual();
             var cts = new CancellationTokenSource();
             consultaCts = cts;
             btnConsultarIssue.Enabled = false;
@@ -131,8 +140,7 @@ namespace AOUpdate
                 if (selector.ShowDialog(this) == DialogResult.OK && lista.SelectedItem is ElementoIssue elegido)
                 {
                     txtIncidencia.Text = $"#{elegido.Issue.Numero}";
-                    lblEstadoIssue.Text = $"#{elegido.Issue.Numero} [Abierta] {elegido.Issue.Titulo}";
-                    lblEstadoIssue.Tag = elegido.Issue.Url;
+                    EstablecerIssueActual(elegido.Issue);
                 }
                 else lblEstadoIssue.Text = $"{issues.Count} incidencias abiertas (primeras 100 como máximo).";
             }
@@ -149,6 +157,79 @@ namespace AOUpdate
                     if (!IsDisposed && !Disposing) { btnConsultarIssue.Enabled = true; btnListarIssues.Enabled = true; }
                 }
                 cts.Dispose();
+            }
+        }
+
+        private void LimpiarIssueActual()
+        {
+            issueActual = null;
+            lblEstadoIssue.Tag = null;
+            btnDetallesIssue.Enabled = false;
+            btnAbrirIssue.Enabled = false;
+        }
+
+        private void EstablecerIssueActual(GitHubIssueLookup.Incidencia issue)
+        {
+            issueActual = issue;
+            lblEstadoIssue.Tag = issue.Url;
+            lblEstadoIssue.Text = $"#{issue.Numero} [{(issue.Estado == "open" ? "Abierta" : "Cerrada")}] {issue.Titulo}";
+            btnDetallesIssue.Enabled = true;
+            btnAbrirIssue.Enabled = true;
+        }
+
+        private void MostrarDetalles()
+        {
+            if (issueActual == null) return;
+            var issue = issueActual;
+            using var dialogo = new Form
+            {
+                Text = $"GitHub Issue #{issue.Numero}",
+                StartPosition = FormStartPosition.CenterParent,
+                Size = new Size(720, 510), MinimumSize = new Size(480, 350),
+                BackColor = BackColor, ForeColor = ForeColor
+            };
+            var descripcion = string.IsNullOrWhiteSpace(issue.Descripcion)
+                ? "(Sin descripción)" : issue.Descripcion;
+            var contenido = new TextBox
+            {
+                Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+                Dock = DockStyle.Fill, BackColor = txtMensaje.BackColor,
+                ForeColor = txtMensaje.ForeColor,
+                Text = $"#{issue.Numero} — {issue.Titulo}\r\n" +
+                       $"Estado: {(issue.Estado == "open" ? "Abierta" : "Cerrada")}\r\n" +
+                       $"Autor: {(string.IsNullOrWhiteSpace(issue.Autor) ? "No disponible" : issue.Autor)}\r\n" +
+                       $"Etiquetas: {(string.IsNullOrWhiteSpace(issue.Etiquetas) ? "Ninguna" : issue.Etiquetas)}\r\n" +
+                       $"URL: {issue.Url}\r\n\r\nDescripción:\r\n{descripcion}"
+            };
+            var acciones = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Bottom, Height = 46,
+                FlowDirection = FlowDirection.RightToLeft
+            };
+            var cerrar = new Button { Text = "Cerrar", Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
+            var abrir = new Button { Text = "Abrir GitHub", Size = new Size(120, 30) };
+            abrir.Click += (_, _) => AbrirEnGitHub(issue.Url);
+            acciones.Controls.Add(cerrar);
+            acciones.Controls.Add(abrir);
+            dialogo.Controls.Add(contenido);
+            dialogo.Controls.Add(acciones);
+            dialogo.CancelButton = cerrar;
+            dialogo.ShowDialog(this);
+        }
+
+        private void AbrirIssue()
+        {
+            if (issueActual != null) AbrirEnGitHub(issueActual.Url);
+        }
+
+        private void AbrirEnGitHub(string url)
+        {
+            // La URL viene de la API y fue validada por GitHubIssueLookup.Parsear.
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                MessageBox.Show(this, "No se pudo abrir GitHub: " + ex.Message,
+                    "Issue de GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -203,6 +284,11 @@ namespace AOUpdate
             btnConsultarIssue.ForeColor = texto;
             btnListarIssues.BackColor = btnConsultarIssue.BackColor;
             btnListarIssues.ForeColor = texto;
+            foreach (var boton in new[] { btnDetallesIssue, btnAbrirIssue })
+            {
+                boton.BackColor = btnConsultarIssue.BackColor;
+                boton.ForeColor = texto;
+            }
             txtMensaje.BackColor = campo;
             txtMensaje.ForeColor = textoCampo;
             listaArchivos.BackColor = campo;

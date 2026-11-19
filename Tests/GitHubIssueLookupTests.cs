@@ -39,6 +39,30 @@ public class GitHubIssueLookupTests
     }
 
     [Fact]
+    public void ParseaDescripcionAutorYEtiquetas()
+    {
+        const string json = "{\"number\":29,\"title\":\"Prueba\",\"state\":\"open\"," +
+            "\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"," +
+            "\"body\":\"Descripción de la tarea\",\"user\":{\"login\":\"scorpio21\"}," +
+            "\"labels\":[{\"name\":\"enhancement\"},{\"name\":\"github\"}]}";
+        var issue = GitHubIssueLookup.Parsear(json, 29);
+        Assert.Equal("Descripción de la tarea", issue.Descripcion);
+        Assert.Equal("scorpio21", issue.Autor);
+        Assert.Equal("enhancement, github", issue.Etiquetas);
+    }
+
+    [Fact]
+    public void AusenciaDeMetadatosNoRompeConsulta()
+    {
+        const string json = "{\"number\":29,\"title\":\"Prueba\",\"state\":\"open\"," +
+            "\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\",\"body\":null}";
+        var issue = GitHubIssueLookup.Parsear(json, 29);
+        Assert.Equal("", issue.Descripcion);
+        Assert.Equal("", issue.Autor);
+        Assert.Equal("", issue.Etiquetas);
+    }
+
+    [Fact]
     public void RechazaPullRequest()
     {
         const string json = "{\"number\":29,\"title\":\"PR\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/pull/29\",\"pull_request\":{}}";

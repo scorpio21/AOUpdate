@@ -397,3 +397,6 @@ En «Commit + Push», escribe la incidencia y pulsa «Consultar». AOUpdate pued
 
 ### Seleccionar una Issue abierta (Issue #29)
 En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 100 incidencias abiertas del repositorio `origin`. Selecciona una con doble clic o con **Seleccionar**; se rellenará el número. Usa un token con permiso de lectura de Issues para repositorios privados. No se muestran pull requests. La consulta no modifica ni cierra incidencias.
+
+### GitHub Issues: detalles (Issue #29)
+Tras consultar una incidencia o elegirla con «Ver abiertas», usa «Detalles» para ver título, estado, autor, etiquetas y descripción. «Abrir GitHub» abre la URL validada en tu navegador; ninguna de estas acciones modifica la incidencia. La consulta privada utiliza el token existente o temporal.
