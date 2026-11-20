@@ -29,6 +29,16 @@ public class GitHubIssueLookupTests
     [InlineData("29", 29)]
     public void NumeroValido(string dato, int esperado) => Assert.Equal(esperado, GitHubIssueLookup.ParsearNumero(dato));
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("../otro")]
+    public void RechazaRepositorioInvalidoEnConsultas(string? repositorio)
+    {
+        Assert.Throws<ArgumentException>(() => GitHubIssueLookup.CrearUrl(repositorio!, 29));
+        Assert.Throws<ArgumentException>(() => GitHubIssueLookup.CrearUrlAbiertas(repositorio!));
+    }
+
     [Fact]
     public void ParseaRespuesta()
     {

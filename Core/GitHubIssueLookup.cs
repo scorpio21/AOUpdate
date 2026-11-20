@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Net;
 using System.Net.Http;
@@ -52,7 +53,7 @@ namespace AOUpdate.Core
 
         public static Uri CrearUrl(string repositorio, int numero)
         {
-            if (!Ruta.IsMatch(repositorio ?? "") || repositorio.Contains("..") || numero < 1)
+            if (string.IsNullOrEmpty(repositorio) || !Ruta.IsMatch(repositorio) || repositorio.Contains("..") || numero < 1)
                 throw new ArgumentException("Repositorio o número de issue no válido.");
             return new Uri($"https://api.github.com/repos/{repositorio}/issues/{numero}");
         }
@@ -93,7 +94,7 @@ namespace AOUpdate.Core
         /// <summary>Lista las primeras 100 incidencias abiertas, excluyendo pull requests.</summary>
         public static Uri CrearUrlAbiertas(string repositorio)
         {
-            if (!Ruta.IsMatch(repositorio ?? "") || repositorio.Contains(".."))
+            if (string.IsNullOrEmpty(repositorio) || !Ruta.IsMatch(repositorio) || repositorio.Contains(".."))
                 throw new ArgumentException("Repositorio GitHub no válido.");
             return new Uri($"https://api.github.com/repos/{repositorio}/issues?state=open&per_page=100");
         }

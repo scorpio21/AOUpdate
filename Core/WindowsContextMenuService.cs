@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.IO;
 using Microsoft.Win32;
@@ -13,13 +14,17 @@ namespace AOUpdate.Core
 
         public static bool EstaActivado()
         {
+            if (!OperatingSystem.IsWindows()) return false;
             using var carpeta = Registry.CurrentUser.OpenSubKey(FolderKey);
             using var fondo = Registry.CurrentUser.OpenSubKey(BackgroundKey);
             return EsNuestraEntrada(carpeta) && EsNuestraEntrada(fondo);
         }
 
-        private static bool EsNuestraEntrada(RegistryKey key) =>
-            string.Equals(key?.GetValue("AOUpdateOwner") as string, Marker, StringComparison.Ordinal);
+        private static bool EsNuestraEntrada(RegistryKey? key)
+        {
+            if (!OperatingSystem.IsWindows() || key is null) return false;
+            return string.Equals(key.GetValue("AOUpdateOwner") as string, Marker, StringComparison.Ordinal);
+        }
 
         public static void Activar(string rutaEjecutable)
         {
@@ -31,6 +36,8 @@ namespace AOUpdate.Core
 
         private static void Registrar(string rutaClave, string exe, string argumento)
         {
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("El menú contextual requiere Windows.");
             using var clave = Registry.CurrentUser.CreateSubKey(rutaClave, writable: true)
                 ?? throw new InvalidOperationException("No se pudo crear la entrada del menú contextual.");
             if (clave.GetValue("AOUpdateOwner") is string owner && owner != Marker)
@@ -51,6 +58,8 @@ namespace AOUpdate.Core
 
         private static void EliminarSiNuestro(string rutaClave)
         {
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("El menú contextual requiere Windows.");
             using (var clave = Registry.CurrentUser.OpenSubKey(rutaClave))
             {
                 if (clave == null) return;

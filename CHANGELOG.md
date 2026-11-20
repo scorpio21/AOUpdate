@@ -1,4 +1,6 @@
 ## Issue #29 — Detalles de incidencias y enlace a GitHub (19-11-2026)
+- Corrección de advertencias de compilación: contexto de anotaciones nullable en los archivos que ya utilizan tipos anulables, comprobación de repositorios nulos, retorno nullable de la selección de releases, comprobación de acceso exclusivo a Windows y validación de datos deserializados.
+- Pruebas adicionales de repositorios GitHub inválidos para consultas de incidencias.
 - Botones «Detalles» y «Abrir GitHub» en la ventana de Commit + Push, habilitados después de consultar o elegir una incidencia.
 - Detalles de solo lectura con descripción, autor, etiquetas, estado y enlace; manejo de campos opcionales.
 - Limpieza de la selección anterior cuando se modifica el número o inicia una nueva consulta.

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,13 +12,13 @@ namespace AOUpdate.Core
     public sealed class ReviewTokenStore
     {
         private readonly string ruta;
-        public ReviewTokenStore(string rutaArchivo = null)
+        public ReviewTokenStore(string? rutaArchivo = null)
         {
             ruta = rutaArchivo ?? Path.Combine(Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "review_tokens.json");
         }
 
-        public static string Clave(bool gitLab, string servidor)
+        public static string Clave(bool gitLab, string? servidor)
         {
             if (!gitLab) return "github.com";
             if (!Uri.TryCreate(servidor?.Trim().TrimEnd('/'), UriKind.Absolute, out var uri) ||
@@ -51,13 +52,15 @@ namespace AOUpdate.Core
             }
         }
 
-        public string Cargar(bool gitLab, string servidor)
+        public string Cargar(bool gitLab, string? servidor)
         {
             string clave = Clave(gitLab, servidor);
             // Los datos corruptos se ignoran, sin sobrescribir los tokens existentes.
             var datos = LeerArchivo();
-            if (!datos.TryGetValue(clave, out string cifrado) || string.IsNullOrEmpty(cifrado) || !cifrado.StartsWith("dpapi:", StringComparison.Ordinal))
+            if (!datos.TryGetValue(clave, out string? cifrado) || string.IsNullOrEmpty(cifrado) || !cifrado.StartsWith("dpapi:", StringComparison.Ordinal))
                 return string.Empty;
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("El almacén de tokens requiere Windows DPAPI.");
             try
             {
                 var bytes = ProtectedData.Unprotect(Convert.FromBase64String(cifrado.Substring(6)),
@@ -68,7 +71,7 @@ namespace AOUpdate.Core
             catch (FormatException) { return string.Empty; }
         }
 
-        public bool Existe(bool gitLab, string servidor)
+        public bool Existe(bool gitLab, string? servidor)
         {
             return LeerArchivo().ContainsKey(Clave(gitLab, servidor));
         }
@@ -78,6 +81,8 @@ namespace AOUpdate.Core
             if (string.IsNullOrWhiteSpace(token) || token.Length > 2048 ||
                 token.IndexOfAny(new[] { '\r', '\n' }) >= 0)
                 throw new ArgumentException("El token no es válido.");
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("El almacén de tokens requiere Windows DPAPI.");
             string clave = Clave(gitLab, servidor);
             byte[] bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(token.Trim()),
                 null, DataProtectionScope.CurrentUser);
@@ -86,7 +91,7 @@ namespace AOUpdate.Core
             GuardarArchivo(datos);
         }
 
-        public void Eliminar(bool gitLab, string servidor)
+        public void Eliminar(bool gitLab, string? servidor)
         {
             var datos = LeerArchivo();
             if (datos.Remove(Clave(gitLab, servidor))) GuardarArchivo(datos);

@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -74,13 +75,13 @@ namespace AOUpdate.Core
         }
 
         // Solo ofrece instalación directa si la API publica un digest SHA-256 verificable.
-        public static GitHubReleaseAsset BuscarInstaladorSeguro(GitHubReleaseInfo release)
+        public static GitHubReleaseAsset? BuscarInstaladorSeguro(GitHubReleaseInfo release)
         {
             return release.Archivos.FirstOrDefault(a => a.Nombre.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
                 a.Nombre.Contains("AOUpdate", StringComparison.OrdinalIgnoreCase) && ExtraerSha256(a.Sha256) != null);
         }
 
-        public static string ExtraerSha256(string digest)
+        public static string? ExtraerSha256(string digest)
         {
             if (string.IsNullOrEmpty(digest) || !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)) return null;
             string hash = digest.Substring(7);

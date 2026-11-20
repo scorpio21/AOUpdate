@@ -400,3 +400,5 @@ En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 100 incidencias a
 
 ### GitHub Issues: detalles (Issue #29)
 Tras consultar una incidencia o elegirla con «Ver abiertas», usa «Detalles» para ver título, estado, autor, etiquetas y descripción. «Abrir GitHub» abre la URL validada en tu navegador; ninguna de estas acciones modifica la incidencia. La consulta privada utiliza el token existente o temporal.
+
+**Compatibilidad de compilación:** Las integraciones con registro de Windows y protección de tokens DPAPI comprueban que se ejecutan en Windows.

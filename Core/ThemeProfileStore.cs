@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -55,7 +56,7 @@ namespace AOUpdate.Core
                 Panel = Normalizar(p.Panel), Texto = Normalizar(p.Texto), Imagen = RutaImagen(p.Imagen) };
         }
         private static string Normalizar(string color) => ThemePalettePolicy.ValidarColorOpcional(color ?? "");
-        private string RutaImagen(string archivo)
+        private string RutaImagen(string? archivo)
         {
             if (string.IsNullOrWhiteSpace(archivo)) return "";
             // Solo nombres generados por la aplicación; nunca rutas arbitrarias del JSON.
@@ -101,7 +102,7 @@ namespace AOUpdate.Core
             GuardarLista(lista);
             BorrarImagenAdministrada(anterior.Imagen);
         }
-        private void BorrarImagenAdministrada(string archivo)
+        private void BorrarImagenAdministrada(string? archivo)
         {
             string ruta = RutaImagen(archivo);
             if (ruta.Length > 0) File.Delete(ruta);

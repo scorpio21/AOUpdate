@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -30,7 +31,7 @@ namespace AOUpdate.Core
         {
             if (string.IsNullOrWhiteSpace(json) || json.Length > MaxArchivoBytes)
                 throw new ArgumentException("Manifiesto vacío o demasiado grande.");
-            PluginManifest p;
+            PluginManifest? p;
             try { p = JsonSerializer.Deserialize<PluginManifest>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }); }
             catch (JsonException e) { throw new ArgumentException("El JSON del plugin no es válido.", e); }
             if (p == null || !Regex.IsMatch(p.Id ?? "", @"^[a-zA-Z][a-zA-Z0-9._-]{2,63}$"))
