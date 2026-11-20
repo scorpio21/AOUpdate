@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using AOUpdate.Core;
 using System;
 using System.Drawing;
@@ -37,6 +37,7 @@ namespace AOUpdate
             this.token = token ?? "";
             Text = $"Gestionar Issue #{numero}";
             StartPosition = FormStartPosition.CenterParent;
+            Icon = AOUpdate.Core.IconosAplicacion.GestionIssues;
             Size = new Size(720, 318);
             MinimumSize = new Size(620, 300);
             var fondo = oscuro ? Color.FromArgb(30, 30, 30) : SystemColors.Control;

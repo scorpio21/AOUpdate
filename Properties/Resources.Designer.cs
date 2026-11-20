@@ -10,23 +10,15 @@
 
 namespace AOUpdate.Properties
 {
-
-
     /// <summary>
     ///   Clase de recurso fuertemente tipado para buscar cadenas traducidas, etc.
     /// </summary>
-    // StronglyTypedResourceBuilder generó automáticamente esta clase
-    // a través de una herramienta como ResGen o Visual Studio.
-    // Para agregar o quitar un miembro, edite el archivo .ResX y, a continuación, vuelva a ejecutar ResGen
-    // con la opción /str o recompile su proyecto de VS.
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources
     {
-
         private static global::System.Resources.ResourceManager resourceMan;
-
         private static global::System.Globalization.CultureInfo resourceCulture;
 
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
@@ -58,14 +50,47 @@ namespace AOUpdate.Properties
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
         internal static global::System.Globalization.CultureInfo Culture
         {
-            get
-            {
-                return resourceCulture;
-            }
-            set
-            {
-                resourceCulture = value;
-            }
+            get => resourceCulture;
+            set => resourceCulture = value;
         }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static global::System.Drawing.Bitmap folder => ((global::System.Drawing.Bitmap)(ResourceManager.GetObject("folder", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoAplicacionAO => ((byte[])(ResourceManager.GetObject("IconoAplicacionAO", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoCommitPush => ((byte[])(ResourceManager.GetObject("IconoCommitPush", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoGestionEtiquetasAsignados => ((byte[])(ResourceManager.GetObject("IconoGestionEtiquetasAsignados", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoSelectorIssues => ((byte[])(ResourceManager.GetObject("IconoSelectorIssues", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoComentariosIssue => ((byte[])(ResourceManager.GetObject("IconoComentariosIssue", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoAuditoriaGit => ((byte[])(ResourceManager.GetObject("IconoAuditoriaGit", resourceCulture)));
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoPrincipalVentana => ((byte[])(ResourceManager.GetObject("IconoPrincipalVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoCommitPushVentana => ((byte[])(ResourceManager.GetObject("IconoCommitPushVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoGestionIssuesVentana => ((byte[])(ResourceManager.GetObject("IconoGestionIssuesVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoSelectorIssuesVentana => ((byte[])(ResourceManager.GetObject("IconoSelectorIssuesVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoComentariosIssueVentana => ((byte[])(ResourceManager.GetObject("IconoComentariosIssueVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoAuditoriaGitVentana => ((byte[])(ResourceManager.GetObject("IconoAuditoriaGitVentana", resourceCulture)));
+
     }
 }

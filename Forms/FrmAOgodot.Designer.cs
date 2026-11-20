@@ -120,11 +120,11 @@ namespace AOUpdate
             lineaActividad = new Panel();
             barraAcciones = new TableLayoutPanel();
             panelRepositorios = new Panel();
-            separadorRepositorios = new Panel();
             lblRepositorios = new Label();
             listaRepositorios = new ListBox();
             btnAgregarRepositorio = new Button();
             btnQuitarRepositorio = new Button();
+            separadorRepositorios = new Panel();
             tabsRepositorios = new TabControl();
             tabRepositorio1 = new TabPage();
             tabRepositorio2 = new TabPage();
@@ -136,6 +136,7 @@ namespace AOUpdate
             tabCambios.SuspendLayout();
             tabHistorial.SuspendLayout();
             tabConsola.SuspendLayout();
+            menuActividad.SuspendLayout();
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
             panelToast.SuspendLayout();
@@ -226,10 +227,10 @@ namespace AOUpdate
             // tabsActividad
             // 
             tabsActividad.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            tabsActividad.ContextMenuStrip = menuActividad;
             tabsActividad.Controls.Add(tabCambios);
             tabsActividad.Controls.Add(tabHistorial);
             tabsActividad.Controls.Add(tabConsola);
-            tabsActividad.ContextMenuStrip = menuActividad;
             tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
             tabsActividad.ItemSize = new Size(118, 28);
             tabsActividad.Location = new Point(212, 205);
@@ -357,17 +358,19 @@ namespace AOUpdate
             txtConsola.WordWrap = false;
             // 
             // menuActividad
-            //
+            // 
             menuActividad.Items.AddRange(new ToolStripItem[] { menuDesacoplarConsola });
             menuActividad.Name = "menuActividad";
+            menuActividad.Size = new Size(197, 26);
             menuActividad.Opening += menuActividad_Opening;
-            //
+            // 
             // menuDesacoplarConsola
-            //
+            // 
             menuDesacoplarConsola.Name = "menuDesacoplarConsola";
+            menuDesacoplarConsola.Size = new Size(196, 22);
             menuDesacoplarConsola.Text = "Desacoplar Consola Git";
             menuDesacoplarConsola.Click += menuDesacoplarConsola_Click;
-            //
+            // 
             // menuStrip1
             // 
             menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem });
@@ -522,6 +525,7 @@ namespace AOUpdate
             gestionarGitLabToolStripMenuItem.Click += gestionarGitLabToolStripMenuItem_Click;
             // 
             // solicitudesRevisionToolStripMenuItem
+            // 
             solicitudesRevisionToolStripMenuItem.Name = "solicitudesRevisionToolStripMenuItem";
             solicitudesRevisionToolStripMenuItem.Size = new Size(297, 22);
             solicitudesRevisionToolStripMenuItem.Text = "Pull Requests / Merge Requests...";
@@ -555,18 +559,12 @@ namespace AOUpdate
             herramientasToolStripMenuItem.Text = "Herramientas";
             // 
             // gestionarPluginsToolStripMenuItem
+            // 
             gestionarPluginsToolStripMenuItem.Name = "gestionarPluginsToolStripMenuItem";
             gestionarPluginsToolStripMenuItem.Size = new Size(312, 22);
             gestionarPluginsToolStripMenuItem.Text = "Gestionar complementos...";
             gestionarPluginsToolStripMenuItem.Click += gestionarPluginsToolStripMenuItem_Click;
-            //
-            // auditoriaGitToolStripMenuItem
-            //
-            auditoriaGitToolStripMenuItem.Name = "auditoriaGitToolStripMenuItem";
-            auditoriaGitToolStripMenuItem.Size = new Size(312, 22);
-            auditoriaGitToolStripMenuItem.Text = "Auditoría Git...";
-            auditoriaGitToolStripMenuItem.Click += auditoriaGitToolStripMenuItem_Click;
-            //
+            // 
             // verLogsToolStripMenuItem
             // 
             verLogsToolStripMenuItem.Name = "verLogsToolStripMenuItem";
@@ -574,6 +572,13 @@ namespace AOUpdate
             verLogsToolStripMenuItem.Size = new Size(312, 22);
             verLogsToolStripMenuItem.Text = "Ver Logs";
             verLogsToolStripMenuItem.Click += verLogsToolStripMenuItem_Click;
+            // 
+            // auditoriaGitToolStripMenuItem
+            // 
+            auditoriaGitToolStripMenuItem.Name = "auditoriaGitToolStripMenuItem";
+            auditoriaGitToolStripMenuItem.Size = new Size(312, 22);
+            auditoriaGitToolStripMenuItem.Text = "Auditoría Git...";
+            auditoriaGitToolStripMenuItem.Click += auditoriaGitToolStripMenuItem_Click;
             // 
             // limpiarLogsToolStripMenuItem
             // 
@@ -605,30 +610,31 @@ namespace AOUpdate
             // modoClaroToolStripMenuItem
             // 
             modoClaroToolStripMenuItem.Name = "modoClaroToolStripMenuItem";
-            modoClaroToolStripMenuItem.Size = new Size(166, 22);
+            modoClaroToolStripMenuItem.Size = new Size(231, 22);
             modoClaroToolStripMenuItem.Text = "Modo Claro";
             modoClaroToolStripMenuItem.Click += modoClaroToolStripMenuItem_Click;
             // 
             // modoOscuroToolStripMenuItem
             // 
             modoOscuroToolStripMenuItem.Name = "modoOscuroToolStripMenuItem";
-            modoOscuroToolStripMenuItem.Size = new Size(166, 22);
+            modoOscuroToolStripMenuItem.Size = new Size(231, 22);
             modoOscuroToolStripMenuItem.Text = "Modo Oscuro";
             modoOscuroToolStripMenuItem.Click += modoOscuroToolStripMenuItem_Click;
             // 
             // iconosModernosToolStripMenuItem
             // 
             iconosModernosToolStripMenuItem.Name = "iconosModernosToolStripMenuItem";
-            iconosModernosToolStripMenuItem.Size = new Size(166, 22);
+            iconosModernosToolStripMenuItem.Size = new Size(231, 22);
             iconosModernosToolStripMenuItem.Text = "Iconos Modernos";
             iconosModernosToolStripMenuItem.Click += iconosModernosToolStripMenuItem_Click;
             // 
             // editarColorAcentoToolStripMenuItem
+            // 
             editarColorAcentoToolStripMenuItem.Name = "editarColorAcentoToolStripMenuItem";
-            editarColorAcentoToolStripMenuItem.Size = new Size(235, 22);
+            editarColorAcentoToolStripMenuItem.Size = new Size(231, 22);
             editarColorAcentoToolStripMenuItem.Text = "Personalizar color de acento...";
             editarColorAcentoToolStripMenuItem.Click += editarColorAcentoToolStripMenuItem_Click;
-            //
+            // 
             // ayudaToolStripMenuItem
             // 
             ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
@@ -936,20 +942,6 @@ namespace AOUpdate
             panelRepositorios.Size = new Size(187, 447);
             panelRepositorios.TabIndex = 41;
             // 
-            // separadorRepositorios
-            // 
-            separadorRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
-            separadorRepositorios.BackColor = Color.FromArgb(208, 216, 226);
-            separadorRepositorios.Cursor = Cursors.VSplit;
-            separadorRepositorios.Location = new Point(205, 160);
-            separadorRepositorios.Name = "separadorRepositorios";
-            separadorRepositorios.Size = new Size(6, 447);
-            separadorRepositorios.TabIndex = 47;
-            separadorRepositorios.MouseDown += separadorRepositorios_MouseDown;
-            separadorRepositorios.MouseMove += separadorRepositorios_MouseMove;
-            separadorRepositorios.MouseUp += separadorRepositorios_MouseUp;
-            separadorRepositorios.DoubleClick += separadorRepositorios_DoubleClick;
-            // 
             // lblRepositorios
             // 
             lblRepositorios.AutoSize = true;
@@ -993,6 +985,20 @@ namespace AOUpdate
             btnQuitarRepositorio.Text = "− Quitar";
             btnQuitarRepositorio.UseVisualStyleBackColor = false;
             btnQuitarRepositorio.Click += btnQuitarRepositorio_Click;
+            // 
+            // separadorRepositorios
+            // 
+            separadorRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            separadorRepositorios.BackColor = Color.FromArgb(208, 216, 226);
+            separadorRepositorios.Cursor = Cursors.VSplit;
+            separadorRepositorios.Location = new Point(205, 160);
+            separadorRepositorios.Name = "separadorRepositorios";
+            separadorRepositorios.Size = new Size(6, 447);
+            separadorRepositorios.TabIndex = 47;
+            separadorRepositorios.DoubleClick += separadorRepositorios_DoubleClick;
+            separadorRepositorios.MouseDown += separadorRepositorios_MouseDown;
+            separadorRepositorios.MouseMove += separadorRepositorios_MouseMove;
+            separadorRepositorios.MouseUp += separadorRepositorios_MouseUp;
             // 
             // tabsRepositorios
             // 
@@ -1094,6 +1100,7 @@ namespace AOUpdate
             tabHistorial.ResumeLayout(false);
             tabConsola.ResumeLayout(false);
             tabConsola.PerformLayout();
+            menuActividad.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             statusStrip1.ResumeLayout(false);

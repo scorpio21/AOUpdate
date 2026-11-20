@@ -1,0 +1,40 @@
+using System;
+using System.Drawing;
+using System.IO;
+
+namespace AOUpdate.Core
+{
+    /// <summary>
+    /// Convierte los iconos incrustados como bytes en Resources.resx a Icon.
+    /// Los recursos byte[] no requieren resolver tipos System.Drawing en el editor de Visual Studio.
+    /// </summary>
+    internal static class IconosAplicacion
+    {
+        internal static Icon Principal => CrearIcono(Properties.Resources.IconoPrincipalVentana);
+        internal static Icon CommitPush => CrearIcono(Properties.Resources.IconoCommitPushVentana);
+        internal static Icon GestionIssues => CrearIcono(Properties.Resources.IconoGestionIssuesVentana);
+        internal static Icon SelectorIssues => CrearIcono(Properties.Resources.IconoSelectorIssuesVentana);
+        internal static Icon ComentariosIssue => CrearIcono(Properties.Resources.IconoComentariosIssueVentana);
+        internal static Icon AuditoriaGit => CrearIcono(Properties.Resources.IconoAuditoriaGitVentana);
+
+        private static Icon CrearIcono(byte[] datos)
+        {
+            if (datos == null || datos.Length == 0)
+                throw new InvalidOperationException("El recurso de icono está vacío.");
+
+            using var memoria = new MemoryStream(datos, writable: false);
+            using var icono = new Icon(memoria);
+            return (Icon)icono.Clone();
+        }
+
+        internal static Bitmap CrearImagen(byte[] datos)
+        {
+            if (datos == null || datos.Length == 0)
+                throw new InvalidOperationException("El recurso de imagen está vacío.");
+
+            using var memoria = new MemoryStream(datos, writable: false);
+            using var imagen = Image.FromStream(memoria);
+            return new Bitmap(imagen);
+        }
+    }
+}

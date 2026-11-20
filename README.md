@@ -29,6 +29,21 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 La versión publicada más reciente es **v1.0.4**; estas mejoras pertenecen al desarrollo de **v1.0.5**.
 
+## Recursos gráficos de formularios
+
+El proyecto incluye iconos PNG reutilizables en `img/img_frm/`, expuestos además desde `Properties.Resources` para asignarlos fácilmente a `PictureBox`, botones y cabeceras visuales de los formularios.
+
+Recursos disponibles:
+
+- `IconoAplicacionAO`
+- `IconoCommitPush`
+- `IconoGestionEtiquetasAsignados`
+- `IconoSelectorIssues`
+- `IconoComentariosIssue`
+- `IconoAuditoriaGit`
+
+Para el icono del `.exe` y de la barra de título es preferible seguir usando `img\aom.ico` o `img\updategit.ico`.
+
 ## ✅ Características principales
 
 ### 🔔 Notificaciones Toast (issue #5)
@@ -423,3 +438,9 @@ Las ventanas modales de AOUpdate ocultan temporalmente la anterior y la recupera
 ### Buscar en «Ver abiertas» (Issue #29)
 
 El selector permite filtrar las incidencias abiertas descargadas por número (por ejemplo `#29`), título, etiqueta o usuario asignado. La búsqueda se realiza en memoria, sin nuevas peticiones a GitHub; se muestra el número de coincidencias y hay que seleccionar una incidencia antes de confirmar.
+
+### Nota de compatibilidad del editor de recursos (.NET 8)
+
+Los recursos gráficos incorporados en `Properties/Resources.resx` se guardan como `System.Byte[]` para ser legibles por el editor de recursos de Visual Studio sin resolver tipos de `System.Drawing`. Se mostrarán como datos binarios en el editor, lo que es normal.
+
+Para usar los iconos de formulario, utiliza `AOUpdate.Core.IconosAplicacion.Principal`, `.CommitPush`, `.SelectorIssues`, `.ComentariosIssue`, `.GestionIssues` o `.AuditoriaGit`. Para mostrar un PNG incrustado en un control: `AOUpdate.Core.IconosAplicacion.CrearImagen(Properties.Resources.IconoCommitPush)` devuelve un `Bitmap`. No se requiere conservar los PNG externos para compilar.

@@ -25,6 +25,7 @@ namespace AOUpdate
         public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "")
         {
             InitializeComponent();
+            Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
             this.remoteGitHub = remoteGitHub;
             // Reutiliza exclusivamente la credencial GitHub guardada por el visor de revisiones.
             // Nunca se registra, se exporta ni se añade al mensaje de commit.
@@ -119,7 +120,7 @@ namespace AOUpdate
                 if (issues.Count == 0) { lblEstadoIssue.Text = "No se encontraron incidencias abiertas."; return; }
                 using var selector = new Form
                 {
-                    Text = "Seleccionar Issue de GitHub", StartPosition = FormStartPosition.CenterParent,
+                    Text = "Seleccionar Issue de GitHub", Icon = AOUpdate.Core.IconosAplicacion.SelectorIssues, StartPosition = FormStartPosition.CenterParent,
                     MinimumSize = new Size(500, 330), Size = new Size(690, 440),
                     BackColor = BackColor, ForeColor = ForeColor
                 };
@@ -212,7 +213,7 @@ namespace AOUpdate
             var issue = issueActual;
             using var dialogo = new Form
             {
-                Text = $"GitHub Issue #{issue.Numero}",
+                Text = $"GitHub Issue #{issue.Numero}", Icon = AOUpdate.Core.IconosAplicacion.SelectorIssues,
                 StartPosition = FormStartPosition.CenterParent,
                 Size = new Size(720, 510), MinimumSize = new Size(480, 350),
                 BackColor = BackColor, ForeColor = ForeColor

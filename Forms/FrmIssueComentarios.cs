@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -40,6 +40,7 @@ namespace AOUpdate
             Size = new Size(760, 600);
             MinimumSize = new Size(520, 430);
             StartPosition = FormStartPosition.CenterParent;
+            Icon = AOUpdate.Core.IconosAplicacion.ComentariosIssue;
             var fondo = oscuro ? Color.FromArgb(30, 30, 30) : SystemColors.Control;
             var texto = oscuro ? Color.WhiteSmoke : SystemColors.ControlText;
             var campo = oscuro ? Color.FromArgb(45, 45, 48) : Color.White;

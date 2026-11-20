@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -21,6 +21,7 @@ namespace AOUpdate
         public FrmAOgodot(string rutaInicio = null)
         {
             InitializeComponent();
+            Icon = AOUpdate.Core.IconosAplicacion.Principal;
             FormClosing += GuardarVentanaPrincipal_FormClosing;
             this.Text += $" - v{Version}";
             CargarConfig();

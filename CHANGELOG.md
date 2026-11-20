@@ -1,4 +1,20 @@
-﻿## Issue #29 — Búsqueda local de incidencias abiertas
+﻿## Recursos gráficos — Compatibilidad del editor `.resx` en .NET 8
+- Se corrigieron las doce entradas de imagen e icono de `Properties/Resources.resx`: ahora se almacenan como datos binarios `System.Byte[]`, evitando la resolución de tipos `System.Drawing.Bitmap, System.Drawing` y `System.Drawing.Icon, System.Drawing` en el editor de Visual Studio.
+- Los seis PNG y seis ICO siguen incrustados, sin referencias a los archivos originales para compilar.
+- `Core/IconosAplicacion.cs` reconstruye iconos al usarlos en los formularios y permite obtener `Bitmap` desde los bytes para controles visuales.
+- Se mantienen los iconos específicos y el ICO del ejecutable.
+
+## Recursos visuales AOUpdate — iconos integrados
+- Se incrustaron los 6 PNG en `Properties/Resources.resx` y se retiraron los PNG externos.
+- Iconos `.ico` integrados en recursos tipados y asignados a las ventanas principales, auditoría y GitHub Issues.
+- El ejecutable y el instalador utilizan `img/img_frm/aoupdate.ico` en lugar de `updategit.ico`.
+
+## Recursos gráficos — iconos para formularios
+- Los PNG ubicados en `img/img_frm/` se añadieron a `Properties/Resources.resx` para poder usarlos desde WinForms como recursos tipados.
+- Nuevos accesores en `Properties.Resources`: `IconoAplicacionAO`, `IconoCommitPush`, `IconoGestionEtiquetasAsignados`, `IconoSelectorIssues`, `IconoComentariosIssue` e `IconoAuditoriaGit`.
+- Se añadió `docs/ICONOS_FORMULARIOS.md` con ejemplos de uso y recomendación para seguir usando `.ico` en la ventana principal y en el ejecutable.
+
+## Issue #29 — Búsqueda local de incidencias abiertas
 - El selector «Ver abiertas» incorpora un filtro por número, título, etiqueta y usuario asignado.
 - Búsqueda local sin nuevas solicitudes a GitHub, contador de coincidencias y selección deshabilitada sin una incidencia marcada.
 - Dos pruebas automatizadas nuevas para el filtrado.

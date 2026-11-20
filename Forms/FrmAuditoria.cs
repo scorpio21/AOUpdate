@@ -16,6 +16,7 @@ namespace AOUpdate
         public FrmAuditoria(bool oscuro)
         {
             InitializeComponent();
+            Icon = AOUpdate.Core.IconosAplicacion.AuditoriaGit;
             cboOperacion.Items.Add("Todas");
             foreach (var op in new[] { "fetch", "pull", "push", "commit", "checkout", "switch", "merge", "rebase", "reset", "clean", "stash", "branch", "tag", "add", "rm", "mv", "init", "cherry-pick", "revert" })
                 cboOperacion.Items.Add(op);
