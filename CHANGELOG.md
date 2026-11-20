@@ -1,3 +1,8 @@
+﻿## Issue #29 — Búsqueda local de incidencias abiertas
+- El selector «Ver abiertas» incorpora un filtro por número, título, etiqueta y usuario asignado.
+- Búsqueda local sin nuevas solicitudes a GitHub, contador de coincidencias y selección deshabilitada sin una incidencia marcada.
+- Dos pruebas automatizadas nuevas para el filtrado.
+
 ## Issue #29 — Selector de incidencias paginado
 
 - «Ver abiertas» consulta hasta cinco páginas (máximo 500 entradas de la API), excluye pull requests y evita números repetidos.

@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Net;
 using System.Net.Http;
@@ -97,6 +97,23 @@ namespace AOUpdate.Core
             }
             return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url,
                 descripcion, autor, string.Join(", ", etiquetas), string.Join(", ", asignados));
+        }
+
+        /// <summary>Filtra las incidencias ya descargadas sin realizar llamadas adicionales a GitHub.</summary>
+        public static IReadOnlyList<Incidencia> FiltrarAbiertas(IEnumerable<Incidencia> incidencias, string? texto)
+        {
+            if (incidencias == null) throw new ArgumentNullException(nameof(incidencias));
+            var busqueda = (texto ?? "").Trim();
+            if (busqueda.Length == 0) return new List<Incidencia>(incidencias);
+            var numero = busqueda.TrimStart('#');
+            var resultado = new List<Incidencia>();
+            foreach (var incidencia in incidencias)
+                if ((numero.Length > 0 && incidencia.Numero.ToString() == numero) ||
+                    incidencia.Titulo.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                    incidencia.Etiquetas.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                    incidencia.Asignados.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+                    resultado.Add(incidencia);
+            return resultado;
         }
 
         /// <summary>Lista páginas de incidencias abiertas, excluyendo pull requests.</summary>

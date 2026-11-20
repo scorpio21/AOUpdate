@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using AOUpdate.Core;
 using System.Drawing;
 using System.Diagnostics;
@@ -125,14 +125,43 @@ namespace AOUpdate
                 };
                 var lista = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false,
                     BackColor = txtMensaje.BackColor, ForeColor = txtMensaje.ForeColor };
-                foreach (var issue in issues) lista.Items.Add(new ElementoIssue(issue));
+                var barraBusqueda = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Top, Height = 40, ColumnCount = 2, RowCount = 1,
+                    Padding = new Padding(8, 6, 8, 4), BackColor = BackColor
+                };
+                barraBusqueda.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                barraBusqueda.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+                var buscar = new TextBox { Dock = DockStyle.Fill, PlaceholderText = "Buscar por #, título, etiqueta o asignado",
+                    BackColor = txtMensaje.BackColor, ForeColor = txtMensaje.ForeColor };
+                var contador = new Label { AutoSize = true, Anchor = AnchorStyles.Right,
+                    ForeColor = ForeColor, TextAlign = ContentAlignment.MiddleRight };
+                barraBusqueda.Controls.Add(buscar, 0, 0);
+                barraBusqueda.Controls.Add(contador, 1, 0);
                 var botonesSeleccion = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44,
                     FlowDirection = FlowDirection.RightToLeft };
                 var elegir = new Button { Text = "Seleccionar", Width = 110, DialogResult = DialogResult.OK };
                 var cancelar = new Button { Text = "Cancelar", Width = 100, DialogResult = DialogResult.Cancel };
+                void FiltrarLista()
+                {
+                    var filtradas = GitHubIssueLookup.FiltrarAbiertas(issues, buscar.Text);
+                    lista.BeginUpdate();
+                    try
+                    {
+                        lista.Items.Clear();
+                        foreach (var incidencia in filtradas) lista.Items.Add(new ElementoIssue(incidencia));
+                    }
+                    finally { lista.EndUpdate(); }
+                    contador.Text = $"{filtradas.Count}/{issues.Count}";
+                    elegir.Enabled = false;
+                }
+                buscar.TextChanged += (_, _) => FiltrarLista();
+                lista.SelectedIndexChanged += (_, _) => elegir.Enabled = lista.SelectedItem != null;
+                FiltrarLista();
                 botonesSeleccion.Controls.Add(cancelar);
                 botonesSeleccion.Controls.Add(elegir);
                 selector.Controls.Add(lista);
+                selector.Controls.Add(barraBusqueda);
                 selector.Controls.Add(botonesSeleccion);
                 selector.AcceptButton = elegir;
                 selector.CancelButton = cancelar;

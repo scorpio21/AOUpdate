@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -62,6 +62,28 @@ public class GitHubIssueListTests
         Assert.Equal(100, issues.Count);
         Assert.Equal(101, issues[^1].Numero);
     }
+
+    [Fact]
+    public void FiltroBuscaNumeroTituloEtiquetasYAsignados()
+    {
+        var incidencias = new[]
+        {
+            new GitHubIssueLookup.Incidencia(29, "Integrar GitHub", "open", "https://github.com/a/b/issues/29",
+                Etiquetas: "integration", Asignados: "scorpio21"),
+            new GitHubIssueLookup.Incidencia(30, "Revisar seguridad", "open", "https://github.com/a/b/issues/30",
+                Etiquetas: "security", Asignados: "otro")
+        };
+        Assert.Equal(2, GitHubIssueLookup.FiltrarAbiertas(incidencias, " ").Count);
+        Assert.Equal(29, Assert.Single(GitHubIssueLookup.FiltrarAbiertas(incidencias, "#29")).Numero);
+        Assert.Equal(29, Assert.Single(GitHubIssueLookup.FiltrarAbiertas(incidencias, "GITHUB")).Numero);
+        Assert.Equal(29, Assert.Single(GitHubIssueLookup.FiltrarAbiertas(incidencias, "integration")).Numero);
+        Assert.Equal(29, Assert.Single(GitHubIssueLookup.FiltrarAbiertas(incidencias, "SCORPIO21")).Numero);
+        Assert.Empty(GitHubIssueLookup.FiltrarAbiertas(incidencias, "sin resultados"));
+    }
+
+    [Fact]
+    public void FiltroRechazaColeccionNula() =>
+        Assert.Throws<ArgumentNullException>(() => GitHubIssueLookup.FiltrarAbiertas(null!, "29"));
 
     private sealed class PagedHandler : HttpMessageHandler
     {

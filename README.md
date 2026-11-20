@@ -1,4 +1,4 @@
-# AOUpdate — v1.0.5 en desarrollo
+﻿# AOUpdate — v1.0.5 en desarrollo
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -419,3 +419,7 @@ Desde **Commit + Push → Consultar → Detalles → Gestionar**, utiliza **Cerr
 
 ### Navegación entre ventanas
 Las ventanas modales de AOUpdate ocultan temporalmente la anterior y la recuperan al cerrarse. La consola desacoplada sigue siendo una ventana flotante y los selectores del sistema operativo conservan su comportamiento nativo.
+
+### Buscar en «Ver abiertas» (Issue #29)
+
+El selector permite filtrar las incidencias abiertas descargadas por número (por ejemplo `#29`), título, etiqueta o usuario asignado. La búsqueda se realiza en memoria, sin nuevas peticiones a GitHub; se muestra el número de coincidencias y hay que seleccionar una incidencia antes de confirmar.
