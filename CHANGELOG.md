@@ -1,3 +1,7 @@
+## Issue #29 — Gestión de estado de GitHub Issues
+- Permite cerrar y reabrir incidencias desde «Gestionar» con confirmación previa.
+- Actualiza únicamente el estado, sin tocar etiquetas ni asignados, y añade pruebas de API.
+
 ## Issue #29 — Gestión de etiquetas y usuarios asignados (20-11-2026)
 - La vista Detalles muestra los usuarios asignados de cada Issue.
 - Nuevo botón «Gestionar» para reemplazar por separado etiquetas o asignados, con confirmación explícita y token de escritura.

@@ -411,3 +411,6 @@ En **Commit + Push → Detalles → Comentarios**, selecciona un comentario para
 
 ### Gestión de etiquetas y asignados — Issue #29
 En **Commit + Push → Consultar Issue → Detalles → Gestionar**, se pueden actualizar por separado las etiquetas y los nombres de usuario asignados (separados por comas). Se muestran los valores actuales antes de editar. Pulsar **Guardar etiquetas** o **Guardar asignados** solicita confirmación y envía un PATCH que modifica únicamente el campo elegido. Un campo vacío elimina todos los valores de ese campo: comprueba el diálogo antes de confirmar. Se necesita token GitHub con permiso **Issues: Read and write**. Los nombres de usuario deben existir y tener acceso al repositorio cuando GitHub lo exija. El token nunca se incluye en el mensaje de commit ni en la auditoría.
+
+### Cambiar el estado de una Issue (Issue #29)
+Desde **Commit + Push → Consultar → Detalles → Gestionar**, utiliza **Cerrar incidencia** o **Reabrir incidencia**. Se solicita confirmación y un token con permiso de escritura de Issues. El resto de los campos no se modifica.

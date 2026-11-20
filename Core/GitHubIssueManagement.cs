@@ -35,6 +35,30 @@ namespace AOUpdate.Core
         public static Task ActualizarAsignadosAsync(HttpClient http, string repo, int numero, string? asignados,
             CancellationToken ct, string? token) => ActualizarAsync(http, repo, numero, "assignees", asignados, ct, token);
 
+        /// <summary>Cambia solo el estado de una incidencia. No modifica etiquetas ni asignados.</summary>
+        public static async Task CambiarEstadoAsync(HttpClient http, string repo, int numero, string estado,
+            CancellationToken ct, string? token)
+        {
+            if (http == null) throw new ArgumentNullException(nameof(http));
+            if (estado != "open" && estado != "closed")
+                throw new ArgumentException("Estado inválido: utiliza open o closed.", nameof(estado));
+            if (string.IsNullOrWhiteSpace(token))
+                throw new ArgumentException("Se necesita un token con permiso Issues: Read and write.");
+            if (token.Length > 2048 || token.IndexOfAny(new[] { '\r', '\n' }) >= 0)
+                throw new ArgumentException("Token de GitHub no válido.");
+            using var req = new HttpRequestMessage(HttpMethod.Patch, GitHubIssueLookup.CrearUrl(repo, numero));
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Trim());
+            req.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
+            req.Headers.Accept.ParseAdd("application/vnd.github+json");
+            req.Content = new StringContent(JsonSerializer.Serialize(new { state = estado }), Encoding.UTF8, "application/json");
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            if (res.StatusCode == HttpStatusCode.Unauthorized) throw new InvalidOperationException("Token rechazado por GitHub (401).");
+            if (res.StatusCode == HttpStatusCode.Forbidden) throw new InvalidOperationException("Sin permiso de escritura en Issues (403).");
+            if (res.StatusCode == HttpStatusCode.NotFound) throw new InvalidOperationException("Issue no encontrada o sin acceso (404).");
+            if (res.StatusCode == HttpStatusCode.UnprocessableEntity) throw new InvalidOperationException("GitHub rechazó el cambio de estado (422).");
+            if (!res.IsSuccessStatusCode) throw new InvalidOperationException($"GitHub devolvió HTTP {(int)res.StatusCode}.");
+        }
+
         private static async Task ActualizarAsync(HttpClient http, string repo, int numero, string campo,
             string? nombres, CancellationToken ct, string? token)
         {
