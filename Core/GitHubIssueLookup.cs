@@ -14,7 +14,7 @@ namespace AOUpdate.Core
     public static class GitHubIssueLookup
     {
         public sealed record Incidencia(int Numero, string Titulo, string Estado, string Url,
-            string Descripcion = "", string Autor = "", string Etiquetas = "");
+            string Descripcion = "", string Autor = "", string Etiquetas = "", string Asignados = "");
         private static readonly Regex Ruta = new(@"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.CultureInvariant);
         private static readonly Regex Numero = new(@"^#?([1-9][0-9]{0,8})$", RegexOptions.CultureInvariant);
 
@@ -87,8 +87,16 @@ namespace AOUpdate.Core
                         label.TryGetProperty("name", out var nombre) && nombre.ValueKind == JsonValueKind.String)
                         etiquetas.Add(nombre.GetString() ?? "");
             }
+            var asignados = new List<string>();
+            if (raiz.TryGetProperty("assignees", out var personas) && personas.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var persona in personas.EnumerateArray())
+                    if (persona.ValueKind == JsonValueKind.Object &&
+                        persona.TryGetProperty("login", out var nombreUsuario) && nombreUsuario.ValueKind == JsonValueKind.String)
+                        asignados.Add(nombreUsuario.GetString() ?? "");
+            }
             return new Incidencia(numero, titulo.GetString() ?? "", estado.GetString() ?? "", url,
-                descripcion, autor, string.Join(", ", etiquetas));
+                descripcion, autor, string.Join(", ", etiquetas), string.Join(", ", asignados));
         }
 
         /// <summary>Lista las primeras 100 incidencias abiertas, excluyendo pull requests.</summary>

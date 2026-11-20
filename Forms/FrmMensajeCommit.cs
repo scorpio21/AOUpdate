@@ -199,6 +199,7 @@ namespace AOUpdate
                        $"Estado: {(issue.Estado == "open" ? "Abierta" : "Cerrada")}\r\n" +
                        $"Autor: {(string.IsNullOrWhiteSpace(issue.Autor) ? "No disponible" : issue.Autor)}\r\n" +
                        $"Etiquetas: {(string.IsNullOrWhiteSpace(issue.Etiquetas) ? "Ninguna" : issue.Etiquetas)}\r\n" +
+                       $"Asignados: {(string.IsNullOrWhiteSpace(issue.Asignados) ? "Ninguno" : issue.Asignados)}\r\n" +
                        $"URL: {issue.Url}\r\n\r\nDescripción:\r\n{descripcion}"
             };
             var acciones = new FlowLayoutPanel
@@ -220,8 +221,33 @@ namespace AOUpdate
                 }
                 catch (ArgumentException ex) { MessageBox.Show(dialogo, ex.Message, "GitHub Issues"); }
             };
+            var gestionar = new Button { Text = "Gestionar", Size = new Size(110, 30) };
+            gestionar.Click += async (_, _) =>
+            {
+                try
+                {
+                    var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
+                    using var ventana = new FrmIssueGestion(repo, issue, txtTokenIssue.Text,
+                        BackColor.GetBrightness() < 0.5f);
+                    ventana.ShowDialog(dialogo);
+                    if (!ventana.HuboCambios || dialogo.IsDisposed || IsDisposed) return;
+                    // Releer la Issue para mostrar valores confirmados por GitHub.
+                    var actualizado = await GitHubIssueLookup.ConsultarAsync(clienteIssues, repo, issue.Numero,
+                        CancellationToken.None, txtTokenIssue.Text);
+                    if (dialogo.IsDisposed || IsDisposed) return;
+                    EstablecerIssueActual(actualizado);
+                    // El usuario puede volver a abrir Detalles para ver el estado actualizado.
+                    dialogo.Close();
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or
+                    FormatException or HttpRequestException or TaskCanceledException)
+                {
+                    if (!dialogo.IsDisposed) MessageBox.Show(dialogo, ex.Message, "GitHub Issues");
+                }
+            };
             abrir.Click += (_, _) => AbrirEnGitHub(issue.Url);
             acciones.Controls.Add(cerrar);
+            acciones.Controls.Add(gestionar);
             acciones.Controls.Add(abrir);
             acciones.Controls.Add(comentarios);
             dialogo.Controls.Add(contenido);

@@ -408,3 +408,6 @@ Tras consultar una incidencia o elegirla con «Ver abiertas», usa «Detalles» 
 
 ### Edición y eliminación de comentarios de Issues
 En **Commit + Push → Detalles → Comentarios**, selecciona un comentario para ver su contenido. Si pertenece al usuario autenticado, se habilitan **Editar** y **Eliminar**. Editar carga el texto en el editor; **Guardar edición** solicita confirmación y actualiza el comentario. **Eliminar** pide confirmación y realiza el borrado remoto. Se requiere un token con permisos de escritura de Issues.
+
+### Gestión de etiquetas y asignados — Issue #29
+En **Commit + Push → Consultar Issue → Detalles → Gestionar**, se pueden actualizar por separado las etiquetas y los nombres de usuario asignados (separados por comas). Se muestran los valores actuales antes de editar. Pulsar **Guardar etiquetas** o **Guardar asignados** solicita confirmación y envía un PATCH que modifica únicamente el campo elegido. Un campo vacío elimina todos los valores de ese campo: comprueba el diálogo antes de confirmar. Se necesita token GitHub con permiso **Issues: Read and write**. Los nombres de usuario deben existir y tener acceso al repositorio cuando GitHub lo exija. El token nunca se incluye en el mensaje de commit ni en la auditoría.

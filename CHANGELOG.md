@@ -1,3 +1,9 @@
+## Issue #29 — Gestión de etiquetas y usuarios asignados (20-11-2026)
+- La vista Detalles muestra los usuarios asignados de cada Issue.
+- Nuevo botón «Gestionar» para reemplazar por separado etiquetas o asignados, con confirmación explícita y token de escritura.
+- Solicitudes PATCH limitadas al campo editado; errores 401, 403, 404 y 422 sin exponer el token.
+- Actualización de los datos desde GitHub tras guardar y pruebas con HTTP simulado.
+
 ## Issue #29 — Editar y eliminar comentarios propios (20-11-2026)
 - Consulta del usuario autenticado mediante `GET /user`; solo habilita la edición/eliminación de comentarios propios.
 - Lista seleccionable de comentarios con lectura de contenido, edición (`PATCH`) y eliminación (`DELETE`) confirmadas.
