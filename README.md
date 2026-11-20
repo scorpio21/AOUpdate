@@ -17,6 +17,9 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **Jira (#29, fase inicial):** campo de clave tipo `PROY-123` en Commit + Push; añade una referencia en el mensaje. Requiere conexión Jira–Git para que Jira detecte el commit. No hay consulta ni cierre automático de Jira en esta fase.
+
+
 - **GitHub Issues (#29):** «Ver abiertas» consulta hasta cinco páginas (500 entradas como máximo, incluidos pull requests que se descartan del listado).
 
 - **GitHub Issues (#29):** desde «Commit + Push» se pueden ver comentarios de una Issue consultada y publicar nuevos comentarios con confirmación explícita y token con permiso Issues: Read and write. El listado muestra hasta 100 comentarios.

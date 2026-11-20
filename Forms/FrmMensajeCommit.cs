@@ -17,7 +17,9 @@ namespace AOUpdate
         private readonly HttpClient clienteIssues = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         private CancellationTokenSource consultaCts;
         private GitHubIssueLookup.Incidencia issueActual;
-        public string Mensaje => GitIssueCommitMessage.Crear(txtMensaje.Text, txtIncidencia.Text, chkCerrarIncidencia.Checked);
+        public string Mensaje => JiraIssueCommitMessage.Crear(
+            GitIssueCommitMessage.Crear(txtMensaje.Text, txtIncidencia.Text, chkCerrarIncidencia.Checked),
+            txtJira.Text);
 
         public string[] ArchivosSeleccionados => GitCommitFileSelection.RutasSeleccionadas(
             listaArchivos.CheckedItems.Cast<GitCommitFileSelection.Item>());
@@ -343,6 +345,9 @@ namespace AOUpdate
             txtTokenIssue.BackColor = campo;
             txtTokenIssue.ForeColor = textoCampo;
             lblTokenIssue.ForeColor = texto;
+            txtJira.BackColor = campo;
+            txtJira.ForeColor = textoCampo;
+            lblJira.ForeColor = texto;
             txtIncidencia.BackColor = campo;
             txtIncidencia.ForeColor = textoCampo;
             chkCerrarIncidencia.ForeColor = texto;

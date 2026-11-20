@@ -21,6 +21,9 @@ namespace AOUpdate
         private Label lblTokenIssue;
         private TextBox txtTokenIssue;
         private FlowLayoutPanel panelTokenIssue;
+        private Label lblJira;
+        private TextBox txtJira;
+        private FlowLayoutPanel panelJira;
         private Label lblNotaIncidencia;
         private FlowLayoutPanel panelIncidencia;
         private Button btnSubir;
@@ -51,6 +54,9 @@ namespace AOUpdate
             lblTokenIssue = new Label();
             txtTokenIssue = new TextBox();
             panelTokenIssue = new FlowLayoutPanel();
+            lblJira = new Label();
+            txtJira = new TextBox();
+            panelJira = new FlowLayoutPanel();
             lblNotaIncidencia = new Label();
             panelIncidencia = new FlowLayoutPanel();
             btnSubir = new Button();
@@ -130,6 +136,17 @@ namespace AOUpdate
             btnListarIssues.Text = "Ver abiertas";
             btnListarIssues.Size = new Size(97, 26);
             btnListarIssues.Margin = new Padding(5, 1, 0, 0);
+            // Jira: vinculación por clave, sin API ni cierre automático.
+            lblJira.Text = "Jira (opcional):";
+            lblJira.AutoSize = true;
+            lblJira.Margin = new Padding(0, 6, 8, 0);
+            txtJira.Width = 135;
+            txtJira.Name = "txtJira";
+            txtJira.PlaceholderText = "PROY-123";
+            txtJira.MaxLength = 32;
+            panelJira.Dock = DockStyle.Fill;
+            panelJira.Controls.Add(lblJira);
+            panelJira.Controls.Add(txtJira);
             lblNotaIncidencia.AutoSize = true;
             lblNotaIncidencia.Text = "GitHub cierra la issue al integrar el commit en la rama predeterminada.";
             lblNotaIncidencia.Anchor = AnchorStyles.Left;
@@ -168,7 +185,7 @@ namespace AOUpdate
             tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tabla.Dock = DockStyle.Fill;
             tabla.Padding = new Padding(12);
-            tabla.RowCount = 9;
+            tabla.RowCount = 10;
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
@@ -176,6 +193,7 @@ namespace AOUpdate
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
             tabla.Controls.Add(lblMensaje, 0, 0);
@@ -185,15 +203,16 @@ namespace AOUpdate
             tabla.Controls.Add(panelIncidencia, 0, 4);
             tabla.Controls.Add(panelTokenIssue, 0, 5);
             tabla.Controls.Add(lblEstadoIssue, 0, 6);
-            tabla.Controls.Add(lblNotaIncidencia, 0, 7);
-            tabla.Controls.Add(botones, 0, 8);
+            tabla.Controls.Add(panelJira, 0, 7);
+            tabla.Controls.Add(lblNotaIncidencia, 0, 8);
+            tabla.Controls.Add(botones, 0, 9);
             //
             // FrmMensajeCommit
             //
             AcceptButton = btnSubir;
             CancelButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(745, 554);
+            ClientSize = new Size(745, 596);
             Controls.Add(tabla);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

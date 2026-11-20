@@ -1,4 +1,10 @@
-﻿## Recursos gráficos — Compatibilidad del editor `.resx` en .NET 8
+﻿## Issue #29 — Referencias a incidencias Jira (fase inicial)
+- Campo opcional de clave Jira en «Commit + Push» (ejemplo `PROY-123`).
+- Añade `Refs PROY-123` si la referencia no existe ya, sin cambiar las referencias GitHub `Refs #N` / `Fixes #N`.
+- No consulta la API Jira ni cierra incidencias Jira; la vinculación visible requiere una integración entre Jira y el repositorio Git.
+- Validación de claves y pruebas automatizadas, sin guardar credenciales.
+
+## Recursos gráficos — Compatibilidad del editor `.resx` en .NET 8
 - Se corrigieron las doce entradas de imagen e icono de `Properties/Resources.resx`: ahora se almacenan como datos binarios `System.Byte[]`, evitando la resolución de tipos `System.Drawing.Bitmap, System.Drawing` y `System.Drawing.Icon, System.Drawing` en el editor de Visual Studio.
 - Los seis PNG y seis ICO siguen incrustados, sin referencias a los archivos originales para compilar.
 - `Core/IconosAplicacion.cs` reconstruye iconos al usarlos en los formularios y permite obtener `Bitmap` desde los bytes para controles visuales.

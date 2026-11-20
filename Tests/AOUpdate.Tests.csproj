@@ -17,6 +17,7 @@
     <Compile Include="..\Core\GitHubIssueComments.cs" Link="GitHubIssueComments.cs" />
     <Compile Include="..\Core\GitHubIssueManagement.cs" Link="GitHubIssueManagement.cs" />
     <Compile Include="..\Core\GitIssueCommitMessage.cs" Link="GitIssueCommitMessage.cs" />
+    <Compile Include="..\Core\JiraIssueCommitMessage.cs" Link="JiraIssueCommitMessage.cs" />
     <Compile Include="..\Core\GitCommitFileSelection.cs" Link="GitCommitFileSelection.cs" />
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
