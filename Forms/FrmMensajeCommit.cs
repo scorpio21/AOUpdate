@@ -37,6 +37,11 @@ namespace AOUpdate
             { lblEstadoIssue.Text = "No se pudo leer el token guardado. Puedes introducir uno temporal."; }
             btnConsultarIssue.Click += ConsultarIssue_Click;
             btnListarIssues.Click += ListarIssues_Click;
+            btnConsultarJira.Click += (_, _) =>
+            {
+                using var ventana = new FrmConsultaJira(txtJira.Text, BackColor.GetBrightness() < 0.5f);
+                ReviewNavigation.Mostrar(this, ventana);
+            };
             btnDetallesIssue.Click += (_, _) => MostrarDetalles();
             btnAbrirIssue.Click += (_, _) => AbrirIssue();
             txtIncidencia.TextChanged += (_, _) =>
@@ -348,6 +353,8 @@ namespace AOUpdate
             txtJira.BackColor = campo;
             txtJira.ForeColor = textoCampo;
             lblJira.ForeColor = texto;
+            btnConsultarJira.BackColor = oscuro ? Color.FromArgb(65, 65, 68) : Color.FromArgb(235, 235, 235);
+            btnConsultarJira.ForeColor = texto;
             txtIncidencia.BackColor = campo;
             txtIncidencia.ForeColor = textoCampo;
             chkCerrarIncidencia.ForeColor = texto;

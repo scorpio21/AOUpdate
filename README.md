@@ -17,6 +17,9 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **Jira Cloud:** opción «Recordar mis datos en este PC» al consultar incidencias. Los datos se guardan cifrados para el usuario actual de Windows mediante DPAPI y se eliminan al desmarcarla (archivo `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`). Por seguridad, habilítalo solo en equipos de confianza.
+
+
 - **Jira (#29, fase inicial):** campo de clave tipo `PROY-123` en Commit + Push; añade una referencia en el mensaje. Requiere conexión Jira–Git para que Jira detecte el commit. No hay consulta ni cierre automático de Jira en esta fase.
 
 
@@ -447,3 +450,9 @@ El selector permite filtrar las incidencias abiertas descargadas por número (po
 Los recursos gráficos incorporados en `Properties/Resources.resx` se guardan como `System.Byte[]` para ser legibles por el editor de recursos de Visual Studio sin resolver tipos de `System.Drawing`. Se mostrarán como datos binarios en el editor, lo que es normal.
 
 Para usar los iconos de formulario, utiliza `AOUpdate.Core.IconosAplicacion.Principal`, `.CommitPush`, `.SelectorIssues`, `.ComentariosIssue`, `.GestionIssues` o `.AuditoriaGit`. Para mostrar un PNG incrustado en un control: `AOUpdate.Core.IconosAplicacion.CrearImagen(Properties.Resources.IconoCommitPush)` devuelve un `Bitmap`. No se requiere conservar los PNG externos para compilar.
+
+### Jira Cloud — consulta (Issue #29)
+
+Desde **Commit + Push**, escribe una clave como `PROY-123` y pulsa **Consultar Jira**. Introduce la URL HTTPS de tu sitio `https://empresa.atlassian.net`, el correo de tu cuenta Atlassian y un token de API con permiso de lectura de incidencias. Se mostrarán el título y estado de la incidencia.
+
+La consulta utiliza `GET /rest/api/3/issue/{clave}?fields=summary,status` y no modifica la incidencia. **El correo y el token solo viven en la ventana temporal**; AOUpdate no los guarda ni los añade al commit. Para Jira Server/Data Center o dominios personalizados se necesitará una integración posterior.

@@ -1,4 +1,17 @@
-﻿## Issue #29 — Referencias a incidencias Jira (fase inicial)
+﻿## Issue #29 — Recordar conexión de Jira Cloud (opcional)
+- Casilla «Recordar mis datos en este PC» en Consultar Jira.
+- Tras una consulta correcta, guarda sitio, correo, token y última clave mediante DPAPI CurrentUser en `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`.
+- Recuperación automática al abrir la ventana; desmarcar borra el fichero cifrado.
+- Sin cambios en el flujo de GitHub ni en el mensaje del commit; no se registran credenciales en logs.
+- Pruebas de validación, almacenamiento cifrado y borrado.
+
+## Issue #29 — Consulta de incidencias Jira Cloud (fase de solo lectura)
+- Nuevo botón «Consultar Jira» en Commit + Push, con ventana para sitio HTTPS, correo Atlassian y token temporal.
+- Consulta REST API v3: clave, título y estado; validación estricta del dominio `.atlassian.net` y de la clave.
+- Autenticación Basic por solicitud, sin guardar credenciales ni incluirlas en mensajes de error o commits.
+- Pruebas unitarias con HTTP simulado, validación de dominio y manejo de errores.
+
+## Issue #29 — Referencias a incidencias Jira (fase inicial)
 - Campo opcional de clave Jira en «Commit + Push» (ejemplo `PROY-123`).
 - Añade `Refs PROY-123` si la referencia no existe ya, sin cambiar las referencias GitHub `Refs #N` / `Fixes #N`.
 - No consulta la API Jira ni cierra incidencias Jira; la vinculación visible requiere una integración entre Jira y el repositorio Git.

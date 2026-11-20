@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -23,6 +23,7 @@ namespace AOUpdate
         private FlowLayoutPanel panelTokenIssue;
         private Label lblJira;
         private TextBox txtJira;
+        private Button btnConsultarJira;
         private FlowLayoutPanel panelJira;
         private Label lblNotaIncidencia;
         private FlowLayoutPanel panelIncidencia;
@@ -56,6 +57,7 @@ namespace AOUpdate
             panelTokenIssue = new FlowLayoutPanel();
             lblJira = new Label();
             txtJira = new TextBox();
+            btnConsultarJira = new Button();
             panelJira = new FlowLayoutPanel();
             lblNotaIncidencia = new Label();
             panelIncidencia = new FlowLayoutPanel();
@@ -147,6 +149,11 @@ namespace AOUpdate
             panelJira.Dock = DockStyle.Fill;
             panelJira.Controls.Add(lblJira);
             panelJira.Controls.Add(txtJira);
+            btnConsultarJira.Name = "btnConsultarJira";
+            btnConsultarJira.Text = "Consultar Jira";
+            btnConsultarJira.Size = new Size(104, 26);
+            btnConsultarJira.Margin = new Padding(8, 1, 0, 0);
+            panelJira.Controls.Add(btnConsultarJira);
             lblNotaIncidencia.AutoSize = true;
             lblNotaIncidencia.Text = "GitHub cierra la issue al integrar el commit en la rama predeterminada.";
             lblNotaIncidencia.Anchor = AnchorStyles.Left;

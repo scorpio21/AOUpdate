@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <IsTestProject>true</IsTestProject>
@@ -18,6 +18,8 @@
     <Compile Include="..\Core\GitHubIssueManagement.cs" Link="GitHubIssueManagement.cs" />
     <Compile Include="..\Core\GitIssueCommitMessage.cs" Link="GitIssueCommitMessage.cs" />
     <Compile Include="..\Core\JiraIssueCommitMessage.cs" Link="JiraIssueCommitMessage.cs" />
+    <Compile Include="..\Core\JiraIssueLookup.cs" Link="JiraIssueLookup.cs" />
+    <Compile Include="..\Core\JiraCredentialStore.cs" Link="JiraCredentialStore.cs" />
     <Compile Include="..\Core\GitCommitFileSelection.cs" Link="GitCommitFileSelection.cs" />
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />

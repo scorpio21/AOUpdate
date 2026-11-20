@@ -1,0 +1,144 @@
+using AOUpdate.Core;
+using System;
+using System.Drawing;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace AOUpdate
+{
+    /// <summary>Consulta de Jira Cloud con opción de recordar credenciales cifradas.</summary>
+    public sealed class FrmConsultaJira : Form
+    {
+        private readonly TextBox txtSitio = new() { Dock = DockStyle.Fill, PlaceholderText = "https://empresa.atlassian.net" };
+        private readonly TextBox txtCorreo = new() { Dock = DockStyle.Fill, PlaceholderText = "correo@empresa.com" };
+        private readonly TextBox txtToken = new() { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+        private readonly TextBox txtClave = new() { Dock = DockStyle.Fill };
+        private readonly CheckBox chkRecordar = new() { Text = "Recordar mis datos en este PC (cifrados)", AutoSize = true, Dock = DockStyle.Left };
+        private readonly JiraCredentialStore credenciales = new();
+        private readonly Label lblResultado = new() { Dock = DockStyle.Fill, AutoEllipsis = true, Text = "Introduce tus datos y pulsa Consultar." };
+        private readonly Button btnConsultar = new() { Text = "Consultar", Width = 100 };
+        private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
+        private CancellationTokenSource consultaCts;
+        private bool cerrando;
+
+        public FrmConsultaJira(string clave, bool modoOscuro)
+        {
+            Text = "Consultar incidencia Jira";
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MinimizeBox = false;
+            MaximizeBox = false;
+            ShowInTaskbar = false;
+            ClientSize = new Size(580, 330);
+            txtClave.Text = clave;
+            var tabla = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 7 };
+            tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
+            tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (var i = 0; i < 4; i++) tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            AddField(tabla, "Sitio Jira Cloud:", txtSitio, 0);
+            AddField(tabla, "Correo Atlassian:", txtCorreo, 1);
+            AddField(tabla, "Token temporal:", txtToken, 2);
+            AddField(tabla, "Clave de la Issue:", txtClave, 3);
+            tabla.Controls.Add(chkRecordar, 1, 4);
+            tabla.Controls.Add(lblResultado, 0, 5);
+            tabla.SetColumnSpan(lblResultado, 2);
+            var acciones = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
+            var btnCerrar = new Button { Text = "Cerrar", Width = 90, DialogResult = DialogResult.Cancel };
+            acciones.Controls.Add(btnCerrar);
+            acciones.Controls.Add(btnConsultar);
+            tabla.Controls.Add(acciones, 0, 6);
+            tabla.SetColumnSpan(acciones, 2);
+            Controls.Add(tabla);
+            AcceptButton = btnConsultar;
+            CancelButton = btnCerrar;
+            btnConsultar.Click += Consultar_Click;
+            chkRecordar.CheckedChanged += (_, _) =>
+            {
+                if (!chkRecordar.Checked)
+                {
+                    try { credenciales.Eliminar(); }
+                    catch (System.IO.IOException) { lblResultado.Text = "No se pudieron borrar los datos guardados."; }
+                    catch (UnauthorizedAccessException) { lblResultado.Text = "No hay permisos para borrar los datos guardados."; }
+                }
+            };
+            try
+            {
+                var guardados = credenciales.Cargar();
+                if (guardados != null)
+                {
+                    txtSitio.Text = guardados.Sitio;
+                    txtCorreo.Text = guardados.Correo;
+                    txtToken.Text = guardados.Token;
+                    if (string.IsNullOrWhiteSpace(txtClave.Text)) txtClave.Text = guardados.Clave;
+                    chkRecordar.Checked = true;
+                }
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+            {
+                lblResultado.Text = "No se pudieron recuperar las credenciales guardadas.";
+            }
+            FormClosing += (_, _) => { cerrando = true; try { consultaCts?.Cancel(); } catch (ObjectDisposedException) { } };
+            FormClosed += (_, _) => http.Dispose();
+            if (modoOscuro)
+            {
+                BackColor = Color.FromArgb(30, 30, 30);
+                ForeColor = Color.WhiteSmoke;
+                foreach (var c in new[] { txtSitio, txtCorreo, txtToken, txtClave })
+                { c.BackColor = Color.FromArgb(45, 45, 48); c.ForeColor = Color.WhiteSmoke; }
+            }
+        }
+
+        private static void AddField(TableLayoutPanel tabla, string texto, TextBox campo, int fila)
+        {
+            tabla.Controls.Add(new Label { Text = texto, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft }, 0, fila);
+            tabla.Controls.Add(campo, 1, fila);
+        }
+
+        private async void Consultar_Click(object sender, EventArgs e)
+        {
+            if (consultaCts != null) return;
+            using var cts = new CancellationTokenSource();
+            consultaCts = cts;
+            btnConsultar.Enabled = false;
+            lblResultado.Text = "Consultando Jira Cloud...";
+            try
+            {
+                var issue = await JiraIssueLookup.ConsultarAsync(http, txtSitio.Text, txtClave.Text,
+                    txtCorreo.Text, txtToken.Text, cts.Token);
+                if (!cerrando && !IsDisposed)
+                {
+                    lblResultado.Text = $"{issue.Clave} — {issue.Titulo}\nEstado: {issue.Estado}";
+                    if (chkRecordar.Checked)
+                    {
+                        try
+                        {
+                            credenciales.Guardar(new JiraCredentialStore.Datos(
+                                txtSitio.Text, txtCorreo.Text, txtToken.Text, txtClave.Text));
+                        }
+                        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or
+                            CryptographicException or PlatformNotSupportedException or ArgumentException)
+                        {
+                            lblResultado.Text += "\nNo se pudieron guardar las credenciales en este PC.";
+                        }
+                    }
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or System.Text.Json.JsonException)
+            {
+                if (!cerrando && !IsDisposed) lblResultado.Text = ex.Message;
+            }
+            finally
+            {
+                if (ReferenceEquals(consultaCts, cts)) consultaCts = null;
+                if (!cerrando && !IsDisposed) btnConsultar.Enabled = true;
+            }
+        }
+    }
+}
