@@ -31,7 +31,7 @@ namespace AOUpdate
         private void MostrarAcercaDe()
         {
             using var ventana = new FrmAcercaDe(Version, config.ModoOscuro);
-            ventana.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, ventana);
         }
 
         private void AbrirGitHub()
@@ -83,7 +83,7 @@ namespace AOUpdate
         {
             using (var frm = new FrmConfiguracion(config))
             {
-                var resultado = frm.ShowDialog(this);
+                var resultado = ReviewNavigation.Mostrar(this, frm);
                 if (resultado == DialogResult.OK)
                 {
                     config = frm.ObtenerConfiguracion();
@@ -123,7 +123,7 @@ namespace AOUpdate
         {
             using var editor = new FrmEditorTema(config.ColorAcentoPersonalizado, config.ColorFondoPersonalizado,
                 config.ColorPanelPersonalizado, config.ColorTextoPersonalizado, config.ImagenFondoTema, config.ModoOscuro);
-            if (editor.ShowDialog(this) != DialogResult.OK) return;
+            if (ReviewNavigation.Mostrar(this, editor) != DialogResult.OK) return;
             config.ColorAcentoPersonalizado = editor.ColorSeleccionado;
             config.ColorFondoPersonalizado = editor.ColorFondo;
             config.ColorPanelPersonalizado = editor.ColorPanel;

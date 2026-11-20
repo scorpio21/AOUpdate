@@ -19,7 +19,7 @@ namespace AOUpdate
                 return;
             }
             using var dialogo = new FrmResolverConflictos(repoPath, config.ModoOscuro);
-            dialogo.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, dialogo);
             ActualizarEstadoGitEnBarra();
         }
     }

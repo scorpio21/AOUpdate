@@ -137,7 +137,7 @@ namespace AOUpdate
                 selector.AcceptButton = elegir;
                 selector.CancelButton = cancelar;
                 lista.DoubleClick += (_, _) => { if (lista.SelectedItem != null) selector.DialogResult = DialogResult.OK; };
-                if (selector.ShowDialog(this) == DialogResult.OK && lista.SelectedItem is ElementoIssue elegido)
+                if (ReviewNavigation.Mostrar(this, selector) == DialogResult.OK && lista.SelectedItem is ElementoIssue elegido)
                 {
                     txtIncidencia.Text = $"#{elegido.Issue.Numero}";
                     EstablecerIssueActual(elegido.Issue);
@@ -217,7 +217,7 @@ namespace AOUpdate
                     var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
                     using var ventana = new FrmIssueComentarios(repo, issue.Numero, txtTokenIssue.Text,
                         BackColor.GetBrightness() < 0.5f);
-                    ventana.ShowDialog(dialogo);
+                    ReviewNavigation.Mostrar(dialogo, ventana);
                 }
                 catch (ArgumentException ex) { MessageBox.Show(dialogo, ex.Message, "GitHub Issues"); }
             };
@@ -229,7 +229,7 @@ namespace AOUpdate
                     var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
                     using var ventana = new FrmIssueGestion(repo, issue, txtTokenIssue.Text,
                         BackColor.GetBrightness() < 0.5f);
-                    ventana.ShowDialog(dialogo);
+                    ReviewNavigation.Mostrar(dialogo, ventana);
                     if (!ventana.HuboCambios || dialogo.IsDisposed || IsDisposed) return;
                     // Releer la Issue para mostrar valores confirmados por GitHub.
                     var actualizado = await GitHubIssueLookup.ConsultarAsync(clienteIssues, repo, issue.Numero,
@@ -253,7 +253,7 @@ namespace AOUpdate
             dialogo.Controls.Add(contenido);
             dialogo.Controls.Add(acciones);
             dialogo.CancelButton = cerrar;
-            dialogo.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, dialogo);
         }
 
         private void AbrirIssue()

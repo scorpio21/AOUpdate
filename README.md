@@ -414,3 +414,6 @@ En **Commit + Push → Consultar Issue → Detalles → Gestionar**, se pueden a
 
 ### Cambiar el estado de una Issue (Issue #29)
 Desde **Commit + Push → Consultar → Detalles → Gestionar**, utiliza **Cerrar incidencia** o **Reabrir incidencia**. Se solicita confirmación y un token con permiso de escritura de Issues. El resto de los campos no se modifica.
+
+### Navegación entre ventanas
+Las ventanas modales de AOUpdate ocultan temporalmente la anterior y la recuperan al cerrarse. La consola desacoplada sigue siendo una ventana flotante y los selectores del sistema operativo conservan su comportamiento nativo.

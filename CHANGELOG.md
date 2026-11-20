@@ -1,3 +1,5 @@
+- Navegación modal unificada: oculta la ventana anterior y la restaura al cerrar la siguiente, incluyendo selector, detalles, comentarios y gestión de GitHub Issues.
+- Se conservan los diálogos nativos de Windows y la consola Git desacoplada como ventanas independientes.
 ## Issue #29 — Gestión de estado de GitHub Issues
 - Permite cerrar y reabrir incidencias desde «Gestionar» con confirmación previa.
 - Actualiza únicamente el estado, sin tocar etiquetas ni asignados, y añade pruebas de API.

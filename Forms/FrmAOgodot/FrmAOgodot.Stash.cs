@@ -22,7 +22,7 @@ namespace AOUpdate
                 return;
             }
             using var formulario = new FrmStash(repoPath, config.ModoOscuro);
-            formulario.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, formulario);
             ActualizarInfoRepo();
         }
     }

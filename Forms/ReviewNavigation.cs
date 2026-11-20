@@ -13,7 +13,8 @@ namespace AOUpdate
         {
             if (anterior == null) throw new ArgumentNullException(nameof(anterior));
             if (siguiente == null) throw new ArgumentNullException(nameof(siguiente));
-            anterior.Hide();
+            bool estabaVisible = anterior.Visible;
+            if (estabaVisible) anterior.Hide();
             try
             {
                 // Sin propietario oculto: garantiza que la hija pueda recibir foco.
@@ -22,7 +23,7 @@ namespace AOUpdate
             }
             finally
             {
-                if (!anterior.IsDisposed && !anterior.Disposing)
+                if (estabaVisible && !anterior.IsDisposed && !anterior.Disposing)
                 {
                     anterior.Show();
                     anterior.Activate();

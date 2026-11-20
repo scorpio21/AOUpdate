@@ -20,7 +20,7 @@ namespace AOUpdate
                 return;
             }
             using var dialogo = new FrmEstadisticas(repoPath, config.ModoOscuro);
-            dialogo.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, dialogo);
         }
     }
 }

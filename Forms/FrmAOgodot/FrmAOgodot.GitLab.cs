@@ -13,7 +13,7 @@ namespace AOUpdate
                 return;
             }
             using var form = new FrmGitLab(config.ModoOscuro);
-            form.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, form);
         }
     }
 }

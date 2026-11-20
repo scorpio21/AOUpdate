@@ -32,7 +32,7 @@ namespace AOUpdate
                 return;
             }
             using var ventana = new FrmActualizacion(Version, config.ModoOscuro);
-            ventana.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, ventana);
         }
     }
 }

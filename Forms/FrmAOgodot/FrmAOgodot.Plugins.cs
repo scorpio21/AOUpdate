@@ -7,7 +7,7 @@ namespace AOUpdate
         private void gestionarPluginsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using var form = new FrmPlugins(config.ModoOscuro, repoPath);
-            form.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, form);
         }
     }
 }

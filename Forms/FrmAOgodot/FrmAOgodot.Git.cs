@@ -28,7 +28,7 @@ namespace AOUpdate
             datos = null;
             var configGit = ConfigGit.Cargar();
             using var form = new FrmCrearRepoGitHub(configGit, config.ModoOscuro);
-            if (form.ShowDialog(this) != DialogResult.OK)
+            if (ReviewNavigation.Mostrar(this, form) != DialogResult.OK)
                 return false;
 
             // El diálogo solo guarda preferencias tras validar el nombre y el PAT.
@@ -362,7 +362,7 @@ namespace AOUpdate
 
             using var dialogo = new FrmSelectorRama(ramasLocales, config.RamaPorDefecto,
                 ramaActual, config.ModoOscuro);
-            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            if (ReviewNavigation.Mostrar(this, dialogo) != DialogResult.OK) return;
             string rama = dialogo.RamaSeleccionada;
             if (string.Equals(rama, ramaActual, StringComparison.Ordinal))
             {
@@ -810,7 +810,7 @@ namespace AOUpdate
             using (var dialogo = new FrmMensajeCommit(archivos, config.ModoOscuro,
                 remoto.ExitCode == 0 ? remoto.Output.Trim() : ""))
             {
-                if (dialogo.ShowDialog(this) != DialogResult.OK)
+                if (ReviewNavigation.Mostrar(this, dialogo) != DialogResult.OK)
                 {
                     AddLine("info", "Subida cancelada antes de crear el commit.");
                     return;

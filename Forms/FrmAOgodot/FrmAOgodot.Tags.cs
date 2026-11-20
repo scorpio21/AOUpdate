@@ -14,7 +14,7 @@ namespace AOUpdate
                 (!Directory.Exists(Path.Combine(repoPath, ".git")) && !File.Exists(Path.Combine(repoPath, ".git"))))
             { MessageBox.Show(this, "Selecciona un repositorio Git válido.", "Git Tags"); return; }
             using var formulario = new FrmTags(repoPath, config.ModoOscuro);
-            formulario.ShowDialog(this);
+            ReviewNavigation.Mostrar(this, formulario);
             ActualizarInfoRepo();
         }
     }
