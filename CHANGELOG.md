@@ -1,3 +1,8 @@
+## Issue #29 — Comentarios de GitHub Issues (20-11-2026)
+- Ventana de comentarios desde los detalles de una incidencia: lectura de hasta 100 comentarios y publicación manual confirmada.
+- Autenticación con token temporal, permisos de escritura separados y errores sin datos sensibles.
+- Pruebas HTTP simuladas de lectura, publicación, validación y permisos.
+
 ## Issue #29 — Detalles de incidencias y enlace a GitHub (19-11-2026)
 - Corrección de advertencias de compilación: contexto de anotaciones nullable en los archivos que ya utilizan tipos anulables, comprobación de repositorios nulos, retorno nullable de la selección de releases, comprobación de acceso exclusivo a Windows y validación de datos deserializados.
 - Pruebas adicionales de repositorios GitHub inválidos para consultas de incidencias.

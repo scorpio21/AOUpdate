@@ -208,9 +208,22 @@ namespace AOUpdate
             };
             var cerrar = new Button { Text = "Cerrar", Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
             var abrir = new Button { Text = "Abrir GitHub", Size = new Size(120, 30) };
+            var comentarios = new Button { Text = "Comentarios", Size = new Size(115, 30) };
+            comentarios.Click += (_, _) =>
+            {
+                try
+                {
+                    var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
+                    using var ventana = new FrmIssueComentarios(repo, issue.Numero, txtTokenIssue.Text,
+                        BackColor.GetBrightness() < 0.5f);
+                    ventana.ShowDialog(dialogo);
+                }
+                catch (ArgumentException ex) { MessageBox.Show(dialogo, ex.Message, "GitHub Issues"); }
+            };
             abrir.Click += (_, _) => AbrirEnGitHub(issue.Url);
             acciones.Controls.Add(cerrar);
             acciones.Controls.Add(abrir);
+            acciones.Controls.Add(comentarios);
             dialogo.Controls.Add(contenido);
             dialogo.Controls.Add(acciones);
             dialogo.CancelButton = cerrar;

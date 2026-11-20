@@ -17,6 +17,9 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **GitHub Issues (#29):** desde «Commit + Push» se pueden ver comentarios de una Issue consultada y publicar nuevos comentarios con confirmación explícita y token con permiso Issues: Read and write. El listado muestra hasta 100 comentarios.
+
+
 - **Revisiones (issue #20):** `Git → Pull Requests / Merge Requests...` permite consultar solicitudes abiertas y cerradas de GitHub y GitLab, abrirlas en la web y examinar comentarios y estados de revisión desde **Comentarios**. **Solo lectura**: no publica comentarios ni aprobaciones. Los repositorios privados requieren token con permisos de lectura; el token de este visor no se guarda.
 - **Editor de temas (issue #21):** `Apariencia → Editor de temas` ofrece colores, imágenes JPG/PNG y perfiles para guardar, recuperar y eliminar configuraciones. Admite modos claro y oscuro.
 - **Disposición (issue #22):** panel lateral redimensionable, consola Git desacoplable y recuperación de posición y tamaño de ventanas.
