@@ -99,12 +99,14 @@ namespace AOUpdate.Core
                 descripcion, autor, string.Join(", ", etiquetas), string.Join(", ", asignados));
         }
 
-        /// <summary>Lista las primeras 100 incidencias abiertas, excluyendo pull requests.</summary>
-        public static Uri CrearUrlAbiertas(string repositorio)
+        /// <summary>Lista páginas de incidencias abiertas, excluyendo pull requests.</summary>
+        public static Uri CrearUrlAbiertas(string repositorio, int pagina = 1)
         {
+            if (pagina < 1 || pagina > 5) throw new ArgumentOutOfRangeException(nameof(pagina));
             if (string.IsNullOrEmpty(repositorio) || !Ruta.IsMatch(repositorio) || repositorio.Contains(".."))
                 throw new ArgumentException("Repositorio GitHub no válido.");
-            return new Uri($"https://api.github.com/repos/{repositorio}/issues?state=open&per_page=100");
+            return new Uri($"https://api.github.com/repos/{repositorio}/issues?state=open&per_page=100" +
+                (pagina == 1 ? "" : $"&page={pagina}"));
         }
 
         public static IReadOnlyList<Incidencia> ParsearAbiertas(string json)
@@ -130,21 +132,38 @@ namespace AOUpdate.Core
             if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
                 credencial.IndexOfAny(new[] { '\r', '\n' }) >= 0))
                 throw new ArgumentException("Token de GitHub no válido.");
-            using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrlAbiertas(repositorio));
-            if (!string.IsNullOrWhiteSpace(credencial))
-                solicitud.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credencial.Trim());
-            solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
-            solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using var respuesta = await http.SendAsync(solicitud, token).ConfigureAwait(false);
-            if (respuesta.StatusCode == HttpStatusCode.NotFound)
-                throw new InvalidOperationException("Repositorio no encontrado o sin acceso (404). Revisa el token y sus permisos.");
-            if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
-                throw new InvalidOperationException("GitHub rechazó el token (401).");
-            if (respuesta.StatusCode == HttpStatusCode.Forbidden)
-                throw new InvalidOperationException("Acceso denegado por GitHub (403). Revisa permisos Issues: Read.");
-            if (!respuesta.IsSuccessStatusCode)
-                throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
-            return ParsearAbiertas(await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false));
+            var todas = new List<Incidencia>();
+            var numeros = new HashSet<int>();
+            // GitHub devuelve hasta 100 entradas por página; los pull requests también
+            // cuentan para el tamaño de página, aunque no se muestran en el selector.
+            for (int pagina = 1; pagina <= 5; pagina++)
+            {
+                using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrlAbiertas(repositorio, pagina));
+                if (!string.IsNullOrWhiteSpace(credencial))
+                    solicitud.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credencial.Trim());
+                solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
+                solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
+                using var respuesta = await http.SendAsync(solicitud, token).ConfigureAwait(false);
+                if (respuesta.StatusCode == HttpStatusCode.NotFound)
+                    throw new InvalidOperationException("Repositorio no encontrado o sin acceso (404). Revisa el token y sus permisos.");
+                if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
+                    throw new InvalidOperationException("GitHub rechazó el token (401).");
+                if (respuesta.StatusCode == HttpStatusCode.Forbidden)
+                    throw new InvalidOperationException("Acceso denegado por GitHub (403). Revisa permisos Issues: Read.");
+                if (!respuesta.IsSuccessStatusCode)
+                    throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
+                string json = await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false);
+                using var paginaJson = JsonDocument.Parse(json);
+                if (paginaJson.RootElement.ValueKind != JsonValueKind.Array)
+                    throw new FormatException("GitHub no devolvió una lista de incidencias.");
+                int entradasRecibidas = paginaJson.RootElement.GetArrayLength();
+                if (entradasRecibidas > 100)
+                    throw new FormatException("GitHub devolvió más de 100 elementos en una página.");
+                foreach (var issue in ParsearAbiertas(json))
+                    if (numeros.Add(issue.Numero)) todas.Add(issue);
+                if (entradasRecibidas < 100) break;
+            }
+            return todas;
         }
 
         public static async Task<Incidencia> ConsultarAsync(HttpClient http, string repositorio, int numero, CancellationToken token, string? credencial = null)

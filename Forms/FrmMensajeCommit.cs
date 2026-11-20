@@ -142,7 +142,7 @@ namespace AOUpdate
                     txtIncidencia.Text = $"#{elegido.Issue.Numero}";
                     EstablecerIssueActual(elegido.Issue);
                 }
-                else lblEstadoIssue.Text = $"{issues.Count} incidencias abiertas (primeras 100 como máximo).";
+                else lblEstadoIssue.Text = $"{issues.Count} incidencias abiertas (hasta 500 entradas consultadas).";
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)

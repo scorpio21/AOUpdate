@@ -14,6 +14,8 @@ public class GitHubIssueListTests
         Assert.Equal("https://api.github.com/repos/scorpio21/AOUpdate/issues?state=open&per_page=100",
             GitHubIssueLookup.CrearUrlAbiertas("scorpio21/AOUpdate").ToString());
         Assert.Throws<ArgumentException>(() => GitHubIssueLookup.CrearUrlAbiertas("repo/../otra"));
+        Assert.Contains("page=2", GitHubIssueLookup.CrearUrlAbiertas("scorpio21/AOUpdate", 2).Query);
+        Assert.Throws<ArgumentOutOfRangeException>(() => GitHubIssueLookup.CrearUrlAbiertas("scorpio21/AOUpdate", 6));
     }
 
     [Fact]
@@ -49,6 +51,41 @@ public class GitHubIssueListTests
             GitHubIssueLookup.ListarAbiertasAsync(http, "scorpio21/AOUpdate", CancellationToken.None, "token-secreto"));
         Assert.Contains("403", error.Message);
         Assert.DoesNotContain("token-secreto", error.Message);
+    }
+
+
+    [Fact]
+    public async Task ContinuaPaginacionAunqueHayaPullRequests()
+    {
+        using var http = new HttpClient(new PagedHandler());
+        var issues = await GitHubIssueLookup.ListarAbiertasAsync(http, "scorpio21/AOUpdate", CancellationToken.None, "token-prueba");
+        Assert.Equal(100, issues.Count);
+        Assert.Equal(101, issues[^1].Numero);
+    }
+
+    private sealed class PagedHandler : HttpMessageHandler
+    {
+        private int llamadas;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            llamadas++;
+            Assert.Equal("token-prueba", request.Headers.Authorization?.Parameter);
+            if (llamadas == 1)
+            {
+                Assert.DoesNotContain("page=2", request.RequestUri!.Query);
+                var items = new System.Collections.Generic.List<string>();
+                for (int i = 1; i <= 99; i++)
+                    items.Add($"{{\"number\":{i},\"title\":\"Issue\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/{i}\"}}");
+                items.Add("{\"number\":100,\"title\":\"PR\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/pull/100\",\"pull_request\":{}}");
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[" + string.Join(",", items) + "]") });
+            }
+            Assert.Equal(2, llamadas);
+            Assert.Contains("page=2", request.RequestUri!.Query);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("[{\"number\":101,\"title\":\"Issue\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/101\"}]")
+            });
+        }
     }
 
     private sealed class Handler : HttpMessageHandler

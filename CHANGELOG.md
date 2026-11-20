@@ -1,3 +1,8 @@
+## Issue #29 — Selector de incidencias paginado
+
+- «Ver abiertas» consulta hasta cinco páginas (máximo 500 entradas de la API), excluye pull requests y evita números repetidos.
+- Se mantiene el acceso autenticado a repositorios privados y se detiene la consulta cuando la última página tiene menos de 100 entradas.
+
 - Navegación modal unificada: oculta la ventana anterior y la restaura al cerrar la siguiente, incluyendo selector, detalles, comentarios y gestión de GitHub Issues.
 - Se conservan los diálogos nativos de Windows y la consola Git desacoplada como ventanas independientes.
 ## Issue #29 — Gestión de estado de GitHub Issues
