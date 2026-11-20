@@ -1,3 +1,9 @@
+## Issue #29 — Editar y eliminar comentarios propios (20-11-2026)
+- Consulta del usuario autenticado mediante `GET /user`; solo habilita la edición/eliminación de comentarios propios.
+- Lista seleccionable de comentarios con lectura de contenido, edición (`PATCH`) y eliminación (`DELETE`) confirmadas.
+- Validación del texto y de las rutas de GitHub, sin almacenar tokens ni contenido de respuestas en auditoría.
+- Pruebas HTTP simuladas de autenticación, edición, eliminación y rechazo de operaciones sin token.
+
 ## Issue #29 — Comentarios de GitHub Issues (20-11-2026)
 - Ventana de comentarios desde los detalles de una incidencia: lectura de hasta 100 comentarios y publicación manual confirmada.
 - Autenticación con token temporal, permisos de escritura separados y errores sin datos sensibles.

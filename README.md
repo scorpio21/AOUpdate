@@ -405,3 +405,6 @@ En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 100 incidencias a
 Tras consultar una incidencia o elegirla con «Ver abiertas», usa «Detalles» para ver título, estado, autor, etiquetas y descripción. «Abrir GitHub» abre la URL validada en tu navegador; ninguna de estas acciones modifica la incidencia. La consulta privada utiliza el token existente o temporal.
 
 **Compatibilidad de compilación:** Las integraciones con registro de Windows y protección de tokens DPAPI comprueban que se ejecutan en Windows.
+
+### Edición y eliminación de comentarios de Issues
+En **Commit + Push → Detalles → Comentarios**, selecciona un comentario para ver su contenido. Si pertenece al usuario autenticado, se habilitan **Editar** y **Eliminar**. Editar carga el texto en el editor; **Guardar edición** solicita confirmación y actualiza el comentario. **Eliminar** pide confirmación y realiza el borrado remoto. Se requiere un token con permisos de escritura de Issues.

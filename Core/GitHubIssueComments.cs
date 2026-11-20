@@ -71,6 +71,58 @@ namespace AOUpdate.Core
             if (!respuesta.IsSuccessStatusCode) throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
         }
 
+        /// <summary>Identifica al usuario autenticado para no habilitar cambios sobre comentarios ajenos.</summary>
+        public static async Task<string> UsuarioActualAsync(HttpClient http, CancellationToken ct, string? token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                throw new ArgumentException("Introduce un token con acceso a GitHub para editar o eliminar comentarios.");
+            using var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/user");
+            Autorizar(req, token);
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            Comprobar(res, false);
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                !doc.RootElement.TryGetProperty("login", out var login) ||
+                login.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(login.GetString()))
+                throw new FormatException("GitHub no devolvió el usuario autenticado.");
+            return login.GetString()!;
+        }
+
+        public static bool EsPropio(Comentario comentario, string? usuario) =>
+            !string.IsNullOrWhiteSpace(usuario) &&
+            !string.IsNullOrWhiteSpace(comentario.Autor) &&
+            string.Equals(comentario.Autor, usuario, StringComparison.OrdinalIgnoreCase);
+
+        public static Uri CrearUrlComentario(string repo, long id)
+        {
+            // Validar el repositorio sin fiarse de una ruta o URL entregada por la API.
+            GitHubIssueLookup.CrearUrl(repo, 1);
+            if (id <= 0) throw new ArgumentOutOfRangeException(nameof(id));
+            return new Uri($"https://api.github.com/repos/{repo}/issues/comments/{id}");
+        }
+
+        public static async Task EditarAsync(HttpClient http, string repo, long id, string texto,
+            CancellationToken ct, string? token)
+        {
+            var validado = ValidarTexto(texto);
+            if (string.IsNullOrWhiteSpace(token)) throw new ArgumentException("Se necesita un token con permiso Issues: Read and write.");
+            using var req = new HttpRequestMessage(HttpMethod.Patch, CrearUrlComentario(repo, id));
+            Autorizar(req, token);
+            req.Content = new StringContent(JsonSerializer.Serialize(new { body = validado }), Encoding.UTF8, "application/json");
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            Comprobar(res, true);
+        }
+
+        public static async Task EliminarAsync(HttpClient http, string repo, long id,
+            CancellationToken ct, string? token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) throw new ArgumentException("Se necesita un token con permiso Issues: Read and write.");
+            using var req = new HttpRequestMessage(HttpMethod.Delete, CrearUrlComentario(repo, id));
+            Autorizar(req, token);
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            Comprobar(res, true);
+        }
+
         public static async Task<IReadOnlyList<Comentario>> ListarAsync(HttpClient http, string repo, int numero,
             CancellationToken ct, string? token = null)
         {
