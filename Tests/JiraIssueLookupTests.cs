@@ -39,6 +39,19 @@ namespace AOUpdate.Tests
                 JiraIssueLookup.CrearUrlApi("https://empresa.atlassian.net", "proy-123").AbsoluteUri);
 
         [Fact]
+        public void ConstruyeEnlaceSeguroParaAbrirJira()
+            => Assert.Equal("https://empresa.atlassian.net/browse/PROY-123",
+                JiraIssueLookup.CrearUrlNavegador("https://empresa.atlassian.net", " proy-123 ").AbsoluteUri);
+
+        [Theory]
+        [InlineData("https://empresa.atlassian.net.evil.com", "PROY-123")]
+        [InlineData("http://empresa.atlassian.net", "PROY-123")]
+        [InlineData("https://empresa.atlassian.net", "PROY-1/../../admin")]
+        [InlineData("https://empresa.atlassian.net", "PROY-0")]
+        public void NoConstruyeEnlaceParaSitioOClaveInsegura(string sitio, string clave)
+            => Assert.Throws<ArgumentException>(() => JiraIssueLookup.CrearUrlNavegador(sitio, clave));
+
+        [Fact]
         public void ParsearIssueReal()
         {
             var json = """{"key":"PROY-123","fields":{"summary":"Arreglar sincronización","status":{"name":"En curso"}}}""";

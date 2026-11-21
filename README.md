@@ -456,3 +456,7 @@ Para usar los iconos de formulario, utiliza `AOUpdate.Core.IconosAplicacion.Prin
 Desde **Commit + Push**, escribe una clave como `PROY-123` y pulsa **Consultar Jira**. Introduce la URL HTTPS de tu sitio `https://empresa.atlassian.net`, el correo de tu cuenta Atlassian y un token de API con permiso de lectura de incidencias. Se mostrarán el título y estado de la incidencia.
 
 La consulta utiliza `GET /rest/api/3/issue/{clave}?fields=summary,status` y no modifica la incidencia. **El correo y el token solo viven en la ventana temporal**; AOUpdate no los guarda ni los añade al commit. Para Jira Server/Data Center o dominios personalizados se necesitará una integración posterior.
+
+### Consulta Jira: abrir en el navegador
+
+Tras consultar correctamente una incidencia Jira Cloud, **Abrir en Jira** abre la ficha en el navegador predeterminado. El botón se desactiva cuando cambia el sitio, la clave o las credenciales. La URL se construye únicamente con la dirección Jira Cloud y clave validadas; no se incluyen tokens.

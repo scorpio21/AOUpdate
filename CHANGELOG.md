@@ -1,4 +1,9 @@
-﻿## Issue #29 — Recordar conexión de Jira Cloud (opcional)
+﻿## Issue #29 — Abrir incidencias Jira en el navegador
+- «Consultar Jira» añade «Abrir en Jira» tras una consulta correcta, sin nuevas solicitudes ni modificar la incidencia.
+- Se desactiva automáticamente al cambiar sitio, clave o credenciales, evitando abrir referencias antiguas.
+- Validación de URL HTTPS y clave antes de construir el enlace; pruebas de enlaces válidos y entradas inseguras.
+
+## Issue #29 — Recordar conexión de Jira Cloud (opcional)
 - Casilla «Recordar mis datos en este PC» en Consultar Jira.
 - Tras una consulta correcta, guarda sitio, correo, token y última clave mediante DPAPI CurrentUser en `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`.
 - Recuperación automática al abrir la ventana; desmarcar borra el fichero cifrado.

@@ -1,6 +1,7 @@
 using AOUpdate.Core;
 using System;
 using System.Drawing;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
@@ -20,6 +21,8 @@ namespace AOUpdate
         private readonly JiraCredentialStore credenciales = new();
         private readonly Label lblResultado = new() { Dock = DockStyle.Fill, AutoEllipsis = true, Text = "Introduce tus datos y pulsa Consultar." };
         private readonly Button btnConsultar = new() { Text = "Consultar", Width = 100 };
+        private readonly Button btnAbrirJira = new() { Text = "Abrir en Jira", Width = 112, Enabled = false };
+        private string urlConsultada;
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
         private CancellationTokenSource consultaCts;
         private bool cerrando;
@@ -52,12 +55,16 @@ namespace AOUpdate
             var btnCerrar = new Button { Text = "Cerrar", Width = 90, DialogResult = DialogResult.Cancel };
             acciones.Controls.Add(btnCerrar);
             acciones.Controls.Add(btnConsultar);
+            acciones.Controls.Add(btnAbrirJira);
             tabla.Controls.Add(acciones, 0, 6);
             tabla.SetColumnSpan(acciones, 2);
             Controls.Add(tabla);
             AcceptButton = btnConsultar;
             CancelButton = btnCerrar;
             btnConsultar.Click += Consultar_Click;
+            btnAbrirJira.Click += AbrirJira_Click;
+            foreach (var campo in new[] { txtSitio, txtClave, txtCorreo, txtToken })
+                campo.TextChanged += (_, _) => InvalidarConsulta();
             chkRecordar.CheckedChanged += (_, _) =>
             {
                 if (!chkRecordar.Checked)
@@ -94,6 +101,26 @@ namespace AOUpdate
             }
         }
 
+        private void InvalidarConsulta()
+        {
+            urlConsultada = null;
+            btnAbrirJira.Enabled = false;
+        }
+
+        private void AbrirJira_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(urlConsultada)) return;
+            try
+            {
+                // La URL procede exclusivamente de un sitio Jira validado y una clave validada.
+                Process.Start(new ProcessStartInfo(urlConsultada) { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or System.IO.IOException)
+            {
+                MessageBox.Show(this, "No se pudo abrir Jira en el navegador.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private static void AddField(TableLayoutPanel tabla, string texto, TextBox campo, int fila)
         {
             tabla.Controls.Add(new Label { Text = texto, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft }, 0, fila);
@@ -106,6 +133,7 @@ namespace AOUpdate
             using var cts = new CancellationTokenSource();
             consultaCts = cts;
             btnConsultar.Enabled = false;
+            InvalidarConsulta();
             lblResultado.Text = "Consultando Jira Cloud...";
             try
             {
@@ -114,6 +142,8 @@ namespace AOUpdate
                 if (!cerrando && !IsDisposed)
                 {
                     lblResultado.Text = $"{issue.Clave} — {issue.Titulo}\nEstado: {issue.Estado}";
+                    urlConsultada = JiraIssueLookup.CrearUrlNavegador(txtSitio.Text, issue.Clave).AbsoluteUri;
+                    btnAbrirJira.Enabled = true;
                     if (chkRecordar.Checked)
                     {
                         try

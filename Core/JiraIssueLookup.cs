@@ -38,6 +38,12 @@ namespace AOUpdate.Core
             return new Uri(uri.GetLeftPart(UriPartial.Authority) + "/");
         }
 
+        public static Uri CrearUrlNavegador(string? sitio, string? clave)
+        {
+            var baseUri = ValidarSitio(sitio);
+            return new Uri(baseUri, "browse/" + ValidarClave(clave));
+        }
+
         public static Uri CrearUrlApi(string? sitio, string? clave)
         {
             var baseUri = ValidarSitio(sitio);
@@ -57,7 +63,7 @@ namespace AOUpdate.Core
                 !status.TryGetProperty("name", out var n) || n.ValueKind != JsonValueKind.String)
                 throw new FormatException("Jira devolvió datos incompletos para la incidencia.");
             return new Incidencia(clave, s.GetString() ?? "", n.GetString() ?? "",
-                new Uri(sitio, "browse/" + clave).AbsoluteUri);
+                CrearUrlNavegador(sitio.AbsoluteUri, clave).AbsoluteUri);
         }
 
         public static async Task<Incidencia> ConsultarAsync(HttpClient http, string? sitio, string? clave,
