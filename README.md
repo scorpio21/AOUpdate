@@ -520,3 +520,8 @@ Doble clic o **Consultar** sobre una fila abre los detalles (clave, resumen y es
 - El selector de estado contiene transiciones posibles, no todos los estados de Jira.
 - La lista de usuarios es una búsqueda bajo demanda; al abrir se indica cómo buscar.
 - Las etiquetas se precargan en el campo de edición sin modificar Jira hasta confirmar.
+
+
+## Crear incidencias en Jira (Issue #29)
+
+Desde **Incidencias Jira → Nueva**, elige proyecto, carga los tipos permitidos, escribe resumen y descripción opcional y confirma. El formulario usa REST API v3, contraseña de aplicación ya facilitada, descripción ADF y contiene `FrmCrearJira.Designer.cs` para el diseñador de Visual Studio. Necesita permiso **Crear incidencias** y puede requerir más campos obligatorios según la configuración de Jira; si Jira rechaza el envío, la interfaz lo comunica y no reintenta automáticamente.

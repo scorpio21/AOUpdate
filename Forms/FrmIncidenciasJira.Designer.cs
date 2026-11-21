@@ -12,7 +12,7 @@ namespace AOUpdate
         private TableLayoutPanel filtros;
         private TextBox txtProyecto, txtEstado, txtEtiqueta, txtTexto;
         private ComboBox cmbAsignado;
-        private Button btnBuscar, btnLimpiar, btnConsultar, btnGestionar, btnComentarios, btnAbrir, btnAnterior, btnSiguiente, btnCerrar;
+        private Button btnBuscar, btnLimpiar, btnConsultar, btnGestionar, btnComentarios, btnAbrir, btnCrear, btnAnterior, btnSiguiente, btnCerrar;
         private DataGridView tabla;
         private DataGridViewTextBoxColumn colClave, colResumen, colEstado, colAsignado, colPrioridad, colEtiquetas, colActualizado;
         private FlowLayoutPanel acciones, paginacion;
@@ -36,7 +36,7 @@ namespace AOUpdate
             colPrioridad = new DataGridViewTextBoxColumn(); colEtiquetas = new DataGridViewTextBoxColumn();
             colActualizado = new DataGridViewTextBoxColumn(); acciones = new FlowLayoutPanel(); paginacion = new FlowLayoutPanel();
             btnConsultar = new Button(); btnGestionar = new Button(); btnComentarios = new Button(); btnAbrir = new Button();
-            btnAnterior = new Button(); btnSiguiente = new Button(); btnCerrar = new Button(); lblEstadoBusqueda = new Label();
+            btnCrear = new Button(); btnAnterior = new Button(); btnSiguiente = new Button(); btnCerrar = new Button(); lblEstadoBusqueda = new Label();
             SuspendLayout();
             Name = "FrmIncidenciasJira"; Text = "Incidencias Jira"; StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1100, 690); MinimumSize = new Size(890, 560); ShowInTaskbar = false;
@@ -110,11 +110,12 @@ namespace AOUpdate
             btnGestionar.Name = "btnGestionar"; btnGestionar.Text = "Gestionar"; btnGestionar.Width = 120;
             btnComentarios.Name = "btnComentarios"; btnComentarios.Text = "Comentarios"; btnComentarios.Width = 130;
             btnAbrir.Name = "btnAbrir"; btnAbrir.Text = "Abrir en Jira"; btnAbrir.Width = 125;
+            btnCrear.Name = "btnCrear"; btnCrear.Text = "+  Nueva"; btnCrear.Width = 96;
             btnAnterior.Name = "btnAnterior"; btnAnterior.Text = "◀  Anterior"; btnAnterior.Width = 115;
             btnSiguiente.Name = "btnSiguiente"; btnSiguiente.Text = "Siguiente  ▶"; btnSiguiente.Width = 120;
             btnCerrar.Name = "btnCerrar"; btnCerrar.Text = "Cerrar"; btnCerrar.Width = 95; btnCerrar.DialogResult = DialogResult.Cancel;
             acciones.Controls.Add(btnConsultar); acciones.Controls.Add(btnGestionar); acciones.Controls.Add(btnComentarios);
-            acciones.Controls.Add(btnAbrir); acciones.Controls.Add(btnAnterior); acciones.Controls.Add(btnSiguiente);
+            acciones.Controls.Add(btnAbrir); acciones.Controls.Add(btnCrear); acciones.Controls.Add(btnAnterior); acciones.Controls.Add(btnSiguiente);
             acciones.Controls.Add(btnCerrar); raiz.Controls.Add(acciones, 0, 3);
             paginacion.Name = "paginacion"; paginacion.Dock = DockStyle.Fill;
             lblEstadoBusqueda.Name = "lblEstadoBusqueda"; lblEstadoBusqueda.Text = "Introduce filtros y pulsa Buscar.";

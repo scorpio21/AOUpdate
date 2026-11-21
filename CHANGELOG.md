@@ -1,3 +1,12 @@
+## Issue #29 — Crear incidencias Jira Cloud (pendiente de validar en Windows)
+
+- Nuevo botón «Nueva» en «Incidencias Jira» y formulario de creación editable en Visual Studio (`FrmCrearJira.Designer.cs`).
+- Carga de tipos de incidencia desde los metadatos reales del proyecto; excluye subtareas que requieren incidencia padre.
+- Creación previa confirmación mediante REST API v3, descripción en formato ADF; respuesta muestra la clave creada.
+- Icono multirresolución `jira_crear.ico` incrustado como `byte[]` en `Resources.resx`.
+- Nuevas pruebas unitarias de validación, ADF, endpoints, permisos y HTTP.
+- La creación puede requerir campos adicionales según la configuración de cada proyecto Jira.
+
 ## Issue #29 — Listado y búsqueda de incidencias Jira
 - Nuevo formulario WinForms editable en diseñador, con icono específico y estilo Jira oscuro.
 - Filtros JQL seguros y paginación moderna por `nextPageToken`.

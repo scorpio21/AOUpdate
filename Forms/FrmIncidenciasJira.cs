@@ -36,6 +36,7 @@ namespace AOUpdate
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnBuscar, "primary");
             JiraModernUI.EstilizarBoton(btnGestionar, "success");
+            JiraModernUI.EstilizarBoton(btnCrear, "primary");
             var oscuro = JiraModernUI.Campo;
             tabla.BackgroundColor = oscuro;
             tabla.GridColor = JiraModernUI.Borde;
@@ -50,6 +51,19 @@ namespace AOUpdate
             btnLimpiar.Click += (_, _) => { txtEstado.Clear(); txtEtiqueta.Clear(); txtTexto.Clear(); cmbAsignado.SelectedIndex = 0; };
             btnAnterior.Click += async (_, _) => { if (pagina > 0) { pagina--; await CargarAsync(); } };
             btnSiguiente.Click += async (_, _) => { if (!string.IsNullOrEmpty(siguiente)) { if (pagina < historial.Count) historial[pagina] = siguiente; else historial.Add(siguiente); pagina++; await CargarAsync(); } };
+            btnCrear.Click += async (_, _) =>
+            {
+                using var ventana = new FrmCrearJira(sitio, correo, token, txtProyecto.Text);
+                if (ReviewNavigation.Mostrar(this, ventana) == DialogResult.OK)
+                {
+                    // Refresca la búsqueda para que aparezca la nueva incidencia.
+                    await IniciarBusquedaAsync();
+                    var clave = ventana.ClaveCreada;
+                    foreach (DataGridViewRow fila in tabla.Rows)
+                        if (string.Equals(fila.Cells[0].Value as string, clave, StringComparison.OrdinalIgnoreCase))
+                        { fila.Selected = true; tabla.CurrentCell = fila.Cells[0]; break; }
+                }
+            };
             btnConsultar.Click += (_, _) => MostrarSeleccionado(CrearDetalle);
             btnGestionar.Click += (_, _) => MostrarSeleccionado(clave => new FrmGestionJira(sitio, clave, correo, token, modoOscuro));
             btnComentarios.Click += (_, _) => MostrarSeleccionado(clave => new FrmComentariosJira(sitio, clave, correo, token, modoOscuro));
@@ -89,6 +103,7 @@ namespace AOUpdate
             btnAnterior.Enabled = !cargando && pagina > 0;
             btnSiguiente.Enabled = !cargando && !string.IsNullOrEmpty(siguiente);
             btnBuscar.Enabled = !cargando;
+            btnCrear.Enabled = !cargando;
         }
 
         private async Task IniciarBusquedaAsync()
