@@ -36,8 +36,10 @@ namespace AOUpdate
             Icon = IconosAplicacion.DetalleJira;
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnGestionar, "success");
+            JiraModernUI.EstilizarBoton(btnEditar, "primary");
             JiraModernUI.EstilizarBoton(btnComentarios, "primary");
             btnActualizar.Click += async (_, _) => await CargarAsync();
+            btnEditar.Click += (_, _) => Mostrar(new FrmEditarJira(sitio, clave, correo, token));
             btnGestionar.Click += (_, _) => Mostrar(new FrmGestionJira(sitio, clave, correo, token, modoOscuro));
             btnComentarios.Click += (_, _) => Mostrar(new FrmComentariosJira(sitio, clave, correo, token, modoOscuro));
             btnAbrir.Click += (_, _) => AbrirJira();
@@ -72,7 +74,7 @@ namespace AOUpdate
                 txtResumen.Text = issue.Titulo;
                 lblEstadoValor.Text = issue.Estado;
                 lblEstadoConsulta.Text = "Datos actualizados desde Jira Cloud.";
-                btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = true;
+                btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = true;
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or JsonException)
@@ -80,7 +82,7 @@ namespace AOUpdate
                 if (!cerrando && !IsDisposed)
                 {
                     lblEstadoConsulta.Text = ex.Message;
-                    btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = false;
+                    btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = false;
                 }
             }
             finally

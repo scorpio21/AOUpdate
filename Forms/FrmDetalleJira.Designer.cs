@@ -11,7 +11,7 @@ namespace AOUpdate
         private Label lblTitulo, lblClaveTitulo, lblClave, lblResumenTitulo, lblEstadoTitulo, lblEstadoValor, lblEstadoConsulta;
         private TextBox txtResumen;
         private FlowLayoutPanel acciones;
-        private Button btnActualizar, btnGestionar, btnComentarios, btnAbrir, btnCerrar;
+        private Button btnActualizar, btnEditar, btnGestionar, btnComentarios, btnAbrir, btnCerrar;
 
         protected override void Dispose(bool disposing)
         {
@@ -26,14 +26,14 @@ namespace AOUpdate
             lblTitulo = new Label(); lblClaveTitulo = new Label(); lblClave = new Label();
             lblResumenTitulo = new Label(); lblEstadoTitulo = new Label(); lblEstadoValor = new Label();
             lblEstadoConsulta = new Label(); txtResumen = new TextBox(); acciones = new FlowLayoutPanel();
-            btnActualizar = new Button(); btnGestionar = new Button(); btnComentarios = new Button();
+            btnActualizar = new Button(); btnEditar = new Button(); btnGestionar = new Button(); btnComentarios = new Button();
             btnAbrir = new Button(); btnCerrar = new Button();
             SuspendLayout();
             Name = "FrmDetalleJira";
             Text = "Detalle Jira";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(720, 420);
-            MinimumSize = new Size(620, 370);
+            ClientSize = new Size(830, 420);
+            MinimumSize = new Size(810, 370);
             ShowInTaskbar = false;
             raiz.Name = "raiz"; raiz.Dock = DockStyle.Fill;
             raiz.Padding = new Padding(14);
@@ -75,6 +75,8 @@ namespace AOUpdate
             acciones.FlowDirection = FlowDirection.LeftToRight;
             acciones.WrapContents = false;
             btnActualizar.Name = "btnActualizar"; btnActualizar.Text = "↻  Actualizar"; btnActualizar.Width = 120;
+            btnEditar.Name = "btnEditar"; btnEditar.Text = "✎  Editar"; btnEditar.Width = 110;
+            btnEditar.Enabled = false;
             btnGestionar.Name = "btnGestionar"; btnGestionar.Text = "Gestionar"; btnGestionar.Width = 120;
             btnGestionar.Enabled = false;
             btnComentarios.Name = "btnComentarios"; btnComentarios.Text = "Comentarios"; btnComentarios.Width = 125;
@@ -83,7 +85,7 @@ namespace AOUpdate
             btnAbrir.Enabled = false;
             btnCerrar.Name = "btnCerrar"; btnCerrar.Text = "Cerrar"; btnCerrar.Width = 100;
             btnCerrar.DialogResult = DialogResult.Cancel;
-            acciones.Controls.AddRange(new Control[] { btnActualizar, btnGestionar, btnComentarios,
+            acciones.Controls.AddRange(new Control[] { btnActualizar, btnEditar, btnGestionar, btnComentarios,
                 btnAbrir, btnCerrar });
             raiz.Controls.Add(acciones, 0, 2);
             lblEstadoConsulta.Name = "lblEstadoConsulta"; lblEstadoConsulta.Text = "Preparado para consultar.";

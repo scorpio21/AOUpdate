@@ -380,3 +380,10 @@
 - Indicar que la lista de usuarios requiere búsqueda y mostrar resultados vacíos.
 - Deshabilitar asignación cuando se selecciona un mensaje informativo.
 - Conserva los formularios editables en el diseñador de Visual Studio.
+
+### Issue #29 — Editar resumen y descripción de Jira Cloud
+- Nuevo formulario `FrmEditarJira` con diseñador de Visual Studio e icono propio incrustado como `byte[]` en `Resources.resx`.
+- Botón **Editar** en el detalle de cada incidencia; carga los valores desde Jira y solicita confirmación antes de guardar.
+- Actualización selectiva mediante API v3: no se envían campos sin cambios. La descripción utiliza ADF.
+- Protegidas las descripciones enriquecidas para evitar perder su formato; se permite editar el resumen.
+- 13 pruebas nuevas para validación, lectura, payload y errores HTTP.

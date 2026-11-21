@@ -525,3 +525,6 @@ Doble clic o **Consultar** sobre una fila abre los detalles (clave, resumen y es
 ## Crear incidencias en Jira (Issue #29)
 
 Desde **Incidencias Jira → Nueva**, elige proyecto, carga los tipos permitidos, escribe resumen y descripción opcional y confirma. El formulario usa REST API v3, contraseña de aplicación ya facilitada, descripción ADF y contiene `FrmCrearJira.Designer.cs` para el diseñador de Visual Studio. Necesita permiso **Crear incidencias** y puede requerir más campos obligatorios según la configuración de Jira; si Jira rechaza el envío, la interfaz lo comunica y no reintenta automáticamente.
+
+### Edición de incidencias Jira (Issue #29)
+Desde **Incidencias Jira → doble clic → Editar** puedes cambiar el resumen y la descripción. AOUpdate carga los valores actuales y pide confirmación antes de enviar los cambios. Los campos no modificados se mantienen intactos. Si la descripción de Jira contiene formato enriquecido, la aplicación bloquea su edición para evitar perder ese formato (el resumen sigue siendo editable). El formulario `FrmEditarJira` está separado en `.cs` y `.Designer.cs`, con icono específico integrado en los recursos.
