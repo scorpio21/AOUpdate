@@ -1,4 +1,4 @@
-﻿## Corrección de solapamientos en formularios Jira (Issue #29)
+## Corrección de solapamientos en formularios Jira (Issue #29)
 
 - `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
 - `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
@@ -505,3 +505,18 @@ Después de consultar correctamente una incidencia Jira, pulsa **Comentarios** p
 ### Iconos de las ventanas de Jira
 
 `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira` usan iconos propios almacenados como `byte[]` en `Properties/Resources.resx`, para evitar errores del editor de recursos de Visual Studio. Sus PNG e ICO originales también se encuentran en `img/img_frm/`. Los iconos de título se obtienen a través de `Core/IconosAplicacion.cs`.
+
+### Listado de incidencias Jira (Issue #29)
+
+Desde **Consultar Jira → Incidencias**, busca incidencias del proyecto con filtros de estado, asignación (todos / yo / sin asignar), etiqueta y texto. La ventana usa la API Jira Cloud `POST /rest/api/3/search/jql`, muestra hasta 50 resultados por página, usa `nextPageToken` para navegar y permite consultar, gestionar, comentar y abrir la incidencia seleccionada. El diseñador visual se encuentra en `Forms/FrmIncidenciasJira.Designer.cs` y dispone de icono propio incrustado como `byte[]` en `Properties/Resources.resx`.
+
+### Navegación directa desde Incidencias Jira
+
+Doble clic o **Consultar** sobre una fila abre los detalles (clave, resumen y estado) sin volver a pedir credenciales. Desde esa ventana se puede actualizar, gestionar, comentar o abrir la incidencia en Jira Cloud. El formulario `FrmDetalleJira` se puede editar en el diseñador de Visual Studio.
+
+## Gestión Jira: datos actuales y búsqueda de usuarios
+
+- `Gestionar Jira` muestra explícitamente estado, responsable y etiquetas actuales.
+- El selector de estado contiene transiciones posibles, no todos los estados de Jira.
+- La lista de usuarios es una búsqueda bajo demanda; al abrir se indica cómo buscar.
+- Las etiquetas se precargan en el campo de edición sin modificar Jira hasta confirmar.

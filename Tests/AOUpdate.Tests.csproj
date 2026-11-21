@@ -19,6 +19,7 @@
     <Compile Include="..\Core\GitIssueCommitMessage.cs" Link="GitIssueCommitMessage.cs" />
     <Compile Include="..\Core\JiraIssueCommitMessage.cs" Link="JiraIssueCommitMessage.cs" />
     <Compile Include="..\Core\JiraIssueLookup.cs" Link="JiraIssueLookup.cs" />
+    <Compile Include="..\Core\JiraIssueSearch.cs" Link="JiraIssueSearch.cs" />
     <Compile Include="..\Core\JiraIssueComments.cs" Link="JiraIssueComments.cs" />
     <Compile Include="..\Core\JiraIssueManagement.cs" Link="JiraIssueManagement.cs" />
     <Compile Include="..\Core\JiraCredentialStore.cs" Link="JiraCredentialStore.cs" />

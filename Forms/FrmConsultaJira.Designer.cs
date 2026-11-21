@@ -21,6 +21,7 @@ namespace AOUpdate
         private Button btnAbrirJira;
         private Button btnComentarios;
         private Button btnGestionar;
+        private Button btnIncidencias;
         private Label lblSitio;
         private Label lblCorreo;
         private Label lblToken;
@@ -48,6 +49,7 @@ namespace AOUpdate
             btnAbrirJira = new Button();
             btnComentarios = new Button();
             btnGestionar = new Button();
+            btnIncidencias = new Button();
             lblSitio = new Label();
             lblCorreo = new Label();
             lblToken = new Label();
@@ -120,9 +122,10 @@ namespace AOUpdate
             btnComentarios.Width = 105; btnComentarios.Enabled = false;
             btnGestionar.Name = "btnGestionar"; btnGestionar.Text = "Gestionar";
             btnGestionar.Width = 94; btnGestionar.Enabled = false;
+            btnIncidencias.Name = "btnIncidencias"; btnIncidencias.Text = "Incidencias"; btnIncidencias.Width = 100;
             acciones.Controls.Add(btnCerrar); acciones.Controls.Add(btnConsultar);
             acciones.Controls.Add(btnAbrirJira); acciones.Controls.Add(btnComentarios);
-            acciones.Controls.Add(btnGestionar);
+            acciones.Controls.Add(btnGestionar); acciones.Controls.Add(btnIncidencias);
             tabla.Controls.Add(acciones, 0, 6);
             tabla.SetColumnSpan(acciones, 2);
             Controls.Add(tabla);

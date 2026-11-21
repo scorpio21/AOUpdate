@@ -30,6 +30,8 @@
 		<Compile Remove="Tests\**\*.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<Compile Update="Forms\FrmDetalleJira.Designer.cs"><DependentUpon>FrmDetalleJira.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmIncidenciasJira.Designer.cs"><DependentUpon>FrmIncidenciasJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmGestionJira.Designer.cs"><DependentUpon>FrmGestionJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmConsultaJira.Designer.cs"><DependentUpon>FrmConsultaJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmComentariosJira.Designer.cs"><DependentUpon>FrmComentariosJira.cs</DependentUpon></Compile>

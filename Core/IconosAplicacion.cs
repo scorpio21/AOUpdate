@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 
@@ -17,6 +17,8 @@ namespace AOUpdate.Core
         internal static Icon ComentariosIssue => CrearIcono(Properties.Resources.IconoComentariosIssueVentana);
         internal static Icon AuditoriaGit => CrearIcono(Properties.Resources.IconoAuditoriaGitVentana);
         internal static Icon ConsultaJira => CrearIcono(Properties.Resources.IconoConsultaJiraVentana);
+        internal static Icon DetalleJira => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoDetalleJiraVentana"));
+        internal static Icon IncidenciasJira => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoIncidenciasJiraVentana"));
         internal static Icon GestionJira => CrearIcono(Properties.Resources.IconoGestionJiraVentana);
         internal static Icon ComentariosJira => CrearIcono(Properties.Resources.IconoComentariosJiraVentana);
         internal static Icon ConfirmacionJira => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoConfirmacionJiraVentana"));

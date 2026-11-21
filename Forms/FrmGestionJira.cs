@@ -30,7 +30,7 @@ namespace AOUpdate
             lblTitulo.Text = "⚙  GESTIONAR JIRA  ·  " + clave;
             cboTransiciones.DisplayMember = "Nombre";
             cboTransiciones.SelectedIndexChanged += (_, _) => btnEstado.Enabled = !trabajando && cboTransiciones.SelectedItem != null;
-            lstUsuarios.SelectedIndexChanged += (_, _) => btnAsignar.Enabled = !trabajando && lstUsuarios.SelectedItem != null;
+            lstUsuarios.SelectedIndexChanged += (_, _) => btnAsignar.Enabled = !trabajando && lstUsuarios.SelectedItem is JiraIssueManagement.Usuario;
             btnEstado.Click += async (_, _) => await CambiarEstado();
             btnBuscar.Click += async (_, _) => await Buscar();
             btnAsignar.Click += async (_, _) => await Asignar(false);
@@ -53,7 +53,7 @@ namespace AOUpdate
             trabajando = valor;
             btnEstado.Enabled = !valor && cboTransiciones.SelectedItem != null;
             btnBuscar.Enabled = btnQuitar.Enabled = btnEtiquetas.Enabled = !valor;
-            btnAsignar.Enabled = !valor && lstUsuarios.SelectedItem != null;
+            btnAsignar.Enabled = !valor && lstUsuarios.SelectedItem is JiraIssueManagement.Usuario;
         }
 
         private async Task Ejecutar(Func<Task> accion)
@@ -75,8 +75,16 @@ namespace AOUpdate
             var opciones = await JiraIssueManagement.ConsultarTransicionesAsync(http, sitio, clave, correo, token, tokenCierre);
             var etiquetas = await JiraIssueManagement.ConsultarEtiquetasAsync(http, sitio, clave, correo, token, tokenCierre);
             if (cerrando || IsDisposed) return;
-            lblDatos.Text = "Estado actual: " + datos.Estado + "\nAsignado: " + (string.IsNullOrEmpty(datos.Asignado) ? "(sin asignar)" : datos.Asignado);
+            string asignado = string.IsNullOrWhiteSpace(datos.Asignado) ? "(sin asignar)" : datos.Asignado;
+            string etiquetasActuales = etiquetas.Count == 0 ? "(sin etiquetas)" : string.Join(", ", etiquetas);
+            lblDatos.Text = "Estado actual: " + datos.Estado + "\nAsignado: " + asignado + "\nEtiquetas actuales: " + etiquetasActuales;
+            lblEstadoTitulo.Text = "CAMBIAR ESTADO  ·  Actual: " + datos.Estado;
+            lblUsuariosTitulo.Text = "BUSCAR Y ASIGNAR USUARIOS  ·  Actual: " + asignado;
+            lblEtiquetasTitulo.Text = "GESTIONAR ETIQUETAS  ·  " + etiquetas.Count + " actual(es)";
             txtEtiquetas.Text = string.Join(", ", etiquetas);
+            // Esta lista contiene resultados de búsqueda, no el responsable actual.
+            lstUsuarios.Items.Clear();
+            lstUsuarios.Items.Add("Escribe un nombre y pulsa «Buscar usuarios».");
             cboTransiciones.Items.Clear();
             foreach (var item in opciones) cboTransiciones.Items.Add(item);
             if (opciones.Count > 0) cboTransiciones.SelectedIndex = 0;
@@ -119,6 +127,7 @@ namespace AOUpdate
             if (cerrando || IsDisposed) return;
             lstUsuarios.Items.Clear();
             foreach (var usuario in lista) lstUsuarios.Items.Add(usuario);
+            if (lista.Count == 0) lstUsuarios.Items.Add("No se encontraron usuarios asignables.");
         });
 
         private async Task Asignar(bool quitar)

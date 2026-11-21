@@ -37,6 +37,16 @@ namespace AOUpdate
                 using var ventana = new FrmComentariosJira(txtSitio.Text, txtClave.Text, txtCorreo.Text, txtToken.Text, modoOscuro);
                 ReviewNavigation.Mostrar(this, ventana);
             };
+            btnIncidencias.Click += (_, _) =>
+            {
+                string proyecto = "";
+                var clave = txtClave.Text.Trim();
+                var separador = clave.IndexOf('-');
+                if (separador > 0) proyecto = clave.Substring(0, separador);
+                using var ventana = new FrmIncidenciasJira(txtSitio.Text, txtCorreo.Text,
+                    txtToken.Text, proyecto, modoOscuro);
+                ReviewNavigation.Mostrar(this, ventana);
+            };
             btnGestionar.Click += (_, _) =>
             {
                 if (string.IsNullOrEmpty(urlConsultada)) return;
@@ -77,6 +87,15 @@ namespace AOUpdate
             FormClosing += (_, _) => { cerrando = true; try { consultaCts?.Cancel(); } catch (ObjectDisposedException) { } };
             FormClosed += (_, _) => http.Dispose();
 
+        }
+
+        public FrmConsultaJira(string clave, bool modoOscuro, string sitio, string correo, string token)
+            : this(clave, modoOscuro)
+        {
+            txtSitio.Text = sitio;
+            txtCorreo.Text = correo;
+            txtToken.Text = token;
+            txtClave.Text = clave;
         }
 
         private void InvalidarConsulta()

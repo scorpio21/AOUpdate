@@ -1,0 +1,105 @@
+using AOUpdate.Core;
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace AOUpdate
+{
+    /// <summary>Detalle directo de una incidencia Jira, sin pantalla de credenciales.</summary>
+    public partial class FrmDetalleJira : Form
+    {
+        private readonly string sitio, clave, correo, token;
+        private readonly bool modoOscuro;
+        private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };
+        private readonly CancellationTokenSource cierre = new();
+        private bool cerrando;
+
+        // Necesario para el diseñador de Windows Forms.
+        public FrmDetalleJira() : this("", "AO-1", "", "", true) { }
+
+        public FrmDetalleJira(string sitio, string clave, string correo, string token, bool modoOscuro)
+        {
+            InitializeComponent();
+            this.sitio = sitio;
+            this.clave = clave;
+            this.correo = correo;
+            this.token = token;
+            this.modoOscuro = modoOscuro;
+            Text = "Detalle Jira — " + clave;
+            lblTitulo.Text = "▤  DETALLES DE JIRA  ·  " + clave;
+            lblClave.Text = clave;
+            Icon = IconosAplicacion.DetalleJira;
+            JiraModernUI.Aplicar(this);
+            JiraModernUI.EstilizarBoton(btnGestionar, "success");
+            JiraModernUI.EstilizarBoton(btnComentarios, "primary");
+            btnActualizar.Click += async (_, _) => await CargarAsync();
+            btnGestionar.Click += (_, _) => Mostrar(new FrmGestionJira(sitio, clave, correo, token, modoOscuro));
+            btnComentarios.Click += (_, _) => Mostrar(new FrmComentariosJira(sitio, clave, correo, token, modoOscuro));
+            btnAbrir.Click += (_, _) => AbrirJira();
+            Shown += async (_, _) =>
+            {
+                // El diseñador no debe iniciar peticiones ni requerir credenciales.
+                if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+                    await CargarAsync();
+            };
+            FormClosing += (_, _) => { cerrando = true; cierre.Cancel(); };
+            FormClosed += (_, _) => { http.Dispose(); cierre.Dispose(); };
+        }
+
+        private void Mostrar(Form ventana)
+        {
+            using (ventana)
+                ReviewNavigation.Mostrar(this, ventana);
+            // Gestión puede modificar el estado: actualizar los detalles al regresar.
+            if (!cerrando && !IsDisposed) _ = CargarAsync();
+        }
+
+        private async Task CargarAsync()
+        {
+            if (cerrando || cierre.IsCancellationRequested || !btnActualizar.Enabled) return;
+            btnActualizar.Enabled = false;
+            lblEstadoConsulta.Text = "Consultando incidencia en Jira...";
+            try
+            {
+                var issue = await JiraIssueLookup.ConsultarAsync(http, sitio, clave, correo, token, cierre.Token);
+                if (cerrando || IsDisposed) return;
+                lblClave.Text = issue.Clave;
+                txtResumen.Text = issue.Titulo;
+                lblEstadoValor.Text = issue.Estado;
+                lblEstadoConsulta.Text = "Datos actualizados desde Jira Cloud.";
+                btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = true;
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or JsonException)
+            {
+                if (!cerrando && !IsDisposed)
+                {
+                    lblEstadoConsulta.Text = ex.Message;
+                    btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = false;
+                }
+            }
+            finally
+            {
+                if (!cerrando && !IsDisposed) btnActualizar.Enabled = true;
+            }
+        }
+
+        private void AbrirJira()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(JiraIssueLookup.CrearUrlNavegador(sitio, clave).AbsoluteUri)
+                { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or System.IO.IOException or ArgumentException)
+            {
+                MessageBox.Show(this, "No se pudo abrir la incidencia en Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+    }
+}

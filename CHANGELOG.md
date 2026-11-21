@@ -1,4 +1,10 @@
-﻿## Corrección de solapamientos en formularios Jira (Issue #29)
+## Issue #29 — Listado y búsqueda de incidencias Jira
+- Nuevo formulario WinForms editable en diseñador, con icono específico y estilo Jira oscuro.
+- Filtros JQL seguros y paginación moderna por `nextPageToken`.
+- Atajos a consulta, gestión, comentarios y navegador.
+- Pruebas automatizadas adicionales para búsquedas, autenticación y formato de respuesta.
+
+## Corrección de solapamientos en formularios Jira (Issue #29)
 
 - `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
 - `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
@@ -350,3 +356,18 @@
 - Guía de compilación e instalador incluida
 - README.md actualizado con todas las funcionalidades
 - Scripts para generación de releases automáticas
+
+## Detalle directo desde Incidencias Jira (Issue #29)
+
+- Doble clic o Consultar abre directamente `FrmDetalleJira`, sin volver al formulario de credenciales.
+- El detalle obtiene título y estado desde Jira con las credenciales ya cargadas y permite Actualizar, Gestionar, Comentarios y Abrir en Jira.
+- Gestionar y Comentarios siguen abriendo la incidencia seleccionada.
+- Nuevo formulario WinForms compatible con el diseñador y nuevo icono multirresolución embebido como `byte[]` en `Resources.resx`.
+- Pendiente de compilar y probar en Windows.
+
+## Issue #29 — Claridad de datos en Gestionar Jira
+
+- Mostrar de forma diferenciada el estado, asignado y etiquetas actuales.
+- Indicar que la lista de usuarios requiere búsqueda y mostrar resultados vacíos.
+- Deshabilitar asignación cuando se selecciona un mensaje informativo.
+- Conserva los formularios editables en el diseñador de Visual Studio.
