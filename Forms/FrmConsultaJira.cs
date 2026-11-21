@@ -23,6 +23,7 @@ namespace AOUpdate
         private readonly Button btnConsultar = new() { Text = "Consultar", Width = 100 };
         private readonly Button btnAbrirJira = new() { Text = "Abrir en Jira", Width = 112, Enabled = false };
         private readonly Button btnComentarios = new() { Text = "Comentarios", Width = 105, Enabled = false };
+        private readonly Button btnGestionar = new() { Text = "Gestionar", Width = 94, Enabled = false };
         private string urlConsultada;
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
         private CancellationTokenSource consultaCts;
@@ -58,6 +59,7 @@ namespace AOUpdate
             acciones.Controls.Add(btnConsultar);
             acciones.Controls.Add(btnAbrirJira);
             acciones.Controls.Add(btnComentarios);
+            acciones.Controls.Add(btnGestionar);
             tabla.Controls.Add(acciones, 0, 6);
             tabla.SetColumnSpan(acciones, 2);
             Controls.Add(tabla);
@@ -70,6 +72,15 @@ namespace AOUpdate
                 if (string.IsNullOrEmpty(urlConsultada)) return;
                 using var ventana = new FrmComentariosJira(txtSitio.Text, txtClave.Text, txtCorreo.Text, txtToken.Text, modoOscuro);
                 ReviewNavigation.Mostrar(this, ventana);
+            };
+            btnGestionar.Click += (_, _) =>
+            {
+                if (string.IsNullOrEmpty(urlConsultada)) return;
+                using var ventana = new FrmGestionJira(txtSitio.Text, txtClave.Text, txtCorreo.Text, txtToken.Text, modoOscuro);
+                ReviewNavigation.Mostrar(this, ventana);
+                // El estado puede haber cambiado: exige una nueva consulta para ver datos actualizados.
+                InvalidarConsulta();
+                lblResultado.Text = "Gestión finalizada. Pulsa Consultar para actualizar el estado.";
             };
             foreach (var campo in new[] { txtSitio, txtClave, txtCorreo, txtToken })
                 campo.TextChanged += (_, _) => InvalidarConsulta();
@@ -114,6 +125,7 @@ namespace AOUpdate
             urlConsultada = null;
             btnAbrirJira.Enabled = false;
             btnComentarios.Enabled = false;
+            btnGestionar.Enabled = false;
         }
 
         private void AbrirJira_Click(object sender, EventArgs e)
@@ -154,6 +166,7 @@ namespace AOUpdate
                     urlConsultada = JiraIssueLookup.CrearUrlNavegador(txtSitio.Text, issue.Clave).AbsoluteUri;
                     btnAbrirJira.Enabled = true;
                     btnComentarios.Enabled = true;
+                    btnGestionar.Enabled = true;
                     if (chkRecordar.Checked)
                     {
                         try

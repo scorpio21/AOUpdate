@@ -1,4 +1,12 @@
-﻿## Issue #29 — Editar y eliminar comentarios propios de Jira Cloud
+﻿## Issue #29 — Gestión de estados y responsables en Jira Cloud (21-11-2026)
+- Nuevo botón «Gestionar» tras consultar una incidencia Jira.
+- Muestra el estado actual y el usuario asignado; consulta las transiciones permitidas por Jira, sin asumir estados universales.
+- Permite aplicar una transición mediante su ID con confirmación explícita.
+- Búsqueda de usuarios asignables y asignación por `accountId`; opción de quitar asignación confirmada.
+- No guarda el token en registros; conserva credenciales DPAPI y navegación modal de AOUpdate.
+- Pruebas HTTP simuladas para endpoints, autenticación, validación y errores.
+
+## Issue #29 — Editar y eliminar comentarios propios de Jira Cloud
 - Identificación del usuario mediante `GET /rest/api/3/myself` y comprobación de `accountId` del autor de cada comentario.
 - El formulario de comentarios habilita «Editar» y «Eliminar» solo para comentarios propios; edición en dos pasos, cancelación y confirmación previa.
 - Antes de cada modificación se consulta el comentario en Jira para verificar de nuevo su autoría. Se usan `PUT` y `DELETE` sobre el identificador validado.

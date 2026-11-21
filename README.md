@@ -21,6 +21,9 @@ En **Commit + Push → Consultar Jira → Consultar → Comentarios**, se pueden
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **Jira Cloud (#29):** tras consultar una incidencia, el botón «Gestionar» permite seleccionar transiciones disponibles y buscar usuarios asignables, asignar o quitar el responsable. Todos los cambios requieren confirmación y permisos Jira.
+
+
 - **Comentarios de Jira:** tras consultar una incidencia, los comentarios propios pueden editarse o eliminarse con confirmación. AOUpdate comprueba el identificador Atlassian `accountId` y vuelve a verificar la autoría antes de modificar; no modifica comentarios de otras cuentas.
 
 
