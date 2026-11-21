@@ -1,4 +1,10 @@
-﻿## Issue #29 — Gestión de estados y responsables en Jira Cloud (21-11-2026)
+﻿## Issue #29 — Gestión de etiquetas en Jira Cloud (21-11-2026)
+- «Gestionar Jira» muestra las etiquetas de la incidencia y permite reemplazarlas tras confirmación.
+- Se utiliza `PUT /rest/api/3/issue/{clave}` actualizando exclusivamente `fields.labels`, sin cambiar el estado ni el usuario asignado.
+- Se validan etiquetas, se eliminan duplicados y el campo vacío permite quitarlas todas.
+- Añadidas siete pruebas para validación, formato JSON, consulta y guardado con HTTP simulado.
+
+## Issue #29 — Gestión de estados y responsables en Jira Cloud (21-11-2026)
 - Nuevo botón «Gestionar» tras consultar una incidencia Jira.
 - Muestra el estado actual y el usuario asignado; consulta las transiciones permitidas por Jira, sin asumir estados universales.
 - Permite aplicar una transición mediante su ID con confirmación explícita.

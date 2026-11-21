@@ -21,6 +21,9 @@ En **Commit + Push → Consultar Jira → Consultar → Comentarios**, se pueden
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **Jira Cloud (#29):** desde «Gestionar Jira» se pueden consultar y actualizar las etiquetas de una incidencia con confirmación. Cambiar etiquetas no modifica el estado ni el responsable.
+
+
 - **Jira Cloud (#29):** tras consultar una incidencia, el botón «Gestionar» permite seleccionar transiciones disponibles y buscar usuarios asignables, asignar o quitar el responsable. Todos los cambios requieren confirmación y permisos Jira.
 
 

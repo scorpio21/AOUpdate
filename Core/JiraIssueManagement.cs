@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -23,6 +24,44 @@ namespace AOUpdate.Core
 
         public static Uri UrlAsignado(string? sitio, string? clave) =>
             new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/assignee");
+
+        public static Uri UrlEtiquetas(string? sitio, string? clave) =>
+            new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave));
+
+        public static IReadOnlyList<string> NormalizarEtiquetas(string? texto)
+        {
+            var resultado = new List<string>();
+            var vistas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var parte in (texto ?? "").Split(','))
+            {
+                var nombre = parte.Trim();
+                if (nombre.Length == 0) continue;
+                if (nombre.Length > 80 || resultado.Count >= 30 ||
+                    nombre.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c == ','))
+                    throw new ArgumentException("Cada etiqueta debe tener entre 1 y 80 caracteres, sin espacios. Máximo 30 etiquetas.");
+                if (vistas.Add(nombre)) resultado.Add(nombre);
+            }
+            return resultado;
+        }
+
+        public static string CuerpoEtiquetas(string? texto) =>
+            JsonSerializer.Serialize(new { fields = new { labels = NormalizarEtiquetas(texto) } });
+
+        public static IReadOnlyList<string> ParsearEtiquetas(string json)
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("fields", out var fields) ||
+                !fields.TryGetProperty("labels", out var labels) || labels.ValueKind != JsonValueKind.Array)
+                throw new FormatException("Jira no devolvió etiquetas válidas.");
+            var resultado = new List<string>();
+            foreach (var x in labels.EnumerateArray())
+            {
+                if (x.ValueKind != JsonValueKind.String)
+                    throw new FormatException("Jira devolvió una etiqueta no válida.");
+                resultado.Add(x.GetString() ?? "");
+            }
+            return resultado;
+        }
 
         public static Uri UrlBuscarUsuarios(string? sitio, string? clave, string? consulta)
         {
@@ -150,6 +189,21 @@ namespace AOUpdate.Core
         {
             await EnviarAsync(http, HttpMethod.Post, UrlTransiciones(sitio, clave), correo, token,
                 CuerpoTransicion(transicion), ct).ConfigureAwait(false);
+        }
+
+        public static async Task<IReadOnlyList<string>> ConsultarEtiquetasAsync(HttpClient http, string sitio,
+            string clave, string correo, string token, CancellationToken ct = default)
+        {
+            var url = new Uri(JiraIssueLookup.ValidarSitio(sitio),
+                "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "?fields=labels");
+            return ParsearEtiquetas(await EnviarAsync(http, HttpMethod.Get, url, correo, token, null, ct).ConfigureAwait(false));
+        }
+
+        public static async Task GuardarEtiquetasAsync(HttpClient http, string sitio, string clave, string correo,
+            string token, string? etiquetas, CancellationToken ct = default)
+        {
+            await EnviarAsync(http, HttpMethod.Put, UrlEtiquetas(sitio, clave), correo, token,
+                CuerpoEtiquetas(etiquetas), ct).ConfigureAwait(false);
         }
 
         public static async Task AsignarAsync(HttpClient http, string sitio, string clave, string correo,

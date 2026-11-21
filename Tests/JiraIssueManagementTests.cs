@@ -117,6 +117,76 @@ namespace AOUpdate.Tests
             await Assert.ThrowsAsync<ArgumentException>(() => JiraIssueManagement.BuscarAsignablesAsync(http, Sitio, "AO-1", Correo, Token, "x"));
         }
 
+        [Fact]
+        public void EtiquetasSeValidanYNoSeDuplican()
+        {
+            var l = JiraIssueManagement.NormalizarEtiquetas("  mejora, bug, MEJORA ");
+            Assert.Equal(2, l.Count);
+            Assert.Equal("mejora", l[0]);
+            Assert.Equal("bug", l[1]);
+            Assert.Throws<ArgumentException>(() => JiraIssueManagement.NormalizarEtiquetas("con espacios"));
+        }
+
+        [Fact]
+        public void EtiquetasAdmitenVacioParaQuitarlas()
+        {
+            using var d = JsonDocument.Parse(JiraIssueManagement.CuerpoEtiquetas(""));
+            Assert.Empty(d.RootElement.GetProperty("fields").GetProperty("labels").EnumerateArray());
+        }
+
+        [Fact]
+        public void EtiquetasSerializanSoloElCampoNecesario()
+        {
+            using var d = JsonDocument.Parse(JiraIssueManagement.CuerpoEtiquetas("mejora,urgente"));
+            var f = d.RootElement.GetProperty("fields");
+            Assert.Single(f.EnumerateObject());
+            Assert.Equal(2, f.GetProperty("labels").GetArrayLength());
+        }
+
+        [Fact]
+        public void EtiquetasSeParsean()
+        {
+            var etiquetas = JiraIssueManagement.ParsearEtiquetas("""{"fields":{"labels":["mejora","bug"]}}""");
+            Assert.Equal(new[] { "mejora", "bug" }, etiquetas);
+        }
+
+        [Fact]
+        public void EtiquetasInvalidasSeRechazan()
+        {
+            Assert.Throws<FormatException>(() => JiraIssueManagement.ParsearEtiquetas("""{"fields":{"labels":{}}}"""));
+        }
+
+        [Fact]
+        public async Task ConsultaEtiquetasUsaGet()
+        {
+            using var http = new HttpClient(new Handler(r =>
+            {
+                Assert.Equal(HttpMethod.Get, r.Method);
+                Assert.Contains("fields=labels", r.RequestUri!.Query);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"fields":{"labels":["mejora"]}}""")
+                });
+            }));
+            Assert.Equal("mejora", Assert.Single(await JiraIssueManagement.ConsultarEtiquetasAsync(http, Sitio, "AO-1", Correo, Token)));
+        }
+
+        [Fact]
+        public async Task GuardarEtiquetasSoloActualizaLabels()
+        {
+            using var http = new HttpClient(new Handler(async r =>
+            {
+                Assert.Equal(HttpMethod.Put, r.Method);
+                Assert.Equal("/rest/api/3/issue/AO-1", r.RequestUri!.AbsolutePath);
+                using var json = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+                var campos = json.RootElement.GetProperty("fields");
+                Assert.Single(campos.EnumerateObject());
+                Assert.Equal("mejora", campos.GetProperty("labels")[0].GetString());
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }));
+            await JiraIssueManagement.GuardarEtiquetasAsync(http, Sitio, "AO-1", Correo, Token, "mejora");
+        }
+
         private sealed class Handler : HttpMessageHandler
         {
             private readonly Func<HttpRequestMessage, Task<HttpResponseMessage>> responder;
