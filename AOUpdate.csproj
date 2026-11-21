@@ -29,4 +29,11 @@
 	<ItemGroup>
 		<Compile Remove="Tests\**\*.cs" />
 	</ItemGroup>
+	<ItemGroup>
+		<Compile Update="Forms\FrmGestionJira.Designer.cs"><DependentUpon>FrmGestionJira.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmConsultaJira.Designer.cs"><DependentUpon>FrmConsultaJira.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmComentariosJira.Designer.cs"><DependentUpon>FrmComentariosJira.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmConfirmacionJira.Designer.cs"><DependentUpon>FrmConfirmacionJira.cs</DependentUpon></Compile>
+	</ItemGroup>
+
 </Project>

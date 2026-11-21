@@ -19,6 +19,7 @@ namespace AOUpdate.Core
         internal static Icon ConsultaJira => CrearIcono(Properties.Resources.IconoConsultaJiraVentana);
         internal static Icon GestionJira => CrearIcono(Properties.Resources.IconoGestionJiraVentana);
         internal static Icon ComentariosJira => CrearIcono(Properties.Resources.IconoComentariosJiraVentana);
+        internal static Icon ConfirmacionJira => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoConfirmacionJiraVentana"));
 
 
         private static Icon CrearIcono(byte[] datos)

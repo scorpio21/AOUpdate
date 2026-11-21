@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -89,33 +89,7 @@ namespace AOUpdate
 
         internal static bool Confirmar(IWin32Window propietario, string titulo, string pregunta, bool peligro = false)
         {
-            using var dialogo = new Form
-            {
-                Text = titulo, StartPosition = FormStartPosition.CenterParent,
-                FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
-                ShowInTaskbar = false, ClientSize = new Size(450, 185), BackColor = Fondo,
-                ForeColor = Texto, Font = new Font("Segoe UI", 10f)
-            };
-            var mensaje = new Label
-            {
-                Text = pregunta, Dock = DockStyle.Fill, Padding = new Padding(19, 14, 19, 5),
-                ForeColor = Texto, TextAlign = ContentAlignment.MiddleLeft
-            };
-            var pie = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Bottom, Height = 55, Padding = new Padding(10, 8, 14, 8),
-                FlowDirection = FlowDirection.RightToLeft
-            };
-            var no = new Button { Text = "Cancelar", Width = 112, DialogResult = DialogResult.Cancel };
-            var si = new Button { Text = "Confirmar", Width = 120, DialogResult = DialogResult.Yes };
-            EstilizarBoton(no);
-            EstilizarBoton(si, peligro ? "danger" : "success");
-            pie.Controls.Add(no);
-            pie.Controls.Add(si);
-            dialogo.Controls.Add(mensaje);
-            dialogo.Controls.Add(pie);
-            dialogo.AcceptButton = si;
-            dialogo.CancelButton = no;
+            using var dialogo = new FrmConfirmacionJira(titulo, pregunta, peligro);
             return dialogo.ShowDialog(propietario) == DialogResult.Yes;
         }
     }

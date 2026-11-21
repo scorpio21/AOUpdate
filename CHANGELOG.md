@@ -1,4 +1,20 @@
-﻿## Interfaz Jira moderna (Issue #29)
+﻿## Corrección de solapamientos en formularios Jira (Issue #29)
+
+- `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
+- `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
+- Ajustes realizados en `.Designer.cs`, conservando los controles editables en Visual Studio y sin cambiar la lógica de Jira.
+- Validación de compilación y pruebas pendiente de ejecutar en Windows.
+
+## Formularios Jira editables con el diseñador de Visual Studio (Issue #29)
+
+- Los formularios `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira` ahora son clases `partial` y exponen sus controles en archivos `.Designer.cs` independientes.
+- Nuevo formulario `FrmConfirmacionJira` con diseñador propio, reutilizado en las confirmaciones de Jira.
+- Constructores sin argumentos para permitir «Ver diseñador» en Visual Studio 2022 sin eliminar los constructores originales de la aplicación.
+- Recursos del nuevo icono de confirmación incrustados en `Resources.resx` como `byte[]`, además de `.ico` y `.png` en `img/img_frm`.
+- Se mantiene la lógica de consulta, transiciones, asignaciones, etiquetas y comentarios sin modificar las operaciones HTTP.
+- Pendiente de verificar el diseñador, compilar y ejecutar las 578 pruebas en Windows.
+
+## Interfaz Jira moderna (Issue #29)
 
 - Rediseño real en Windows Forms de Gestionar Jira, Consultar incidencia Jira y Comentarios Jira.
 - Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
