@@ -21,6 +21,9 @@ En **Commit + Push → Consultar Jira → Consultar → Comentarios**, se pueden
 
 ## Novedades de v1.0.5 (en desarrollo)
 
+- **Comentarios de Jira:** tras consultar una incidencia, los comentarios propios pueden editarse o eliminarse con confirmación. AOUpdate comprueba el identificador Atlassian `accountId` y vuelve a verificar la autoría antes de modificar; no modifica comentarios de otras cuentas.
+
+
 - **Jira Cloud:** opción «Recordar mis datos en este PC» al consultar incidencias. Los datos se guardan cifrados para el usuario actual de Windows mediante DPAPI y se eliminan al desmarcarla (archivo `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`). Por seguridad, habilítalo solo en equipos de confianza.
 
 

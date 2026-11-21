@@ -19,9 +19,14 @@ namespace AOUpdate
         private readonly Label estado = new() { AutoSize = true, Text = "Sin consultar" };
         private readonly Button actualizar = new() { Text = "Actualizar", AutoSize = true };
         private readonly Button publicar = new() { Text = "Publicar", AutoSize = true };
+        private readonly Button editar = new() { Text = "Editar", AutoSize = true, Enabled = false };
+        private readonly Button eliminar = new() { Text = "Eliminar", AutoSize = true, Enabled = false };
+        private readonly Button cancelarEdicion = new() { Text = "Cancelar edición", AutoSize = true, Visible = false };
         private readonly TextBox nuevoComentario = new() { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, MaxLength = 10000 };
         private JiraIssueComments.Resultado resultado = new(Array.Empty<JiraIssueComments.Comentario>(), 0);
         private bool ocupado, cerrando;
+        private string cuentaId = "";
+        private string idEnEdicion = "";
 
         public FrmComentariosJira(string sitio, string clave, string correo, string token, bool oscuro)
         {
@@ -47,26 +52,150 @@ namespace AOUpdate
             escribir.Controls.Add(nuevoComentario);
             var pie = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft };
             var cerrar = new Button { Text = "Cerrar", AutoSize = true, DialogResult = DialogResult.Cancel };
-            pie.Controls.Add(cerrar); pie.Controls.Add(publicar); pie.Controls.Add(actualizar); pie.Controls.Add(estado);
+            pie.Controls.Add(cerrar); pie.Controls.Add(eliminar); pie.Controls.Add(editar); pie.Controls.Add(cancelarEdicion);
+            pie.Controls.Add(publicar); pie.Controls.Add(actualizar); pie.Controls.Add(estado);
             Controls.Add(panel); Controls.Add(escribir); Controls.Add(pie);
             CancelButton = cerrar;
             lista.SelectedIndexChanged += (_, _) =>
             {
-                detalle.Text = lista.SelectedIndex >= 0 && lista.SelectedIndex < resultado.Comentarios.Count
-                    ? resultado.Comentarios[lista.SelectedIndex].Texto : "";
+                detalle.Text = ComentarioSeleccionado()?.Texto ?? "";
+                idEnEdicion = "";
+                editar.Text = "Editar";
+                cancelarEdicion.Visible = false;
+                ActualizarPermisos();
             };
             actualizar.Click += async (_, _) => await CargarAsync();
             publicar.Click += async (_, _) => await PublicarAsync();
-            Shown += async (_, _) => await CargarAsync();
+            editar.Click += async (_, _) => await EditarAsync();
+            eliminar.Click += async (_, _) => await EliminarAsync();
+            cancelarEdicion.Click += (_, _) =>
+            {
+                idEnEdicion = "";
+                nuevoComentario.Clear();
+                editar.Text = "Editar";
+                cancelarEdicion.Visible = false;
+                estado.Text = "Edición cancelada.";
+            };
+            Shown += async (_, _) =>
+            {
+                await IdentificarAsync();
+                if (!cerrando && !IsDisposed) await CargarAsync();
+            };
             FormClosing += (_, _) => { cerrando = true; cierre.Cancel(); };
             FormClosed += (_, _) => { http.Dispose(); cierre.Dispose(); };
+        }
+
+        private JiraIssueComments.Comentario ComentarioSeleccionado() =>
+            lista.SelectedIndex >= 0 && lista.SelectedIndex < resultado.Comentarios.Count
+                ? resultado.Comentarios[lista.SelectedIndex] : null;
+
+        private void ActualizarPermisos()
+        {
+            bool propio = !ocupado && !cerrando &&
+                ComentarioSeleccionado() is { } comentario && JiraIssueComments.EsComentarioPropio(comentario, cuentaId);
+            editar.Enabled = eliminar.Enabled = propio;
+        }
+
+        private async Task IdentificarAsync()
+        {
+            try
+            {
+                cuentaId = await JiraIssueComments.ConsultarMiCuentaAsync(http, sitio, correo, token, cierre.Token);
+            }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) when (cerrando) { }
+            catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or System.Text.Json.JsonException)
+            {
+                if (!cerrando && !IsDisposed)
+                    estado.Text = "No se pudo comprobar tu usuario: " + ex.Message;
+            }
+        }
+
+        private async Task EditarAsync()
+        {
+            if (ocupado || cerrando || ComentarioSeleccionado() is not { } comentario ||
+                !JiraIssueComments.EsComentarioPropio(comentario, cuentaId)) return;
+            // El texto se copia al editor para permitir revisarlo antes de enviarlo.
+            if (idEnEdicion != comentario.Id)
+            {
+                idEnEdicion = comentario.Id;
+                nuevoComentario.Text = comentario.Texto;
+                nuevoComentario.Focus();
+                editar.Text = "Guardar edición";
+                cancelarEdicion.Visible = true;
+                estado.Text = "Modifica el texto y pulsa Guardar edición.";
+                return;
+            }
+            if (MessageBox.Show(this, $"¿Guardar los cambios de tu comentario en {clave}?", "Confirmar edición",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            ocupado = true;
+            actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
+            try
+            {
+                await JiraIssueComments.EditarAsync(http, sitio, clave, comentario.Id, correo, token,
+                    cuentaId, nuevoComentario.Text, cierre.Token);
+                if (cerrando || IsDisposed) return;
+                nuevoComentario.Clear();
+                idEnEdicion = "";
+                editar.Text = "Editar";
+                cancelarEdicion.Visible = false;
+                estado.Text = "Comentario editado.";
+            }
+            catch (OperationCanceledException) { return; }
+            catch (ObjectDisposedException) when (cerrando) { return; }
+            catch (Exception ex) when (ex is ArgumentException or HttpRequestException or UnauthorizedAccessException)
+            {
+                if (!cerrando && !IsDisposed)
+                    MessageBox.Show(this, ex.Message, "Error al editar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            finally
+            {
+                ocupado = false;
+                if (!cerrando && !IsDisposed) { actualizar.Enabled = publicar.Enabled = true; ActualizarPermisos(); }
+            }
+            if (!cerrando && !IsDisposed) await CargarAsync();
+        }
+
+        private async Task EliminarAsync()
+        {
+            if (ocupado || cerrando || ComentarioSeleccionado() is not { } comentario ||
+                !JiraIssueComments.EsComentarioPropio(comentario, cuentaId)) return;
+            if (MessageBox.Show(this, $"¿Eliminar definitivamente este comentario de {clave}?", "Confirmar eliminación",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            ocupado = true;
+            actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
+            try
+            {
+                await JiraIssueComments.EliminarAsync(http, sitio, clave, comentario.Id, correo, token, cuentaId, cierre.Token);
+                if (cerrando || IsDisposed) return;
+                nuevoComentario.Clear();
+                idEnEdicion = "";
+                editar.Text = "Editar";
+                cancelarEdicion.Visible = false;
+                estado.Text = "Comentario eliminado.";
+            }
+            catch (OperationCanceledException) { return; }
+            catch (ObjectDisposedException) when (cerrando) { return; }
+            catch (Exception ex) when (ex is ArgumentException or HttpRequestException or UnauthorizedAccessException)
+            {
+                if (!cerrando && !IsDisposed)
+                    MessageBox.Show(this, ex.Message, "Error al eliminar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            finally
+            {
+                ocupado = false;
+                if (!cerrando && !IsDisposed) { actualizar.Enabled = publicar.Enabled = true; ActualizarPermisos(); }
+            }
+            if (!cerrando && !IsDisposed) await CargarAsync();
         }
 
         private async Task CargarAsync()
         {
             if (ocupado || cerrando) return;
             ocupado = true;
-            actualizar.Enabled = publicar.Enabled = false;
+            actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
             estado.Text = "Consultando comentarios...";
             try
             {
@@ -90,13 +219,23 @@ namespace AOUpdate
             finally
             {
                 ocupado = false;
-                if (!cerrando && !IsDisposed) actualizar.Enabled = publicar.Enabled = true;
+                if (!cerrando && !IsDisposed)
+                {
+                    actualizar.Enabled = publicar.Enabled = true;
+                    ActualizarPermisos();
+                }
             }
         }
 
         private async Task PublicarAsync()
         {
             if (ocupado || cerrando) return;
+            if (idEnEdicion.Length > 0)
+            {
+                MessageBox.Show(this, "Termina o cancela la edición antes de publicar un comentario nuevo.",
+                    "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             string texto = nuevoComentario.Text;
             if (string.IsNullOrWhiteSpace(texto))
             {
@@ -107,7 +246,7 @@ namespace AOUpdate
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             ocupado = true;
-            actualizar.Enabled = publicar.Enabled = false;
+            actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
             estado.Text = "Publicando comentario...";
             try
             {
@@ -127,7 +266,11 @@ namespace AOUpdate
             finally
             {
                 ocupado = false;
-                if (!cerrando && !IsDisposed) actualizar.Enabled = publicar.Enabled = true;
+                if (!cerrando && !IsDisposed)
+                {
+                    actualizar.Enabled = publicar.Enabled = true;
+                    ActualizarPermisos();
+                }
             }
             if (!cerrando && !IsDisposed) await CargarAsync();
         }

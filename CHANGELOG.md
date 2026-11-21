@@ -1,4 +1,10 @@
-﻿## Issue #29 — Publicación manual de comentarios Jira Cloud
+﻿## Issue #29 — Editar y eliminar comentarios propios de Jira Cloud
+- Identificación del usuario mediante `GET /rest/api/3/myself` y comprobación de `accountId` del autor de cada comentario.
+- El formulario de comentarios habilita «Editar» y «Eliminar» solo para comentarios propios; edición en dos pasos, cancelación y confirmación previa.
+- Antes de cada modificación se consulta el comentario en Jira para verificar de nuevo su autoría. Se usan `PUT` y `DELETE` sobre el identificador validado.
+- Pruebas HTTP simuladas de identidad, lectura de IDs, autoría, edición ADF, eliminación, errores y validación de URLs.
+
+## Issue #29 — Publicación manual de comentarios Jira Cloud
 - Nuevo cuadro para redactar comentarios en la ventana de comentarios de Jira, con confirmación explícita y recarga tras publicar.
 - Envío POST usando Atlassian Document Format (ADF) y las credenciales Jira existentes, sin guardar el contenido del comentario ni registrar el token.
 - Validación de comentarios vacíos, longitud máxima y caracteres de control, tratamiento de respuestas 400, 401, 403, 404 y 429.

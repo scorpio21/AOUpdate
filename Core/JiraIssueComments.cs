@@ -15,7 +15,11 @@ namespace AOUpdate.Core
     /// <summary>Consulta y publicación de comentarios Jira Cloud v3.</summary>
     public static class JiraIssueComments
     {
-        public sealed record Comentario(string Autor, string Fecha, string Texto);
+        public sealed record Comentario(string Autor, string Fecha, string Texto)
+        {
+            public string Id { get; init; } = "";
+            public string AutorId { get; init; } = "";
+        }
         public sealed record Resultado(IReadOnlyList<Comentario> Comentarios, int Total);
 
         public static Uri CrearUrlApi(string? sitio, string? clave)
@@ -66,6 +70,96 @@ namespace AOUpdate.Core
                 });
         }
 
+
+        /// <summary>Consulta la identidad de Atlassian. Nunca compara nombres visibles o direcciones de correo.</summary>
+        public static async Task<string> ConsultarMiCuentaAsync(HttpClient http, string? sitio,
+            string? correo, string? token, CancellationToken cancelacion = default)
+        {
+            var url = new Uri(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/myself");
+            ValidarCredenciales(correo, token);
+            using var solicitud = new HttpRequestMessage(HttpMethod.Get, url);
+            AgregarAutenticacion(solicitud, correo!, token!);
+            using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            ExigirRespuesta(respuesta, "identificar el usuario");
+            using var doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync(cancelacion).ConfigureAwait(false));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                throw new FormatException("Jira no devolvió un usuario válido.");
+            var id = LeerCadena(doc.RootElement, "accountId");
+            if (string.IsNullOrWhiteSpace(id)) throw new FormatException("Jira no devolvió un accountId válido.");
+            return id;
+        }
+
+        /// <summary>El identificador de comentario debe ser numérico y nunca se concatena sin validar.</summary>
+        public static Uri CrearUrlComentario(string? sitio, string? clave, string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || id.Length > 32 || !id.All(c => c is >= '0' and <= '9'))
+                throw new ArgumentException("Identificador de comentario Jira no válido.");
+            return new Uri(JiraIssueLookup.ValidarSitio(sitio),
+                "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/comment/" + id);
+        }
+
+        public static bool EsComentarioPropio(Comentario comentario, string? cuentaId) =>
+            !string.IsNullOrWhiteSpace(cuentaId) && !string.IsNullOrWhiteSpace(comentario.Id) &&
+            !string.IsNullOrWhiteSpace(comentario.AutorId) &&
+            string.Equals(comentario.AutorId, cuentaId, StringComparison.Ordinal);
+
+        /// <summary>Comprueba autoría en Jira antes de editar o eliminar, además del control de la interfaz.</summary>
+        private static async Task VerificarAutorAsync(HttpClient http, Uri url, string correo, string token,
+            string cuentaId, CancellationToken cancelacion)
+        {
+            if (string.IsNullOrWhiteSpace(cuentaId)) throw new ArgumentException("No se pudo identificar la cuenta Jira.");
+            using var solicitud = new HttpRequestMessage(HttpMethod.Get, url);
+            AgregarAutenticacion(solicitud, correo, token);
+            using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            ExigirRespuesta(respuesta, "comprobar la autoría del comentario");
+            using var doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync(cancelacion).ConfigureAwait(false));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                !doc.RootElement.TryGetProperty("author", out var autor) || autor.ValueKind != JsonValueKind.Object ||
+                !string.Equals(LeerCadena(autor, "accountId"), cuentaId, StringComparison.Ordinal))
+                throw new UnauthorizedAccessException("Solo puedes modificar comentarios de tu cuenta de Jira.");
+        }
+
+        public static async Task EditarAsync(HttpClient http, string? sitio, string? clave, string? id,
+            string? correo, string? token, string? cuentaId, string? texto, CancellationToken cancelacion = default)
+        {
+            var cuerpo = CrearCuerpoPublicacion(texto);
+            var url = CrearUrlComentario(sitio, clave, id);
+            ValidarCredenciales(correo, token);
+            await VerificarAutorAsync(http, url, correo!, token!, cuentaId ?? "", cancelacion).ConfigureAwait(false);
+            using var solicitud = new HttpRequestMessage(HttpMethod.Put, url);
+            AgregarAutenticacion(solicitud, correo!, token!);
+            solicitud.Content = new StringContent(cuerpo, Encoding.UTF8, "application/json");
+            using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            ExigirRespuesta(respuesta, "editar el comentario");
+        }
+
+        public static async Task EliminarAsync(HttpClient http, string? sitio, string? clave, string? id,
+            string? correo, string? token, string? cuentaId, CancellationToken cancelacion = default)
+        {
+            var url = CrearUrlComentario(sitio, clave, id);
+            ValidarCredenciales(correo, token);
+            await VerificarAutorAsync(http, url, correo!, token!, cuentaId ?? "", cancelacion).ConfigureAwait(false);
+            using var solicitud = new HttpRequestMessage(HttpMethod.Delete, url);
+            AgregarAutenticacion(solicitud, correo!, token!);
+            using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            ExigirRespuesta(respuesta, "eliminar el comentario");
+        }
+
+        private static void ExigirRespuesta(HttpResponseMessage respuesta, string accion)
+        {
+            if (respuesta.IsSuccessStatusCode) return;
+            throw new HttpRequestException(respuesta.StatusCode switch
+            {
+                HttpStatusCode.BadRequest => "Jira: datos no válidos (400).",
+                HttpStatusCode.Unauthorized => "Jira: credenciales inválidas (401).",
+                HttpStatusCode.Forbidden => "Jira: no tienes permiso para " + accion + " (403).",
+                HttpStatusCode.NotFound => "Jira: incidencia o comentario no encontrado (404).",
+                HttpStatusCode.Conflict => "Jira: conflicto al actualizar el comentario (409).",
+                (HttpStatusCode)429 => "Jira: límite de peticiones (429).",
+                _ => $"Jira devolvió HTTP {(int)respuesta.StatusCode}."
+            });
+        }
+
         private static void ValidarCredenciales(string? correo, string? token)
         {
             if (string.IsNullOrWhiteSpace(correo) || !correo.Trim().Contains('@') ||
@@ -112,7 +206,10 @@ namespace AOUpdate.Core
                         cuerpo = texto.ToString().Trim();
                     }
                 }
-                lista.Add(new Comentario(autor, fecha, cuerpo));
+                var id = LeerCadena(item, "id");
+                var autorId = item.TryGetProperty("author", out var cuenta) && cuenta.ValueKind == JsonValueKind.Object
+                    ? LeerCadena(cuenta, "accountId") : "";
+                lista.Add(new Comentario(autor, fecha, cuerpo) { Id = id, AutorId = autorId });
             }
             return new Resultado(lista, total);
         }
