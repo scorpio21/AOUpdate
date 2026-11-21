@@ -22,6 +22,7 @@ namespace AOUpdate
         private readonly Label lblResultado = new() { Dock = DockStyle.Fill, AutoEllipsis = true, Text = "Introduce tus datos y pulsa Consultar." };
         private readonly Button btnConsultar = new() { Text = "Consultar", Width = 100 };
         private readonly Button btnAbrirJira = new() { Text = "Abrir en Jira", Width = 112, Enabled = false };
+        private readonly Button btnComentarios = new() { Text = "Comentarios", Width = 105, Enabled = false };
         private string urlConsultada;
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
         private CancellationTokenSource consultaCts;
@@ -56,6 +57,7 @@ namespace AOUpdate
             acciones.Controls.Add(btnCerrar);
             acciones.Controls.Add(btnConsultar);
             acciones.Controls.Add(btnAbrirJira);
+            acciones.Controls.Add(btnComentarios);
             tabla.Controls.Add(acciones, 0, 6);
             tabla.SetColumnSpan(acciones, 2);
             Controls.Add(tabla);
@@ -63,6 +65,12 @@ namespace AOUpdate
             CancelButton = btnCerrar;
             btnConsultar.Click += Consultar_Click;
             btnAbrirJira.Click += AbrirJira_Click;
+            btnComentarios.Click += (_, _) =>
+            {
+                if (string.IsNullOrEmpty(urlConsultada)) return;
+                using var ventana = new FrmComentariosJira(txtSitio.Text, txtClave.Text, txtCorreo.Text, txtToken.Text, modoOscuro);
+                ReviewNavigation.Mostrar(this, ventana);
+            };
             foreach (var campo in new[] { txtSitio, txtClave, txtCorreo, txtToken })
                 campo.TextChanged += (_, _) => InvalidarConsulta();
             chkRecordar.CheckedChanged += (_, _) =>
@@ -105,6 +113,7 @@ namespace AOUpdate
         {
             urlConsultada = null;
             btnAbrirJira.Enabled = false;
+            btnComentarios.Enabled = false;
         }
 
         private void AbrirJira_Click(object sender, EventArgs e)
@@ -144,6 +153,7 @@ namespace AOUpdate
                     lblResultado.Text = $"{issue.Clave} — {issue.Titulo}\nEstado: {issue.Estado}";
                     urlConsultada = JiraIssueLookup.CrearUrlNavegador(txtSitio.Text, issue.Clave).AbsoluteUri;
                     btnAbrirJira.Enabled = true;
+                    btnComentarios.Enabled = true;
                     if (chkRecordar.Checked)
                     {
                         try

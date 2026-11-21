@@ -460,3 +460,7 @@ La consulta utiliza `GET /rest/api/3/issue/{clave}?fields=summary,status` y no m
 ### Consulta Jira: abrir en el navegador
 
 Tras consultar correctamente una incidencia Jira Cloud, **Abrir en Jira** abre la ficha en el navegador predeterminado. El botón se desactiva cuando cambia el sitio, la clave o las credenciales. La URL se construye únicamente con la dirección Jira Cloud y clave validadas; no se incluyen tokens.
+
+### Jira Cloud — comentarios de solo lectura (Issue #29)
+
+Después de consultar correctamente una incidencia Jira, pulsa **Comentarios** para ver los primeros 50 comentarios. La ventana muestra autor, fecha y contenido del formato ADF, con un botón **Actualizar**. Esta fase es de solo lectura: no publica ni modifica comentarios. Reutiliza el correo y token de la consulta actual, sin escribirlos en logs ni en el commit.

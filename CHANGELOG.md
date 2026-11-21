@@ -1,4 +1,10 @@
-﻿## Issue #29 — Abrir incidencias Jira en el navegador
+﻿## Issue #29 — Consulta de comentarios Jira Cloud (solo lectura)
+- Nuevo botón «Comentarios» en «Consultar incidencia Jira», disponible después de una consulta correcta.
+- Ventana modal de solo lectura con lista de hasta 50 comentarios, autor, fecha y texto del formato Atlassian Document Format (ADF).
+- Navegación que oculta/restaura la ventana anterior; token solo en memoria y peticiones autenticadas GET sin cambios en Jira.
+- Nueve pruebas nuevas para formato ADF, seguridad, autenticación y respuestas HTTP.
+
+## Issue #29 — Abrir incidencias Jira en el navegador
 - «Consultar Jira» añade «Abrir en Jira» tras una consulta correcta, sin nuevas solicitudes ni modificar la incidencia.
 - Se desactiva automáticamente al cambiar sitio, clave o credenciales, evitando abrir referencias antiguas.
 - Validación de URL HTTPS y clave antes de construir el enlace; pruebas de enlaces válidos y entradas inseguras.
