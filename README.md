@@ -15,6 +15,10 @@ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feed
 
 ---
 
+## Jira Cloud: publicar comentarios (Issue #29)
+
+En **Commit + Push → Consultar Jira → Consultar → Comentarios**, se pueden leer comentarios y publicar uno nuevo. Introduce el texto en **Nuevo comentario**, pulsa **Publicar** y confirma. Después de publicar se actualiza el listado. Requiere una cuenta Jira con permisos para añadir comentarios. El token guardado sigue protegido con DPAPI; no se conserva el texto publicado en AOUpdate.
+
 ## Novedades de v1.0.5 (en desarrollo)
 
 - **Jira Cloud:** opción «Recordar mis datos en este PC» al consultar incidencias. Los datos se guardan cifrados para el usuario actual de Windows mediante DPAPI y se eliminan al desmarcarla (archivo `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`). Por seguridad, habilítalo solo en equipos de confianza.

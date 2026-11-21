@@ -1,6 +1,7 @@
 #nullable enable annotations
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace AOUpdate.Core
 {
-    /// <summary>Consulta de comentarios Jira Cloud v3 (solo lectura).</summary>
+    /// <summary>Consulta y publicación de comentarios Jira Cloud v3.</summary>
     public static class JiraIssueComments
     {
         public sealed record Comentario(string Autor, string Fecha, string Texto);
@@ -20,6 +21,66 @@ namespace AOUpdate.Core
         public static Uri CrearUrlApi(string? sitio, string? clave)
             => new(JiraIssueLookup.ValidarSitio(sitio),
                 "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/comment?startAt=0&maxResults=50");
+
+        /// <summary>Prepara un comentario de texto plano usando Atlassian Document Format (ADF).</summary>
+        public static string CrearCuerpoPublicacion(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                throw new ArgumentException("Escribe un comentario antes de publicarlo.");
+            var normalizado = texto.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+            if (normalizado.Length > 10000)
+                throw new ArgumentException("El comentario no puede superar los 10.000 caracteres.");
+            if (normalizado.Any(c => char.IsControl(c) && c != '\n' && c != '\t'))
+                throw new ArgumentException("El comentario contiene caracteres de control no permitidos.");
+            var parrafos = normalizado.Split('\n')
+                .Select(linea => new
+                {
+                    type = "paragraph",
+                    content = linea.Length == 0
+                        ? Array.Empty<object>()
+                        : new object[] { new { type = "text", text = linea } }
+                }).ToArray();
+            return JsonSerializer.Serialize(new { body = new { type = "doc", version = 1, content = parrafos } });
+        }
+
+        public static async Task PublicarAsync(HttpClient http, string? sitio, string? clave,
+            string? correo, string? token, string? texto, CancellationToken cancelacion = default)
+        {
+            // Validar contenido y destino antes de iniciar la petición HTTP.
+            var cuerpo = CrearCuerpoPublicacion(texto);
+            var url = CrearUrlApi(sitio, clave);
+            ValidarCredenciales(correo, token);
+            using var solicitud = new HttpRequestMessage(HttpMethod.Post, url);
+            AgregarAutenticacion(solicitud, correo!, token!);
+            solicitud.Content = new StringContent(cuerpo, Encoding.UTF8, "application/json");
+            using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
+            if (!respuesta.IsSuccessStatusCode)
+                throw new HttpRequestException(respuesta.StatusCode switch
+                {
+                    HttpStatusCode.BadRequest => "Jira: formato de comentario no válido (400).",
+                    HttpStatusCode.Unauthorized => "Jira: credenciales inválidas (401).",
+                    HttpStatusCode.Forbidden => "Jira: sin permiso para publicar comentarios (403).",
+                    HttpStatusCode.NotFound => "Jira: incidencia no encontrada o sin acceso (404).",
+                    (HttpStatusCode)429 => "Jira: límite de peticiones (429).",
+                    _ => $"Jira devolvió HTTP {(int)respuesta.StatusCode}."
+                });
+        }
+
+        private static void ValidarCredenciales(string? correo, string? token)
+        {
+            if (string.IsNullOrWhiteSpace(correo) || !correo.Trim().Contains('@') ||
+                correo.Contains('\r') || correo.Contains('\n'))
+                throw new ArgumentException("Indica el correo de tu cuenta Atlassian.");
+            if (string.IsNullOrWhiteSpace(token) || token.Contains('\r') || token.Contains('\n'))
+                throw new ArgumentException("Introduce un token de API de Atlassian.");
+        }
+
+        private static void AgregarAutenticacion(HttpRequestMessage solicitud, string correo, string token)
+        {
+            solicitud.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            solicitud.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+                Convert.ToBase64String(Encoding.UTF8.GetBytes(correo.Trim() + ":" + token.Trim())));
+        }
 
         public static Resultado Parsear(string json)
         {
@@ -88,15 +149,9 @@ namespace AOUpdate.Core
             string? correo, string? token, CancellationToken cancelacion = default)
         {
             var url = CrearUrlApi(sitio, clave);
-            if (string.IsNullOrWhiteSpace(correo) || !correo.Trim().Contains('@') ||
-                correo.Contains('\r') || correo.Contains('\n'))
-                throw new ArgumentException("Indica el correo de tu cuenta Atlassian.");
-            if (string.IsNullOrWhiteSpace(token) || token.Contains('\r') || token.Contains('\n'))
-                throw new ArgumentException("Introduce un token de API de Atlassian.");
+            ValidarCredenciales(correo, token);
             using var solicitud = new HttpRequestMessage(HttpMethod.Get, url);
-            solicitud.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            solicitud.Headers.Authorization = new AuthenticationHeaderValue("Basic",
-                Convert.ToBase64String(Encoding.UTF8.GetBytes(correo.Trim() + ":" + token.Trim())));
+            AgregarAutenticacion(solicitud, correo!, token!);
             using var respuesta = await http.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
             if (!respuesta.IsSuccessStatusCode)
                 throw new HttpRequestException(respuesta.StatusCode switch

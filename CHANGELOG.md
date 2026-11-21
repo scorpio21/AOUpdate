@@ -1,4 +1,10 @@
-﻿## Issue #29 — Consulta de comentarios Jira Cloud (solo lectura)
+﻿## Issue #29 — Publicación manual de comentarios Jira Cloud
+- Nuevo cuadro para redactar comentarios en la ventana de comentarios de Jira, con confirmación explícita y recarga tras publicar.
+- Envío POST usando Atlassian Document Format (ADF) y las credenciales Jira existentes, sin guardar el contenido del comentario ni registrar el token.
+- Validación de comentarios vacíos, longitud máxima y caracteres de control, tratamiento de respuestas 400, 401, 403, 404 y 429.
+- 8 pruebas HTTP/ADF nuevas para publicación y casos de error.
+
+## Issue #29 — Consulta de comentarios Jira Cloud (solo lectura)
 - Nuevo botón «Comentarios» en «Consultar incidencia Jira», disponible después de una consulta correcta.
 - Ventana modal de solo lectura con lista de hasta 50 comentarios, autor, fecha y texto del formato Atlassian Document Format (ADF).
 - Navegación que oculta/restaura la ventana anterior; token solo en memoria y peticiones autenticadas GET sin cambios en Jira.
