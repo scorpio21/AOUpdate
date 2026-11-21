@@ -1,4 +1,12 @@
-﻿# AOUpdate — v1.0.5 en desarrollo
+﻿## Interfaz Jira moderna (Issue #29)
+
+- Rediseño real en Windows Forms de Gestionar Jira, Consultar incidencia Jira y Comentarios Jira.
+- Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
+- Confirmaciones modales personalizadas para transiciones, asignaciones, etiquetas y operaciones con comentarios.
+- Se mantienen las operaciones y los iconos existentes en Resources.resx; no se añade una pantalla JQL de incidencias en esta fase.
+- Pendiente de validar visualmente y ejecutar la batería de pruebas en Windows.
+
+# AOUpdate — v1.0.5 en desarrollo
 
 **Aplicación profesional de gestión Git para Windows**  
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -477,3 +485,7 @@ Tras consultar correctamente una incidencia Jira Cloud, **Abrir en Jira** abre l
 ### Jira Cloud — comentarios de solo lectura (Issue #29)
 
 Después de consultar correctamente una incidencia Jira, pulsa **Comentarios** para ver los primeros 50 comentarios. La ventana muestra autor, fecha y contenido del formato ADF, con un botón **Actualizar**. Esta fase es de solo lectura: no publica ni modifica comentarios. Reutiliza el correo y token de la consulta actual, sin escribirlos en logs ni en el commit.
+
+### Iconos de las ventanas de Jira
+
+`FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira` usan iconos propios almacenados como `byte[]` en `Properties/Resources.resx`, para evitar errores del editor de recursos de Visual Studio. Sus PNG e ICO originales también se encuentran en `img/img_frm/`. Los iconos de título se obtienen a través de `Core/IconosAplicacion.cs`.

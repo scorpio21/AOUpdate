@@ -1,4 +1,18 @@
-﻿## Issue #29 — Gestión de etiquetas en Jira Cloud (21-11-2026)
+﻿## Interfaz Jira moderna (Issue #29)
+
+- Rediseño real en Windows Forms de Gestionar Jira, Consultar incidencia Jira y Comentarios Jira.
+- Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
+- Confirmaciones modales personalizadas para transiciones, asignaciones, etiquetas y operaciones con comentarios.
+- Se mantienen las operaciones y los iconos existentes en Resources.resx; no se añade una pantalla JQL de incidencias en esta fase.
+- Pendiente de validar visualmente y ejecutar la batería de pruebas en Windows.
+
+## Iconos propios para formularios de Jira (Issue #29)
+- Nuevos iconos para `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira`.
+- Se integraron como bytes incrustados en `Properties/Resources.resx` con propiedades en `Resources.Designer.cs` (compatible con el editor de Visual Studio).
+- Se asignan a la propiedad `Icon` mediante `IconosAplicacion` y se incluyen PNG/ICO multirresolución en `img/img_frm/`.
+- El icono principal del ejecutable `aoupdate.ico` permanece sin cambios.
+
+## Issue #29 — Gestión de etiquetas en Jira Cloud (21-11-2026)
 - «Gestionar Jira» muestra las etiquetas de la incidencia y permite reemplazarlas tras confirmación.
 - Se utiliza `PUT /rest/api/3/issue/{clave}` actualizando exclusivamente `fields.labels`, sin cambiar el estado ni el usuario asignado.
 - Se validan etiquetas, se eliminan duplicados y el campo vacío permite quitarlas todas.

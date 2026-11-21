@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Diagnostics;
@@ -32,12 +32,13 @@ namespace AOUpdate
         public FrmConsultaJira(string clave, bool modoOscuro)
         {
             Text = "Consultar incidencia Jira";
+            Icon = IconosAplicacion.ConsultaJira;
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MinimizeBox = false;
             MaximizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(580, 330);
+            ClientSize = new Size(720, 440);
             txtClave.Text = clave;
             var tabla = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 7 };
             tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
@@ -63,6 +64,12 @@ namespace AOUpdate
             tabla.Controls.Add(acciones, 0, 6);
             tabla.SetColumnSpan(acciones, 2);
             Controls.Add(tabla);
+            var cabecera = new Panel { Dock = DockStyle.Top, Height = 68, Padding = new Padding(19, 13, 19, 7), Tag = "card" };
+            cabecera.Controls.Add(JiraModernUI.Encabezado("⌕  CONSULTAR INCIDENCIA DE JIRA"));
+            Controls.Add(cabecera);
+            JiraModernUI.Aplicar(this);
+            JiraModernUI.EstilizarBoton(btnConsultar, "primary");
+            JiraModernUI.EstilizarBoton(btnGestionar, "success");
             AcceptButton = btnConsultar;
             CancelButton = btnCerrar;
             btnConsultar.Click += Consultar_Click;
@@ -111,13 +118,7 @@ namespace AOUpdate
             }
             FormClosing += (_, _) => { cerrando = true; try { consultaCts?.Cancel(); } catch (ObjectDisposedException) { } };
             FormClosed += (_, _) => http.Dispose();
-            if (modoOscuro)
-            {
-                BackColor = Color.FromArgb(30, 30, 30);
-                ForeColor = Color.WhiteSmoke;
-                foreach (var c in new[] { txtSitio, txtCorreo, txtToken, txtClave })
-                { c.BackColor = Color.FromArgb(45, 45, 48); c.ForeColor = Color.WhiteSmoke; }
-            }
+
         }
 
         private void InvalidarConsulta()

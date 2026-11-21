@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Net.Http;
@@ -35,8 +35,9 @@ namespace AOUpdate
             this.correo = correo;
             this.token = token;
             Text = $"Comentarios Jira — {this.clave}";
-            Size = new Size(760, 530);
-            MinimumSize = new Size(520, 440);
+            Icon = IconosAplicacion.ComentariosJira;
+            Size = new Size(850, 650);
+            MinimumSize = new Size(680, 510);
             StartPosition = FormStartPosition.CenterScreen;
             var fondo = oscuro ? Color.FromArgb(30, 30, 30) : SystemColors.Control;
             var campo = oscuro ? Color.FromArgb(45, 45, 48) : Color.White;
@@ -55,6 +56,17 @@ namespace AOUpdate
             pie.Controls.Add(cerrar); pie.Controls.Add(eliminar); pie.Controls.Add(editar); pie.Controls.Add(cancelarEdicion);
             pie.Controls.Add(publicar); pie.Controls.Add(actualizar); pie.Controls.Add(estado);
             Controls.Add(panel); Controls.Add(escribir); Controls.Add(pie);
+            var cabecera = new Panel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(18, 8, 18, 8), Tag = "card" };
+            cabecera.Controls.Add(JiraModernUI.Encabezado("💬  COMENTARIOS DE JIRA  ·  " + this.clave));
+            Controls.Add(cabecera);
+            panel.Padding = new Padding(16, 14, 16, 8);
+            escribir.Padding = new Padding(16, 4, 16, 10);
+            pie.Padding = new Padding(13, 7, 13, 4);
+            pie.Height = 55;
+            JiraModernUI.Aplicar(this);
+            JiraModernUI.EstilizarBoton(publicar, "success");
+            JiraModernUI.EstilizarBoton(editar, "primary");
+            JiraModernUI.EstilizarBoton(eliminar, "danger");
             CancelButton = cerrar;
             lista.SelectedIndexChanged += (_, _) =>
             {
@@ -126,8 +138,7 @@ namespace AOUpdate
                 estado.Text = "Modifica el texto y pulsa Guardar edición.";
                 return;
             }
-            if (MessageBox.Show(this, $"¿Guardar los cambios de tu comentario en {clave}?", "Confirmar edición",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (!JiraModernUI.Confirmar(this, "Confirmar edición", $"¿Guardar los cambios de tu comentario en {clave}?")) return;
             ocupado = true;
             actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
             try
@@ -161,8 +172,7 @@ namespace AOUpdate
         {
             if (ocupado || cerrando || ComentarioSeleccionado() is not { } comentario ||
                 !JiraIssueComments.EsComentarioPropio(comentario, cuentaId)) return;
-            if (MessageBox.Show(this, $"¿Eliminar definitivamente este comentario de {clave}?", "Confirmar eliminación",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (!JiraModernUI.Confirmar(this, "Confirmar eliminación", $"¿Eliminar definitivamente este comentario de {clave}?", true)) return;
             ocupado = true;
             actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;
             try
@@ -242,8 +252,7 @@ namespace AOUpdate
                 MessageBox.Show(this, "Escribe un comentario antes de publicarlo.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (MessageBox.Show(this, $"¿Publicar este comentario en Jira {clave}?", "Confirmar publicación",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (!JiraModernUI.Confirmar(this, "Confirmar publicación", $"¿Publicar este comentario en Jira {clave}?")) return;
 
             ocupado = true;
             actualizar.Enabled = publicar.Enabled = editar.Enabled = eliminar.Enabled = false;

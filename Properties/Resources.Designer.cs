@@ -92,5 +92,23 @@ namespace AOUpdate.Properties
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         internal static byte[] IconoAuditoriaGitVentana => ((byte[])(ResourceManager.GetObject("IconoAuditoriaGitVentana", resourceCulture)));
 
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoConsultaJiraImagen => ((byte[])(ResourceManager.GetObject("IconoConsultaJiraImagen", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoConsultaJiraVentana => ((byte[])(ResourceManager.GetObject("IconoConsultaJiraVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoGestionJiraImagen => ((byte[])(ResourceManager.GetObject("IconoGestionJiraImagen", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoGestionJiraVentana => ((byte[])(ResourceManager.GetObject("IconoGestionJiraVentana", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoComentariosJiraImagen => ((byte[])(ResourceManager.GetObject("IconoComentariosJiraImagen", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] IconoComentariosJiraVentana => ((byte[])(ResourceManager.GetObject("IconoComentariosJiraVentana", resourceCulture)));
+
     }
 }
