@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -8,8 +8,8 @@ namespace AOUpdate
         private System.ComponentModel.IContainer components = null;
         private TableLayoutPanel raiz;
         private Panel cabecera, tarjeta;
-        private Label lblTitulo, lblClaveTitulo, lblClave, lblResumenTitulo, lblEstadoTitulo, lblEstadoValor, lblEstadoConsulta;
-        private TextBox txtResumen;
+        private Label lblTitulo, lblClaveTitulo, lblClave, lblResumenTitulo, lblDescripcionTitulo, lblEstadoTitulo, lblEstadoValor, lblEstadoConsulta;
+        private TextBox txtResumen, txtDescripcion;
         private FlowLayoutPanel acciones;
         private Button btnActualizar, btnEditar, btnGestionar, btnComentarios, btnAbrir, btnCerrar;
 
@@ -24,16 +24,16 @@ namespace AOUpdate
             raiz = new TableLayoutPanel();
             cabecera = new Panel(); tarjeta = new Panel();
             lblTitulo = new Label(); lblClaveTitulo = new Label(); lblClave = new Label();
-            lblResumenTitulo = new Label(); lblEstadoTitulo = new Label(); lblEstadoValor = new Label();
-            lblEstadoConsulta = new Label(); txtResumen = new TextBox(); acciones = new FlowLayoutPanel();
+            lblResumenTitulo = new Label(); lblDescripcionTitulo = new Label(); lblEstadoTitulo = new Label(); lblEstadoValor = new Label();
+            lblEstadoConsulta = new Label(); txtResumen = new TextBox(); txtDescripcion = new TextBox(); acciones = new FlowLayoutPanel();
             btnActualizar = new Button(); btnEditar = new Button(); btnGestionar = new Button(); btnComentarios = new Button();
             btnAbrir = new Button(); btnCerrar = new Button();
             SuspendLayout();
             Name = "FrmDetalleJira";
             Text = "Detalle Jira";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(830, 420);
-            MinimumSize = new Size(810, 370);
+            ClientSize = new Size(830, 650);
+            MinimumSize = new Size(810, 610);
             ShowInTaskbar = false;
             raiz.Name = "raiz"; raiz.Dock = DockStyle.Fill;
             raiz.Padding = new Padding(14);
@@ -63,12 +63,19 @@ namespace AOUpdate
             txtResumen.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtResumen.Size = new Size(634, 55); txtResumen.Multiline = true; txtResumen.ReadOnly = true;
             txtResumen.ScrollBars = ScrollBars.Vertical;
+            lblDescripcionTitulo.Name = "lblDescripcionTitulo"; lblDescripcionTitulo.Text = "DESCRIPCIÓN";
+            lblDescripcionTitulo.Location = new Point(22, 178); lblDescripcionTitulo.Size = new Size(180, 22);
+            txtDescripcion.Name = "txtDescripcion"; txtDescripcion.Location = new Point(22, 204);
+            txtDescripcion.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtDescripcion.Size = new Size(634, 137); txtDescripcion.Multiline = true;
+            txtDescripcion.ReadOnly = true; txtDescripcion.ScrollBars = ScrollBars.Vertical;
+            txtDescripcion.Text = "Cargando descripción...";
             lblEstadoTitulo.Name = "lblEstadoTitulo"; lblEstadoTitulo.Text = "ESTADO";
-            lblEstadoTitulo.Location = new Point(22, 179); lblEstadoTitulo.Size = new Size(140, 22);
+            lblEstadoTitulo.Location = new Point(22, 358); lblEstadoTitulo.Size = new Size(140, 22);
             lblEstadoValor.Name = "lblEstadoValor"; lblEstadoValor.Text = "Sin consultar";
-            lblEstadoValor.Location = new Point(22, 205); lblEstadoValor.Size = new Size(300, 27);
+            lblEstadoValor.Location = new Point(22, 383); lblEstadoValor.Size = new Size(300, 27);
             tarjeta.Controls.AddRange(new Control[] { lblClaveTitulo, lblClave, lblResumenTitulo,
-                txtResumen, lblEstadoTitulo, lblEstadoValor });
+                txtResumen, lblDescripcionTitulo, txtDescripcion, lblEstadoTitulo, lblEstadoValor });
             raiz.Controls.Add(tarjeta, 0, 1);
 
             acciones.Name = "acciones"; acciones.Dock = DockStyle.Fill;

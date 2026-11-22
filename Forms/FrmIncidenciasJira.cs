@@ -64,8 +64,8 @@ namespace AOUpdate
                         { fila.Selected = true; tabla.CurrentCell = fila.Cells[0]; break; }
                 }
             };
-            btnConsultar.Click += (_, _) => MostrarSeleccionado(CrearDetalle);
-            btnGestionar.Click += (_, _) => MostrarSeleccionado(clave => new FrmGestionJira(sitio, clave, correo, token, modoOscuro));
+            btnConsultar.Click += async (_, _) => await MostrarSeleccionadoAsync(CrearDetalle, true);
+            btnGestionar.Click += async (_, _) => await MostrarSeleccionadoAsync(clave => new FrmGestionJira(sitio, clave, correo, token, modoOscuro), true);
             btnComentarios.Click += (_, _) => MostrarSeleccionado(clave => new FrmComentariosJira(sitio, clave, correo, token, modoOscuro));
             btnAbrir.Click += (_, _) =>
             {
@@ -76,7 +76,7 @@ namespace AOUpdate
                 { MessageBox.Show(this, "No se pudo abrir Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             tabla.SelectionChanged += (_, _) => ActualizarBotones();
-            tabla.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0 && e.ColumnIndex >= 0) MostrarSeleccionado(CrearDetalle); };
+            tabla.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0 && e.ColumnIndex >= 0) await MostrarSeleccionadoAsync(CrearDetalle, true); };
             FormClosing += (_, _) => { cerrando = true; cancelacion?.Cancel(); };
             FormClosed += (_, _) => http.Dispose();
             ActualizarBotones();
@@ -85,6 +85,22 @@ namespace AOUpdate
         private FrmDetalleJira CrearDetalle(string clave) => new FrmDetalleJira(sitio, clave, correo, token, modoOscuro);
 
         private string ClaveSeleccionada() => tabla.SelectedRows.Count > 0 ? tabla.SelectedRows[0].Cells[0].Value as string : null;
+        private async Task MostrarSeleccionadoAsync(Func<string, Form> crear, bool refrescar)
+        {
+            if (cargando || cerrando) return;
+            var clave = ClaveSeleccionada();
+            if (clave == null) return;
+            using (var ventana = crear(clave))
+                ReviewNavigation.Mostrar(this, ventana);
+            if (!refrescar || cerrando || IsDisposed) return;
+            // Conserva los filtros y la página actual; no reinicia la búsqueda.
+            await CargarAsync();
+            if (cerrando || IsDisposed) return;
+            foreach (DataGridViewRow fila in tabla.Rows)
+                if (string.Equals(fila.Cells[0].Value as string, clave, StringComparison.OrdinalIgnoreCase))
+                { fila.Selected = true; tabla.CurrentCell = fila.Cells[0]; break; }
+        }
+
         private void MostrarSeleccionado(Func<string, Form> crear)
         {
             var clave = ClaveSeleccionada();

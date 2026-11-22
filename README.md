@@ -1,3 +1,7 @@
+﻿## Jira Cloud: descripción en detalle y refresco de incidencias (#29)
+
+Al abrir una incidencia desde el listado, el detalle muestra también la descripción de Jira en solo lectura. Las descripciones con formato enriquecido se muestran parcialmente cuando contienen elementos no representables como texto plano. Al cerrar el detalle o la gestión, el listado actualiza la página sin perder los filtros y vuelve a seleccionar la misma incidencia si permanece visible.
+
 ## Corrección de solapamientos en formularios Jira (Issue #29)
 
 - `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
@@ -528,3 +532,12 @@ Desde **Incidencias Jira → Nueva**, elige proyecto, carga los tipos permitidos
 
 ### Edición de incidencias Jira (Issue #29)
 Desde **Incidencias Jira → doble clic → Editar** puedes cambiar el resumen y la descripción. AOUpdate carga los valores actuales y pide confirmación antes de enviar los cambios. Los campos no modificados se mantienen intactos. Si la descripción de Jira contiene formato enriquecido, la aplicación bloquea su edición para evitar perder ese formato (el resumen sigue siendo editable). El formulario `FrmEditarJira` está separado en `.cs` y `.Designer.cs`, con icono específico integrado en los recursos.
+
+
+### Corrección del diseñador WinForms (Issue #29)
+
+- Los formularios de GitHub Issues `FrmIssueGestion` y `FrmIssueComentarios` tienen controles editables en sus respectivos `.Designer.cs` y constructores de diseño sin parámetros.
+- Se sustituyeron bucles no compatibles con el diseñador por propiedades individuales en `FrmResolverConflictos`, `FrmGitLab`, `FrmEditorTema` y `FrmCrearJira`.
+- En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
+- Se conserva la lógica de GitHub/Jira y los iconos existentes.
+- Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.

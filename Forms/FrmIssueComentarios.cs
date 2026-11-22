@@ -10,28 +10,24 @@ using AOUpdate.Core;
 namespace AOUpdate
 {
     /// <summary>Gestión de comentarios de una incidencia; el token solo reside en memoria.</summary>
-    public sealed class FrmIssueComentarios : Form
+    public partial class FrmIssueComentarios : Form
     {
-        private readonly string repositorio;
+        private readonly string repositorio = "";
         private readonly int numero;
-        private readonly string token;
+        private readonly string token = "";
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
         private readonly CancellationTokenSource cierre = new CancellationTokenSource();
-        private readonly ListBox historial = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false };
-        private readonly TextBox nuevo = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, MaxLength = 60000 };
-        private readonly Label estado = new Label { AutoSize = true, Text = "Sin consultar" };
-        private readonly Button actualizar = new Button { Text = "Actualizar", AutoSize = true };
-        private readonly Button publicar = new Button { Text = "Publicar", AutoSize = true };
-        private readonly Button editar = new Button { Text = "Editar", AutoSize = true };
-        private readonly Button eliminar = new Button { Text = "Eliminar", AutoSize = true };
-        private readonly Button cancelarEdicion = new Button { Text = "Cancelar edición", AutoSize = true };
-        private readonly TextBox detalle = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill };
         private IReadOnlyList<GitHubIssueComments.Comentario> comentarios = Array.Empty<GitHubIssueComments.Comentario>();
         private string usuarioActual = "";
         private long? comentarioEditando;
         private bool ocupado;
 
-        public FrmIssueComentarios(string repo, int issue, string tokenGitHub, bool oscuro)
+        public FrmIssueComentarios()
+        {
+            InitializeComponent();
+        }
+
+        public FrmIssueComentarios(string repo, int issue, string tokenGitHub, bool oscuro) : this()
         {
             repositorio = repo;
             numero = issue;
@@ -48,21 +44,6 @@ namespace AOUpdate
             historial.BackColor = nuevo.BackColor = detalle.BackColor = campo;
             historial.ForeColor = nuevo.ForeColor = detalle.ForeColor = texto;
             estado.ForeColor = texto;
-            var pie = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 43, FlowDirection = FlowDirection.RightToLeft };
-            var cerrar = new Button { Text = "Cerrar", AutoSize = true, DialogResult = DialogResult.Cancel };
-            pie.WrapContents = false;
-            pie.AutoScroll = true;
-            pie.Controls.Add(cerrar); pie.Controls.Add(publicar); pie.Controls.Add(cancelarEdicion);
-            pie.Controls.Add(eliminar); pie.Controls.Add(editar); pie.Controls.Add(actualizar); pie.Controls.Add(estado);
-            var panelNuevo = new GroupBox { Dock = DockStyle.Bottom, Height = 160, Text = "Nuevo comentario", ForeColor = texto };
-            panelNuevo.Controls.Add(nuevo);
-            var panelHistorial = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 225 };
-            panelHistorial.Panel1.Controls.Add(historial);
-            panelHistorial.Panel2.Controls.Add(detalle);
-            Controls.Add(panelHistorial);
-            Controls.Add(panelNuevo);
-            Controls.Add(pie);
-            CancelButton = cerrar;
             actualizar.Click += async (_, _) => await CargarAsync();
             historial.SelectedIndexChanged += (_, _) => ActualizarSeleccion();
             editar.Click += (_, _) => IniciarEdicion();

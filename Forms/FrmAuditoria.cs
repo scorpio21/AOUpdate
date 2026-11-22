@@ -89,5 +89,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             { MessageBox.Show(this, ex.Message, "Exportación fallida", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
+        private void chkOcultarSinUsuario_CheckedChanged(object sender, System.EventArgs e) => Filtrar();
+
     }
 }

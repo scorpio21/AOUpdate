@@ -1,3 +1,20 @@
+﻿
+### Corrección del diseñador WinForms (Issue #29)
+
+- Los formularios de GitHub Issues `FrmIssueGestion` y `FrmIssueComentarios` tienen controles editables en sus respectivos `.Designer.cs` y constructores de diseño sin parámetros.
+- Se sustituyeron bucles no compatibles con el diseñador por propiedades individuales en `FrmResolverConflictos`, `FrmGitLab`, `FrmEditorTema` y `FrmCrearJira`.
+- En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
+- Se conserva la lógica de GitHub/Jira y los iconos existentes.
+- Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.
+
+## Jira Cloud — detalle y actualización del listado (Issue #29)
+
+- «Detalle Jira» muestra la descripción en modo lectura además del resumen y el estado.
+- Para ADF enriquecido se indica que ciertos elementos podrían no mostrarse.
+- Al volver de «Consultar» o «Gestionar», «Incidencias Jira» refresca la página con los filtros existentes y recupera la selección cuando la clave sigue visible.
+- Diseño conservado en los archivos `.Designer.cs` para Visual Studio.
+- Se añaden dos pruebas de interpretación de descripciones ADF; pendiente de validar compilación y funcionamiento en Windows.
+
 ## Issue #29 — Crear incidencias Jira Cloud (pendiente de validar en Windows)
 
 - Nuevo botón «Nueva» en «Incidencias Jira» y formulario de creación editable en Visual Studio (`FrmCrearJira.Designer.cs`).

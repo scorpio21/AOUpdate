@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -54,7 +54,7 @@ namespace AOUpdate
             chkOcultarSinUsuario.Text = "Ocultar históricos sin usuario";
             chkOcultarSinUsuario.AutoSize = true; chkOcultarSinUsuario.Margin = new Padding(20, 9, 4, 4);
             chkOcultarSinUsuario.Checked = false;
-            chkOcultarSinUsuario.CheckedChanged += (_, _) => Filtrar();
+            chkOcultarSinUsuario.CheckedChanged += chkOcultarSinUsuario_CheckedChanged;
             lblDesde.Text = "Desde"; lblDesde.AutoSize = true; lblDesde.Margin = new Padding(4, 10, 4, 4);
             fechaDesde.Format = DateTimePickerFormat.Short; fechaDesde.Width = 110; fechaDesde.Enabled = false;
             lblHasta.Text = "Hasta"; lblHasta.AutoSize = true; lblHasta.Margin = new Padding(10, 10, 4, 4);

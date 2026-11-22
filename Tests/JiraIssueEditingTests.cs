@@ -30,6 +30,18 @@ namespace AOUpdate.Tests
             var datos = JiraIssueEditing.Parsear("{\"key\":\"AO-1\",\"fields\":{\"summary\":\"Prueba\",\"description\":{\"type\":\"doc\",\"version\":1,\"content\":[{\"type\":\"heading\",\"attrs\":{\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"A\"}]}]}}}", "AO-1");
             Assert.False(datos.DescripcionEditable);
         }
+        [Fact] public void Parsear_DescripcionSinContenido()
+        {
+            var datos = JiraIssueEditing.Parsear("""{"key":"AO-2","fields":{"summary":"Prueba","description":{"type":"doc","version":1,"content":[]}}}""", "AO-2");
+            Assert.True(datos.DescripcionEditable);
+            Assert.Empty(datos.Descripcion);
+        }
+        [Fact] public void Parsear_SaltosDeLineaADF()
+        {
+            var datos = JiraIssueEditing.Parsear("""{"key":"AO-2","fields":{"summary":"Prueba","description":{"type":"doc","version":1,"content":[{"type":"paragraph","content":[{"type":"text","text":"Primera"},{"type":"hardBreak"},{"type":"text","text":"Segunda"}]}]}}}""", "AO-2");
+            Assert.True(datos.DescripcionEditable);
+            Assert.Equal("Primera\nSegunda", datos.Descripcion);
+        }
         [Fact] public void Parsear_OtraClave_Falla() =>
             Assert.Throws<FormatException>(() => JiraIssueEditing.Parsear("{\"key\":\"AO-2\",\"fields\":{\"summary\":\"Prueba\"}}", "AO-1"));
         [Fact] public void Cuerpo_SoloResumen_NoIncluyeDescripcion()

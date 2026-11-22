@@ -66,6 +66,7 @@ namespace AOUpdate
             if (cerrando || cierre.IsCancellationRequested || !btnActualizar.Enabled) return;
             btnActualizar.Enabled = false;
             lblEstadoConsulta.Text = "Consultando incidencia en Jira...";
+            txtDescripcion.Text = "Cargando descripción...";
             try
             {
                 var issue = await JiraIssueLookup.ConsultarAsync(http, sitio, clave, correo, token, cierre.Token);
@@ -73,7 +74,26 @@ namespace AOUpdate
                 lblClave.Text = issue.Clave;
                 txtResumen.Text = issue.Titulo;
                 lblEstadoValor.Text = issue.Estado;
-                lblEstadoConsulta.Text = "Datos actualizados desde Jira Cloud.";
+                // La descripción utiliza el formato ADF de Jira Cloud.
+                // En documentos enriquecidos se muestra el texto que puede extraerse sin alterar los datos.
+                try
+                {
+                    var descripcion = await JiraIssueEditing.ConsultarAsync(http, sitio, correo, token, clave, cierre.Token);
+                    if (cerrando || IsDisposed) return;
+                    txtDescripcion.Text = string.IsNullOrWhiteSpace(descripcion.Descripcion)
+                        ? (descripcion.DescripcionEditable ? "(Sin descripción)" : "(Descripción con formato enriquecido)")
+                        : descripcion.Descripcion;
+                    lblEstadoConsulta.Text = descripcion.DescripcionEditable
+                        ? "Datos actualizados desde Jira Cloud."
+                        : "Descripción con formato enriquecido: algunos elementos pueden no mostrarse.";
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or JsonException)
+                {
+                    if (cerrando || IsDisposed) return;
+                    txtDescripcion.Text = "No se pudo consultar la descripción.";
+                    lblEstadoConsulta.Text = "Resumen y estado actualizados; descripción no disponible: " + ex.Message;
+                }
                 btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = true;
             }
             catch (OperationCanceledException) { }
