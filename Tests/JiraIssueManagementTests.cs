@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -15,6 +15,77 @@ namespace AOUpdate.Tests
         private const string Sitio = "https://empresa.atlassian.net";
         private const string Correo = "usuario@empresa.com";
         private const string Token = "prueba-secreta";
+
+        [Fact]
+        public void PrioridadesSeParseanConIdYNombre()
+        {
+            var lista = JiraIssueManagement.ParsearPrioridades("""[{"id":"1","name":"Alta"},{"id":"2","name":"Media"}]""");
+            Assert.Equal(2, lista.Count);
+            Assert.Equal("Alta", lista[0].Nombre);
+            Assert.Equal("2", lista[1].Id);
+        }
+
+        [Fact]
+        public void PrioridadesInvalidasNoSeOfrecen()
+        {
+            var lista = JiraIssueManagement.ParsearPrioridades("""[{"id":"../2","name":"Mala"},{"id":"3","name":"Baja"}]""");
+            Assert.Equal("3", Assert.Single(lista).Id);
+        }
+
+        [Fact]
+        public void RespuestaPrioridadesIncorrectaSeRechaza() =>
+            Assert.Throws<FormatException>(() => JiraIssueManagement.ParsearPrioridades("""{}"""));
+
+        [Fact]
+        public void PrioridadActualSeParseaYAdmiteNula()
+        {
+            var actual = JiraIssueManagement.ParsearPrioridadActual("""{"fields":{"priority":{"id":"1","name":"Alta"}}}""");
+            Assert.Equal("Alta", actual?.Nombre);
+            Assert.Null(JiraIssueManagement.ParsearPrioridadActual("""{"fields":{"priority":null}}"""));
+        }
+
+        [Fact]
+        public void PrioridadActualInvalidaSeRechaza() =>
+            Assert.Throws<FormatException>(() => JiraIssueManagement.ParsearPrioridadActual("""{"fields":{"priority":[]}}"""));
+
+        [Theory]
+        [InlineData("../2")]
+        [InlineData("")]
+        [InlineData("abc")]
+        public void NoPermiteIdsDePrioridadInvalidos(string id) =>
+            Assert.Throws<ArgumentException>(() => JiraIssueManagement.CuerpoPrioridad(id));
+
+        [Fact]
+        public async Task GuardarPrioridadSoloEnviaPriority()
+        {
+            using var http = new HttpClient(new Handler(async r =>
+            {
+                Assert.Equal(HttpMethod.Put, r.Method);
+                Assert.Equal("/rest/api/3/issue/AO-1", r.RequestUri!.AbsolutePath);
+                using var doc = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+                var campos = doc.RootElement.GetProperty("fields");
+                Assert.Single(campos.EnumerateObject());
+                Assert.Equal("3", campos.GetProperty("priority").GetProperty("id").GetString());
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }));
+            await JiraIssueManagement.GuardarPrioridadAsync(http, Sitio, "AO-1", Correo, Token, "3");
+        }
+
+        [Fact]
+        public async Task ConsultarPrioridadActualUsaFieldsPriority()
+        {
+            using var http = new HttpClient(new Handler(r =>
+            {
+                Assert.Equal(HttpMethod.Get, r.Method);
+                Assert.Contains("fields=priority", r.RequestUri!.Query);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"fields":{"priority":{"id":"2","name":"Media"}}}""")
+                });
+            }));
+            var prioridad = await JiraIssueManagement.ConsultarPrioridadActualAsync(http, Sitio, "AO-1", Correo, Token);
+            Assert.Equal("2", prioridad?.Id);
+        }
 
         [Fact]
         public void ConstruyeUrlsValidas()

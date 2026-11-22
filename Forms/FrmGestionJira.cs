@@ -17,6 +17,7 @@ namespace AOUpdate
         private readonly CancellationToken tokenCierre;
         private bool trabajando;
         private bool cerrando;
+        private string prioridadActualId;
 
         public FrmGestionJira() : this("", "AO-1", "", "", true) { }
 
@@ -29,6 +30,9 @@ namespace AOUpdate
             Text = "Gestionar Jira — " + clave;
             lblTitulo.Text = "⚙  GESTIONAR JIRA  ·  " + clave;
             cboTransiciones.DisplayMember = "Nombre";
+            cboPrioridades.DisplayMember = "Nombre";
+            cboPrioridades.SelectedIndexChanged += (_, _) => ActualizarBotonPrioridad();
+            btnPrioridad.Click += async (_, _) => await CambiarPrioridad();
             cboTransiciones.SelectedIndexChanged += (_, _) => btnEstado.Enabled = !trabajando && cboTransiciones.SelectedItem != null;
             lstUsuarios.SelectedIndexChanged += (_, _) => btnAsignar.Enabled = !trabajando && lstUsuarios.SelectedItem is JiraIssueManagement.Usuario;
             btnEstado.Click += async (_, _) => await CambiarEstado();
@@ -41,6 +45,7 @@ namespace AOUpdate
             FormClosed += (_, _) => { http.Dispose(); cierre.Dispose(); };
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnEstado, "primary");
+            JiraModernUI.EstilizarBoton(btnPrioridad, "primary");
             JiraModernUI.EstilizarBoton(btnBuscar, "primary");
             JiraModernUI.EstilizarBoton(btnAsignar, "success");
             JiraModernUI.EstilizarBoton(btnQuitar, "danger");
@@ -54,6 +59,34 @@ namespace AOUpdate
             btnEstado.Enabled = !valor && cboTransiciones.SelectedItem != null;
             btnBuscar.Enabled = btnQuitar.Enabled = btnEtiquetas.Enabled = !valor;
             btnAsignar.Enabled = !valor && lstUsuarios.SelectedItem is JiraIssueManagement.Usuario;
+            ActualizarBotonPrioridad();
+        }
+
+        private void ActualizarBotonPrioridad()
+        {
+            btnPrioridad.Enabled = !trabajando && !cerrando &&
+                cboPrioridades.SelectedItem is JiraIssueManagement.Prioridad item &&
+                item.Id != prioridadActualId;
+        }
+
+        private async Task CambiarPrioridad()
+        {
+            if (cboPrioridades.SelectedItem is not JiraIssueManagement.Prioridad elegida ||
+                elegida.Id == prioridadActualId || trabajando || cerrando) return;
+            if (!JiraModernUI.Confirmar(this, "Cambiar prioridad · Jira",
+                "¿Cambiar la prioridad de " + clave + " a '" + elegida.Nombre + "'?")) return;
+            bool guardada = false;
+            await Ejecutar(async () =>
+            {
+                await JiraIssueManagement.GuardarPrioridadAsync(http, sitio, clave, correo, token,
+                    elegida.Id, tokenCierre);
+                guardada = true;
+            });
+            if (guardada && !cerrando && !IsDisposed)
+            {
+                await Actualizar();
+                MessageBox.Show(this, "Prioridad actualizada en Jira.", "Jira");
+            }
         }
 
         private async Task Ejecutar(Func<Task> accion)
@@ -74,10 +107,41 @@ namespace AOUpdate
             var datos = await JiraIssueManagement.ConsultarDatosAsync(http, sitio, clave, correo, token, tokenCierre);
             var opciones = await JiraIssueManagement.ConsultarTransicionesAsync(http, sitio, clave, correo, token, tokenCierre);
             var etiquetas = await JiraIssueManagement.ConsultarEtiquetasAsync(http, sitio, clave, correo, token, tokenCierre);
+            JiraIssueManagement.Prioridad prioridad = null;
+            System.Collections.Generic.IReadOnlyList<JiraIssueManagement.Prioridad> prioridades =
+                Array.Empty<JiraIssueManagement.Prioridad>();
+            bool prioridadDisponible = true;
+            try
+            {
+                prioridad = await JiraIssueManagement.ConsultarPrioridadActualAsync(http, sitio, clave, correo, token, tokenCierre);
+                prioridades = await JiraIssueManagement.ConsultarPrioridadesAsync(http, sitio, correo, token, tokenCierre);
+            }
+            catch (HttpRequestException ex) when (ex.Message.Contains("(403)") ||
+                                                       ex.Message.Contains("(404)") ||
+                                                       ex.Message.Contains("(400)"))
+            {
+                // La configuración/permisos de Jira pueden ocultar la prioridad;
+                // el resto de funciones de Gestión debe seguir disponible.
+                prioridadDisponible = false;
+            }
             if (cerrando || IsDisposed) return;
             string asignado = string.IsNullOrWhiteSpace(datos.Asignado) ? "(sin asignar)" : datos.Asignado;
             string etiquetasActuales = etiquetas.Count == 0 ? "(sin etiquetas)" : string.Join(", ", etiquetas);
-            lblDatos.Text = "Estado actual: " + datos.Estado + "\nAsignado: " + asignado + "\nEtiquetas actuales: " + etiquetasActuales;
+            lblDatos.Text = "Estado actual: " + datos.Estado + "   ·   Prioridad: " + (prioridad?.Nombre ?? "(sin prioridad)") +
+                "\nAsignado: " + asignado + "\nEtiquetas actuales: " + etiquetasActuales;
+            prioridadActualId = prioridad?.Id;
+            lblPrioridadTitulo.Text = prioridadDisponible
+                ? "CAMBIAR PRIORIDAD  ·  Actual: " + (prioridad?.Nombre ?? "(sin prioridad)")
+                : "PRIORIDAD  ·  No disponible para este proyecto o usuario";
+            cboPrioridades.Items.Clear();
+            foreach (var item in prioridades) cboPrioridades.Items.Add(item);
+            if (prioridad != null)
+            {
+                for (int i = 0; i < cboPrioridades.Items.Count; i++)
+                    if (cboPrioridades.Items[i] is JiraIssueManagement.Prioridad item && item.Id == prioridad.Id)
+                    { cboPrioridades.SelectedIndex = i; break; }
+            }
+            ActualizarBotonPrioridad();
             lblEstadoTitulo.Text = "CAMBIAR ESTADO  ·  Actual: " + datos.Estado;
             lblUsuariosTitulo.Text = "BUSCAR Y ASIGNAR USUARIOS  ·  Actual: " + asignado;
             lblEtiquetasTitulo.Text = "GESTIONAR ETIQUETAS  ·  " + etiquetas.Count + " actual(es)";

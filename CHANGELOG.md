@@ -404,3 +404,10 @@
 - Actualización selectiva mediante API v3: no se envían campos sin cambios. La descripción utiliza ADF.
 - Protegidas las descripciones enriquecidas para evitar perder su formato; se permite editar el resumen.
 - 13 pruebas nuevas para validación, lectura, payload y errores HTTP.
+
+## Issue #29 — Gestión de prioridad en Jira Cloud
+
+- Consulta de prioridad actual y catálogo de prioridades de Jira Cloud.
+- Cambio de prioridad con confirmación y actualización selectiva por ID.
+- Nuevo bloque visual en `FrmGestionJira.Designer.cs` (compatible con el diseñador).
+- Pruebas de validación, serialización y llamadas HTTP con respuestas simuladas.

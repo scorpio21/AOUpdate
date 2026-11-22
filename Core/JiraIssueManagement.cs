@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +18,61 @@ namespace AOUpdate.Core
         public sealed record Transicion(string Id, string Nombre, string EstadoDestino);
         public sealed record Usuario(string CuentaId, string Nombre);
         public sealed record DatosIssue(string Estado, string Asignado, string CuentaId);
+        public sealed record Prioridad(string Id, string Nombre)
+        {
+            public override string ToString() => Nombre;
+        }
+
+        public static Uri UrlPrioridades(string? sitio) =>
+            new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/priority");
+
+        public static Uri UrlPrioridadActual(string? sitio, string? clave) =>
+            new(JiraIssueLookup.ValidarSitio(sitio),
+                "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "?fields=priority");
+
+        public static IReadOnlyList<Prioridad> ParsearPrioridades(string json)
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                throw new FormatException("Jira no devolvió una lista válida de prioridades.");
+            var lista = new List<Prioridad>();
+            foreach (var item in doc.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object) continue;
+                var id = Leer(item, "id");
+                var nombre = Leer(item, "name");
+                if (IdPrioridadValido(id) && !string.IsNullOrWhiteSpace(nombre))
+                    lista.Add(new Prioridad(id, nombre));
+            }
+            return lista;
+        }
+
+        public static Prioridad? ParsearPrioridadActual(string json)
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("fields", out var fields) || fields.ValueKind != JsonValueKind.Object ||
+                !fields.TryGetProperty("priority", out var priority))
+                throw new FormatException("Jira no devolvió el campo prioridad.");
+            if (priority.ValueKind == JsonValueKind.Null) return null;
+            if (priority.ValueKind != JsonValueKind.Object)
+                throw new FormatException("Jira devolvió una prioridad incorrecta.");
+            var id = Leer(priority, "id");
+            var nombre = Leer(priority, "name");
+            if (!IdPrioridadValido(id) || string.IsNullOrWhiteSpace(nombre))
+                throw new FormatException("Jira devolvió una prioridad incompleta.");
+            return new Prioridad(id, nombre);
+        }
+
+        private static bool IdPrioridadValido(string? id) =>
+            !string.IsNullOrEmpty(id) && id.Length <= 20 && id.All(c => c >= '0' && c <= '9');
+
+        public static string CuerpoPrioridad(string? id)
+        {
+            if (!IdPrioridadValido(id))
+                throw new ArgumentException("Selecciona una prioridad válida.");
+            return JsonSerializer.Serialize(new { fields = new { priority = new { id } } });
+        }
+
 
         public static Uri UrlTransiciones(string? sitio, string? clave) =>
             new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/transitions");
@@ -204,6 +259,23 @@ namespace AOUpdate.Core
         {
             await EnviarAsync(http, HttpMethod.Put, UrlEtiquetas(sitio, clave), correo, token,
                 CuerpoEtiquetas(etiquetas), ct).ConfigureAwait(false);
+        }
+
+        public static async Task<IReadOnlyList<Prioridad>> ConsultarPrioridadesAsync(HttpClient http, string sitio,
+            string correo, string token, CancellationToken ct = default) =>
+            ParsearPrioridades(await EnviarAsync(http, HttpMethod.Get, UrlPrioridades(sitio),
+                correo, token, null, ct).ConfigureAwait(false));
+
+        public static async Task<Prioridad?> ConsultarPrioridadActualAsync(HttpClient http, string sitio,
+            string clave, string correo, string token, CancellationToken ct = default) =>
+            ParsearPrioridadActual(await EnviarAsync(http, HttpMethod.Get, UrlPrioridadActual(sitio, clave),
+                correo, token, null, ct).ConfigureAwait(false));
+
+        public static async Task GuardarPrioridadAsync(HttpClient http, string sitio, string clave,
+            string correo, string token, string id, CancellationToken ct = default)
+        {
+            await EnviarAsync(http, HttpMethod.Put, UrlEtiquetas(sitio, clave), correo, token,
+                CuerpoPrioridad(id), ct).ConfigureAwait(false);
         }
 
         public static async Task AsignarAsync(HttpClient http, string sitio, string clave, string correo,

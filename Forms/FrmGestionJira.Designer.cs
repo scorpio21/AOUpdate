@@ -15,6 +15,11 @@ namespace AOUpdate
         private TableLayoutPanel estadoLinea;
         private ComboBox cboTransiciones;
         private Button btnEstado;
+        private TableLayoutPanel prioridadCard;
+        private Label lblPrioridadTitulo;
+        private TableLayoutPanel prioridadLinea;
+        private ComboBox cboPrioridades;
+        private Button btnPrioridad;
         private TableLayoutPanel usuariosCard;
         private Label lblUsuariosTitulo;
         private TableLayoutPanel buscarLinea;
@@ -49,6 +54,11 @@ namespace AOUpdate
             estadoLinea = new TableLayoutPanel();
             cboTransiciones = new ComboBox();
             btnEstado = new Button();
+            prioridadCard = new TableLayoutPanel();
+            lblPrioridadTitulo = new Label();
+            prioridadLinea = new TableLayoutPanel();
+            cboPrioridades = new ComboBox();
+            btnPrioridad = new Button();
             usuariosCard = new TableLayoutPanel();
             lblUsuariosTitulo = new Label();
             buscarLinea = new TableLayoutPanel();
@@ -70,6 +80,8 @@ namespace AOUpdate
             cabecera.SuspendLayout();
             estadoCard.SuspendLayout();
             estadoLinea.SuspendLayout();
+            prioridadCard.SuspendLayout();
+            prioridadLinea.SuspendLayout();
             usuariosCard.SuspendLayout();
             buscarLinea.SuspendLayout();
             usuarioAcciones.SuspendLayout();
@@ -84,20 +96,22 @@ namespace AOUpdate
             contenedor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             contenedor.Controls.Add(cabecera, 0, 0);
             contenedor.Controls.Add(estadoCard, 0, 1);
-            contenedor.Controls.Add(usuariosCard, 0, 2);
-            contenedor.Controls.Add(etiquetasCard, 0, 3);
-            contenedor.Controls.Add(pie, 0, 4);
+            contenedor.Controls.Add(prioridadCard, 0, 2);
+            contenedor.Controls.Add(usuariosCard, 0, 3);
+            contenedor.Controls.Add(etiquetasCard, 0, 4);
+            contenedor.Controls.Add(pie, 0, 5);
             contenedor.Dock = DockStyle.Fill;
             contenedor.Location = new Point(0, 0);
             contenedor.Name = "contenedor";
             contenedor.Padding = new Padding(18, 14, 18, 14);
-            contenedor.RowCount = 5;
+            contenedor.RowCount = 6;
             contenedor.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));
             contenedor.RowStyles.Add(new RowStyle(SizeType.Absolute, 116F));
+            contenedor.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
             contenedor.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contenedor.RowStyles.Add(new RowStyle(SizeType.Absolute, 125F));
             contenedor.RowStyles.Add(new RowStyle(SizeType.Absolute, 53F));
-            contenedor.Size = new Size(790, 760);
+            contenedor.Size = new Size(790, 866);
             contenedor.TabIndex = 0;
             // 
             // cabecera
@@ -199,6 +213,59 @@ namespace AOUpdate
             btnEstado.TabIndex = 1;
             btnEstado.Text = "↻  Cambiar estado";
             // 
+            // prioridadCard
+            //
+            prioridadCard.ColumnCount = 1;
+            prioridadCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            prioridadCard.Controls.Add(lblPrioridadTitulo, 0, 0);
+            prioridadCard.Controls.Add(prioridadLinea, 0, 1);
+            prioridadCard.Dock = DockStyle.Fill;
+            prioridadCard.Location = new Point(18, 220);
+            prioridadCard.Margin = new Padding(0, 0, 0, 10);
+            prioridadCard.Name = "prioridadCard";
+            prioridadCard.Padding = new Padding(15, 6, 15, 10);
+            prioridadCard.RowCount = 2;
+            prioridadCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            prioridadCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            prioridadCard.Size = new Size(754, 96);
+            prioridadCard.TabIndex = 2;
+            prioridadCard.Tag = "card";
+            //
+            // lblPrioridadTitulo
+            //
+            lblPrioridadTitulo.Dock = DockStyle.Fill;
+            lblPrioridadTitulo.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            lblPrioridadTitulo.Name = "lblPrioridadTitulo";
+            lblPrioridadTitulo.TabIndex = 0;
+            lblPrioridadTitulo.Text = "PRIORIDAD ACTUAL";
+            lblPrioridadTitulo.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // prioridadLinea
+            //
+            prioridadLinea.ColumnCount = 2;
+            prioridadLinea.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            prioridadLinea.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 163F));
+            prioridadLinea.Controls.Add(cboPrioridades, 0, 0);
+            prioridadLinea.Controls.Add(btnPrioridad, 1, 0);
+            prioridadLinea.Dock = DockStyle.Fill;
+            prioridadLinea.Name = "prioridadLinea";
+            prioridadLinea.TabIndex = 1;
+            //
+            // cboPrioridades
+            //
+            cboPrioridades.Dock = DockStyle.Fill;
+            cboPrioridades.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPrioridades.Name = "cboPrioridades";
+            cboPrioridades.TabIndex = 0;
+            //
+            // btnPrioridad
+            //
+            btnPrioridad.Dock = DockStyle.Fill;
+            btnPrioridad.Enabled = false;
+            btnPrioridad.Name = "btnPrioridad";
+            btnPrioridad.TabIndex = 1;
+            btnPrioridad.Text = "✓  Cambiar prioridad";
+            //
             // usuariosCard
             // 
             usuariosCard.ColumnCount = 1;
@@ -208,7 +275,7 @@ namespace AOUpdate
             usuariosCard.Controls.Add(lstUsuarios, 0, 2);
             usuariosCard.Controls.Add(usuarioAcciones, 0, 3);
             usuariosCard.Dock = DockStyle.Fill;
-            usuariosCard.Location = new Point(18, 220);
+            usuariosCard.Location = new Point(18, 326);
             usuariosCard.Margin = new Padding(0, 0, 0, 10);
             usuariosCard.Name = "usuariosCard";
             usuariosCard.Padding = new Padding(15, 6, 15, 10);
@@ -310,7 +377,7 @@ namespace AOUpdate
             etiquetasCard.Controls.Add(etiquetaLinea, 0, 1);
             etiquetasCard.Controls.Add(lblAyudaEtiquetas, 0, 2);
             etiquetasCard.Dock = DockStyle.Fill;
-            etiquetasCard.Location = new Point(18, 568);
+            etiquetasCard.Location = new Point(18, 674);
             etiquetasCard.Margin = new Padding(0, 0, 0, 10);
             etiquetasCard.Name = "etiquetasCard";
             etiquetasCard.Padding = new Padding(15, 6, 15, 10);
@@ -381,7 +448,7 @@ namespace AOUpdate
             pie.Controls.Add(btnCerrar);
             pie.Dock = DockStyle.Fill;
             pie.FlowDirection = FlowDirection.RightToLeft;
-            pie.Location = new Point(21, 696);
+            pie.Location = new Point(21, 802);
             pie.Name = "pie";
             pie.Size = new Size(748, 47);
             pie.TabIndex = 4;
@@ -398,9 +465,9 @@ namespace AOUpdate
             // FrmGestionJira
             // 
             CancelButton = btnCerrar;
-            ClientSize = new Size(790, 760);
+            ClientSize = new Size(790, 866);
             Controls.Add(contenedor);
-            MinimumSize = new Size(690, 675);
+            MinimumSize = new Size(690, 770);
             Name = "FrmGestionJira";
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
@@ -409,6 +476,8 @@ namespace AOUpdate
             cabecera.ResumeLayout(false);
             estadoCard.ResumeLayout(false);
             estadoLinea.ResumeLayout(false);
+            prioridadCard.ResumeLayout(false);
+            prioridadLinea.ResumeLayout(false);
             usuariosCard.ResumeLayout(false);
             buscarLinea.ResumeLayout(false);
             buscarLinea.PerformLayout();

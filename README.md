@@ -541,3 +541,7 @@ Desde **Incidencias Jira → doble clic → Editar** puedes cambiar el resumen y
 - En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
 - Se conserva la lógica de GitHub/Jira y los iconos existentes.
 - Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.
+
+## Issue #29 — Prioridades de Jira
+
+En «Gestionar Jira» se muestra la prioridad actual y se pueden seleccionar las prioridades disponibles de Jira Cloud. El cambio requiere confirmación, actualiza únicamente `fields.priority` y refresca los datos. Los controles están en `FrmGestionJira.Designer.cs` para poder editarlos visualmente.
