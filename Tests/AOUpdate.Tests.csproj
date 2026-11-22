@@ -21,6 +21,7 @@
     <Compile Include="..\Core\JiraIssueLookup.cs" Link="JiraIssueLookup.cs" />
     <Compile Include="..\Core\JiraIssueSearch.cs" Link="JiraIssueSearch.cs" />
     <Compile Include="..\Core\JiraIssueCreation.cs" Link="JiraIssueCreation.cs" />
+    <Compile Include="..\Core\JiraIssueAttachments.cs" Link="JiraIssueAttachments.cs" />
     <Compile Include="..\Core\JiraIssueEditing.cs" Link="JiraIssueEditing.cs" />
     <Compile Include="..\Core\JiraIssueComments.cs" Link="JiraIssueComments.cs" />
     <Compile Include="..\Core\JiraIssueManagement.cs" Link="JiraIssueManagement.cs" />

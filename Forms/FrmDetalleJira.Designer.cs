@@ -11,7 +11,7 @@ namespace AOUpdate
         private Label lblTitulo, lblClaveTitulo, lblClave, lblResumenTitulo, lblDescripcionTitulo, lblEstadoTitulo, lblEstadoValor, lblEstadoConsulta;
         private TextBox txtResumen, txtDescripcion;
         private FlowLayoutPanel acciones;
-        private Button btnActualizar, btnEditar, btnGestionar, btnComentarios, btnAbrir, btnCerrar;
+        private Button btnActualizar, btnEditar, btnGestionar, btnComentarios, btnAdjuntos, btnAbrir, btnCerrar;
 
         protected override void Dispose(bool disposing)
         {
@@ -27,13 +27,13 @@ namespace AOUpdate
             lblResumenTitulo = new Label(); lblDescripcionTitulo = new Label(); lblEstadoTitulo = new Label(); lblEstadoValor = new Label();
             lblEstadoConsulta = new Label(); txtResumen = new TextBox(); txtDescripcion = new TextBox(); acciones = new FlowLayoutPanel();
             btnActualizar = new Button(); btnEditar = new Button(); btnGestionar = new Button(); btnComentarios = new Button();
-            btnAbrir = new Button(); btnCerrar = new Button();
+            btnAdjuntos = new Button(); btnAbrir = new Button(); btnCerrar = new Button();
             SuspendLayout();
             Name = "FrmDetalleJira";
             Text = "Detalle Jira";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(830, 650);
-            MinimumSize = new Size(810, 610);
+            ClientSize = new Size(1000, 650);
+            MinimumSize = new Size(990, 610);
             ShowInTaskbar = false;
             raiz.Name = "raiz"; raiz.Dock = DockStyle.Fill;
             raiz.Padding = new Padding(14);
@@ -88,12 +88,14 @@ namespace AOUpdate
             btnGestionar.Enabled = false;
             btnComentarios.Name = "btnComentarios"; btnComentarios.Text = "Comentarios"; btnComentarios.Width = 125;
             btnComentarios.Enabled = false;
+            btnAdjuntos.Name = "btnAdjuntos"; btnAdjuntos.Text = "Adjuntos"; btnAdjuntos.Width = 110;
+            btnAdjuntos.Enabled = false;
             btnAbrir.Name = "btnAbrir"; btnAbrir.Text = "Abrir en Jira"; btnAbrir.Width = 125;
             btnAbrir.Enabled = false;
             btnCerrar.Name = "btnCerrar"; btnCerrar.Text = "Cerrar"; btnCerrar.Width = 100;
             btnCerrar.DialogResult = DialogResult.Cancel;
             acciones.Controls.AddRange(new Control[] { btnActualizar, btnEditar, btnGestionar, btnComentarios,
-                btnAbrir, btnCerrar });
+                btnAdjuntos, btnAbrir, btnCerrar });
             raiz.Controls.Add(acciones, 0, 2);
             lblEstadoConsulta.Name = "lblEstadoConsulta"; lblEstadoConsulta.Text = "Preparado para consultar.";
             lblEstadoConsulta.Dock = DockStyle.Fill; lblEstadoConsulta.Padding = new Padding(6, 0, 0, 0);

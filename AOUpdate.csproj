@@ -32,6 +32,7 @@
 	<ItemGroup>
 		<Compile Update="Forms\FrmIssueGestion.Designer.cs"><DependentUpon>FrmIssueGestion.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmIssueComentarios.Designer.cs"><DependentUpon>FrmIssueComentarios.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmAdjuntosJira.Designer.cs"><DependentUpon>FrmAdjuntosJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmEditarJira.Designer.cs"><DependentUpon>FrmEditarJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmDetalleJira.Designer.cs"><DependentUpon>FrmDetalleJira.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmCrearJira.Designer.cs"><DependentUpon>FrmCrearJira.cs</DependentUpon></Compile>

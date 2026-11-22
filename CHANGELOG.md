@@ -1,4 +1,4 @@
-﻿
+
 ### Corrección del diseñador WinForms (Issue #29)
 
 - Los formularios de GitHub Issues `FrmIssueGestion` y `FrmIssueComentarios` tienen controles editables en sus respectivos `.Designer.cs` y constructores de diseño sin parámetros.
@@ -411,3 +411,5 @@
 - Cambio de prioridad con confirmación y actualización selectiva por ID.
 - Nuevo bloque visual en `FrmGestionJira.Designer.cs` (compatible con el diseñador).
 - Pruebas de validación, serialización y llamadas HTTP con respuestas simuladas.
+
+- Issue #29: listado, descarga y subida confirmada de adjuntos Jira Cloud desde el detalle de la incidencia. Formulario con diseñador WinForms e icono en Resources.resx.

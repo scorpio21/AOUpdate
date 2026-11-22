@@ -38,10 +38,12 @@ namespace AOUpdate
             JiraModernUI.EstilizarBoton(btnGestionar, "success");
             JiraModernUI.EstilizarBoton(btnEditar, "primary");
             JiraModernUI.EstilizarBoton(btnComentarios, "primary");
+            JiraModernUI.EstilizarBoton(btnAdjuntos, "primary");
             btnActualizar.Click += async (_, _) => await CargarAsync();
             btnEditar.Click += (_, _) => Mostrar(new FrmEditarJira(sitio, clave, correo, token));
             btnGestionar.Click += (_, _) => Mostrar(new FrmGestionJira(sitio, clave, correo, token, modoOscuro));
             btnComentarios.Click += (_, _) => Mostrar(new FrmComentariosJira(sitio, clave, correo, token, modoOscuro));
+            btnAdjuntos.Click += (_, _) => Mostrar(new FrmAdjuntosJira(sitio, clave, correo, token));
             btnAbrir.Click += (_, _) => AbrirJira();
             Shown += async (_, _) =>
             {
@@ -94,7 +96,7 @@ namespace AOUpdate
                     txtDescripcion.Text = "No se pudo consultar la descripción.";
                     lblEstadoConsulta.Text = "Resumen y estado actualizados; descripción no disponible: " + ex.Message;
                 }
-                btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = true;
+                btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAdjuntos.Enabled = btnAbrir.Enabled = true;
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or JsonException)
@@ -102,7 +104,7 @@ namespace AOUpdate
                 if (!cerrando && !IsDisposed)
                 {
                     lblEstadoConsulta.Text = ex.Message;
-                    btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAbrir.Enabled = false;
+                    btnEditar.Enabled = btnGestionar.Enabled = btnComentarios.Enabled = btnAdjuntos.Enabled = btnAbrir.Enabled = false;
                 }
             }
             finally

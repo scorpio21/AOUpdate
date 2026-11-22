@@ -1,0 +1,131 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AOUpdate.Core
+{
+    /// <summary>Adjuntos de incidencias Jira Cloud v3; no registra ni persiste credenciales.</summary>
+    public static class JiraIssueAttachments
+    {
+        public sealed record Adjunto(long Id, string Nombre, long Tamano, string Autor);
+        public const long MaximoSubida = 25L * 1024 * 1024;
+
+        public static Uri UrlListado(string sitio, string clave) =>
+            new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "?fields=attachment");
+        public static Uri UrlSubida(string sitio, string clave) =>
+            new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/attachments");
+        public static Uri UrlDescarga(string sitio, long id)
+        {
+            if (id <= 0) throw new ArgumentException("Identificador de adjunto inválido.");
+            return new Uri(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/attachment/content/" + id);
+        }
+
+        public static IReadOnlyList<Adjunto> ParsearListado(string json, string clave)
+        {
+            using var doc = JsonDocument.Parse(json);
+            var raiz = doc.RootElement;
+            if (!raiz.TryGetProperty("key", out var key) || key.ValueKind != JsonValueKind.String ||
+                !string.Equals(key.GetString(), JiraIssueLookup.ValidarClave(clave), StringComparison.OrdinalIgnoreCase) ||
+                !raiz.TryGetProperty("fields", out var campos) || campos.ValueKind != JsonValueKind.Object ||
+                !campos.TryGetProperty("attachment", out var adjuntos) || adjuntos.ValueKind != JsonValueKind.Array)
+                throw new FormatException("Jira no devolvió el listado de adjuntos esperado.");
+            var resultado = new List<Adjunto>();
+            foreach (var item in adjuntos.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("id", out var idJson) ||
+                    !long.TryParse(idJson.ValueKind == JsonValueKind.String ? idJson.GetString() : idJson.ToString(), out var id) || id <= 0 ||
+                    !item.TryGetProperty("filename", out var nombreJson) || nombreJson.ValueKind != JsonValueKind.String ||
+                    !item.TryGetProperty("size", out var sizeJson) || !sizeJson.TryGetInt64(out var size) || size < 0)
+                    throw new FormatException("Jira devolvió un adjunto incompleto.");
+                string autor = "";
+                if (item.TryGetProperty("author", out var autorJson) && autorJson.ValueKind == JsonValueKind.Object &&
+                    autorJson.TryGetProperty("displayName", out var display) && display.ValueKind == JsonValueKind.String)
+                    autor = display.GetString() ?? "";
+                resultado.Add(new Adjunto(id, nombreJson.GetString() ?? "", size, autor));
+            }
+            return resultado;
+        }
+
+        private static void Autenticar(HttpRequestMessage req, string correo, string token)
+        {
+            if (string.IsNullOrWhiteSpace(correo) || !correo.Contains('@') || correo.Any(char.IsControl) ||
+                string.IsNullOrWhiteSpace(token) || token.Any(char.IsControl))
+                throw new ArgumentException("Credenciales de Jira inválidas.");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(correo.Trim() + ":" + token.Trim())));
+        }
+
+        private static void Comprobar(HttpResponseMessage respuesta)
+        {
+            if (respuesta.IsSuccessStatusCode) return;
+            throw new HttpRequestException(respuesta.StatusCode switch
+            {
+                HttpStatusCode.BadRequest => "Jira rechazó el adjunto o su formato (400).",
+                HttpStatusCode.Unauthorized => "Las credenciales de Jira no son válidas (401).",
+                HttpStatusCode.Forbidden => "No tienes permiso para gestionar adjuntos (403).",
+                HttpStatusCode.NotFound => "Adjunto o incidencia no disponible (404).",
+                HttpStatusCode.RequestEntityTooLarge => "El archivo supera el límite permitido en Jira (413).",
+                (HttpStatusCode)429 => "Jira ha limitado las peticiones (429).",
+                _ => "Jira devolvió HTTP " + (int)respuesta.StatusCode + "."
+            });
+        }
+
+        public static async Task<IReadOnlyList<Adjunto>> ListarAsync(HttpClient http, string sitio, string clave, string correo, string token, CancellationToken ct = default)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, UrlListado(sitio, clave));
+            Autenticar(req, correo, token);
+            using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            Comprobar(res);
+            return ParsearListado(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false), clave);
+        }
+
+        public static async Task SubirAsync(HttpClient http, string sitio, string clave, string correo, string token, string archivo, CancellationToken ct = default)
+        {
+            var info = new FileInfo(archivo);
+            if (!info.Exists) throw new FileNotFoundException("No se encuentra el archivo seleccionado.", archivo);
+            if (info.Length == 0 || info.Length > MaximoSubida)
+                throw new ArgumentException("Selecciona un archivo de entre 1 byte y 25 MB.");
+            using var req = new HttpRequestMessage(HttpMethod.Post, UrlSubida(sitio, clave));
+            Autenticar(req, correo, token);
+            req.Headers.TryAddWithoutValidation("X-Atlassian-Token", "no-check");
+            using var multipart = new MultipartFormDataContent();
+            using var stream = new FileStream(archivo, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
+            multipart.Add(new StreamContent(stream), "file", Path.GetFileName(archivo));
+            req.Content = multipart;
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            Comprobar(res);
+        }
+
+        public static async Task DescargarAsync(HttpClient http, string sitio, long id, string correo, string token, string destino, CancellationToken ct = default)
+        {
+            if (File.Exists(destino)) throw new IOException("Ya existe un archivo con ese nombre. Elige otro destino.");
+            string? carpeta = Path.GetDirectoryName(Path.GetFullPath(destino));
+            if (string.IsNullOrEmpty(carpeta) || !Directory.Exists(carpeta)) throw new DirectoryNotFoundException("La carpeta de destino no existe.");
+            using var req = new HttpRequestMessage(HttpMethod.Get, UrlDescarga(sitio, id));
+            Autenticar(req, correo, token);
+            using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            Comprobar(res);
+            // CreateNew impide sobrescrituras incluso si el archivo aparece mientras se descarga.
+            using var archivo = new FileStream(destino, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+            try
+            {
+                await res.Content.CopyToAsync(archivo, ct).ConfigureAwait(false);
+                await archivo.FlushAsync(ct).ConfigureAwait(false);
+            }
+            catch
+            {
+                archivo.Dispose();
+                File.Delete(destino);
+                throw;
+            }
+        }
+    }
+}

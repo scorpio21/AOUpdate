@@ -1,4 +1,4 @@
-﻿## Jira Cloud: descripción en detalle y refresco de incidencias (#29)
+## Jira Cloud: descripción en detalle y refresco de incidencias (#29)
 
 Al abrir una incidencia desde el listado, el detalle muestra también la descripción de Jira en solo lectura. Las descripciones con formato enriquecido se muestran parcialmente cuando contienen elementos no representables como texto plano. Al cerrar el detalle o la gestión, el listado actualiza la página sin perder los filtros y vuelve a seleccionar la misma incidencia si permanece visible.
 
@@ -545,3 +545,5 @@ Desde **Incidencias Jira → doble clic → Editar** puedes cambiar el resumen y
 ## Issue #29 — Prioridades de Jira
 
 En «Gestionar Jira» se muestra la prioridad actual y se pueden seleccionar las prioridades disponibles de Jira Cloud. El cambio requiere confirmación, actualiza únicamente `fields.priority` y refresca los datos. Los controles están en `FrmGestionJira.Designer.cs` para poder editarlos visualmente.
+
+**Adjuntos Jira:** desde Detalle Jira → Adjuntos puedes consultar, descargar y subir archivos (límite preventivo: 25 MB por subida); se requieren los permisos de Jira correspondientes. Los iconos están integrados como recursos binarios y el formulario dispone de `.Designer.cs`.
