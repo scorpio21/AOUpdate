@@ -82,6 +82,57 @@ public class JiraIssueAttachmentsTests
         Assert.Contains("403",ex.Message);
     }
 
+    [Fact] public void UrlEliminacion_UsaEndpointCorrecto() =>
+        Assert.Equal("https://demo.atlassian.net/rest/api/3/attachment/15", JiraIssueAttachments.UrlEliminacion(Sitio, 15).AbsoluteUri);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void UrlEliminacion_RechazaIdentificadorInvalido(long id) =>
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.UrlEliminacion(Sitio, id));
+
+    [Fact] public async Task Eliminar_UsaDeleteYAutenticacionBasic()
+    {
+        var handler = new FakeHandler(req =>
+        {
+            Assert.Equal(HttpMethod.Delete, req.Method);
+            Assert.Equal("/rest/api/3/attachment/15", req.RequestUri!.AbsolutePath);
+            Assert.Equal("Basic", req.Headers.Authorization?.Scheme);
+            Assert.DoesNotContain(Token, req.RequestUri.AbsoluteUri);
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        });
+        using var http = new HttpClient(handler);
+        await JiraIssueAttachments.EliminarAsync(http, Sitio, 15, Correo, Token);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, "401")]
+    [InlineData(HttpStatusCode.Forbidden, "403")]
+    [InlineData(HttpStatusCode.NotFound, "404")]
+    [InlineData((HttpStatusCode)429, "429")]
+    public async Task Eliminar_ExplicaErroresHttp(HttpStatusCode codigo, string texto)
+    {
+        using var http = new HttpClient(new FakeHandler(_ => new HttpResponseMessage(codigo)));
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            JiraIssueAttachments.EliminarAsync(http, Sitio, 15, Correo, Token));
+        Assert.Contains(texto, ex.Message);
+    }
+
+    [Fact] public async Task Eliminar_NoHacePeticionConIdInvalido()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No se debe consultar Jira")));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            JiraIssueAttachments.EliminarAsync(http, Sitio, 0, Correo, Token));
+    }
+
+    [Fact] public async Task Eliminar_RespetaCancelacion()
+    {
+        using var ct = new CancellationTokenSource(); ct.Cancel();
+        using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No se debe consultar Jira")));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            JiraIssueAttachments.EliminarAsync(http, Sitio, 15, Correo, Token, ct.Token));
+    }
+
     sealed class FakeHandler(Func<HttpRequestMessage,HttpResponseMessage> fn) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(fn(request));

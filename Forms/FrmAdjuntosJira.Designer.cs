@@ -12,7 +12,7 @@ namespace AOUpdate
         private ListView lista;
         private ColumnHeader colNombre, colTamano, colAutor;
         private FlowLayoutPanel acciones;
-        private Button btnActualizar, btnDescargar, btnSubir, btnCerrar;
+        private Button btnActualizar, btnDescargar, btnSubir, btnEliminar, btnCerrar;
 
         protected override void Dispose(bool disposing)
         {
@@ -25,7 +25,7 @@ namespace AOUpdate
             raiz = new TableLayoutPanel(); cabecera = new Panel(); lblTitulo = new Label(); lblEstado = new Label();
             lista = new ListView(); colNombre = new ColumnHeader(); colTamano = new ColumnHeader(); colAutor = new ColumnHeader();
             acciones = new FlowLayoutPanel(); btnActualizar = new Button(); btnDescargar = new Button();
-            btnSubir = new Button(); btnCerrar = new Button();
+            btnSubir = new Button(); btnEliminar = new Button(); btnCerrar = new Button();
             SuspendLayout();
             Name = "FrmAdjuntosJira"; Text = "Adjuntos Jira";
             StartPosition = FormStartPosition.CenterParent; ShowInTaskbar = false;
@@ -55,9 +55,11 @@ namespace AOUpdate
             btnDescargar.Name = "btnDescargar"; btnDescargar.Text = "Descargar"; btnDescargar.Width = 120;
             btnDescargar.Enabled = false;
             btnSubir.Name = "btnSubir"; btnSubir.Text = "Subir archivo"; btnSubir.Width = 130;
+            btnEliminar.Name = "btnEliminar"; btnEliminar.Text = "Eliminar"; btnEliminar.Width = 110;
+            btnEliminar.Enabled = false;
             btnCerrar.Name = "btnCerrar"; btnCerrar.Text = "Cerrar"; btnCerrar.Width = 100;
             btnCerrar.DialogResult = DialogResult.Cancel;
-            acciones.Controls.AddRange(new Control[] { btnActualizar, btnDescargar, btnSubir, btnCerrar });
+            acciones.Controls.AddRange(new Control[] { btnActualizar, btnDescargar, btnSubir, btnEliminar, btnCerrar });
             raiz.Controls.Add(acciones, 0, 2);
             lblEstado.Name = "lblEstado"; lblEstado.Text = "Selecciona una incidencia para consultar sus adjuntos.";
             lblEstado.Dock = DockStyle.Fill; lblEstado.TextAlign = ContentAlignment.MiddleLeft;

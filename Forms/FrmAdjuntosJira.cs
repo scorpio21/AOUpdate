@@ -29,9 +29,11 @@ namespace AOUpdate
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnSubir, "success");
             JiraModernUI.EstilizarBoton(btnDescargar, "primary");
+            JiraModernUI.EstilizarBoton(btnEliminar, "danger");
             btnActualizar.Click += async (_, _) => await ActualizarAsync();
             btnDescargar.Click += async (_, _) => await DescargarAsync();
             btnSubir.Click += async (_, _) => await SubirAsync();
+            btnEliminar.Click += async (_, _) => await EliminarAsync();
             lista.SelectedIndexChanged += (_, _) => ActualizarBotones();
             Shown += async (_, _) =>
             {
@@ -44,7 +46,7 @@ namespace AOUpdate
         private void ActualizarBotones()
         {
             btnActualizar.Enabled = btnSubir.Enabled = !ocupado;
-            btnDescargar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
+            btnDescargar.Enabled = btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
         }
 
         private async Task ActualizarAsync()
@@ -92,6 +94,41 @@ namespace AOUpdate
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or IOException or UnauthorizedAccessException)
             { if (!IsDisposed) MessageBox.Show(this, ex.Message, "Descargar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             finally { ocupado = false; if (!IsDisposed) ActualizarBotones(); }
+        }
+
+        private async Task EliminarAsync()
+        {
+            if (ocupado || cierre.IsCancellationRequested || lista.SelectedItems.Count != 1 ||
+                lista.SelectedItems[0].Tag is not JiraIssueAttachments.Adjunto adjunto) return;
+
+            if (!JiraModernUI.Confirmar(this, "Eliminar adjunto Jira",
+                "¿Eliminar definitivamente el adjunto '" + adjunto.Nombre + "' de " + clave + "?\nEsta acción no se puede deshacer.")) return;
+
+            ocupado = true; ActualizarBotones(); lblEstado.Text = "Eliminando adjunto...";
+            bool eliminado = false;
+            try
+            {
+                await JiraIssueAttachments.EliminarAsync(http, sitio, adjunto.Id, correo, token, cierre.Token);
+                if (!IsDisposed && !cierre.IsCancellationRequested)
+                {
+                    eliminado = true;
+                    lblEstado.Text = "Adjunto eliminado: " + adjunto.Nombre;
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is HttpRequestException or ArgumentException)
+            {
+                if (!IsDisposed) MessageBox.Show(this, ex.Message, "Eliminar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                ocupado = false;
+                if (!IsDisposed)
+                {
+                    ActualizarBotones();
+                    if (eliminado && !cierre.IsCancellationRequested) await ActualizarAsync();
+                }
+            }
         }
 
         private async Task SubirAsync()

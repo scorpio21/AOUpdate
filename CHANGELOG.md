@@ -1,3 +1,17 @@
+## Corrección — cancelación al eliminar adjuntos Jira (Issue #29)
+
+- `EliminarAsync` comprueba el `CancellationToken` antes de construir o enviar la petición DELETE.
+- Corrige el fallo de `Eliminar_RespetaCancelacion` con tokens previamente cancelados.
+
+## Jira Cloud — eliminar archivos adjuntos (Issue #29)
+
+- Botón **Eliminar** en `FrmAdjuntosJira`, habilitado solo al seleccionar un archivo.
+- Confirmación explícita antes de borrar; actualización del listado tras la eliminación.
+- API `DELETE /rest/api/3/attachment/{id}` con autenticación existente y tratamiento de errores/permisos.
+- Requiere permisos de Jira para eliminar adjuntos propios o todos los del proyecto.
+- Interfaz editable en `FrmAdjuntosJira.Designer.cs`, reutiliza el icono existente.
+- Diez nuevos casos de prueba, incluidos HTTP 401, 403, 404, 429 y cancelación.
+
 
 ### Corrección del diseñador WinForms (Issue #29)
 

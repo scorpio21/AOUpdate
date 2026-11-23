@@ -1,3 +1,7 @@
+### Eliminar adjuntos Jira (Issue #29)
+
+En **Incidencias Jira → Detalle → Adjuntos**, selecciona un archivo y pulsa **Eliminar**. Se muestra una confirmación antes de borrar y se refresca la lista tras el éxito. Jira requiere el permiso **Delete own attachments** o **Delete all attachments** según el autor del archivo. No se borran archivos locales. La interfaz de `FrmAdjuntosJira` se edita desde el diseñador de Visual Studio.
+
 ## Jira Cloud: descripción en detalle y refresco de incidencias (#29)
 
 Al abrir una incidencia desde el listado, el detalle muestra también la descripción de Jira en solo lectura. Las descripciones con formato enriquecido se muestran parcialmente cuando contienen elementos no representables como texto plano. Al cerrar el detalle o la gestión, el listado actualiza la página sin perder los filtros y vuelve a seleccionar la misma incidencia si permanece visible.

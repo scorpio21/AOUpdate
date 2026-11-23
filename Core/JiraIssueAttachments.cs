@@ -23,6 +23,12 @@ namespace AOUpdate.Core
             new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "?fields=attachment");
         public static Uri UrlSubida(string sitio, string clave) =>
             new(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/issue/" + JiraIssueLookup.ValidarClave(clave) + "/attachments");
+        public static Uri UrlEliminacion(string sitio, long id)
+        {
+            if (id <= 0) throw new ArgumentException("Identificador de adjunto inválido.");
+            return new Uri(JiraIssueLookup.ValidarSitio(sitio), "rest/api/3/attachment/" + id);
+        }
+
         public static Uri UrlDescarga(string sitio, long id)
         {
             if (id <= 0) throw new ArgumentException("Identificador de adjunto inválido.");
@@ -70,7 +76,7 @@ namespace AOUpdate.Core
             {
                 HttpStatusCode.BadRequest => "Jira rechazó el adjunto o su formato (400).",
                 HttpStatusCode.Unauthorized => "Las credenciales de Jira no son válidas (401).",
-                HttpStatusCode.Forbidden => "No tienes permiso para gestionar adjuntos (403).",
+                HttpStatusCode.Forbidden => "Sin permisos de Jira para esta operación (403). Para eliminar, necesitas permiso para borrar adjuntos propios o todos los adjuntos.",
                 HttpStatusCode.NotFound => "Adjunto o incidencia no disponible (404).",
                 HttpStatusCode.RequestEntityTooLarge => "El archivo supera el límite permitido en Jira (413).",
                 (HttpStatusCode)429 => "Jira ha limitado las peticiones (429).",
@@ -100,6 +106,16 @@ namespace AOUpdate.Core
             using var stream = new FileStream(archivo, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
             multipart.Add(new StreamContent(stream), "file", Path.GetFileName(archivo));
             req.Content = multipart;
+            using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+            Comprobar(res);
+        }
+
+        /// <summary>Elimina un adjunto por id. Jira valida los permisos propios o globales del proyecto.</summary>
+        public static async Task EliminarAsync(HttpClient http, string sitio, long id, string correo, string token, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            using var req = new HttpRequestMessage(HttpMethod.Delete, UrlEliminacion(sitio, id));
+            Autenticar(req, correo, token);
             using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
             Comprobar(res);
         }
