@@ -1,3 +1,7 @@
+## Issue #29 — Descarga múltiple de adjuntos Jira
+
+En **Incidencias Jira → Detalle → Adjuntos**, selecciona varios archivos con Ctrl o Mayús y pulsa **Descargar varios**. Elige una carpeta: AOUpdate valida todos los nombres y destinos antes de iniciar las peticiones, evita sobrescrituras (también de nombres repetidos), descarga secuencialmente e informa del progreso. Si falla alguna descarga, se conservan las ya completadas y se muestra el número conseguido. Al seleccionar un único archivo se conserva **Descargar** y su diálogo habitual. Los controles permanecen en `FrmAdjuntosJira.Designer.cs` y se mantiene el icono existente.
+
 ### Subida múltiple de adjuntos Jira (Issue #29)
 
 En **Incidencias Jira → Detalle → Adjuntos → Subir archivos**, selecciona uno o varios archivos (hasta 20 por lote, máximo 25 MB cada uno). AOUpdate valida el lote antes de enviarlo, pide confirmación y muestra el progreso. La subida es secuencial: si falla un archivo, los anteriores permanecerán subidos en Jira y se indicará cuántos se completaron. Los controles siguen editables en el diseñador de Visual Studio y se reutiliza el icono del formulario.

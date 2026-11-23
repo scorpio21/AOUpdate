@@ -243,6 +243,137 @@ public class JiraIssueAttachmentsTests
             http, Sitio, "AO-2", Correo, Token, Array.Empty<string>(), ct: cts.Token));
     }
 
+    [Fact]
+    public void DescargaLote_RechazaSeleccionVacia()
+    {
+        string carpeta = Path.GetTempPath();
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararDescargaLote(
+            Array.Empty<JiraIssueAttachments.Adjunto>(), carpeta));
+    }
+
+    [Fact]
+    public void DescargaLote_RechazaCarpetaInexistente() =>
+        Assert.Throws<DirectoryNotFoundException>(() => JiraIssueAttachments.PrepararDescargaLote(
+            new[] { new JiraIssueAttachments.Adjunto(1, "a.txt", 1, "yo") },
+            Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
+
+    [Theory]
+    [InlineData("../malicioso.txt")]
+    [InlineData("carpeta/archivo.txt")]
+    [InlineData("carpeta\\archivo.txt")]
+    [InlineData("..")]
+    public void DescargaLote_RechazaNombreInseguro(string nombre) =>
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararDescargaLote(
+            new[] { new JiraIssueAttachments.Adjunto(1, nombre, 1, "yo") }, Path.GetTempPath()));
+
+    [Fact]
+    public void DescargaLote_RechazaNombresRepetidosSinDistinguirMayusculas() =>
+        Assert.Throws<IOException>(() => JiraIssueAttachments.PrepararDescargaLote(
+            new[] { new JiraIssueAttachments.Adjunto(1, "Foto.png", 1, "yo"),
+                    new JiraIssueAttachments.Adjunto(2, "foto.PNG", 1, "yo") }, Path.GetTempPath()));
+
+    [Fact]
+    public void DescargaLote_RechazaIdsDuplicados() =>
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararDescargaLote(
+            new[] { new JiraIssueAttachments.Adjunto(1, "uno.txt", 1, "yo"),
+                    new JiraIssueAttachments.Adjunto(1, "dos.txt", 1, "yo") }, Path.GetTempPath()));
+
+    [Fact]
+    public void DescargaLote_RechazaDestinoExistente()
+    {
+        string carpeta = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(carpeta);
+        try
+        {
+            File.WriteAllText(Path.Combine(carpeta, "fichero.txt"), "original");
+            Assert.Throws<IOException>(() => JiraIssueAttachments.PrepararDescargaLote(
+                new[] { new JiraIssueAttachments.Adjunto(1, "fichero.txt", 1, "yo") }, carpeta));
+            Assert.Equal("original", File.ReadAllText(Path.Combine(carpeta, "fichero.txt")));
+        }
+        finally { Directory.Delete(carpeta, true); }
+    }
+
+    [Fact]
+    public async Task DescargaLote_DescargaSecuencialYNotificaProgreso()
+    {
+        string carpeta = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(carpeta);
+        try
+        {
+            var adjuntos = new[] { new JiraIssueAttachments.Adjunto(10, "uno.txt", 4, "yo"),
+                                   new JiraIssueAttachments.Adjunto(20, "dos.txt", 3, "yo") };
+            var peticiones = new System.Collections.Generic.List<string>();
+            var progreso = new System.Collections.Generic.List<(int, int, string)>();
+            using var http = new HttpClient(new FakeHandler(req =>
+            {
+                Assert.Equal(HttpMethod.Get, req.Method);
+                Assert.Equal("Basic", req.Headers.Authorization?.Scheme);
+                peticiones.Add(req.RequestUri!.AbsolutePath);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                { Content = new StringContent(peticiones.Count == 1 ? "uno!" : "dos") };
+            }));
+            int completados = await JiraIssueAttachments.DescargarLoteAsync(http, Sitio,
+                Correo, Token, adjuntos, carpeta,
+                (actual, total, nombre) => progreso.Add((actual, total, nombre)));
+            Assert.Equal(2, completados);
+            Assert.Equal(new[] { "/rest/api/3/attachment/content/10", "/rest/api/3/attachment/content/20" }, peticiones);
+            Assert.Equal("uno!", File.ReadAllText(Path.Combine(carpeta, "uno.txt")));
+            Assert.Equal("dos", File.ReadAllText(Path.Combine(carpeta, "dos.txt")));
+            Assert.Equal(new[] { (1, 2, "uno.txt"), (2, 2, "dos.txt") }, progreso);
+        }
+        finally { Directory.Delete(carpeta, true); }
+    }
+
+    [Fact]
+    public async Task DescargaLote_ValidaTodosLosDestinosAntesDePedir()
+    {
+        string carpeta = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(carpeta);
+        try
+        {
+            File.WriteAllText(Path.Combine(carpeta, "dos.txt"), "protegido");
+            using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No debe consultar Jira")));
+            await Assert.ThrowsAsync<IOException>(() => JiraIssueAttachments.DescargarLoteAsync(http,
+                Sitio, Correo, Token, new[] { new JiraIssueAttachments.Adjunto(1,"uno.txt", 1,""),
+                new JiraIssueAttachments.Adjunto(2,"dos.txt",1,"") }, carpeta));
+            Assert.False(File.Exists(Path.Combine(carpeta, "uno.txt")));
+        }
+        finally { Directory.Delete(carpeta, true); }
+    }
+
+    [Fact]
+    public async Task DescargaLote_ErrorSegundoInformaArchivosDescargados()
+    {
+        string carpeta = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(carpeta);
+        try
+        {
+            int peticiones = 0;
+            using var http = new HttpClient(new FakeHandler(_ =>
+                ++peticiones == 1
+                  ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("bien") }
+                  : new HttpResponseMessage(HttpStatusCode.Forbidden)));
+            var ex = await Assert.ThrowsAsync<IOException>(() => JiraIssueAttachments.DescargarLoteAsync(
+                http, Sitio, Correo, Token,
+                new[] { new JiraIssueAttachments.Adjunto(1,"uno.txt",1,""),
+                        new JiraIssueAttachments.Adjunto(2,"dos.txt",1,"") }, carpeta));
+            Assert.Contains("1 de 2", ex.Message);
+            Assert.True(File.Exists(Path.Combine(carpeta, "uno.txt")));
+            Assert.False(File.Exists(Path.Combine(carpeta, "dos.txt")));
+        }
+        finally { Directory.Delete(carpeta, true); }
+    }
+
+    [Fact]
+    public async Task DescargaLote_CanceladoNoHacePeticiones()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No debe consultar Jira")));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => JiraIssueAttachments.DescargarLoteAsync(
+            http, Sitio, Correo, Token, Array.Empty<JiraIssueAttachments.Adjunto>(), Path.GetTempPath(), ct: cts.Token));
+    }
+
     sealed class FakeHandler(Func<HttpRequestMessage,HttpResponseMessage> fn) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(fn(request));

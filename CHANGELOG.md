@@ -1,3 +1,12 @@
+## Issue #29 — Descarga múltiple de adjuntos Jira
+
+- Selección múltiple en la lista y botón contextual «Descargar varios».
+- Selección de carpeta; validación previa de nombres de archivo y colisiones, sin sobrescribir archivos existentes.
+- Descarga secuencial con progreso, cancelación y mensajes para errores parciales.
+- Se mantiene la descarga individual, subida múltiple, búsqueda, ordenación y eliminación individual.
+- Nuevas pruebas de prevalidación, seguridad de rutas, progreso, descarga y cancelación.
+- Interfaz editable desde el diseñador y mismo icono en Resources.resx.
+
 ## Issue #29 — Subida múltiple de adjuntos Jira
 
 - El botón «Subir archivos» permite seleccionar hasta 20 archivos en una operación.

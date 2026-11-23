@@ -62,7 +62,7 @@ namespace AOUpdate
             filtros.Controls.AddRange(new Control[] { lblBuscar, txtBuscar, lblOrden, cmbOrden });
             raiz.Controls.Add(filtros, 0, 1);
             lista.Name = "lista"; lista.Dock = DockStyle.Fill; lista.View = View.Details; lista.FullRowSelect = true;
-            lista.MultiSelect = false; lista.HideSelection = false; lista.GridLines = true;
+            lista.MultiSelect = true; lista.HideSelection = false; lista.GridLines = true;
             lista.BackColor = Color.FromArgb(32, 53, 80); lista.ForeColor = Color.White;
             colNombre.Text = "Archivo"; colNombre.Width = 380;
             colTamano.Text = "Tamaño"; colTamano.Width = 120;

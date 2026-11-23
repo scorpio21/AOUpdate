@@ -51,13 +51,17 @@ namespace AOUpdate
         private void ActualizarBotones()
         {
             btnActualizar.Enabled = btnSubir.Enabled = !ocupado;
-            btnDescargar.Enabled = btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
+            btnDescargar.Enabled = !ocupado && lista.SelectedItems.Count > 0;
+            btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
+            btnDescargar.Text = lista.SelectedItems.Count > 1 ? "Descargar varios" : "Descargar";
         }
 
         private void MostrarAdjuntos()
         {
             if (IsDisposed || lista.IsDisposed) return;
-            long seleccionado = lista.SelectedItems.Count == 1 && lista.SelectedItems[0].Tag is JiraIssueAttachments.Adjunto a ? a.Id : -1;
+            var seleccionados = new HashSet<long>();
+            foreach (ListViewItem item in lista.SelectedItems)
+                if (item.Tag is JiraIssueAttachments.Adjunto elegido) seleccionados.Add(elegido.Id);
             var orden = (JiraAttachmentView.Orden)Math.Max(0, cmbOrden.SelectedIndex);
             var visibles = JiraAttachmentView.FiltrarOrdenar(adjuntos, txtBuscar.Text, orden);
             lista.BeginUpdate();
@@ -71,7 +75,7 @@ namespace AOUpdate
                     fila.SubItems.Add(archivo.Autor);
                     fila.Tag = archivo;
                     lista.Items.Add(fila);
-                    if (archivo.Id == seleccionado) fila.Selected = true;
+                    if (seleccionados.Contains(archivo.Id)) fila.Selected = true;
                 }
             }
             finally { lista.EndUpdate(); }
@@ -99,7 +103,13 @@ namespace AOUpdate
 
         private async Task DescargarAsync()
         {
-            if (ocupado || lista.SelectedItems.Count != 1 || lista.SelectedItems[0].Tag is not JiraIssueAttachments.Adjunto a) return;
+            if (ocupado || cierre.IsCancellationRequested || lista.SelectedItems.Count == 0) return;
+            if (lista.SelectedItems.Count > 1)
+            {
+                await DescargarVariosAsync();
+                return;
+            }
+            if (lista.SelectedItems[0].Tag is not JiraIssueAttachments.Adjunto a) return;
             using var dialogo = new SaveFileDialog { FileName = Path.GetFileName(a.Nombre), Title = "Guardar adjunto de Jira", OverwritePrompt = true };
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             if (File.Exists(dialogo.FileName))
@@ -116,6 +126,46 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or IOException or UnauthorizedAccessException)
             { if (!IsDisposed) MessageBox.Show(this, ex.Message, "Descargar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            finally { ocupado = false; if (!IsDisposed) ActualizarBotones(); }
+        }
+
+        private async Task DescargarVariosAsync()
+        {
+            var seleccionados = new List<JiraIssueAttachments.Adjunto>();
+            foreach (ListViewItem item in lista.SelectedItems)
+                if (item.Tag is JiraIssueAttachments.Adjunto a) seleccionados.Add(a);
+            if (seleccionados.Count < 2) return;
+            using var dialogo = new FolderBrowserDialog
+            {
+                Description = "Selecciona la carpeta para descargar los adjuntos de Jira",
+                ShowNewFolderButton = true
+            };
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            try { JiraIssueAttachments.PrepararDescargaLote(seleccionados, dialogo.SelectedPath); }
+            catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, "Descarga múltiple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (!JiraModernUI.Confirmar(this, "Descargar adjuntos",
+                $"¿Descargar {seleccionados.Count} archivos de {clave} a la carpeta seleccionada?")) return;
+            ocupado = true; ActualizarBotones();
+            try
+            {
+                int total = await JiraIssueAttachments.DescargarLoteAsync(
+                    http, sitio, correo, token, seleccionados, dialogo.SelectedPath,
+                    (actual, cantidad, nombre) =>
+                    {
+                        if (!IsDisposed) lblEstado.Text = $"Descargando {actual}/{cantidad}: {nombre}";
+                    }, cierre.Token);
+                if (!IsDisposed) lblEstado.Text = $"Descargados {total} archivo(s) correctamente.";
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or ArgumentException or UnauthorizedAccessException)
+            {
+                if (!IsDisposed) MessageBox.Show(this, ex.Message,
+                    "Descarga múltiple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             finally { ocupado = false; if (!IsDisposed) ActualizarBotones(); }
         }
 

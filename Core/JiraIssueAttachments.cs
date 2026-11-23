@@ -183,6 +183,66 @@ namespace AOUpdate.Core
             Comprobar(res);
         }
 
+        /// <summary>Plan de descarga validado antes de enviar la primera petición HTTP.</summary>
+        public sealed record DescargaPlan(Adjunto Archivo, string Destino);
+
+        public static IReadOnlyList<DescargaPlan> PrepararDescargaLote(
+            IReadOnlyList<Adjunto> seleccionados, string carpeta)
+        {
+            if (seleccionados == null || seleccionados.Count == 0)
+                throw new ArgumentException("Selecciona al menos un adjunto para descargar.", nameof(seleccionados));
+            if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+                throw new DirectoryNotFoundException("La carpeta de descarga no existe.");
+            string directorio = Path.GetFullPath(carpeta);
+            var nombres = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var ids = new HashSet<long>();
+            var plan = new List<DescargaPlan>(seleccionados.Count);
+            foreach (Adjunto adjunto in seleccionados)
+            {
+                string nombre = adjunto.Nombre;
+                if (adjunto.Id <= 0 || string.IsNullOrWhiteSpace(nombre) ||
+                    nombre == "." || nombre == ".." ||
+                    nombre != Path.GetFileName(nombre) || nombre.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    nombre.Contains('\\') || nombre.Contains('/') || nombre.EndsWith(' ') || nombre.EndsWith('.') ||
+                    !ids.Add(adjunto.Id))
+                    throw new ArgumentException("La selección contiene un adjunto con nombre o identificador no válido.");
+                if (!nombres.Add(nombre))
+                    throw new IOException("Hay adjuntos con el mismo nombre en la selección: " + nombre);
+                string destino = Path.Combine(directorio, nombre);
+                if (File.Exists(destino) || Directory.Exists(destino))
+                    throw new IOException("Ya existe un archivo o carpeta de destino: " + nombre + ". No se sobrescribirá.");
+                plan.Add(new DescargaPlan(adjunto, destino));
+            }
+            return plan;
+        }
+
+        /// <summary>Descarga secuencial con validación anticipada y aviso de descargas parciales.</summary>
+        public static async Task<int> DescargarLoteAsync(HttpClient http, string sitio,
+            string correo, string token, IReadOnlyList<Adjunto> seleccionados, string carpeta,
+            Action<int, int, string>? progreso = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            var plan = PrepararDescargaLote(seleccionados, carpeta);
+            int completados = 0;
+            foreach (var entrada in plan)
+            {
+                ct.ThrowIfCancellationRequested();
+                progreso?.Invoke(completados + 1, plan.Count, entrada.Archivo.Nombre);
+                try
+                {
+                    await DescargarAsync(http, sitio, entrada.Archivo.Id, correo, token, entrada.Destino, ct);
+                    completados++;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
+                {
+                    throw new IOException($"Se descargaron {completados} de {plan.Count} archivos. " +
+                        $"Falló '{entrada.Archivo.Nombre}': {ex.Message}", ex);
+                }
+            }
+            return completados;
+        }
+
         public static async Task DescargarAsync(HttpClient http, string sitio, long id, string correo, string token, string destino, CancellationToken ct = default)
         {
             if (File.Exists(destino)) throw new IOException("Ya existe un archivo con ese nombre. Elige otro destino.");
