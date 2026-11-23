@@ -183,6 +183,54 @@ namespace AOUpdate.Core
             Comprobar(res);
         }
 
+        /// <summary>Comprueba una selección múltiple antes de eliminar adjuntos de forma irreversible.</summary>
+        public static IReadOnlyList<Adjunto> PrepararEliminacionLote(IReadOnlyList<Adjunto> seleccionados)
+        {
+            if (seleccionados == null || seleccionados.Count < 2)
+                throw new ArgumentException("Selecciona al menos dos adjuntos para eliminar.", nameof(seleccionados));
+            if (seleccionados.Count > MaximoArchivosPorLote)
+                throw new ArgumentException($"Puedes eliminar como máximo {MaximoArchivosPorLote} adjuntos por lote.", nameof(seleccionados));
+            var ids = new HashSet<long>();
+            var plan = new List<Adjunto>(seleccionados.Count);
+            foreach (var adjunto in seleccionados)
+            {
+                if (adjunto == null || adjunto.Id <= 0 || string.IsNullOrWhiteSpace(adjunto.Nombre) || !ids.Add(adjunto.Id))
+                    throw new ArgumentException("La selección contiene adjuntos sin nombre, con identificador inválido o duplicados.", nameof(seleccionados));
+                plan.Add(adjunto);
+            }
+            return plan;
+        }
+
+        /// <summary>
+        /// Elimina secuencialmente. Una eliminación ya confirmada por Jira no se puede deshacer.
+        /// Informa del número completado cuando Jira rechaza una petición posterior.
+        /// </summary>
+        public static async Task<int> EliminarLoteAsync(HttpClient http, string sitio,
+            string correo, string token, IReadOnlyList<Adjunto> seleccionados,
+            Action<int, int, string>? progreso = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            var plan = PrepararEliminacionLote(seleccionados);
+            int completados = 0;
+            foreach (var adjunto in plan)
+            {
+                ct.ThrowIfCancellationRequested();
+                progreso?.Invoke(completados + 1, plan.Count, adjunto.Nombre);
+                try
+                {
+                    await EliminarAsync(http, sitio, adjunto.Id, correo, token, ct).ConfigureAwait(false);
+                    completados++;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (HttpRequestException ex)
+                {
+                    throw new HttpRequestException($"Se eliminaron {completados} de {plan.Count} adjuntos. " +
+                        $"Falló '{adjunto.Nombre}': {ex.Message}", ex);
+                }
+            }
+            return completados;
+        }
+
         /// <summary>Plan de descarga validado antes de enviar la primera petición HTTP.</summary>
         public sealed record DescargaPlan(Adjunto Archivo, string Destino);
 

@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 using AOUpdate.Core;
 
@@ -20,6 +20,11 @@ namespace AOUpdate
         {
             Text = titulo;
             lblPregunta.Text = pregunta;
+            // Mostrar las listas de archivos completas antes de una acción irreversible.
+            // Los controles siguen definidos y editables en el archivo Designer.cs.
+            int lineas = pregunta.Split('\n').Length;
+            if (lineas > 5)
+                ClientSize = new Size(ClientSize.Width, System.Math.Min(680, System.Math.Max(185, 84 + lineas * 18)));
             JiraModernUI.EstilizarBoton(btnConfirmar, peligro ? "danger" : "success");
         }
     }

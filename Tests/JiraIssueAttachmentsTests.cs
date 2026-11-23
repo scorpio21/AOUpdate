@@ -374,6 +374,94 @@ public class JiraIssueAttachmentsTests
             http, Sitio, Correo, Token, Array.Empty<JiraIssueAttachments.Adjunto>(), Path.GetTempPath(), ct: cts.Token));
     }
 
+    [Fact]
+    public void EliminacionLote_RechazaVacioYUnico()
+    {
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(Array.Empty<JiraIssueAttachments.Adjunto>()));
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(new[] { new JiraIssueAttachments.Adjunto(1, "a.txt", 1, "") }));
+    }
+
+    [Fact]
+    public void EliminacionLote_RechazaDemasiados()
+    {
+        var seleccion = Enumerable.Range(1, JiraIssueAttachments.MaximoArchivosPorLote + 1)
+            .Select(i => new JiraIssueAttachments.Adjunto(i, $"{i}.txt", 1, "")).ToArray();
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(seleccion));
+    }
+
+    [Fact]
+    public void EliminacionLote_RechazaIdsDuplicados()
+    {
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(3, "a.txt", 1, ""), new JiraIssueAttachments.Adjunto(3, "b.txt", 1, "") };
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(seleccion));
+    }
+
+    [Fact]
+    public void EliminacionLote_RechazaIdsInvalidos()
+    {
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(1, "a.txt", 1, ""), new JiraIssueAttachments.Adjunto(0, "b.txt", 1, "") };
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(seleccion));
+    }
+
+    [Fact]
+    public void EliminacionLote_RechazaNombreVacio()
+    {
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(1, "a.txt", 1, ""), new JiraIssueAttachments.Adjunto(2, "  ", 1, "") };
+        Assert.Throws<ArgumentException>(() => JiraIssueAttachments.PrepararEliminacionLote(seleccion));
+    }
+
+    [Fact]
+    public async Task EliminacionLote_RealizaDeleteEnOrdenEInformaProgreso()
+    {
+        var ids = new System.Collections.Generic.List<long>();
+        var progreso = new System.Collections.Generic.List<(int, int, string)>();
+        using var http = new HttpClient(new FakeHandler(req =>
+        {
+            Assert.Equal(HttpMethod.Delete, req.Method);
+            Assert.Equal("Basic", req.Headers.Authorization?.Scheme);
+            ids.Add(long.Parse(req.RequestUri!.Segments.Last()));
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }));
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(4, "a.txt", 1, ""), new JiraIssueAttachments.Adjunto(7, "b.txt", 1, "") };
+        int eliminados = await JiraIssueAttachments.EliminarLoteAsync(http, Sitio, Correo, Token, seleccion,
+            (actual, total, nombre) => progreso.Add((actual, total, nombre)));
+        Assert.Equal(2, eliminados);
+        Assert.Equal(new long[] { 4, 7 }, ids);
+        Assert.Equal(new[] { (1, 2, "a.txt"), (2, 2, "b.txt") }, progreso);
+    }
+
+    [Fact]
+    public async Task EliminacionLote_ValidaAntesDeEnviar()
+    {
+        using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No debe llamar a Jira")));
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(1, "a.txt", 1, ""), new JiraIssueAttachments.Adjunto(1, "b.txt", 1, "") };
+        await Assert.ThrowsAsync<ArgumentException>(() => JiraIssueAttachments.EliminarLoteAsync(http, Sitio, Correo, Token, seleccion));
+    }
+
+    [Fact]
+    public async Task EliminacionLote_ExplicaErroresParciales()
+    {
+        int peticiones = 0;
+        using var http = new HttpClient(new FakeHandler(_ =>
+            ++peticiones == 1 ? new HttpResponseMessage(HttpStatusCode.NoContent) : new HttpResponseMessage(HttpStatusCode.Forbidden)));
+        var seleccion = new[] { new JiraIssueAttachments.Adjunto(1, "uno.txt", 1, ""), new JiraIssueAttachments.Adjunto(2, "dos.txt", 1, "") };
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            JiraIssueAttachments.EliminarLoteAsync(http, Sitio, Correo, Token, seleccion));
+        Assert.Contains("1 de 2", ex.Message);
+        Assert.Contains("dos.txt", ex.Message);
+        Assert.Equal(2, peticiones);
+    }
+
+    [Fact]
+    public async Task EliminacionLote_RespetaCancelacionAntesDeEnviar()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        using var http = new HttpClient(new FakeHandler(_ => throw new Exception("No debe llamar a Jira")));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => JiraIssueAttachments.EliminarLoteAsync(
+            http, Sitio, Correo, Token, Array.Empty<JiraIssueAttachments.Adjunto>(), ct: cts.Token));
+    }
+
     sealed class FakeHandler(Func<HttpRequestMessage,HttpResponseMessage> fn) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(fn(request));

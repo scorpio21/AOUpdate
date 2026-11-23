@@ -563,3 +563,11 @@ Desde **Incidencias Jira → doble clic → Editar** puedes cambiar el resumen y
 En «Gestionar Jira» se muestra la prioridad actual y se pueden seleccionar las prioridades disponibles de Jira Cloud. El cambio requiere confirmación, actualiza únicamente `fields.priority` y refresca los datos. Los controles están en `FrmGestionJira.Designer.cs` para poder editarlos visualmente.
 
 **Adjuntos Jira:** desde Detalle Jira → Adjuntos puedes consultar, descargar y subir archivos (límite preventivo: 25 MB por subida); se requieren los permisos de Jira correspondientes. Los iconos están integrados como recursos binarios y el formulario dispone de `.Designer.cs`.
+
+### Eliminación múltiple de adjuntos Jira (Issue #29)
+
+En **Detalle Jira → Adjuntos**, selecciona varios archivos con Ctrl o Mayús y pulsa **Eliminar varios**. Se muestra una confirmación con sus nombres. El borrado es irreversible y se realiza secuencialmente; si Jira rechaza un archivo, los anteriores ya eliminados no se recuperan. Máximo 20 adjuntos por operación.
+
+### Progreso de adjuntos Jira
+
+Las subidas, descargas y eliminaciones múltiples informan del archivo en curso en el hilo de la interfaz WinForms; si la ventana se cierra, no se intenta modificar controles destruidos.

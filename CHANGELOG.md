@@ -1,3 +1,18 @@
+## Corrección — progreso seguro de adjuntos Jira (Issue #29)
+
+- Las operaciones de subida, descarga y eliminación por lotes actualizan el progreso en el hilo de interfaz mediante `Control.Invoke`.
+- Evita `InvalidOperationException` por acceso a `lblEstado` desde subprocesos ajenos a WinForms.
+- Ignora de forma segura las actualizaciones pendientes si el formulario está cerrándose; sin cambios en el diseñador.
+
+## Issue #29 — Eliminación múltiple de adjuntos Jira
+
+- Selección múltiple de adjuntos y botón contextual «Eliminar varios».
+- Confirmación con el listado exacto de nombres y aviso de irreversibilidad.
+- Validación previa de identificadores duplicados, nombres vacíos y límite de 20 adjuntos.
+- Eliminación secuencial con progreso, cancelación y errores parciales (número eliminado antes del fallo).
+- Recarga del listado tras completar o interrumpir el lote cuando sigue abierta la ventana.
+- Nueve pruebas nuevas. Se conservan el diseñador WinForms, el icono y el resto de operaciones.
+
 ## Issue #29 — Descarga múltiple de adjuntos Jira
 
 - Selección múltiple en la lista y botón contextual «Descargar varios».

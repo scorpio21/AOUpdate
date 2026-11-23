@@ -52,8 +52,29 @@ namespace AOUpdate
         {
             btnActualizar.Enabled = btnSubir.Enabled = !ocupado;
             btnDescargar.Enabled = !ocupado && lista.SelectedItems.Count > 0;
-            btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
+            btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count > 0;
+            btnEliminar.Text = lista.SelectedItems.Count > 1 ? "Eliminar varios" : "Eliminar";
             btnDescargar.Text = lista.SelectedItems.Count > 1 ? "Descargar varios" : "Descargar";
+        }
+
+        // Las operaciones de lote usan ConfigureAwait(false) y pueden comunicar progreso
+        // desde un hilo de trabajo. Los controles WinForms solo se modifican en el hilo UI.
+        private void MostrarProgresoSeguro(string mensaje)
+        {
+            if (IsDisposed || Disposing || !IsHandleCreated) return;
+            try
+            {
+                if (InvokeRequired)
+                {
+                    Invoke(new Action(() => MostrarProgresoSeguro(mensaje)));
+                    return;
+                }
+                if (!IsDisposed && !Disposing) lblEstado.Text = mensaje;
+            }
+            catch (InvalidOperationException)
+            {
+                // La ventana puede cerrar su handle mientras llega un progreso pendiente.
+            }
         }
 
         private void MostrarAdjuntos()
@@ -156,7 +177,7 @@ namespace AOUpdate
                     http, sitio, correo, token, seleccionados, dialogo.SelectedPath,
                     (actual, cantidad, nombre) =>
                     {
-                        if (!IsDisposed) lblEstado.Text = $"Descargando {actual}/{cantidad}: {nombre}";
+                        MostrarProgresoSeguro($"Descargando {actual}/{cantidad}: {nombre}");
                     }, cierre.Token);
                 if (!IsDisposed) lblEstado.Text = $"Descargados {total} archivo(s) correctamente.";
             }
@@ -171,8 +192,13 @@ namespace AOUpdate
 
         private async Task EliminarAsync()
         {
-            if (ocupado || cierre.IsCancellationRequested || lista.SelectedItems.Count != 1 ||
-                lista.SelectedItems[0].Tag is not JiraIssueAttachments.Adjunto adjunto) return;
+            if (ocupado || cierre.IsCancellationRequested || lista.SelectedItems.Count == 0) return;
+            if (lista.SelectedItems.Count > 1)
+            {
+                await EliminarVariosAsync();
+                return;
+            }
+            if (lista.SelectedItems[0].Tag is not JiraIssueAttachments.Adjunto adjunto) return;
 
             if (!JiraModernUI.Confirmar(this, "Eliminar adjunto Jira",
                 "¿Eliminar definitivamente el adjunto '" + adjunto.Nombre + "' de " + clave + "?\nEsta acción no se puede deshacer.")) return;
@@ -200,6 +226,58 @@ namespace AOUpdate
                 {
                     ActualizarBotones();
                     if (eliminado && !cierre.IsCancellationRequested) await ActualizarAsync();
+                }
+            }
+        }
+
+        private async Task EliminarVariosAsync()
+        {
+            var seleccionados = new List<JiraIssueAttachments.Adjunto>();
+            foreach (ListViewItem item in lista.SelectedItems)
+                if (item.Tag is JiraIssueAttachments.Adjunto adjunto) seleccionados.Add(adjunto);
+
+            IReadOnlyList<JiraIssueAttachments.Adjunto> plan;
+            try { plan = JiraIssueAttachments.PrepararEliminacionLote(seleccionados); }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(this, ex.Message, "Eliminar adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            var nombres = new System.Text.StringBuilder();
+            foreach (var adjunto in plan) nombres.AppendLine("• " + adjunto.Nombre);
+            if (!JiraModernUI.Confirmar(this, "Eliminar varios adjuntos de Jira",
+                $"¿Eliminar definitivamente estos {plan.Count} adjuntos de {clave}?\n\n" +
+                nombres + "\nEsta acción no se puede deshacer. Si falla uno, los anteriores ya estarán eliminados.", true)) return;
+
+            ocupado = true; ActualizarBotones();
+            bool refrescar = false;
+            try
+            {
+                int eliminados = await JiraIssueAttachments.EliminarLoteAsync(
+                    http, sitio, correo, token, plan,
+                    (actual, total, nombre) =>
+                    {
+                        MostrarProgresoSeguro($"Eliminando {actual}/{total}: {nombre}");
+                    }, cierre.Token);
+                refrescar = eliminados > 0;
+                if (!IsDisposed) lblEstado.Text = $"Eliminados {eliminados} adjunto(s) correctamente.";
+            }
+            catch (OperationCanceledException)
+            {
+                refrescar = true;
+            }
+            catch (HttpRequestException ex)
+            {
+                refrescar = true;
+                if (!IsDisposed) MessageBox.Show(this, ex.Message, "Eliminar varios adjuntos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                ocupado = false;
+                if (!IsDisposed)
+                {
+                    ActualizarBotones();
+                    if (refrescar && !cierre.IsCancellationRequested) await ActualizarAsync();
                 }
             }
         }
@@ -236,7 +314,7 @@ namespace AOUpdate
                     http, sitio, clave, correo, token, archivos,
                     (actual, total, nombre) =>
                     {
-                        if (!IsDisposed) lblEstado.Text = $"Subiendo {actual}/{total}: {nombre}";
+                        MostrarProgresoSeguro($"Subiendo {actual}/{total}: {nombre}");
                     }, cierre.Token);
                 if (!IsDisposed) lblEstado.Text = $"Se subieron {subidos} archivo(s) correctamente.";
             }
