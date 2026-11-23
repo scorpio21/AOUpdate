@@ -1,3 +1,11 @@
+## Issue #25 — Fase 3: aviso preventivo de vencimiento GitHub (23-11-2026)
+
+- La consulta de Pull Requests de GitHub interpreta la cabecera HTTP `GitHub-Authentication-Token-Expiration` únicamente en respuestas correctas con token.
+- Avisa si GitHub comunica que quedan 14 días o menos para el vencimiento, sin nuevas peticiones ni almacenamiento de fechas o credenciales.
+- El aviso no renueva tokens: el usuario debe generar uno nuevo y sustituirlo manualmente. Sin cabecera no se supone fecha de caducidad.
+- No cambia GitLab, Jira ni los formularios `.Designer.cs`. Pruebas nuevas para fechas válidas/invalidas y umbrales.
+- Pendiente de compilar y probar en Windows.
+
 ## Issue #25 — Fase 2: recuperación de credenciales en GitHub Issues (23-11-2026)
 
 - «Commit + Push» ahora ofrece revisar el token cuando la consulta o el listado de incidencias recibe HTTP 401/403 con credencial introducida.

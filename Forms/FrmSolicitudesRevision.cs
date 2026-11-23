@@ -114,8 +114,11 @@ namespace AOUpdate
             {
                 lblEstado.Text = "Consultando solicitudes...";
                 var gitlab = cboProveedor.SelectedIndex == 1;
+                DateTimeOffset? fechaVencimientoGitHub = null;
                 var datos = await ReviewRequestApi.ListarAsync(http, gitlab, txtServidor.Text,
-                    txtProyecto.Text, txtToken.Text, cboEstado.SelectedIndex == 0, operacion.Token);
+                    txtProyecto.Text, txtToken.Text, cboEstado.SelectedIndex == 0, operacion.Token,
+                    fecha => fechaVencimientoGitHub = !fechaVencimientoGitHub.HasValue || fecha < fechaVencimientoGitHub.Value
+                        ? fecha : fechaVencimientoGitHub);
                 solicitudes.Clear(); solicitudes.AddRange(datos);
                 lista.BeginUpdate();
                 try
@@ -134,6 +137,13 @@ namespace AOUpdate
                 }
                 finally { lista.EndUpdate(); }
                 lblEstado.Text = $"{solicitudes.Count} solicitudes encontradas (máximo 150).";
+                var avisoVencimiento = gitlab ? null : TokenExpiryPolicy.Aviso(fechaVencimientoGitHub, DateTimeOffset.UtcNow);
+                if (avisoVencimiento != null)
+                {
+                    lblEstado.Text = avisoVencimiento;
+                    MessageBox.Show(this, avisoVencimiento, "Caducidad próxima del token GitHub",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
                 // Un token nuevo se guarda solo tras recibir una respuesta correcta.
                 if (chkRecordarToken.Checked && !string.IsNullOrWhiteSpace(txtToken.Text))
                 {

@@ -7,6 +7,8 @@ Interfaz WinForms (.NET 8.0) diseÃ±ada para simplificar operaciones Git con fe
 
 **Visibilidad de tokens (Issue #25).** Los campos de token de Revisiones GitHub/GitLab, Consulta Jira y Commit + Push incluyen un monito para mostrar u ocultar el contenido y un boton para copiarlo. Se mantienen ocultos al abrir las ventanas. Al copiar, el token pasa al portapapeles de Windows, que conviene limpiar despues de usarlo.
 
+**Aviso anticipado de caducidad (Issue #25, fase 3).** Al consultar Pull Requests de GitHub con un token, si GitHub envía la cabecera HTTP `GitHub-Authentication-Token-Expiration` y faltan 14 días o menos, AOUpdate avisa de la fecha. No realiza peticiones adicionales, no guarda esa fecha y no renueva ni revoca el token. Si GitHub no informa la fecha, no se muestra ningún aviso. GitLab y Jira mantienen sus avisos existentes de HTTP 401/403.
+
 **Recuperación manual del token de GitHub Issues (Issue #25, fase 2).** En «Commit + Push», si «Consultar» o «Ver abiertas» recibe HTTP 401/403 al usar un token, AOUpdate ofrece revisar la credencial y selecciona su campo para sustituirla. Un 403 también puede indicar permisos insuficientes o límites de API. No hay renovación automática ni cambios en los tokens guardados por esta operación.
 
 ## IntegraciÃ³n de incidencias â€” Issue #29

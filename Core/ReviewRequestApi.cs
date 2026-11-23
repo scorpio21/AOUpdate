@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -93,7 +94,7 @@ namespace AOUpdate.Core
         }
 
         public static async Task<List<Solicitud>> ListarAsync(HttpClient http, bool gitLab, string servidor,
-            string ruta, string token, bool abiertas, CancellationToken ct)
+            string ruta, string token, bool abiertas, CancellationToken ct, Action<DateTimeOffset>? alDetectarVencimiento = null)
         {
             if (!string.IsNullOrEmpty(token) && (token.Length > 2048 || token.IndexOfAny(new[] { '\r', '\n' }) >= 0))
                 throw new ArgumentException("Token no válido.");
@@ -123,6 +124,12 @@ namespace AOUpdate.Core
                 var json = await respuesta.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
                 var lote = Leer(json, gitLab);
                 lista.AddRange(lote);
+                // Solo tras validar una respuesta correcta. La fecha no se persiste.
+                if (!gitLab && alDetectarVencimiento != null)
+                {
+                    var fecha = TokenExpiryPolicy.LeerGitHub(respuesta, !string.IsNullOrWhiteSpace(token));
+                    if (fecha.HasValue) alDetectarVencimiento(fecha.Value);
+                }
                 if (lote.Count < 30) break;
             }
             return lista;

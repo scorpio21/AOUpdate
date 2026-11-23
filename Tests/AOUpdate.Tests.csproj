@@ -63,6 +63,7 @@
     <Compile Include="..\Core\ReviewWriteApi.cs" Link="ReviewWriteApi.cs" />
     <Compile Include="..\Core\ReviewTokenStore.cs" Link="ReviewTokenStore.cs" />
     <Compile Include="..\Core\TokenAuthDiagnostic.cs" Link="TokenAuthDiagnostic.cs" />
+    <Compile Include="..\Core\TokenExpiryPolicy.cs" Link="TokenExpiryPolicy.cs" />
     <Compile Include="..\Core\ReviewHttpError.cs" Link="ReviewHttpError.cs" />
   </ItemGroup>
 </Project>
