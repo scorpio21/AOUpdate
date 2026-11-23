@@ -1,3 +1,18 @@
+## Issue #25 — Mostrar y copiar tokens en GitHub/GitLab y Jira (fase 1)
+
+- Botones «👁» y «Copiar» junto al campo de token en el visor de solicitudes GitHub/GitLab y en Consultar Jira.
+- El token permanece oculto por defecto; mostrarlo no lo guarda ni lo modifica.
+- La copia utiliza el portapapeles de Windows y avisa de su carácter sensible; no se registra en logs.
+- Controles integrados en los respectivos `.Designer.cs` para edición visual en Visual Studio.
+
+## Issue #25 — Diagnóstico y sustitución manual de tokens (fase 1)
+
+- Clasificación compartida de HTTP 401 y 403 por código real, sin inferir expiración a partir de mensajes o de HTTP 404/429.
+- Avisos para revisar credenciales en el visor de solicitudes GitHub/GitLab y en la consulta de Jira Cloud, con foco en el campo de token tras la confirmación.
+- Los tokens GitHub/GitLab recordados en ese visor se guardan mediante DPAPI solamente después de una consulta correcta, para no sobrescribir una credencial válida por otra rechazada.
+- Jira Cloud conserva el almacenamiento opcional tras una consulta correcta; el error HTTP de Jira incluye ahora su código en la excepción.
+- Pruebas unitarias del diagnóstico HTTP. Sin renovar tokens ni cambiar el cifrado existente; otras pantallas quedan para fases posteriores.
+
 ## Documentación — aclaraciones de GitHub Issues y comentarios Jira (23-11-2026)
 
 - Aclarado que la consulta de GitHub Issues admite repositorios públicos sin token y privados con autenticación autorizada.

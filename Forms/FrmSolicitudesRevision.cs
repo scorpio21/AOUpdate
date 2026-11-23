@@ -12,6 +12,31 @@ namespace AOUpdate
 {
     public partial class FrmSolicitudesRevision : Form
     {
+        private void btnVerToken_Click(object sender, EventArgs e)
+        {
+            txtToken.UseSystemPasswordChar = !txtToken.UseSystemPasswordChar;
+            btnVerToken.AccessibleName = txtToken.UseSystemPasswordChar ? "Mostrar token" : "Ocultar token";
+            // El valor no se persiste ni se registra por usar este botón.
+            txtToken.Focus();
+        }
+
+        private void btnCopiarToken_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(txtToken.Text)) return;
+            try
+            {
+                Clipboard.SetText(txtToken.Text);
+                MessageBox.Show(this,
+                    "Token copiado al portapapeles. Evita pegarlo en lugares públicos y borra el portapapeles cuando termines.",
+                    "Token copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                MessageBox.Show(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
+                    "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
         private readonly List<ReviewRequestApi.Solicitud> solicitudes = new();
         private readonly bool oscuro;
@@ -38,7 +63,7 @@ namespace AOUpdate
             var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
-            foreach (Control control in new Control[] { layout, filaFiltros, filaBotones, filaToken, lblTitulo,
+            foreach (Control control in new Control[] { layout, filaFiltros, filaBotones, filaToken, panelTokenSeguro, lblTitulo,
                 lblProveedor, lblServidor, lblProyecto, lblToken, lblEstado })
             { control.BackColor = fondo; control.ForeColor = texto; }
             chkRecordarToken.ForeColor = texto; chkRecordarToken.BackColor = fondo;
@@ -47,7 +72,7 @@ namespace AOUpdate
             foreach (ComboBox combo in new[] { cboProveedor, cboEstado })
             { combo.BackColor = panel; combo.ForeColor = texto; }
             lista.BackColor = panel; lista.ForeColor = texto;
-            foreach (Button btn in new[] { btnConsultar, btnAbrir, btnDetalles, btnCancelar, btnCerrar, btnOlvidarToken })
+            foreach (Button btn in new[] { btnConsultar, btnAbrir, btnDetalles, btnCancelar, btnCerrar, btnOlvidarToken, btnVerToken, btnCopiarToken })
             {
                 btn.FlatStyle = FlatStyle.Flat;
                 btn.UseVisualStyleBackColor = false;
@@ -71,23 +96,6 @@ namespace AOUpdate
         {
             if (operacion != null) return;
             if (cboProveedor.SelectedIndex < 0 || cboEstado.SelectedIndex < 0) return;
-            // Guardado opt-in, nunca antes de la confirmación del usuario.
-            if (chkRecordarToken.Checked)
-            {
-                try
-                {
-                    tokenStore.Guardar(cboProveedor.SelectedIndex == 1, txtServidor.Text, txtToken.Text);
-                    lblEstado.Text = "Token protegido con DPAPI en este equipo.";
-                }
-                catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
-                    System.UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or
-                    System.Text.Json.JsonException)
-                {
-                    MessageBox.Show(this, "No se pudo guardar el token en este PC: " + ex.Message,
-                        "Credenciales", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-            }
             operacion = new CancellationTokenSource();
             btnConsultar.Enabled = false;
             btnCancelar.Enabled = true;
@@ -117,12 +125,42 @@ namespace AOUpdate
                 }
                 finally { lista.EndUpdate(); }
                 lblEstado.Text = $"{solicitudes.Count} solicitudes encontradas (máximo 150).";
+                // Un token nuevo se guarda solo tras recibir una respuesta correcta.
+                if (chkRecordarToken.Checked && !string.IsNullOrWhiteSpace(txtToken.Text))
+                {
+                    try
+                    {
+                        tokenStore.Guardar(gitlab, txtServidor.Text, txtToken.Text);
+                        btnOlvidarToken.Enabled = true;
+                    }
+                    catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
+                        UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or
+                        System.Text.Json.JsonException or PlatformNotSupportedException)
+                    {
+                        MessageBox.Show(this, "La consulta funcionó, pero no se pudo guardar el token: " + ex.Message,
+                            "Credenciales", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
             catch (Exception ex) when (ex is ArgumentException or FormatException or HttpRequestException or TaskCanceledException)
             {
                 lblEstado.Text = "No se pudieron consultar las solicitudes.";
-                MessageBox.Show(this, ex.Message, "Solicitudes de revisión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                var problema = ex is HttpRequestException error
+                    ? TokenAuthDiagnostic.Clasificar(error, !string.IsNullOrWhiteSpace(txtToken.Text))
+                    : TokenAuthDiagnostic.Problema.Ninguno;
+                if (problema != TokenAuthDiagnostic.Problema.Ninguno)
+                {
+                    string proveedor = cboProveedor.SelectedIndex == 1 ? "GitLab" : "GitHub";
+                    if (MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, proveedor),
+                        "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                        MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    {
+                        txtToken.Focus();
+                        txtToken.SelectAll();
+                    }
+                }
+                else MessageBox.Show(this, ex.Message, "Solicitudes de revisión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

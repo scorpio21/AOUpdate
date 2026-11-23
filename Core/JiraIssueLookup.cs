@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Net;
 using System.Net.Http;
@@ -88,7 +88,7 @@ namespace AOUpdate.Core
                     HttpStatusCode.NotFound => "Jira: incidencia no encontrada o sin acceso (404).",
                     (HttpStatusCode)429 => "Jira: límite de peticiones alcanzado (429).",
                     _ => $"Jira devolvió HTTP {(int)respuesta.StatusCode}."
-                });
+                }, null, respuesta.StatusCode);
             var json = await respuesta.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             return Parsear(json, ValidarClave(clave), ValidarSitio(sitio));
         }

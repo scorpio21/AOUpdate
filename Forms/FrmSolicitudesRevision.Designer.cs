@@ -23,6 +23,9 @@ namespace AOUpdate
         private TextBox txtServidor;
         private TextBox txtProyecto;
         private TextBox txtToken;
+        private TableLayoutPanel panelTokenSeguro;
+        private Button btnVerToken;
+        private Button btnCopiarToken;
         private ListView lista;
         private ColumnHeader colNumero;
         private ColumnHeader colTitulo;
@@ -53,6 +56,9 @@ namespace AOUpdate
             txtServidor = new TextBox();
             lblToken = new Label();
             txtToken = new TextBox();
+            panelTokenSeguro = new TableLayoutPanel();
+            btnVerToken = new Button();
+            btnCopiarToken = new Button();
             filaToken = new FlowLayoutPanel();
             chkRecordarToken = new CheckBox();
             btnOlvidarToken = new Button();
@@ -120,7 +126,7 @@ namespace AOUpdate
             filaFiltros.Controls.Add(lblServidor, 0, 1);
             filaFiltros.Controls.Add(txtServidor, 1, 1);
             filaFiltros.Controls.Add(lblToken, 2, 1);
-            filaFiltros.Controls.Add(txtToken, 3, 1);
+            filaFiltros.Controls.Add(panelTokenSeguro, 3, 1);
             filaFiltros.Controls.Add(filaToken, 0, 2);
             filaFiltros.SetColumnSpan(filaToken, 4);
             filaFiltros.Dock = DockStyle.Fill;
@@ -202,6 +208,41 @@ namespace AOUpdate
             lblToken.Text = "Token (opcional)";
             lblToken.TextAlign = ContentAlignment.MiddleLeft;
             // 
+            // panelTokenSeguro - controles editables desde Visual Studio
+            //
+            panelTokenSeguro.ColumnCount = 3;
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68F));
+            panelTokenSeguro.Controls.Add(txtToken, 0, 0);
+            panelTokenSeguro.Controls.Add(btnVerToken, 1, 0);
+            panelTokenSeguro.Controls.Add(btnCopiarToken, 2, 0);
+            panelTokenSeguro.Dock = DockStyle.Fill;
+            panelTokenSeguro.Margin = new Padding(3);
+            panelTokenSeguro.Name = "panelTokenSeguro";
+            panelTokenSeguro.RowCount = 1;
+            panelTokenSeguro.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            panelTokenSeguro.TabIndex = 7;
+            //
+            // btnVerToken
+            //
+            btnVerToken.Dock = DockStyle.Fill;
+            btnVerToken.Margin = new Padding(2, 0, 2, 0);
+            btnVerToken.Name = "btnVerToken";
+            btnVerToken.Text = "👁";
+            btnVerToken.TabIndex = 8;
+            btnVerToken.AccessibleName = "Mostrar token";
+            btnVerToken.Click += btnVerToken_Click;
+            //
+            // btnCopiarToken
+            //
+            btnCopiarToken.Dock = DockStyle.Fill;
+            btnCopiarToken.Margin = new Padding(2, 0, 0, 0);
+            btnCopiarToken.Name = "btnCopiarToken";
+            btnCopiarToken.Text = "Copiar";
+            btnCopiarToken.TabIndex = 9;
+            btnCopiarToken.Click += btnCopiarToken_Click;
+            //
             // txtToken
             // 
             txtToken.Dock = DockStyle.Fill;
@@ -210,6 +251,7 @@ namespace AOUpdate
             txtToken.Size = new Size(415, 23);
             txtToken.TabIndex = 7;
             txtToken.UseSystemPasswordChar = true;
+            txtToken.Margin = new Padding(0, 0, 2, 0);
             //
             // filaToken - controles editables en el diseñador
             //

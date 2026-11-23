@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -12,6 +12,9 @@ namespace AOUpdate
         private TextBox txtSitio;
         private TextBox txtCorreo;
         private TextBox txtToken;
+        private TableLayoutPanel panelTokenSeguro;
+        private Button btnVerToken;
+        private Button btnCopiarToken;
         private TextBox txtClave;
         private CheckBox chkRecordar;
         private Label lblResultado;
@@ -41,6 +44,9 @@ namespace AOUpdate
             txtCorreo = new TextBox();
             lblToken = new Label();
             txtToken = new TextBox();
+            panelTokenSeguro = new TableLayoutPanel();
+            btnVerToken = new Button();
+            btnCopiarToken = new Button();
             lblClave = new Label();
             txtClave = new TextBox();
             chkRecordar = new CheckBox();
@@ -69,7 +75,7 @@ namespace AOUpdate
             tabla.Controls.Add(lblCorreo, 0, 1);
             tabla.Controls.Add(txtCorreo, 1, 1);
             tabla.Controls.Add(lblToken, 0, 2);
-            tabla.Controls.Add(txtToken, 1, 2);
+            tabla.Controls.Add(panelTokenSeguro, 1, 2);
             tabla.Controls.Add(lblClave, 0, 3);
             tabla.Controls.Add(txtClave, 1, 3);
             tabla.Controls.Add(chkRecordar, 1, 4);
@@ -138,6 +144,41 @@ namespace AOUpdate
             lblToken.Text = "Token temporal:";
             lblToken.TextAlign = ContentAlignment.MiddleLeft;
             // 
+            // panelTokenSeguro - controles editables desde Visual Studio
+            //
+            panelTokenSeguro.ColumnCount = 3;
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68F));
+            panelTokenSeguro.Controls.Add(txtToken, 0, 0);
+            panelTokenSeguro.Controls.Add(btnVerToken, 1, 0);
+            panelTokenSeguro.Controls.Add(btnCopiarToken, 2, 0);
+            panelTokenSeguro.Dock = DockStyle.Fill;
+            panelTokenSeguro.Margin = new Padding(3);
+            panelTokenSeguro.Name = "panelTokenSeguro";
+            panelTokenSeguro.RowCount = 1;
+            panelTokenSeguro.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            panelTokenSeguro.TabIndex = 7;
+            //
+            // btnVerToken
+            //
+            btnVerToken.Dock = DockStyle.Fill;
+            btnVerToken.Margin = new Padding(2, 0, 2, 0);
+            btnVerToken.Name = "btnVerToken";
+            btnVerToken.Text = "👁";
+            btnVerToken.TabIndex = 8;
+            btnVerToken.AccessibleName = "Mostrar token";
+            btnVerToken.Click += btnVerToken_Click;
+            //
+            // btnCopiarToken
+            //
+            btnCopiarToken.Dock = DockStyle.Fill;
+            btnCopiarToken.Margin = new Padding(2, 0, 0, 0);
+            btnCopiarToken.Name = "btnCopiarToken";
+            btnCopiarToken.Text = "Copiar";
+            btnCopiarToken.TabIndex = 9;
+            btnCopiarToken.Click += btnCopiarToken_Click;
+            //
             // txtToken
             // 
             txtToken.Dock = DockStyle.Fill;
@@ -146,6 +187,7 @@ namespace AOUpdate
             txtToken.Size = new Size(558, 23);
             txtToken.TabIndex = 5;
             txtToken.UseSystemPasswordChar = true;
+            txtToken.Margin = new Padding(0, 0, 2, 0);
             // 
             // lblClave
             // 

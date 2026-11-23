@@ -1,4 +1,4 @@
-﻿using AOUpdate.Core;
+using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Diagnostics;
@@ -13,6 +13,31 @@ namespace AOUpdate
     /// <summary>Consulta de Jira Cloud con opción de recordar credenciales cifradas.</summary>
     public partial class FrmConsultaJira : Form
     {
+        private void btnVerToken_Click(object sender, EventArgs e)
+        {
+            txtToken.UseSystemPasswordChar = !txtToken.UseSystemPasswordChar;
+            btnVerToken.AccessibleName = txtToken.UseSystemPasswordChar ? "Mostrar token" : "Ocultar token";
+            // El valor no se persiste ni se registra por usar este botón.
+            txtToken.Focus();
+        }
+
+        private void btnCopiarToken_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(txtToken.Text)) return;
+            try
+            {
+                Clipboard.SetText(txtToken.Text);
+                MessageBox.Show(this,
+                    "Token copiado al portapapeles. Evita pegarlo en lugares públicos y borra el portapapeles cuando termines.",
+                    "Token copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                MessageBox.Show(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
+                    "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private readonly JiraCredentialStore credenciales = new();
         private string urlConsultada;
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
@@ -29,6 +54,9 @@ namespace AOUpdate
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnConsultar, "primary");
             JiraModernUI.EstilizarBoton(btnGestionar, "success");
+            // Botones de credenciales con el mismo tema del formulario.
+            JiraModernUI.EstilizarBoton(btnVerToken, "secondary");
+            JiraModernUI.EstilizarBoton(btnCopiarToken, "secondary");
             btnConsultar.Click += Consultar_Click;
             btnAbrirJira.Click += AbrirJira_Click;
             btnComentarios.Click += (_, _) =>
@@ -157,7 +185,21 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException or System.Text.Json.JsonException)
             {
-                if (!cerrando && !IsDisposed) lblResultado.Text = ex.Message;
+                if (!cerrando && !IsDisposed)
+                {
+                    lblResultado.Text = ex.Message;
+                    var problema = ex is HttpRequestException error
+                        ? TokenAuthDiagnostic.Clasificar(error, !string.IsNullOrWhiteSpace(txtToken.Text))
+                        : TokenAuthDiagnostic.Problema.Ninguno;
+                    if (problema != TokenAuthDiagnostic.Problema.Ninguno &&
+                        MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, "Jira Cloud"),
+                            "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                            MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    {
+                        txtToken.Focus();
+                        txtToken.SelectAll();
+                    }
+                }
             }
             finally
             {
