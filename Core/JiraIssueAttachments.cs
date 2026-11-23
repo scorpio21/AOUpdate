@@ -110,6 +110,69 @@ namespace AOUpdate.Core
             Comprobar(res);
         }
 
+        /// <summary>Máximo preventivo de archivos por lote, con un límite individual de 25 MB.</summary>
+        public const int MaximoArchivosPorLote = 20;
+
+        /// <summary>
+        /// Valida el lote completo antes de subir el primer archivo para evitar cargas
+        /// parciales por rutas inexistentes, duplicadas o tamaños no admitidos.
+        /// </summary>
+        public static IReadOnlyList<string> ValidarLote(IReadOnlyList<string> archivos)
+        {
+            if (archivos == null || archivos.Count == 0)
+                throw new ArgumentException("Selecciona uno o varios archivos para subir.", nameof(archivos));
+            if (archivos.Count > MaximoArchivosPorLote)
+                throw new ArgumentException($"Puedes subir un máximo de {MaximoArchivosPorLote} archivos por lote.", nameof(archivos));
+
+            var rutas = new List<string>(archivos.Count);
+            var unicas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string ruta in archivos)
+            {
+                if (string.IsNullOrWhiteSpace(ruta))
+                    throw new ArgumentException("Hay una ruta de archivo vacía.", nameof(archivos));
+                string completa = Path.GetFullPath(ruta);
+                if (!unicas.Add(completa))
+                    throw new ArgumentException("Hay archivos repetidos en la selección.", nameof(archivos));
+                var info = new FileInfo(completa);
+                if (!info.Exists)
+                    throw new FileNotFoundException("No se encuentra uno de los archivos seleccionados.", completa);
+                if (info.Length == 0 || info.Length > MaximoSubida)
+                    throw new ArgumentException($"'{info.Name}' debe tener entre 1 byte y 25 MB.", nameof(archivos));
+                rutas.Add(completa);
+            }
+            return rutas;
+        }
+
+        /// <summary>
+        /// Sube archivos secuencialmente. Si falla uno, se detiene y notifica cuántos
+        /// ya fueron subidos; Jira no permite deshacer automáticamente ese lote.
+        /// </summary>
+        public static async Task<int> SubirLoteAsync(HttpClient http, string sitio, string clave,
+            string correo, string token, IReadOnlyList<string> archivos,
+            Action<int, int, string>? progreso = null, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            var rutas = ValidarLote(archivos);
+            int completados = 0;
+            foreach (string ruta in rutas)
+            {
+                ct.ThrowIfCancellationRequested();
+                progreso?.Invoke(completados + 1, rutas.Count, Path.GetFileName(ruta));
+                try
+                {
+                    await SubirAsync(http, sitio, clave, correo, token, ruta, ct);
+                    completados++;
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
+                {
+                    throw new IOException($"Se subieron {completados} de {rutas.Count} archivos. " +
+                        $"Falló '{Path.GetFileName(ruta)}': {ex.Message}", ex);
+                }
+            }
+            return completados;
+        }
+
         /// <summary>Elimina un adjunto por id. Jira valida los permisos propios o globales del proyecto.</summary>
         public static async Task EliminarAsync(HttpClient http, string sitio, long id, string correo, string token, CancellationToken ct = default)
         {

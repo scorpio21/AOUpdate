@@ -156,28 +156,55 @@ namespace AOUpdate
 
         private async Task SubirAsync()
         {
-            if (ocupado) return;
-            using var dialogo = new OpenFileDialog { Title = "Seleccionar archivo para Jira", CheckFileExists = true };
+            if (ocupado || cierre.IsCancellationRequested) return;
+            using var dialogo = new OpenFileDialog
+            {
+                Title = "Seleccionar archivos para Jira",
+                CheckFileExists = true,
+                Multiselect = true
+            };
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
-            try
+
+            IReadOnlyList<string> archivos;
+            try { archivos = JiraIssueAttachments.ValidarLote(dialogo.FileNames); }
+            catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
             {
-                var info = new FileInfo(dialogo.FileName);
-                if (info.Length == 0 || info.Length > JiraIssueAttachments.MaximoSubida)
-                { MessageBox.Show(this, "El archivo debe tener entre 1 byte y 25 MB.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                MessageBox.Show(this, ex.Message, "Adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { MessageBox.Show(this, ex.Message, "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-            if (!JiraModernUI.Confirmar(this, "Subir adjunto", "¿Subir '" + Path.GetFileName(dialogo.FileName) + "' a " + clave + "?")) return;
-            ocupado = true; ActualizarBotones(); lblEstado.Text = "Subiendo archivo...";
+
+            string pregunta = archivos.Count == 1
+                ? "¿Subir '" + Path.GetFileName(archivos[0]) + "' a " + clave + "?"
+                : "¿Subir los " + archivos.Count + " archivos seleccionados a " + clave + "? " +
+                  "Se subirán uno a uno. Si uno falla, los anteriores permanecerán en Jira.";
+            if (!JiraModernUI.Confirmar(this, "Subir adjuntos", pregunta)) return;
+
+            ocupado = true; ActualizarBotones();
             try
             {
-                await JiraIssueAttachments.SubirAsync(http, sitio, clave, correo, token, dialogo.FileName, cierre.Token);
-                if (!IsDisposed) lblEstado.Text = "Archivo subido correctamente.";
+                int subidos = await JiraIssueAttachments.SubirLoteAsync(
+                    http, sitio, clave, correo, token, archivos,
+                    (actual, total, nombre) =>
+                    {
+                        if (!IsDisposed) lblEstado.Text = $"Subiendo {actual}/{total}: {nombre}";
+                    }, cierre.Token);
+                if (!IsDisposed) lblEstado.Text = $"Se subieron {subidos} archivo(s) correctamente.";
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or IOException or UnauthorizedAccessException)
-            { if (!IsDisposed) MessageBox.Show(this, ex.Message, "Subir adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-            finally { ocupado = false; if (!IsDisposed) { ActualizarBotones(); await ActualizarAsync(); } }
+            {
+                if (!IsDisposed) MessageBox.Show(this, ex.Message,
+                    "Subir adjuntos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                ocupado = false;
+                if (!IsDisposed && !cierre.IsCancellationRequested)
+                {
+                    ActualizarBotones();
+                    await ActualizarAsync();
+                }
+            }
         }
     }
 }

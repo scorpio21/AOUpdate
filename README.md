@@ -1,3 +1,7 @@
+### Subida múltiple de adjuntos Jira (Issue #29)
+
+En **Incidencias Jira → Detalle → Adjuntos → Subir archivos**, selecciona uno o varios archivos (hasta 20 por lote, máximo 25 MB cada uno). AOUpdate valida el lote antes de enviarlo, pide confirmación y muestra el progreso. La subida es secuencial: si falla un archivo, los anteriores permanecerán subidos en Jira y se indicará cuántos se completaron. Los controles siguen editables en el diseñador de Visual Studio y se reutiliza el icono del formulario.
+
 ### Buscar y ordenar adjuntos Jira (Issue #29)
 
 En **Incidencias Jira → Detalle → Adjuntos**, filtra localmente por nombre de archivo o autor y ordena por nombre o tamaño. El pie muestra los archivos visibles, el total y el tamaño total, incluso cuando hay un filtro activo. No genera nuevas peticiones a Jira al filtrar. Los controles están en `FrmAdjuntosJira.Designer.cs`.

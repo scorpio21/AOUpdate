@@ -74,7 +74,7 @@ namespace AOUpdate
             btnActualizar.Name = "btnActualizar"; btnActualizar.Text = "Actualizar"; btnActualizar.Width = 115;
             btnDescargar.Name = "btnDescargar"; btnDescargar.Text = "Descargar"; btnDescargar.Width = 120;
             btnDescargar.Enabled = false;
-            btnSubir.Name = "btnSubir"; btnSubir.Text = "Subir archivo"; btnSubir.Width = 130;
+            btnSubir.Name = "btnSubir"; btnSubir.Text = "Subir archivos"; btnSubir.Width = 130;
             btnEliminar.Name = "btnEliminar"; btnEliminar.Text = "Eliminar"; btnEliminar.Width = 110;
             btnEliminar.Enabled = false;
             btnCerrar.Name = "btnCerrar"; btnCerrar.Text = "Cerrar"; btnCerrar.Width = 100;

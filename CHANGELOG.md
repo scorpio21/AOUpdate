@@ -1,3 +1,12 @@
+## Issue #29 — Subida múltiple de adjuntos Jira
+
+- El botón «Subir archivos» permite seleccionar hasta 20 archivos en una operación.
+- Validación anticipada de archivos inexistentes, vacíos, repetidos o de más de 25 MB por archivo.
+- Confirmación única y subida secuencial con progreso por archivo; si falla uno, se informa cuántos se subieron y se detiene el lote.
+- Actualización del listado al terminar y soporte para cancelar al cerrar la ventana.
+- Se conservan búsqueda, ordenación, descarga, eliminación y diseño WinForms editable.
+- Nueve pruebas nuevas para validación, envío secuencial, progreso, errores y cancelación.
+
 ## Issue #29 — Búsqueda y ordenación de adjuntos Jira
 
 - Campo de búsqueda por nombre de archivo o autor, sin distinguir mayúsculas.
