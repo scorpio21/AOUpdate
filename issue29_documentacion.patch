@@ -1,0 +1,190 @@
+--- a/README.md
++++ b/README.md
+@@ -1,51 +1,19 @@
+-## Issue #29 — Descarga múltiple de adjuntos Jira
+-
+-En **Incidencias Jira → Detalle → Adjuntos**, selecciona varios archivos con Ctrl o Mayús y pulsa **Descargar varios**. Elige una carpeta: AOUpdate valida todos los nombres y destinos antes de iniciar las peticiones, evita sobrescrituras (también de nombres repetidos), descarga secuencialmente e informa del progreso. Si falla alguna descarga, se conservan las ya completadas y se muestra el número conseguido. Al seleccionar un único archivo se conserva **Descargar** y su diálogo habitual. Los controles permanecen en `FrmAdjuntosJira.Designer.cs` y se mantiene el icono existente.
+-
+-### Subida múltiple de adjuntos Jira (Issue #29)
+-
+-En **Incidencias Jira → Detalle → Adjuntos → Subir archivos**, selecciona uno o varios archivos (hasta 20 por lote, máximo 25 MB cada uno). AOUpdate valida el lote antes de enviarlo, pide confirmación y muestra el progreso. La subida es secuencial: si falla un archivo, los anteriores permanecerán subidos en Jira y se indicará cuántos se completaron. Los controles siguen editables en el diseñador de Visual Studio y se reutiliza el icono del formulario.
+-
+-### Buscar y ordenar adjuntos Jira (Issue #29)
+-
+-En **Incidencias Jira → Detalle → Adjuntos**, filtra localmente por nombre de archivo o autor y ordena por nombre o tamaño. El pie muestra los archivos visibles, el total y el tamaño total, incluso cuando hay un filtro activo. No genera nuevas peticiones a Jira al filtrar. Los controles están en `FrmAdjuntosJira.Designer.cs`.
+-
+-### Eliminar adjuntos Jira (Issue #29)
+-
+-En **Incidencias Jira → Detalle → Adjuntos**, selecciona un archivo y pulsa **Eliminar**. Se muestra una confirmación antes de borrar y se refresca la lista tras el éxito. Jira requiere el permiso **Delete own attachments** o **Delete all attachments** según el autor del archivo. No se borran archivos locales. La interfaz de `FrmAdjuntosJira` se edita desde el diseñador de Visual Studio.
+-
+-## Jira Cloud: descripción en detalle y refresco de incidencias (#29)
+-
+-Al abrir una incidencia desde el listado, el detalle muestra también la descripción de Jira en solo lectura. Las descripciones con formato enriquecido se muestran parcialmente cuando contienen elementos no representables como texto plano. Al cerrar el detalle o la gestión, el listado actualiza la página sin perder los filtros y vuelve a seleccionar la misma incidencia si permanece visible.
+-
+-## Corrección de solapamientos en formularios Jira (Issue #29)
+-
+-- `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
+-- `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
+-- Ajustes realizados en `.Designer.cs`, conservando los controles editables en Visual Studio y sin cambiar la lógica de Jira.
+-- Validación de compilación y pruebas pendiente de ejecutar en Windows.
+-
+-## Formularios Jira editables con el diseñador de Visual Studio (Issue #29)
+-
+-- Los formularios `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira` ahora son clases `partial` y exponen sus controles en archivos `.Designer.cs` independientes.
+-- Nuevo formulario `FrmConfirmacionJira` con diseñador propio, reutilizado en las confirmaciones de Jira.
+-- Constructores sin argumentos para permitir «Ver diseñador» en Visual Studio 2022 sin eliminar los constructores originales de la aplicación.
+-- Recursos del nuevo icono de confirmación incrustados en `Resources.resx` como `byte[]`, además de `.ico` y `.png` en `img/img_frm`.
+-- Se mantiene la lógica de consulta, transiciones, asignaciones, etiquetas y comentarios sin modificar las operaciones HTTP.
+-- Pendiente de verificar el diseñador, compilar y ejecutar las 578 pruebas en Windows.
+-
+-## Interfaz Jira moderna (Issue #29)
+-
+-- Rediseño real en Windows Forms de Gestionar Jira, Consultar incidencia Jira y Comentarios Jira.
+-- Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
+-- Confirmaciones modales personalizadas para transiciones, asignaciones, etiquetas y operaciones con comentarios.
+-- Se mantienen las operaciones y los iconos existentes en Resources.resx; no se añade una pantalla JQL de incidencias en esta fase.
+-- Pendiente de validar visualmente y ejecutar la batería de pruebas en Windows.
+-
+ # AOUpdate — v1.0.5 en desarrollo
+ 
+ **Aplicación profesional de gestión Git para Windows**  
+ Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
++
++---
++
++## Integración de incidencias — Issue #29
++
++**GitHub Issues.** En **Commit + Push** puedes buscar, consultar y gestionar incidencias (incluidos comentarios, etiquetas, responsables y estado). Al introducir un número, AOUpdate añade `Refs #N` al mensaje del commit; si activas **Solicitar cierre al hacer push**, añade `Fixes #N`. GitHub puede cerrar la incidencia cuando ese commit llega a la rama predeterminada. El cierre real se verificó con la [Issue #32](https://github.com/scorpio21/AOUpdate/issues/32) y el [commit `09dc3fc`](https://github.com/scorpio21/AOUpdate/commit/09dc3fc607014c4e468fa1cc5b4fc7ba94fc8b75), el 23 de noviembre de 2026. No uses esta opción para una incidencia que quieras mantener abierta.
++
++**Jira Cloud.** AOUpdate permite listar y filtrar incidencias, crear y editar resumen/descripción, gestionar estado, asignado, prioridad y etiquetas, y consultar, publicar, editar o eliminar comentarios según los permisos. Los adjuntos se pueden buscar, ordenar, subir, descargar y eliminar, individualmente o en lotes. Las operaciones de escritura piden confirmación. La conexión puede recordarse opcionalmente en este PC mediante protección DPAPI de Windows.
++
++**Referencia en commits Jira.** Introducir una clave como `AO-2` añade `Refs AO-2` al mensaje. Esto **no cierra ni cambia el estado de Jira**: la relación visible con el commit depende de la integración de desarrollo configurada entre Jira y el repositorio Git.
++
++**Diseño y validación.** Los formularios se mantienen editables en Visual Studio mediante `.Designer.cs`, con iconos propios almacenados en `Properties/Resources.resx` como `byte[]`. Se han comprobado el diseñador y las operaciones principales en Windows; la última compilación y batería completa de pruebas deben repetirse con el código actualizado antes de cerrar la Issue #29.
+ 
+ ---
+ 
+@@ -77,7 +45,7 @@
+ - **Jira Cloud:** opción «Recordar mis datos en este PC» al consultar incidencias. Los datos se guardan cifrados para el usuario actual de Windows mediante DPAPI y se eliminan al desmarcarla (archivo `%LOCALAPPDATA%\AOUpdate\jira_credentials.dat`). Por seguridad, habilítalo solo en equipos de confianza.
+ 
+ 
+-- **Jira (#29, fase inicial):** campo de clave tipo `PROY-123` en Commit + Push; añade una referencia en el mensaje. Requiere conexión Jira–Git para que Jira detecte el commit. No hay consulta ni cierre automático de Jira en esta fase.
++- **Jira (#29):** campo de clave tipo `PROY-123` en Commit + Push; añade una referencia en el mensaje. Requiere conexión Jira–Git para que Jira detecte el commit. La referencia del commit no provoca el cierre automático de Jira.
+ 
+ 
+ - **GitHub Issues (#29):** «Ver abiertas» consulta hasta cinco páginas (500 entradas como máximo, incluidos pull requests que se descartan del listado).
+@@ -462,7 +430,7 @@
+ 
+ Desde **Herramientas → Auditoría Git…** se pueden consultar las operaciones Git registradas por AOUpdate, filtrarlas por fecha, repositorio, acción y resultado, y exportarlas a CSV. El registro se almacena localmente en `%LOCALAPPDATA%\AOUpdate\auditoria-git.jsonl`. No guarda tokens, argumentos ni salida de comandos. El historial solo incorpora operaciones futuras ejecutadas por el proceso auditado; no reconstruye operaciones anteriores.
+ 
+-### GitHub Issues en commits (Issue #29, fase 1)
++### GitHub Issues en commits (Issue #29)
+ 
+ En «Commit + Push» puedes escribir una incidencia GitHub (`29` o `#29`). Sin activar la casilla se añade `Refs #29` al mensaje. Al marcar «Solicitar cierre al hacer push» se añade `Fixes #29`. GitHub interpreta esta palabra clave cuando el commit se integra en la rama predeterminada del repositorio; subir a otras ramas no asegura el cierre. No se consulta ni modifica Jira, y no hay cierre directo vía API en esta fase.
+ 
+@@ -470,7 +438,7 @@
+ 
+ En **Commit + Push** se muestran casillas por archivo (incluye altas, bajas y renombrados). Solo los marcados se añaden al commit. Antes de preparar la selección, AOUpdate desmarca en el índice los cambios previamente preparados (`git reset --mixed -q`), **sin eliminar archivos ni modificaciones del directorio de trabajo**. El estado staged de los elementos excluidos no se conserva. Los archivos ZIP generados deberían mantenerse excluidos mediante `.gitignore`.
+ 
+-### Consulta de Issues GitHub (Issue #29, fase 2)
++### Consulta de Issues GitHub (Issue #29)
+ 
+ En «Commit + Push», escribe el número de issue y pulsa «Consultar» para visualizar su título y estado. Se consulta el repositorio GitHub configurado como `origin`, sin token; por ahora solo funciona para incidencias públicas. No modifica la issue, no obliga a consultarla antes de subir y no implementa Jira.
+ 
+@@ -479,7 +447,7 @@
+ En «Commit + Push», escribe la incidencia y pulsa «Consultar». AOUpdate puede cargar el token GitHub que ya se guardó (optativamente) en el visor de revisiones, cifrado con DPAPI para el usuario de Windows. También puedes pegar un token temporal en el nuevo campo (oculto); no se guarda desde esta ventana ni se añade al commit. Para repositorios privados el token debe tener acceso al repositorio y permiso **Issues: Read** (o acceso equivalente). Si no tienes token, las incidencias públicas siguen pudiendo consultarse.
+ 
+ ### Seleccionar una Issue abierta (Issue #29)
+-En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 100 incidencias abiertas del repositorio `origin`. Selecciona una con doble clic o con **Seleccionar**; se rellenará el número. Usa un token con permiso de lectura de Issues para repositorios privados. No se muestran pull requests. La consulta no modifica ni cierra incidencias.
++En **Commit + Push**, pulsa **Ver abiertas** para cargar hasta 500 entradas abiertas del repositorio `origin`. Selecciona una con doble clic o con **Seleccionar**; se rellenará el número. Usa un token con permiso de lectura de Issues para repositorios privados. No se muestran pull requests. La consulta no modifica ni cierra incidencias.
+ 
+ ### GitHub Issues: detalles (Issue #29)
+ Tras consultar una incidencia o elegirla con «Ver abiertas», usa «Detalles» para ver título, estado, autor, etiquetas y descripción. «Abrir GitHub» abre la URL validada en tu navegador; ninguna de estas acciones modifica la incidencia. La consulta privada utiliza el token existente o temporal.
+@@ -512,13 +480,13 @@
+ 
+ Desde **Commit + Push**, escribe una clave como `PROY-123` y pulsa **Consultar Jira**. Introduce la URL HTTPS de tu sitio `https://empresa.atlassian.net`, el correo de tu cuenta Atlassian y un token de API con permiso de lectura de incidencias. Se mostrarán el título y estado de la incidencia.
+ 
+-La consulta utiliza `GET /rest/api/3/issue/{clave}?fields=summary,status` y no modifica la incidencia. **El correo y el token solo viven en la ventana temporal**; AOUpdate no los guarda ni los añade al commit. Para Jira Server/Data Center o dominios personalizados se necesitará una integración posterior.
++La consulta utiliza `GET /rest/api/3/issue/{clave}?fields=summary,status` y no modifica la incidencia. **El almacenamiento de credenciales es opcional y, si se activa, se protege con DPAPI en el perfil local de Windows**; AOUpdate no los guarda ni los añade al commit. Para Jira Server/Data Center o dominios personalizados se necesitará una integración posterior.
+ 
+ ### Consulta Jira: abrir en el navegador
+ 
+ Tras consultar correctamente una incidencia Jira Cloud, **Abrir en Jira** abre la ficha en el navegador predeterminado. El botón se desactiva cuando cambia el sitio, la clave o las credenciales. La URL se construye únicamente con la dirección Jira Cloud y clave validadas; no se incluyen tokens.
+ 
+-### Jira Cloud — comentarios de solo lectura (Issue #29)
++### Jira Cloud — consulta y gestión de comentarios (Issue #29)
+ 
+ Después de consultar correctamente una incidencia Jira, pulsa **Comentarios** para ver los primeros 50 comentarios. La ventana muestra autor, fecha y contenido del formato ADF, con un botón **Actualizar**. Esta fase es de solo lectura: no publica ni modifica comentarios. Reutiliza el correo y token de la consulta actual, sin escribirlos en logs ni en el commit.
+ 
+@@ -556,7 +524,7 @@
+ - Se sustituyeron bucles no compatibles con el diseñador por propiedades individuales en `FrmResolverConflictos`, `FrmGitLab`, `FrmEditorTema` y `FrmCrearJira`.
+ - En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
+ - Se conserva la lógica de GitHub/Jira y los iconos existentes.
+-- Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.
++- El diseñador de Visual Studio fue comprobado en Windows; ejecuta `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` para validar cambios nuevos.
+ 
+ ## Issue #29 — Prioridades de Jira
+ 
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,11 @@
++## Revisión final de integración de incidencias — Issue #29 (23-11-2026)
++
++- Comprobado en GitHub el cierre automático de la Issue #32 al publicar en `main` el commit `09dc3fc` con `Fixes #32`.
++- Confirmado que `Refs #N` vincula el commit sin solicitar el cierre; `Refs AO-N` en Jira solo referencia la clave y no modifica el estado de Jira automáticamente.
++- Documentación reorganizada: resumen funcional de GitHub Issues y Jira, advertencia sobre el cierre automático y corrección de notas antiguas que seguían diciendo «pendiente de validar».
++- Se mantiene la Issue #29 abierta hasta ejecutar la comprobación final de la versión actual y confirmar el cierre.
++- No se modifica la versión del ejecutable: `v1.0.5` sigue en desarrollo y `AOUpdate.csproj` conserva `1.0.4`.
++
+ ## Corrección — progreso seguro de adjuntos Jira (Issue #29)
+ 
+ - Las operaciones de subida, descarga y eliminación por lotes actualizan el progreso en el hilo de interfaz mediante `Control.Invoke`.
+@@ -60,7 +68,7 @@
+ - Se sustituyeron bucles no compatibles con el diseñador por propiedades individuales en `FrmResolverConflictos`, `FrmGitLab`, `FrmEditorTema` y `FrmCrearJira`.
+ - En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
+ - Se conserva la lógica de GitHub/Jira y los iconos existentes.
+-- Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.
++- Formularios comprobados en el diseñador de Visual Studio; repetir compilación y pruebas con cada cambio.
+ 
+ ## Jira Cloud — detalle y actualización del listado (Issue #29)
+ 
+@@ -68,9 +76,9 @@
+ - Para ADF enriquecido se indica que ciertos elementos podrían no mostrarse.
+ - Al volver de «Consultar» o «Gestionar», «Incidencias Jira» refresca la página con los filtros existentes y recupera la selección cuando la clave sigue visible.
+ - Diseño conservado en los archivos `.Designer.cs` para Visual Studio.
+-- Se añaden dos pruebas de interpretación de descripciones ADF; pendiente de validar compilación y funcionamiento en Windows.
+-
+-## Issue #29 — Crear incidencias Jira Cloud (pendiente de validar en Windows)
++- Se añaden dos pruebas de interpretación de descripciones ADF; compilación y funcionamiento validados posteriormente en Windows.
++
++## Issue #29 — Crear incidencias Jira Cloud (validado en Windows)
+ 
+ - Nuevo botón «Nueva» en «Incidencias Jira» y formulario de creación editable en Visual Studio (`FrmCrearJira.Designer.cs`).
+ - Carga de tipos de incidencia desde los metadatos reales del proyecto; excluye subtareas que requieren incidencia padre.
+@@ -90,7 +98,7 @@
+ - `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
+ - `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
+ - Ajustes realizados en `.Designer.cs`, conservando los controles editables en Visual Studio y sin cambiar la lógica de Jira.
+-- Validación de compilación y pruebas pendiente de ejecutar en Windows.
++- Compilación y pruebas validadas posteriormente en Windows.
+ 
+ ## Formularios Jira editables con el diseñador de Visual Studio (Issue #29)
+ 
+@@ -99,7 +107,7 @@
+ - Constructores sin argumentos para permitir «Ver diseñador» en Visual Studio 2022 sin eliminar los constructores originales de la aplicación.
+ - Recursos del nuevo icono de confirmación incrustados en `Resources.resx` como `byte[]`, además de `.ico` y `.png` en `img/img_frm`.
+ - Se mantiene la lógica de consulta, transiciones, asignaciones, etiquetas y comentarios sin modificar las operaciones HTTP.
+-- Pendiente de verificar el diseñador, compilar y ejecutar las 578 pruebas en Windows.
++- Diseñador y compilación verificados posteriormente en Windows; el número de pruebas ha aumentado desde entonces.
+ 
+ ## Interfaz Jira moderna (Issue #29)
+ 
+@@ -107,7 +115,7 @@
+ - Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
+ - Confirmaciones modales personalizadas para transiciones, asignaciones, etiquetas y operaciones con comentarios.
+ - Se mantienen las operaciones y los iconos existentes en Resources.resx; no se añade una pantalla JQL de incidencias en esta fase.
+-- Pendiente de validar visualmente y ejecutar la batería de pruebas en Windows.
++- Diseño y pruebas verificados posteriormente en Windows.
+ 
+ ## Iconos propios para formularios de Jira (Issue #29)
+ - Nuevos iconos para `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira`.

@@ -1,3 +1,17 @@
+## Documentación — aclaraciones de GitHub Issues y comentarios Jira (23-11-2026)
+
+- Aclarado que la consulta de GitHub Issues admite repositorios públicos sin token y privados con autenticación autorizada.
+- Actualizada la guía de comentarios Jira: lectura, publicación, edición y eliminación de comentarios propios con comprobación de autoría y confirmación.
+- Se conserva el historial de fases anteriores en CHANGELOG; estas aclaraciones describen las capacidades actuales.
+
+## Revisión final de integración de incidencias — Issue #29 (23-11-2026)
+
+- Comprobado en GitHub el cierre automático de la Issue #32 al publicar en `main` el commit `09dc3fc` con `Fixes #32`.
+- Confirmado que `Refs #N` vincula el commit sin solicitar el cierre; `Refs AO-N` en Jira solo referencia la clave y no modifica el estado de Jira automáticamente.
+- Documentación reorganizada: resumen funcional de GitHub Issues y Jira, advertencia sobre el cierre automático y corrección de notas antiguas que seguían diciendo «pendiente de validar».
+- Se mantiene la Issue #29 abierta hasta ejecutar la comprobación final de la versión actual y confirmar el cierre.
+- No se modifica la versión del ejecutable: `v1.0.5` sigue en desarrollo y `AOUpdate.csproj` conserva `1.0.4`.
+
 ## Corrección — progreso seguro de adjuntos Jira (Issue #29)
 
 - Las operaciones de subida, descarga y eliminación por lotes actualizan el progreso en el hilo de interfaz mediante `Control.Invoke`.
@@ -60,7 +74,7 @@
 - Se sustituyeron bucles no compatibles con el diseñador por propiedades individuales en `FrmResolverConflictos`, `FrmGitLab`, `FrmEditorTema` y `FrmCrearJira`.
 - En `FrmAuditoria` se reemplazó un controlador lambda del `.Designer.cs` por un método de evento con nombre.
 - Se conserva la lógica de GitHub/Jira y los iconos existentes.
-- Verificar en Visual Studio que las ventanas abren en modo Diseño y ejecutar `dotnet clean`, `dotnet test` y `dotnet build AOUpdate.csproj` antes de confirmar cambios.
+- Formularios comprobados en el diseñador de Visual Studio; repetir compilación y pruebas con cada cambio.
 
 ## Jira Cloud — detalle y actualización del listado (Issue #29)
 
@@ -68,9 +82,9 @@
 - Para ADF enriquecido se indica que ciertos elementos podrían no mostrarse.
 - Al volver de «Consultar» o «Gestionar», «Incidencias Jira» refresca la página con los filtros existentes y recupera la selección cuando la clave sigue visible.
 - Diseño conservado en los archivos `.Designer.cs` para Visual Studio.
-- Se añaden dos pruebas de interpretación de descripciones ADF; pendiente de validar compilación y funcionamiento en Windows.
+- Se añaden dos pruebas de interpretación de descripciones ADF; compilación y funcionamiento validados posteriormente en Windows.
 
-## Issue #29 — Crear incidencias Jira Cloud (pendiente de validar en Windows)
+## Issue #29 — Crear incidencias Jira Cloud (validado en Windows)
 
 - Nuevo botón «Nueva» en «Incidencias Jira» y formulario de creación editable en Visual Studio (`FrmCrearJira.Designer.cs`).
 - Carga de tipos de incidencia desde los metadatos reales del proyecto; excluye subtareas que requieren incidencia padre.
@@ -90,7 +104,7 @@
 - `FrmGestionJira`: la cabecera dispone de altura suficiente para mostrar estado y asignado sin tapar la tarjeta de transiciones.
 - `FrmComentariosJira`: botones y texto informativo se distribuyen en filas separadas para que el mensaje de edición nunca quede debajo de los botones.
 - Ajustes realizados en `.Designer.cs`, conservando los controles editables en Visual Studio y sin cambiar la lógica de Jira.
-- Validación de compilación y pruebas pendiente de ejecutar en Windows.
+- Compilación y pruebas validadas posteriormente en Windows.
 
 ## Formularios Jira editables con el diseñador de Visual Studio (Issue #29)
 
@@ -99,7 +113,7 @@
 - Constructores sin argumentos para permitir «Ver diseñador» en Visual Studio 2022 sin eliminar los constructores originales de la aplicación.
 - Recursos del nuevo icono de confirmación incrustados en `Resources.resx` como `byte[]`, además de `.ico` y `.png` en `img/img_frm`.
 - Se mantiene la lógica de consulta, transiciones, asignaciones, etiquetas y comentarios sin modificar las operaciones HTTP.
-- Pendiente de verificar el diseñador, compilar y ejecutar las 578 pruebas en Windows.
+- Diseñador y compilación verificados posteriormente en Windows; el número de pruebas ha aumentado desde entonces.
 
 ## Interfaz Jira moderna (Issue #29)
 
@@ -107,7 +121,7 @@
 - Tema oscuro azul/cian, cabeceras, tarjetas de gestión, botones de acción diferenciados y campos coherentes.
 - Confirmaciones modales personalizadas para transiciones, asignaciones, etiquetas y operaciones con comentarios.
 - Se mantienen las operaciones y los iconos existentes en Resources.resx; no se añade una pantalla JQL de incidencias en esta fase.
-- Pendiente de validar visualmente y ejecutar la batería de pruebas en Windows.
+- Diseño y pruebas verificados posteriormente en Windows.
 
 ## Iconos propios para formularios de Jira (Issue #29)
 - Nuevos iconos para `FrmConsultaJira`, `FrmGestionJira` y `FrmComentariosJira`.
@@ -468,5 +482,3 @@
 - Pruebas de validación, serialización y llamadas HTTP con respuestas simuladas.
 
 - Issue #29: listado, descarga y subida confirmada de adjuntos Jira Cloud desde el detalle de la incidencia. Formulario con diseñador WinForms e icono en Resources.resx.
-
--

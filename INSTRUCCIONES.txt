@@ -1,0 +1,16 @@
+Actualización de documentación de la Issue #29 — 23/11/2026
+
+Esta entrega NO modifica el código fuente. La fuente es el ZIP de la última revisión local.
+Para evitar pisar cambios nuevos en GitHub, se recomienda aplicar SOLO el parche:
+
+1. Copia issue29_documentacion.patch a K:\AOUpdate\AOUpdate
+2. Abre PowerShell en K:\AOUpdate\AOUpdate
+3. git status --short
+4. git apply --check issue29_documentacion.patch
+5. git apply issue29_documentacion.patch
+6. git diff -- README.md CHANGELOG.md
+7. dotnet test
+8. dotnet build AOUpdate.csproj
+
+Si `git apply --check` falla, NO sobrescribas los archivos actuales: tu GitHub ha cambiado la documentación y hay que reconciliar las diferencias.
+Tras revisar el diff, realiza Commit + Push con `docs: revisar documentacion de integracion de issues` y `Refs #29`, sin solicitar cierre.
