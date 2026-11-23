@@ -24,6 +24,7 @@
 
 ### Correcciones
 
+- Sincronizada la versión `1.0.5` del ejecutable, los textos del diseñador y el instalador; GitHub Actions obtiene la versión del archivo de proyecto y rechaza publicaciones con versiones discordantes.
 - Corrección de acceso al hilo de interfaz durante las operaciones múltiples de adjuntos Jira y tratamiento de cancelaciones y errores parciales.
 - Corrección de solapamientos y alineación de controles en formularios Jira y campos de token; ajuste de las imágenes de los monitos para evitar recortes.
 - Mejoras de compatibilidad con el diseñador de Visual Studio mediante formularios parciales, constructores de diseño y controladores de eventos con nombre.

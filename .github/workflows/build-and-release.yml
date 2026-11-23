@@ -10,8 +10,8 @@ on:
     inputs:
       version:
         description: 'Versión (ej. 1.0.0)'
-        required: true
-        default: '1.0'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -19,8 +19,6 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    env:
-      RELEASE_VERSION: ${{ github.event.inputs.version || '1.0' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,13 +33,27 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
+          # Usar una única versión para el ejecutable y los artefactos.
+          [xml]$proyecto = Get-Content 'AOUpdate.csproj' -Raw
+          $versionProyecto = $proyecto.Project.PropertyGroup[0].Version
+          if (-not $versionProyecto -or $versionProyecto -notmatch '^\d+\.\d+\.\d+$') {
+            throw 'AOUpdate.csproj no contiene una versión válida.'
+          }
+
           if ("${{ startsWith(github.ref, 'refs/tags/v') }}" -eq 'True') {
             $version = "${{ github.ref_name }}".Substring(1)
           }
+          elseif ('${{ github.event_name }}' -eq 'workflow_dispatch' -and
+                  -not [string]::IsNullOrWhiteSpace('${{ github.event.inputs.version }}')) {
+            $version = '${{ github.event.inputs.version }}'
+          }
           else {
-            $version = "${{ env.RELEASE_VERSION }}"
+            $version = $versionProyecto
           }
 
+          if ($version -ne $versionProyecto) {
+            throw "La versión solicitada ($version) no coincide con AOUpdate.csproj ($versionProyecto)."
+          }
           "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Install Inno Setup (Chocolatey)
