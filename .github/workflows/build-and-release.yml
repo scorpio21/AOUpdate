@@ -1,11 +1,6 @@
 name: build-and-release
 
 on:
-  push:
-    branches: [ main ]
-    tags: [ 'v*' ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
     inputs:
       version:
@@ -121,31 +116,7 @@ jobs:
           if (Test-Path $zipPortable) { Remove-Item $zipPortable -Force }
           Compress-Archive -Force -Path publish/win-x64-singlefile/* -DestinationPath $zipPortable
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AOUpdate_win-x64_singlefile
-          path: publish/AOUpdate_*_win-x64_singlefile.zip
-
-      - name: Upload portable artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Portable
-          path: publish/AOUpdate_*_Portable.zip
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload installer artifact (if exists)
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: Installer
-          path: publish/*.exe
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: Preparar texto del changelog para la versión
-        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           $version = "${{ env.RELEASE_VERSION }}"
@@ -167,7 +138,6 @@ jobs:
           Set-Content -Path CHANGELOG_RELEASE.md -Value $slice
 
       - name: Create GitHub release (manual)
-        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.RELEASE_VERSION }}
