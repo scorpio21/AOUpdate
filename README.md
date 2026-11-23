@@ -1,3 +1,7 @@
+### Buscar y ordenar adjuntos Jira (Issue #29)
+
+En **Incidencias Jira → Detalle → Adjuntos**, filtra localmente por nombre de archivo o autor y ordena por nombre o tamaño. El pie muestra los archivos visibles, el total y el tamaño total, incluso cuando hay un filtro activo. No genera nuevas peticiones a Jira al filtrar. Los controles están en `FrmAdjuntosJira.Designer.cs`.
+
 ### Eliminar adjuntos Jira (Issue #29)
 
 En **Incidencias Jira → Detalle → Adjuntos**, selecciona un archivo y pulsa **Eliminar**. Se muestra una confirmación antes de borrar y se refresca la lista tras el éxito. Jira requiere el permiso **Delete own attachments** o **Delete all attachments** según el autor del archivo. No se borran archivos locales. La interfaz de `FrmAdjuntosJira` se edita desde el diseñador de Visual Studio.

@@ -2,6 +2,7 @@ using AOUpdate.Core;
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ namespace AOUpdate
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromMinutes(3) };
         private readonly CancellationTokenSource cierre = new();
         private bool ocupado;
+        private IReadOnlyList<JiraIssueAttachments.Adjunto> adjuntos = Array.Empty<JiraIssueAttachments.Adjunto>();
 
         public FrmAdjuntosJira() : this("", "AO-1", "", "") { }
 
@@ -35,6 +37,9 @@ namespace AOUpdate
             btnSubir.Click += async (_, _) => await SubirAsync();
             btnEliminar.Click += async (_, _) => await EliminarAsync();
             lista.SelectedIndexChanged += (_, _) => ActualizarBotones();
+            txtBuscar.TextChanged += (_, _) => MostrarAdjuntos();
+            cmbOrden.SelectedIndexChanged += (_, _) => MostrarAdjuntos();
+            cmbOrden.SelectedIndex = 0;
             Shown += async (_, _) =>
             {
                 if (LicenseManager.UsageMode != LicenseUsageMode.Designtime) await ActualizarAsync();
@@ -49,6 +54,32 @@ namespace AOUpdate
             btnDescargar.Enabled = btnEliminar.Enabled = !ocupado && lista.SelectedItems.Count == 1;
         }
 
+        private void MostrarAdjuntos()
+        {
+            if (IsDisposed || lista.IsDisposed) return;
+            long seleccionado = lista.SelectedItems.Count == 1 && lista.SelectedItems[0].Tag is JiraIssueAttachments.Adjunto a ? a.Id : -1;
+            var orden = (JiraAttachmentView.Orden)Math.Max(0, cmbOrden.SelectedIndex);
+            var visibles = JiraAttachmentView.FiltrarOrdenar(adjuntos, txtBuscar.Text, orden);
+            lista.BeginUpdate();
+            try
+            {
+                lista.Items.Clear();
+                foreach (var archivo in visibles)
+                {
+                    var fila = new ListViewItem(archivo.Nombre);
+                    fila.SubItems.Add((archivo.Tamano / 1024.0).ToString("N1") + " KB");
+                    fila.SubItems.Add(archivo.Autor);
+                    fila.Tag = archivo;
+                    lista.Items.Add(fila);
+                    if (archivo.Id == seleccionado) fila.Selected = true;
+                }
+            }
+            finally { lista.EndUpdate(); }
+            lblEstado.Text = $"Mostrando {visibles.Count} de {adjuntos.Count} adjunto(s) · " +
+                $"Total: {JiraAttachmentView.TamanoTotal(adjuntos) / 1024.0:N1} KB";
+            ActualizarBotones();
+        }
+
         private async Task ActualizarAsync()
         {
             if (ocupado || cierre.IsCancellationRequested) return;
@@ -57,16 +88,8 @@ namespace AOUpdate
             {
                 var items = await JiraIssueAttachments.ListarAsync(http, sitio, clave, correo, token, cierre.Token);
                 if (IsDisposed || cierre.IsCancellationRequested) return;
-                lista.Items.Clear();
-                foreach (var a in items)
-                {
-                    var item = new ListViewItem(a.Nombre);
-                    item.SubItems.Add((a.Tamano / 1024.0).ToString("N1") + " KB");
-                    item.SubItems.Add(a.Autor);
-                    item.Tag = a;
-                    lista.Items.Add(item);
-                }
-                lblEstado.Text = items.Count + " archivo(s) adjunto(s).";
+                adjuntos = items;
+                MostrarAdjuntos();
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or FormatException or System.Text.Json.JsonException)

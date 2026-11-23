@@ -1,3 +1,11 @@
+## Issue #29 — Búsqueda y ordenación de adjuntos Jira
+
+- Campo de búsqueda por nombre de archivo o autor, sin distinguir mayúsculas.
+- Ordenación por nombre ascendente/descendente y tamaño ascendente/descendente.
+- Resumen del número visible y total de adjuntos y su tamaño; filtros locales sin llamadas extra a Jira.
+- Controles editables en `FrmAdjuntosJira.Designer.cs`; se conserva el icono existente y las funciones de subida, descarga y eliminación.
+- Once pruebas de filtrado, ordenación, totales y validación de entrada.
+
 ## Corrección — cancelación al eliminar adjuntos Jira (Issue #29)
 
 - `EliminarAsync` comprueba el `CancellationToken` antes de construir o enviar la petición DELETE.
