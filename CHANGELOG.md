@@ -1,4 +1,12 @@
-﻿## Issue #25 — Fase 4: avisos de caducidad en GitHub Issues (23-11-2026)
+## Issue #25 — Fase 5: aviso de renovación manual sin repeticiones (23-11-2026)
+
+- El aviso preventivo de GitHub (14 días o menos) pregunta si se desea revisar el token y selecciona su campo al aceptar, tanto en Pull Requests como en GitHub Issues.
+- El aviso no se repite para la misma fecha dentro de una ventana, salvo que se cambie manualmente el token. No se guarda la fecha ni se cambia ninguna credencial sin confirmación.
+- Se conservan los botones con monitos y los archivos `.Designer.cs`.
+- Cinco pruebas automatizadas nuevas para el control de avisos duplicados, restablecimiento y fechas equivalentes.
+- No se renuevan automáticamente tokens PAT; su sustitución sigue siendo manual y explícita.
+
+## Issue #25 — Fase 4: avisos de caducidad en GitHub Issues (23-11-2026)
 
 - «Commit + Push → Consultar Issue» y «Ver abiertas» muestran el aviso preventivo cuando GitHub comunica que el token vence en 14 días o menos.
 - Se utiliza la cabecera HTTP de la respuesta existente, sin peticiones adicionales, sin almacenar fechas ni modificar credenciales.

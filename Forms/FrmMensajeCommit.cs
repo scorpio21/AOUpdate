@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using AOUpdate.Core;
 using System.Drawing;
 using System.Diagnostics;
@@ -46,6 +46,7 @@ namespace AOUpdate
 
         private readonly string remoteGitHub;
         private readonly HttpClient clienteIssues = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+        private readonly TokenExpiryReminder recordatorioCaducidadIssue = new TokenExpiryReminder();
         private CancellationTokenSource consultaCts;
         private GitHubIssueLookup.Incidencia issueActual;
         public string Mensaje => JiraIssueCommitMessage.Crear(
@@ -67,6 +68,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or
                 System.Text.Json.JsonException or System.Security.Cryptography.CryptographicException)
             { lblEstadoIssue.Text = "No se pudo leer el token guardado. Puedes introducir uno temporal."; }
+            txtTokenIssue.TextChanged += (_, _) => recordatorioCaducidadIssue.Reiniciar();
             btnConsultarIssue.Click += ConsultarIssue_Click;
             btnListarIssues.Click += ListarIssues_Click;
             btnConsultarJira.Click += (_, _) =>
@@ -124,10 +126,16 @@ namespace AOUpdate
         private void MostrarAvisoVencimientoIssue(DateTimeOffset? fecha)
         {
             if (IsDisposed || Disposing) return;
-            var aviso = TokenExpiryPolicy.Aviso(fecha, DateTimeOffset.UtcNow);
+            var aviso = recordatorioCaducidadIssue.ObtenerAviso(fecha, DateTimeOffset.UtcNow);
             if (aviso == null) return;
-            MessageBox.Show(this, aviso, "Caducidad próxima del token GitHub",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (MessageBox.Show(this,
+                aviso + "\n\n¿Quieres revisar y sustituir el token ahora?",
+                "Caducidad próxima del token GitHub", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                txtTokenIssue.Focus();
+                txtTokenIssue.SelectAll();
+            }
         }
 
         private async void ConsultarIssue_Click(object sender, EventArgs e)

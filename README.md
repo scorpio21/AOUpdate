@@ -1,4 +1,4 @@
-﻿# AOUpdate â€” v1.0.5 en desarrollo
+# AOUpdate â€” v1.0.5 en desarrollo
 
 **AplicaciÃ³n profesional de gestiÃ³n Git para Windows**
 Interfaz WinForms (.NET 8.0) diseÃ±ada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -553,3 +553,7 @@ En GitHub/GitLab y Jira, el botón del mono alterna entre ojos tapados (token oc
 ### Aviso preventivo de tokens en GitHub Issues (Issue #25)
 
 En **Commit + Push → Consultar Issue** y **Ver abiertas**, AOUpdate avisa cuando GitHub incluye en la respuesta HTTP una fecha de caducidad del token a 14 días o menos. No realiza consultas adicionales, no guarda esa fecha ni modifica el token. No se muestra aviso cuando la fecha no está disponible o la consulta falla. El aviso también está disponible en el visor de Pull Requests. Para renovar un PAT, genera uno nuevo desde GitHub y sustitúyelo manualmente.
+
+### Renovación manual asistida de tokens GitHub (Issue #25, fase 5)
+
+Cuando GitHub indique que quedan 14 días o menos para el vencimiento del token, AOUpdate permite elegir si quieres revisarlo en ese momento. Al aceptar, selecciona el campo del token para introducir uno nuevo, sin repetir la consulta ni enviar o cambiar credenciales automáticamente. El aviso no se repite para la misma fecha en la misma ventana, excepto si cambias el token. La emisión de un token nuevo se realiza desde GitHub. Los tokens PAT de GitHub no tienen un mecanismo universal de renovación automática.

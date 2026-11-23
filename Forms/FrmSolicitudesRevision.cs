@@ -49,6 +49,7 @@ namespace AOUpdate
         private readonly List<ReviewRequestApi.Solicitud> solicitudes = new();
         private readonly bool oscuro;
         private readonly ReviewTokenStore tokenStore = new ReviewTokenStore();
+        private readonly TokenExpiryReminder recordatorioCaducidad = new TokenExpiryReminder();
         private bool cargandoToken;
         private string claveCargada;
         private CancellationTokenSource operacion;
@@ -62,7 +63,11 @@ namespace AOUpdate
             cboProveedor.SelectedIndex = 0; // GitHub
             cboEstado.SelectedIndex = 0; // Abiertas
             txtServidor.Leave += (_, __) => CargarTokenDeProveedor();
-            txtToken.TextChanged += (_, __) => { if (!cargandoToken && chkRecordarToken.Checked) lblEstado.Text = "Token pendiente de guardar: pulsa Consultar."; };
+            txtToken.TextChanged += (_, __) =>
+            {
+                recordatorioCaducidad.Reiniciar();
+                if (!cargandoToken && chkRecordarToken.Checked) lblEstado.Text = "Token pendiente de guardar: pulsa Consultar.";
+            };
             CargarTokenDeProveedor();
         }
 
@@ -137,13 +142,6 @@ namespace AOUpdate
                 }
                 finally { lista.EndUpdate(); }
                 lblEstado.Text = $"{solicitudes.Count} solicitudes encontradas (máximo 150).";
-                var avisoVencimiento = gitlab ? null : TokenExpiryPolicy.Aviso(fechaVencimientoGitHub, DateTimeOffset.UtcNow);
-                if (avisoVencimiento != null)
-                {
-                    lblEstado.Text = avisoVencimiento;
-                    MessageBox.Show(this, avisoVencimiento, "Caducidad próxima del token GitHub",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
                 // Un token nuevo se guarda solo tras recibir una respuesta correcta.
                 if (chkRecordarToken.Checked && !string.IsNullOrWhiteSpace(txtToken.Text))
                 {
@@ -159,6 +157,16 @@ namespace AOUpdate
                         MessageBox.Show(this, "La consulta funcionó, pero no se pudo guardar el token: " + ex.Message,
                             "Credenciales", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
+                }
+                var avisoVencimiento = gitlab ? null :
+                    recordatorioCaducidad.ObtenerAviso(fechaVencimientoGitHub, DateTimeOffset.UtcNow);
+                if (avisoVencimiento != null && MessageBox.Show(this,
+                    avisoVencimiento + "\n\n¿Quieres revisar y sustituir el token ahora?",
+                    "Caducidad próxima del token GitHub", MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                {
+                    txtToken.Focus();
+                    txtToken.SelectAll();
                 }
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
