@@ -5,6 +5,8 @@ Interfaz WinForms (.NET 8.0) diseÃ±ada para simplificar operaciones Git con fe
 
 ---
 
+**Visibilidad de tokens (Issue #25).** Los campos de token de Revisiones GitHub/GitLab, Consulta Jira y Commit + Push incluyen un monito para mostrar u ocultar el contenido y un boton para copiarlo. Se mantienen ocultos al abrir las ventanas. Al copiar, el token pasa al portapapeles de Windows, que conviene limpiar despues de usarlo.
+
 ## IntegraciÃ³n de incidencias â€” Issue #29
 
 **GitHub Issues.** En **Commit + Push** puedes buscar, consultar y gestionar incidencias (incluidos comentarios, etiquetas, responsables y estado). Al introducir un nÃºmero, AOUpdate aÃ±ade `Refs #N` al mensaje del commit; si activas **Solicitar cierre al hacer push**, aÃ±ade `Fixes #N`. GitHub puede cerrar la incidencia cuando ese commit llega a la rama predeterminada. El cierre real se verificÃ³ con la [Issue #32](https://github.com/scorpio21/AOUpdate/issues/32) y el [commit `09dc3fc`](https://github.com/scorpio21/AOUpdate/commit/09dc3fc607014c4e468fa1cc5b4fc7ba94fc8b75), el 23 de noviembre de 2026. No uses esta opciÃ³n para una incidencia que quieras mantener abierta.
@@ -539,3 +541,7 @@ En **Detalle Jira â†’ Adjuntos**, selecciona varios archivos con Ctrl o May
 ### Progreso de adjuntos Jira
 
 Las subidas, descargas y eliminaciones mÃºltiples informan del archivo en curso en el hilo de la interfaz WinForms; si la ventana se cierra, no se intenta modificar controles destruidos.
+
+### Visibilidad de tokens (Issue #25)
+
+En GitHub/GitLab y Jira, el botón del mono alterna entre ojos tapados (token oculto) y descubiertos (token visible). Las imágenes están incrustadas como bytes en `Properties/Resources.resx` y los controles siguen editables mediante el diseñador de Visual Studio. El botón «Copiar» transfiere el token al portapapeles de Windows; evita compartirlo y limpia el portapapeles después de utilizarlo.

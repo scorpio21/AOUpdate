@@ -1,3 +1,16 @@
+## Issue #25 — Ajuste visual de botones de token (23-11-2026)
+
+- Los iconos del monito se ajustan a 26 × 26 para evitar recortes en los botones de GitHub/GitLab y Jira.
+- Se centra verticalmente el campo de token en los formularios de revisión y consulta Jira.
+- El diálogo «Commit + Push» incorpora monito para mostrar/ocultar y botón «Copiar» en el token de GitHub Issues.
+- Los controles siguen definidos en los archivos `.Designer.cs`; no cambia el almacenamiento ni el cifrado de tokens.
+
+## Issue #25 — Iconos de mono para mostrar y ocultar tokens
+
+- Sustituido el símbolo de ojo por dos imágenes de mono (ojos tapados/descubiertos) en GitHub/GitLab y Jira.
+- Integradas como `byte[]` en `Properties/Resources.resx`, sin depender de rutas externas en ejecución.
+- Se mantiene el diseñador WinForms y la gestión actual de credenciales sin cambios.
+
 ## Issue #25 — Mostrar y copiar tokens en GitHub/GitLab y Jira (fase 1)
 
 - Botones «👁» y «Copiar» junto al campo de token en el visor de solicitudes GitHub/GitLab y en Consultar Jira.

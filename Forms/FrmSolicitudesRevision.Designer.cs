@@ -212,7 +212,7 @@ namespace AOUpdate
             //
             panelTokenSeguro.ColumnCount = 3;
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 38F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 44F));
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68F));
             panelTokenSeguro.Controls.Add(txtToken, 0, 0);
             panelTokenSeguro.Controls.Add(btnVerToken, 1, 0);
@@ -227,9 +227,11 @@ namespace AOUpdate
             // btnVerToken
             //
             btnVerToken.Dock = DockStyle.Fill;
-            btnVerToken.Margin = new Padding(2, 0, 2, 0);
+            btnVerToken.Margin = new Padding(2, 3, 2, 3);
             btnVerToken.Name = "btnVerToken";
-            btnVerToken.Text = "👁";
+            btnVerToken.Text = "";
+            btnVerToken.ImageAlign = ContentAlignment.MiddleCenter;
+            btnVerToken.TextImageRelation = TextImageRelation.Overlay;
             btnVerToken.TabIndex = 8;
             btnVerToken.AccessibleName = "Mostrar token";
             btnVerToken.Click += btnVerToken_Click;
@@ -245,7 +247,7 @@ namespace AOUpdate
             //
             // txtToken
             // 
-            txtToken.Dock = DockStyle.Fill;
+            txtToken.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtToken.Location = new Point(576, 50);
             txtToken.Name = "txtToken";
             txtToken.Size = new Size(415, 23);

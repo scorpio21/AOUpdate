@@ -16,9 +16,17 @@ namespace AOUpdate
         private void btnVerToken_Click(object sender, EventArgs e)
         {
             txtToken.UseSystemPasswordChar = !txtToken.UseSystemPasswordChar;
-            btnVerToken.AccessibleName = txtToken.UseSystemPasswordChar ? "Mostrar token" : "Ocultar token";
+            ActualizarIconoToken();
             // El valor no se persiste ni se registra por usar este botón.
             txtToken.Focus();
+        }
+
+        private void ActualizarIconoToken()
+        {
+            bool oculto = txtToken.UseSystemPasswordChar;
+            btnVerToken.Image = oculto ? TokenVisibilityIcons.Oculto : TokenVisibilityIcons.Visible;
+            btnVerToken.AccessibleName = oculto ? "Mostrar token" : "Ocultar token";
+            btnVerToken.Text = string.Empty;
         }
 
         private void btnCopiarToken_Click(object sender, EventArgs e)
@@ -49,6 +57,7 @@ namespace AOUpdate
         public FrmConsultaJira(string clave, bool modoOscuro)
         {
             InitializeComponent();
+            ActualizarIconoToken();
             Icon = IconosAplicacion.ConsultaJira;
             txtClave.Text = clave;
             JiraModernUI.Aplicar(this);

@@ -110,5 +110,11 @@ namespace AOUpdate.Properties
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         internal static byte[] IconoComentariosJiraVentana => ((byte[])(ResourceManager.GetObject("IconoComentariosJiraVentana", resourceCulture)));
 
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] MonoTokenOculto => ((byte[])(ResourceManager.GetObject("MonoTokenOculto", resourceCulture)));
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        internal static byte[] MonoTokenVisible => ((byte[])(ResourceManager.GetObject("MonoTokenVisible", resourceCulture)));
+
     }
 }

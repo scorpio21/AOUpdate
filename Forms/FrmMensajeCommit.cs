@@ -13,6 +13,37 @@ namespace AOUpdate
 {
     public partial class FrmMensajeCommit : Form
     {
+        private void btnVerTokenIssue_Click(object sender, EventArgs e)
+        {
+            txtTokenIssue.UseSystemPasswordChar = !txtTokenIssue.UseSystemPasswordChar;
+            ActualizarIconoTokenIssue();
+            txtTokenIssue.Focus();
+        }
+
+        private void ActualizarIconoTokenIssue()
+        {
+            bool oculto = txtTokenIssue.UseSystemPasswordChar;
+            btnVerTokenIssue.Image = oculto ? TokenVisibilityIcons.Oculto : TokenVisibilityIcons.Visible;
+            btnVerTokenIssue.AccessibleName = oculto ? "Mostrar token" : "Ocultar token";
+        }
+
+        private void btnCopiarTokenIssue_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(txtTokenIssue.Text)) return;
+            try
+            {
+                Clipboard.SetText(txtTokenIssue.Text);
+                MessageBox.Show(this,
+                    "Token copiado. No lo compartas y limpia el portapapeles cuando termines.",
+                    "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                MessageBox.Show(this, "Windows no pudo acceder al portapapeles.",
+                    "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private readonly string remoteGitHub;
         private readonly HttpClient clienteIssues = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
         private CancellationTokenSource consultaCts;
@@ -27,6 +58,7 @@ namespace AOUpdate
         public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "")
         {
             InitializeComponent();
+            ActualizarIconoTokenIssue();
             Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
             this.remoteGitHub = remoteGitHub;
             // Reutiliza exclusivamente la credencial GitHub guardada por el visor de revisiones.
@@ -365,7 +397,7 @@ namespace AOUpdate
             btnConsultarIssue.ForeColor = texto;
             btnListarIssues.BackColor = btnConsultarIssue.BackColor;
             btnListarIssues.ForeColor = texto;
-            foreach (var boton in new[] { btnDetallesIssue, btnAbrirIssue })
+            foreach (var boton in new[] { btnDetallesIssue, btnAbrirIssue, btnVerTokenIssue, btnCopiarTokenIssue })
             {
                 boton.BackColor = btnConsultarIssue.BackColor;
                 boton.ForeColor = texto;
