@@ -468,3 +468,5 @@
 - Pruebas de validación, serialización y llamadas HTTP con respuestas simuladas.
 
 - Issue #29: listado, descarga y subida confirmada de adjuntos Jira Cloud desde el detalle de la incidencia. Formulario con diseñador WinForms e icono en Resources.resx.
+
+-
