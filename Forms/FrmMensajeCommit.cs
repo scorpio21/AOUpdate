@@ -120,6 +120,16 @@ namespace AOUpdate
             // El token guardado mediante DPAPI nunca se reemplaza desde este aviso.
         }
 
+        // Aviso preventivo: no se muestra el token ni se intenta renovarlo.
+        private void MostrarAvisoVencimientoIssue(DateTimeOffset? fecha)
+        {
+            if (IsDisposed || Disposing) return;
+            var aviso = TokenExpiryPolicy.Aviso(fecha, DateTimeOffset.UtcNow);
+            if (aviso == null) return;
+            MessageBox.Show(this, aviso, "Caducidad próxima del token GitHub",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         private async void ConsultarIssue_Click(object sender, EventArgs e)
         {
             CancelarConsultaPendiente();
@@ -133,11 +143,13 @@ namespace AOUpdate
             {
                 int numero = GitHubIssueLookup.ParsearNumero(txtIncidencia.Text);
                 string repositorio = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
+                DateTimeOffset? fechaVencimiento = null;
                 var issue = await GitHubIssueLookup.ConsultarAsync(clienteIssues, repositorio, numero,
-                    cts.Token, txtTokenIssue.Text);
+                    cts.Token, txtTokenIssue.Text, fecha => fechaVencimiento = fecha);
                 if (!IsDisposed && !Disposing && consultaCts == cts)
                 {
                     EstablecerIssueActual(issue);
+                    MostrarAvisoVencimientoIssue(fechaVencimiento);
                 }
             }
             catch (OperationCanceledException) { }
@@ -170,9 +182,17 @@ namespace AOUpdate
             try
             {
                 var repo = GitHubIssueLookup.ObtenerRepositorio(remoteGitHub);
-                var issues = await GitHubIssueLookup.ListarAbiertasAsync(clienteIssues, repo, cts.Token, txtTokenIssue.Text);
+                DateTimeOffset? fechaVencimiento = null;
+                var issues = await GitHubIssueLookup.ListarAbiertasAsync(clienteIssues, repo, cts.Token,
+                    txtTokenIssue.Text, fecha => fechaVencimiento = !fechaVencimiento.HasValue || fecha < fechaVencimiento.Value
+                        ? fecha : fechaVencimiento);
                 if (IsDisposed || Disposing || consultaCts != cts) return;
-                if (issues.Count == 0) { lblEstadoIssue.Text = "No se encontraron incidencias abiertas."; return; }
+                if (issues.Count == 0)
+                {
+                    lblEstadoIssue.Text = "No se encontraron incidencias abiertas.";
+                    MostrarAvisoVencimientoIssue(fechaVencimiento);
+                    return;
+                }
                 using var selector = new Form
                 {
                     Text = "Seleccionar Issue de GitHub", Icon = AOUpdate.Core.IconosAplicacion.SelectorIssues, StartPosition = FormStartPosition.CenterParent,
@@ -228,6 +248,7 @@ namespace AOUpdate
                     EstablecerIssueActual(elegido.Issue);
                 }
                 else lblEstadoIssue.Text = $"{issues.Count} incidencias abiertas (hasta 500 entradas consultadas).";
+                MostrarAvisoVencimientoIssue(fechaVencimiento);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)

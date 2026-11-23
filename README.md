@@ -1,4 +1,4 @@
-# AOUpdate â€” v1.0.5 en desarrollo
+﻿# AOUpdate â€” v1.0.5 en desarrollo
 
 **AplicaciÃ³n profesional de gestiÃ³n Git para Windows**
 Interfaz WinForms (.NET 8.0) diseÃ±ada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -549,3 +549,7 @@ Las subidas, descargas y eliminaciones mÃºltiples informan del archivo en curs
 ### Visibilidad de tokens (Issue #25)
 
 En GitHub/GitLab y Jira, el botón del mono alterna entre ojos tapados (token oculto) y descubiertos (token visible). Las imágenes están incrustadas como bytes en `Properties/Resources.resx` y los controles siguen editables mediante el diseñador de Visual Studio. El botón «Copiar» transfiere el token al portapapeles de Windows; evita compartirlo y limpia el portapapeles después de utilizarlo.
+
+### Aviso preventivo de tokens en GitHub Issues (Issue #25)
+
+En **Commit + Push → Consultar Issue** y **Ver abiertas**, AOUpdate avisa cuando GitHub incluye en la respuesta HTTP una fecha de caducidad del token a 14 días o menos. No realiza consultas adicionales, no guarda esa fecha ni modifica el token. No se muestra aviso cuando la fecha no está disponible o la consulta falla. El aviso también está disponible en el visor de Pull Requests. Para renovar un PAT, genera uno nuevo desde GitHub y sustitúyelo manualmente.

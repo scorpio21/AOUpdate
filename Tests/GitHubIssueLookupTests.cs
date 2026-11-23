@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -127,6 +127,87 @@ public class GitHubIssueLookupTests
                 : TokenAuthDiagnostic.Problema.AccesoDenegado;
             Assert.Equal(esperadoProblema, TokenAuthDiagnostic.Clasificar((Exception)ex, true));
         }
+    }
+
+    private sealed class SimuladoVencimiento : HttpMessageHandler
+    {
+        private readonly HttpStatusCode estado;
+        private readonly string cuerpo;
+        public SimuladoVencimiento(HttpStatusCode estado, string cuerpo)
+        {
+            this.estado = estado;
+            this.cuerpo = cuerpo;
+        }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            var respuesta = new HttpResponseMessage(estado) { Content = new StringContent(cuerpo) };
+            respuesta.Headers.TryAddWithoutValidation("GitHub-Authentication-Token-Expiration", "2026-12-01T00:00:00Z");
+            return Task.FromResult(respuesta);
+        }
+    }
+
+    [Fact]
+    public async Task ConsultarConTokenComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.OK,
+            "{\"number\":29,\"title\":\"Issue\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"}"));
+        DateTimeOffset? fecha = null;
+        await GitHubIssueLookup.ConsultarAsync(http, "scorpio21/AOUpdate", 29,
+            CancellationToken.None, "token", valor => fecha = valor);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), fecha);
+    }
+
+    [Fact]
+    public async Task ConsultarSinTokenNoComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.OK,
+            "{\"number\":29,\"title\":\"Issue\",\"state\":\"open\",\"html_url\":\"https://github.com/scorpio21/AOUpdate/issues/29\"}"));
+        DateTimeOffset? fecha = null;
+        await GitHubIssueLookup.ConsultarAsync(http, "scorpio21/AOUpdate", 29,
+            CancellationToken.None, null, valor => fecha = valor);
+        Assert.Null(fecha);
+    }
+
+    [Fact]
+    public async Task ConsultarRechazadaNoComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.Unauthorized, "{}"));
+        DateTimeOffset? fecha = null;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => GitHubIssueLookup.ConsultarAsync(
+            http, "scorpio21/AOUpdate", 29, CancellationToken.None, "token", valor => fecha = valor));
+        Assert.Null(fecha);
+    }
+
+    [Fact]
+    public async Task ListarConTokenComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.OK, "[]"));
+        DateTimeOffset? fecha = null;
+        var resultado = await GitHubIssueLookup.ListarAbiertasAsync(http, "scorpio21/AOUpdate",
+            CancellationToken.None, "token", valor => fecha = valor);
+        Assert.Empty(resultado);
+        Assert.Equal(new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), fecha);
+    }
+
+    [Fact]
+    public async Task ListarSinTokenNoComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.OK, "[]"));
+        DateTimeOffset? fecha = null;
+        await GitHubIssueLookup.ListarAbiertasAsync(http, "scorpio21/AOUpdate",
+            CancellationToken.None, null, valor => fecha = valor);
+        Assert.Null(fecha);
+    }
+
+    [Fact]
+    public async Task ListarRechazadaNoComunicaVencimiento()
+    {
+        using var http = new HttpClient(new SimuladoVencimiento(HttpStatusCode.Forbidden, "[]"));
+        DateTimeOffset? fecha = null;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => GitHubIssueLookup.ListarAbiertasAsync(
+            http, "scorpio21/AOUpdate", CancellationToken.None, "token", valor => fecha = valor));
+        Assert.Null(fecha);
     }
 
     private sealed class SimuladoConToken : HttpMessageHandler

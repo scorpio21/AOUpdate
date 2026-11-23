@@ -153,7 +153,8 @@ namespace AOUpdate.Core
         }
 
         public static async Task<IReadOnlyList<Incidencia>> ListarAbiertasAsync(
-            HttpClient http, string repositorio, CancellationToken token, string? credencial = null)
+            HttpClient http, string repositorio, CancellationToken token, string? credencial = null,
+            Action<DateTimeOffset>? alDetectarVencimiento = null)
         {
             if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
                 credencial.IndexOfAny(new[] { '\r', '\n' }) >= 0))
@@ -187,12 +188,19 @@ namespace AOUpdate.Core
                     throw new FormatException("GitHub devolvió más de 100 elementos en una página.");
                 foreach (var issue in ParsearAbiertas(json))
                     if (numeros.Add(issue.Numero)) todas.Add(issue);
+                // Solo comunicar una fecha en respuestas correctas, con token y JSON válido.
+                if (alDetectarVencimiento != null)
+                {
+                    var fecha = TokenExpiryPolicy.LeerGitHub(respuesta, !string.IsNullOrWhiteSpace(credencial));
+                    if (fecha.HasValue) alDetectarVencimiento(fecha.Value);
+                }
                 if (entradasRecibidas < 100) break;
             }
             return todas;
         }
 
-        public static async Task<Incidencia> ConsultarAsync(HttpClient http, string repositorio, int numero, CancellationToken token, string? credencial = null)
+        public static async Task<Incidencia> ConsultarAsync(HttpClient http, string repositorio, int numero, CancellationToken token,
+            string? credencial = null, Action<DateTimeOffset>? alDetectarVencimiento = null)
         {
             if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
                 credencial.IndexOfAny(new[] { '\r', '\n' }) >= 0))
@@ -214,7 +222,14 @@ namespace AOUpdate.Core
             if (!respuesta.IsSuccessStatusCode)
                 throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
             var json = await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false);
-            return Parsear(json, numero);
+            var issue = Parsear(json, numero);
+            // No interpretar cabeceras en respuestas fallidas o datos que no se pudieron validar.
+            if (alDetectarVencimiento != null)
+            {
+                var fecha = TokenExpiryPolicy.LeerGitHub(respuesta, !string.IsNullOrWhiteSpace(credencial));
+                if (fecha.HasValue) alDetectarVencimiento(fecha.Value);
+            }
+            return issue;
         }
     }
 }

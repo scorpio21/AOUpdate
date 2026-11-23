@@ -1,3 +1,11 @@
+﻿## Issue #25 — Fase 4: avisos de caducidad en GitHub Issues (23-11-2026)
+
+- «Commit + Push → Consultar Issue» y «Ver abiertas» muestran el aviso preventivo cuando GitHub comunica que el token vence en 14 días o menos.
+- Se utiliza la cabecera HTTP de la respuesta existente, sin peticiones adicionales, sin almacenar fechas ni modificar credenciales.
+- Los avisos no se muestran en consultas anónimas ni en respuestas HTTP fallidas; la lista paginada conserva la fecha de vencimiento más próxima.
+- Se añaden seis pruebas para consulta y listado, con token válido, consulta anónima y errores HTTP simulados.
+- No se cambian los archivos `.Designer.cs` ni el comportamiento de los monitos.
+
 ## Issue #25 — Fase 3: aviso preventivo de vencimiento GitHub (23-11-2026)
 
 - La consulta de Pull Requests de GitHub interpreta la cabecera HTTP `GitHub-Authentication-Token-Expiration` únicamente en respuestas correctas con token.
