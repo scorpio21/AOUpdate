@@ -28,6 +28,18 @@ namespace AOUpdate.Core
             return Clasificar(error.StatusCode, tieneToken);
         }
 
+        // GitHubIssueLookup conserva InvalidOperationException por compatibilidad con sus llamadores.
+        // Esta sobrecarga solo considera metadatos HTTP explícitos, nunca el texto libre.
+        public static Problema Clasificar(Exception error, bool tieneToken)
+        {
+            if (error is null) throw new ArgumentNullException(nameof(error));
+            if (error is HttpRequestException http) return Clasificar(http, tieneToken);
+            if (error is InvalidOperationException &&
+                error.Data["HttpStatusCode"] is HttpStatusCode estado)
+                return Clasificar(estado, tieneToken);
+            return Problema.Ninguno;
+        }
+
         public static string Mensaje(Problema problema, string proveedor) => problema switch
         {
             Problema.CredencialRechazada => $"{proveedor} rechazó la credencial (HTTP 401). Puede ser incorrecta, revocada o estar caducada. ¿Quieres introducir un token nuevo y volver a consultar?",

@@ -51,6 +51,9 @@ public class GitHubIssueListTests
             GitHubIssueLookup.ListarAbiertasAsync(http, "scorpio21/AOUpdate", CancellationToken.None, "token-secreto"));
         Assert.Contains("403", error.Message);
         Assert.DoesNotContain("token-secreto", error.Message);
+        Assert.Equal(HttpStatusCode.Forbidden, error.Data["HttpStatusCode"]);
+        Assert.Equal(TokenAuthDiagnostic.Problema.AccesoDenegado,
+            TokenAuthDiagnostic.Clasificar((Exception)error, true));
     }
 
 

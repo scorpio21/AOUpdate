@@ -119,6 +119,14 @@ public class GitHubIssueLookupTests
                 CancellationToken.None, "secreto-unico"));
         Assert.Contains(esperado, ex.Message);
         Assert.DoesNotContain("secreto-unico", ex.Message);
+        if (codigo is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        {
+            Assert.Equal(codigo, ex.Data["HttpStatusCode"]);
+            var esperadoProblema = codigo == HttpStatusCode.Unauthorized
+                ? TokenAuthDiagnostic.Problema.CredencialRechazada
+                : TokenAuthDiagnostic.Problema.AccesoDenegado;
+            Assert.Equal(esperadoProblema, TokenAuthDiagnostic.Clasificar((Exception)ex, true));
+        }
     }
 
     private sealed class SimuladoConToken : HttpMessageHandler

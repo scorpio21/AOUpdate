@@ -104,6 +104,22 @@ namespace AOUpdate
             catch (ObjectDisposedException) { /* La consulta ya finalizó. */ }
         }
 
+        private void AvisarErrorIssue(Exception error)
+        {
+            lblEstadoIssue.Text = error.Message;
+            var problema = TokenAuthDiagnostic.Clasificar(error, !string.IsNullOrWhiteSpace(txtTokenIssue.Text));
+            if (problema == TokenAuthDiagnostic.Problema.Ninguno) return;
+            if (MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, "GitHub"),
+                "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                txtTokenIssue.Focus();
+                txtTokenIssue.SelectAll();
+            }
+            // La consulta no se repite automáticamente: requiere un clic explícito.
+            // El token guardado mediante DPAPI nunca se reemplaza desde este aviso.
+        }
+
         private async void ConsultarIssue_Click(object sender, EventArgs e)
         {
             CancelarConsultaPendiente();
@@ -127,7 +143,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException)
             {
-                if (!IsDisposed && !Disposing && consultaCts == cts) lblEstadoIssue.Text = ex.Message;
+                if (!IsDisposed && !Disposing && consultaCts == cts) AvisarErrorIssue(ex);
             }
             finally
             {
@@ -216,7 +232,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {
-                if (!IsDisposed && !Disposing && consultaCts == cts) lblEstadoIssue.Text = ex.Message;
+                if (!IsDisposed && !Disposing && consultaCts == cts) AvisarErrorIssue(ex);
             }
             finally
             {

@@ -7,6 +7,8 @@ Interfaz WinForms (.NET 8.0) diseÃ±ada para simplificar operaciones Git con fe
 
 **Visibilidad de tokens (Issue #25).** Los campos de token de Revisiones GitHub/GitLab, Consulta Jira y Commit + Push incluyen un monito para mostrar u ocultar el contenido y un boton para copiarlo. Se mantienen ocultos al abrir las ventanas. Al copiar, el token pasa al portapapeles de Windows, que conviene limpiar despues de usarlo.
 
+**Recuperación manual del token de GitHub Issues (Issue #25, fase 2).** En «Commit + Push», si «Consultar» o «Ver abiertas» recibe HTTP 401/403 al usar un token, AOUpdate ofrece revisar la credencial y selecciona su campo para sustituirla. Un 403 también puede indicar permisos insuficientes o límites de API. No hay renovación automática ni cambios en los tokens guardados por esta operación.
+
 ## IntegraciÃ³n de incidencias â€” Issue #29
 
 **GitHub Issues.** En **Commit + Push** puedes buscar, consultar y gestionar incidencias (incluidos comentarios, etiquetas, responsables y estado). Al introducir un nÃºmero, AOUpdate aÃ±ade `Refs #N` al mensaje del commit; si activas **Solicitar cierre al hacer push**, aÃ±ade `Fixes #N`. GitHub puede cerrar la incidencia cuando ese commit llega a la rama predeterminada. El cierre real se verificÃ³ con la [Issue #32](https://github.com/scorpio21/AOUpdate/issues/32) y el [commit `09dc3fc`](https://github.com/scorpio21/AOUpdate/commit/09dc3fc607014c4e468fa1cc5b4fc7ba94fc8b75), el 23 de noviembre de 2026. No uses esta opciÃ³n para una incidencia que quieras mantener abierta.

@@ -143,6 +143,15 @@ namespace AOUpdate.Core
             return resultado;
         }
 
+        // Conserva el tipo de excepción existente y permite clasificar el error
+        // sin analizar mensajes potencialmente localizados o procedentes de una API.
+        private static InvalidOperationException ErrorAutenticacion(HttpStatusCode estado, string mensaje)
+        {
+            var error = new InvalidOperationException(mensaje);
+            error.Data["HttpStatusCode"] = estado;
+            return error;
+        }
+
         public static async Task<IReadOnlyList<Incidencia>> ListarAbiertasAsync(
             HttpClient http, string repositorio, CancellationToken token, string? credencial = null)
         {
@@ -164,9 +173,9 @@ namespace AOUpdate.Core
                 if (respuesta.StatusCode == HttpStatusCode.NotFound)
                     throw new InvalidOperationException("Repositorio no encontrado o sin acceso (404). Revisa el token y sus permisos.");
                 if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
-                    throw new InvalidOperationException("GitHub rechazó el token (401).");
+                    throw ErrorAutenticacion(respuesta.StatusCode, "GitHub rechazó el token (401).");
                 if (respuesta.StatusCode == HttpStatusCode.Forbidden)
-                    throw new InvalidOperationException("Acceso denegado por GitHub (403). Revisa permisos Issues: Read.");
+                    throw ErrorAutenticacion(respuesta.StatusCode, "Acceso denegado por GitHub (403). Revisa permisos Issues: Read.");
                 if (!respuesta.IsSuccessStatusCode)
                     throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
                 string json = await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false);
@@ -199,9 +208,9 @@ namespace AOUpdate.Core
                     ? "Issue no encontrada o sin acceso (404). Si el repositorio es privado, introduce un token con permiso de lectura."
                     : "Issue no encontrada o token sin acceso (404). Comprueba el repositorio y permisos Issues: Read.");
             if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
-                throw new InvalidOperationException("GitHub rechazó la autenticación (401). Revisa el token.");
+                throw ErrorAutenticacion(respuesta.StatusCode, "GitHub rechazó la autenticación (401). Revisa el token.");
             if (respuesta.StatusCode == HttpStatusCode.Forbidden)
-                throw new InvalidOperationException("GitHub denegó el acceso (403). Revisa permisos Issues: Read o límites de API.");
+                throw ErrorAutenticacion(respuesta.StatusCode, "GitHub denegó el acceso (403). Revisa permisos Issues: Read o límites de API.");
             if (!respuesta.IsSuccessStatusCode)
                 throw new InvalidOperationException($"GitHub devolvió HTTP {(int)respuesta.StatusCode}.");
             var json = await respuesta.Content.ReadAsStringAsync(token).ConfigureAwait(false);

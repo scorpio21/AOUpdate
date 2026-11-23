@@ -1,3 +1,11 @@
+## Issue #25 — Fase 2: recuperación de credenciales en GitHub Issues (23-11-2026)
+
+- «Commit + Push» ahora ofrece revisar el token cuando la consulta o el listado de incidencias recibe HTTP 401/403 con credencial introducida.
+- El aviso selecciona el campo del token para sustituirlo manualmente; no reintenta automáticamente operaciones ni modifica los tokens guardados.
+- GitHubIssueLookup adjunta el código HTTP a sus excepciones de autenticación sin cambiar el tipo de excepción público ya utilizado.
+- El diagnóstico utiliza exclusivamente el código HTTP de la excepción; no interpreta textos ni confunde HTTP 429/404 con caducidad.
+- Añadidas pruebas del diagnóstico y de la consulta; se mantienen los monitos, los iconos y todos los archivos `.Designer.cs` anteriores.
+
 ## Issue #25 — Ajuste visual de botones de token (23-11-2026)
 
 - Los iconos del monito se ajustan a 26 × 26 para evitar recortes en los botones de GitHub/GitLab y Jira.

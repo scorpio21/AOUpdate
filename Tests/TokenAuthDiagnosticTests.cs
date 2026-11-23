@@ -1,3 +1,4 @@
+using System;
 using System.Net;
 using System.Net.Http;
 using AOUpdate.Core;
@@ -52,5 +53,36 @@ public class TokenAuthDiagnosticTests
         var mensaje = TokenAuthDiagnostic.Mensaje(TokenAuthDiagnostic.Problema.AccesoDenegado, "Jira Cloud");
         Assert.Contains("permisos", mensaje);
         Assert.Contains("403", mensaje);
+    }
+
+    [Fact]
+    public void ClasificaErrorIssueConEstadoHttpExplicito()
+    {
+        var error = new InvalidOperationException("GitHub rechazó el token (401).");
+        error.Data["HttpStatusCode"] = HttpStatusCode.Unauthorized;
+        Assert.Equal(TokenAuthDiagnostic.Problema.CredencialRechazada,
+            TokenAuthDiagnostic.Clasificar((Exception)error, true));
+    }
+
+    [Fact]
+    public void NoInterpretaMensajesDeExcepcionesSinMetadatos()
+    {
+        var error = new InvalidOperationException("Error (401) token caducado");
+        Assert.Equal(TokenAuthDiagnostic.Problema.Ninguno,
+            TokenAuthDiagnostic.Clasificar((Exception)error, true));
+    }
+
+    [Fact]
+    public void IgnoraOtrosEstadosYErroresSinToken()
+    {
+        var error = new InvalidOperationException("Prohibido");
+        error.Data["HttpStatusCode"] = HttpStatusCode.Forbidden;
+        Assert.Equal(TokenAuthDiagnostic.Problema.AccesoDenegado,
+            TokenAuthDiagnostic.Clasificar((Exception)error, true));
+        Assert.Equal(TokenAuthDiagnostic.Problema.Ninguno,
+            TokenAuthDiagnostic.Clasificar((Exception)error, false));
+        error.Data["HttpStatusCode"] = HttpStatusCode.TooManyRequests;
+        Assert.Equal(TokenAuthDiagnostic.Problema.Ninguno,
+            TokenAuthDiagnostic.Clasificar((Exception)error, true));
     }
 }
