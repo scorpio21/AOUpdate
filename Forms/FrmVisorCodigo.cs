@@ -1,6 +1,7 @@
 using AOUpdate.Core;
 using System;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
@@ -20,6 +21,9 @@ namespace AOUpdate
             Text = $"{Path.GetFileName(archivo)} — AOUpdate";
             lblUbicacion.Text = $"{archivo} · Línea {linea}";
             editor.Text = texto;
+            // El margen es un control independiente y no modifica el contenido del archivo.
+            var cifras = Math.Max(3, editor.Lines.Length.ToString(CultureInfo.InvariantCulture).Length);
+            layoutCodigo.ColumnStyles[0].Width = Math.Max(54, cifras * 10 + 16);
             var indiceLinea = Math.Clamp(linea - 1, 0, Math.Max(0, editor.Lines.Length - 1));
             var indiceCaracter = editor.GetFirstCharIndexFromLine(indiceLinea);
             if (indiceCaracter >= 0)
@@ -34,10 +38,48 @@ namespace AOUpdate
             BackColor = fondo;
             lblUbicacion.BackColor = fondo; lblUbicacion.ForeColor = textoColor;
             editor.BackColor = panel; editor.ForeColor = textoColor;
+            panelNumerosLinea.BackColor = modoOscuro ? Color.FromArgb(35, 39, 46) : Color.FromArgb(231, 236, 243);
+            panelNumerosLinea.ForeColor = modoOscuro ? Color.FromArgb(180, 193, 214) : Color.FromArgb(82, 95, 113);
+            panelNumerosLinea.Invalidate();
             btnCerrar.BackColor = modoOscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
             btnCerrar.ForeColor = textoColor;
             editor.Focus();
         }
+
+        private void panelNumerosLinea_Paint(object sender, PaintEventArgs e)
+        {
+            if (editor.Lines.Length == 0) return;
+
+            // Las posiciones se consultan al RichTextBox: se respetan el scroll vertical,
+            // el tamaño de letra y las diferencias de DPI, sin duplicar el editor.
+            var primerCaracterVisible = editor.GetCharIndexFromPosition(new Point(1, 1));
+            var primeraLinea = Math.Max(0, editor.GetLineFromCharIndex(primerCaracterVisible));
+            var altoLinea = Math.Max(1, TextRenderer.MeasureText("0", editor.Font,
+                new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding).Height);
+            var lineaActiva = editor.GetLineFromCharIndex(editor.SelectionStart);
+            var total = editor.Lines.Length;
+            var ancho = panelNumerosLinea.ClientSize.Width;
+
+            for (var i = primeraLinea; i < total; i++)
+            {
+                var posicion = editor.GetFirstCharIndexFromLine(i);
+                if (posicion < 0) continue;
+                var y = editor.GetPositionFromCharIndex(posicion).Y;
+                if (y > panelNumerosLinea.ClientSize.Height) break;
+                if (y + altoLinea < 0) continue;
+
+                var rectangulo = new Rectangle(0, y, Math.Max(0, ancho - 6), altoLinea + 2);
+                TextRenderer.DrawText(e.Graphics, (i + 1).ToString(CultureInfo.InvariantCulture),
+                    editor.Font, rectangulo,
+                    i == lineaActiva ? Color.DodgerBlue : panelNumerosLinea.ForeColor,
+                    TextFormatFlags.Right | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            }
+        }
+
+        private void editor_VScroll(object sender, EventArgs e) => panelNumerosLinea.Invalidate();
+        private void editor_MouseWheel(object sender, MouseEventArgs e) => panelNumerosLinea.Invalidate();
+        private void editor_SelectionChanged(object sender, EventArgs e) => panelNumerosLinea.Invalidate();
+        private void editor_Resize(object sender, EventArgs e) => panelNumerosLinea.Invalidate();
 
         private void btnCerrar_Click(object sender, EventArgs e) => Close();
     }

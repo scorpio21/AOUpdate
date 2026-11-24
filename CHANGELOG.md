@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- **Visor de hallazgos:** números de línea en un margen fijo, sincronizados con el desplazamiento vertical y con resaltado del número de línea seleccionado.
+
 - **Analizador de código:** doble clic sobre un hallazgo para abrir un visor interno de solo lectura, situado en la línea correspondiente. Se comprueba que la ruta permanezca dentro de la carpeta analizada; cinco pruebas nuevas de validación.
 
 - **Análisis de código (fase 3):** detección heurística de métodos C# con complejidad elevada (umbral aproximado de 10 por decisiones y operadores lógicos), disponible en el filtro `COMPLEJIDAD_ALTA`. No se analizan métodos de expresión ni equivale al cálculo de Roslyn; seis pruebas nuevas.
@@ -32,7 +34,9 @@
 
 ### Correcciones
 
-- Corregida la referencia a `IconosAplicacion` en el visor de hallazgos y el enlace de `RutaHallazgoCodigo` al proyecto de pruebas. - Sincronizada la versión `1.0.5` del ejecutable, los textos del diseñador y el instalador; GitHub Actions obtiene la versión del archivo de proyecto y rechaza publicaciones con versiones discordantes.
+- Normalizados los finales de línea según `.gitattributes` para evitar avisos de conversión LF/CRLF al ejecutar comandos Git en Windows.
+- Corregida la referencia a `IconosAplicacion` en el visor de hallazgos y el enlace de `RutaHallazgoCodigo` al proyecto de pruebas.
+- Sincronizada la versión `1.0.5` del ejecutable, los textos del diseñador y el instalador; GitHub Actions obtiene la versión del archivo de proyecto y rechaza publicaciones con versiones discordantes.
 - Corrección de acceso al hilo de interfaz durante las operaciones múltiples de adjuntos Jira y tratamiento de cancelaciones y errores parciales.
 - Corrección de solapamientos y alineación de controles en formularios Jira y campos de token; ajuste de las imágenes de los monitos para evitar recortes.
 - Mejoras de compatibilidad con el diseñador de Visual Studio mediante formularios parciales, constructores de diseño y controladores de eventos con nombre.

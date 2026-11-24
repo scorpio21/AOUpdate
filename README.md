@@ -1,5 +1,7 @@
 ﻿# AOUpdate — v1.0.5 en desarrollo
 
+**Visor de hallazgos:** doble clic para ver el archivo en solo lectura, con números de línea y la línea del hallazgo resaltada.
+
 **Aplicación profesional de gestión Git para Windows**
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
 

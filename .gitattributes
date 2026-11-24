@@ -17,3 +17,10 @@
 *.jpg     binary
 *.jpeg    binary
 *.zip     binary
+
+# Archivos de configuración auxiliares: LF explícito para evitar avisos de Git en Windows.
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.code-workspace text eol=lf
+*.iss text eol=lf
+*.txt text eol=lf
