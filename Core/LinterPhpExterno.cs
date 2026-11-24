@@ -46,18 +46,20 @@ namespace AOUpdate.Core
             return new(archivo, linea, "PHP_SINTAXIS", mensaje);
         }
 
-        public static async Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default)
+        public static async Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null)
         {
+            if (maxArchivos < 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
+            cancelacion.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
             var encontrados = new List<AnalizadorCodigoBasico.Hallazgo>();
             int analizados = 0;
             string? aviso = null;
-            foreach (var ruta in EnumerarPhp(raiz))
+            foreach (var ruta in EnumerarPhp(raiz, cancelacion))
             {
                 cancelacion.ThrowIfCancellationRequested();
-                if (analizados >= MaximoArchivos) { aviso = $"Límite de {MaximoArchivos} archivos PHP alcanzado."; break; }
+                if (maxArchivos != 0 && analizados >= maxArchivos) { aviso = $"Límite de {maxArchivos} archivos PHP alcanzado."; break; }
                 try
                 {
                     using var proceso = new Process();
@@ -74,6 +76,7 @@ namespace AOUpdate.Core
                     proceso.StartInfo.ArgumentList.Add(ruta);
                     if (!proceso.Start()) { aviso = "No se pudo iniciar PHP."; break; }
                     analizados++;
+                    progreso?.Report(analizados);
                     using var limite = CancellationTokenSource.CreateLinkedTokenSource(cancelacion);
                     limite.CancelAfter(TimeSpan.FromSeconds(10));
                     try
@@ -109,15 +112,17 @@ namespace AOUpdate.Core
                     break;
                 }
             }
+            cancelacion.ThrowIfCancellationRequested();
             return new(analizados, encontrados, aviso ?? string.Empty);
         }
 
-        private static IEnumerable<string> EnumerarPhp(string raiz)
+        private static IEnumerable<string> EnumerarPhp(string raiz, CancellationToken cancelacion)
         {
             var pendientes = new Stack<string>();
             pendientes.Push(raiz);
             while (pendientes.Count > 0)
             {
+                cancelacion.ThrowIfCancellationRequested();
                 var carpeta = pendientes.Pop();
                 string[] subdirectorios;
                 string[] archivos;
@@ -135,6 +140,7 @@ namespace AOUpdate.Core
                 }
                 foreach (var ruta in archivos)
                 {
+                    cancelacion.ThrowIfCancellationRequested();
                     if (!string.Equals(Path.GetExtension(ruta), ".php", StringComparison.OrdinalIgnoreCase)) continue;
                     FileInfo info;
                     try { info = new FileInfo(ruta); if ((info.Attributes & FileAttributes.ReparsePoint) != 0 || info.Length > MaximoBytes) continue; }

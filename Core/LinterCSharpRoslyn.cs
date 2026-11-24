@@ -137,11 +137,13 @@ namespace AOUpdate.Core
             }
         }
 
-        public static Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default) =>
-            Task.Run(() => AnalizarDirectorio(directorio, cancelacion), cancelacion);
+        public static Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null) =>
+            Task.Run(() => AnalizarDirectorio(directorio, cancelacion, maxArchivos, progreso), cancelacion);
 
-        public static Resultado AnalizarDirectorio(string directorio, CancellationToken cancelacion = default)
+        public static Resultado AnalizarDirectorio(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null)
         {
+            if (maxArchivos < 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
+            cancelacion.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
@@ -179,10 +181,11 @@ namespace AOUpdate.Core
                     {
                         var info = new FileInfo(archivo);
                         if ((info.Attributes & FileAttributes.ReparsePoint) != 0 || info.Length > MaximoBytes) continue;
-                        if (comprobados == MaximoArchivos) { limiteAlcanzado = true; break; }
+                        if (maxArchivos != 0 && comprobados >= maxArchivos) { limiteAlcanzado = true; break; }
                         var texto = File.ReadAllText(archivo);
                         if (texto.IndexOf('\0') >= 0) continue;
                         comprobados++;
+                        progreso?.Report(comprobados);
                         encontrados.AddRange(AnalizarTexto(Path.GetRelativePath(raiz, archivo), texto));
                     }
                     catch (IOException) { }
@@ -190,8 +193,9 @@ namespace AOUpdate.Core
                 }
                 if (limiteAlcanzado) break;
             }
+            cancelacion.ThrowIfCancellationRequested();
             return new(comprobados, encontrados,
-                limiteAlcanzado ? $"Límite de {MaximoArchivos} archivos C# alcanzado." : string.Empty);
+                limiteAlcanzado ? $"Límite de {maxArchivos} archivos C# alcanzado." : string.Empty);
         }
     }
 }

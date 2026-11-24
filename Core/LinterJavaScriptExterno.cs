@@ -40,18 +40,20 @@ namespace AOUpdate.Core
             return new(archivo, linea, "JS_SINTAXIS", mensaje);
         }
 
-        public static async Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default)
+        public static async Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null)
         {
+            if (maxArchivos < 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
+            cancelacion.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
             int analizados = 0;
             string aviso = string.Empty;
             var encontrados = new List<AnalizadorCodigoBasico.Hallazgo>();
-            foreach (var ruta in EnumerarArchivos(raiz))
+            foreach (var ruta in EnumerarArchivos(raiz, cancelacion))
             {
                 cancelacion.ThrowIfCancellationRequested();
-                if (analizados >= MaximoArchivos) { aviso = $"Límite de {MaximoArchivos} archivos JavaScript alcanzado."; break; }
+                if (maxArchivos != 0 && analizados >= maxArchivos) { aviso = $"Límite de {maxArchivos} archivos JavaScript alcanzado."; break; }
                 try
                 {
                     using var proceso = new Process();
@@ -67,6 +69,7 @@ namespace AOUpdate.Core
                     proceso.StartInfo.ArgumentList.Add(ruta);
                     if (!proceso.Start()) { aviso = "No se pudo iniciar Node.js."; break; }
                     analizados++;
+                    progreso?.Report(analizados);
                     using var limite = CancellationTokenSource.CreateLinkedTokenSource(cancelacion);
                     limite.CancelAfter(TimeSpan.FromSeconds(10));
                     try
@@ -101,15 +104,17 @@ namespace AOUpdate.Core
                     break;
                 }
             }
+            cancelacion.ThrowIfCancellationRequested();
             return new(analizados, encontrados, aviso);
         }
 
-        private static IEnumerable<string> EnumerarArchivos(string raiz)
+        private static IEnumerable<string> EnumerarArchivos(string raiz, CancellationToken cancelacion)
         {
             var pendientes = new Stack<string>();
             pendientes.Push(raiz);
             while (pendientes.Count > 0)
             {
+                cancelacion.ThrowIfCancellationRequested();
                 var carpeta = pendientes.Pop();
                 string[] subdirectorios;
                 string[] archivos;
@@ -127,6 +132,7 @@ namespace AOUpdate.Core
                 }
                 foreach (var ruta in archivos)
                 {
+                    cancelacion.ThrowIfCancellationRequested();
                     if (!Extensiones.Contains(Path.GetExtension(ruta))) continue;
                     try
                     {

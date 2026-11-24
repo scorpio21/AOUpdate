@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- Analizador: límite configurable por análisis básico y por linter (0 sin límite de cantidad), progreso indeterminado con contador de archivos, cancelación cooperativa, resumen por regla y exportación CSV completa con protección de fórmulas. Se conservan los límites de tamaño y tiempo.
+
 - Detección de cuerpos C# duplicados mediante Roslyn, dentro de un archivo y entre archivos, con filtro `CS_DUPLICADO`, origen y número de tokens. Ignora comentarios y formato, conserva identificadores y literales; mínimo de cuatro sentencias directas y 30 tokens. Se mantiene la detección de bloques de seis líneas.
 
 - Complejidad ciclomática sintáctica C# mediante Roslyn: umbral inclusivo de 10, métodos de expresión, constructores, accesores y funciones anidadas evaluadas por separado. Se conserva el filtro `COMPLEJIDAD_ALTA`.
@@ -47,6 +49,8 @@
 
 ### Correcciones
 
+- Ampliada la fila de progreso del analizador y ajustados los márgenes de Cancelar para evitar recortes; texto deshabilitado con contraste en modo oscuro. Validación visual en Windows pendiente.
+
 - Ajustes del tema oscuro en el analizador: relleno de la última columna, flecha del selector de reglas y contraste del botón de copia deshabilitado; pendientes de validación visual en Windows.
 
 - Dibujo personalizado de las cabeceras de resultados y elementos del selector de reglas para respetar el tema oscuro, conservando el tema claro.
@@ -68,7 +72,9 @@
 
 ### Pruebas
 
-- Diez pruebas nuevas de duplicación C# (810 previstas), pendientes de ejecución en Windows.
+- 810 pruebas validadas en Windows, sin errores ni advertencias; cinco casos nuevos de límite, cancelación, resumen y CSV (815 previstos, pendientes de ejecución).
+
+- Diez pruebas de duplicación C# incluidas en las 810 validadas.
 
 - Fase 7 validada en Windows: 791 pruebas correctas, cero errores y advertencias, `git diff --check` limpio.
 - Fase 8 validada en Windows: 800 pruebas correctas, cero errores y advertencias, `git diff --check` limpio.

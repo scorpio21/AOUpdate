@@ -5,6 +5,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
+using System.Text;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -14,6 +16,7 @@ namespace AOUpdate
     {
         private IReadOnlyList<AnalizadorCodigoBasico.Hallazgo> hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
         private bool analizando;
+        private CancellationTokenSource cancelacionAnalisis;
         private readonly bool modoOscuroActual;
 
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
@@ -38,11 +41,11 @@ namespace AOUpdate
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
             cboRegla.TemaOscuro = oscuro;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones })
+            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, lblLimite })
             { control.BackColor = fondo; control.ForeColor = texto; }
-            foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos })
+            foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite })
             { control.BackColor = panel; control.ForeColor = texto; }
-            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar })
+            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen })
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
               boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
               boton.ForeColor = texto; }
@@ -59,13 +62,13 @@ namespace AOUpdate
 
         private void listaHallazgos_SizeChanged(object sender, EventArgs e) => AjustarColumnaDescripcion();
 
-        private void btnCopiar_Paint(object sender, PaintEventArgs e)
+        private void botonDeshabilitado_Paint(object sender, PaintEventArgs e)
         {
-            if (!modoOscuroActual || btnCopiar.Enabled) return;
-            var interior = Rectangle.Inflate(btnCopiar.ClientRectangle, -2, -2);
-            using var fondo = new SolidBrush(btnCopiar.BackColor);
+            if (!modoOscuroActual || sender is not Button boton || boton.Enabled) return;
+            var interior = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
+            using var fondo = new SolidBrush(boton.BackColor);
             e.Graphics.FillRectangle(fondo, interior);
-            TextRenderer.DrawText(e.Graphics, btnCopiar.Text, btnCopiar.Font, interior,
+            TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, interior,
                 Color.FromArgb(174, 181, 193), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
@@ -125,48 +128,71 @@ namespace AOUpdate
                 return;
             }
             analizando = true;
+            var limite = (int)numLimite.Value;
+            using var fuente = new CancellationTokenSource();
+            cancelacionAnalisis = fuente;
+            var token = fuente.Token;
+            numLimite.Enabled = false; btnCancelar.Enabled = true;
+            btnExportar.Enabled = false; btnResumen.Enabled = false;
+            barraProgreso.Style = ProgressBarStyle.Marquee;
+            barraProgreso.MarqueeAnimationSpeed = 25;
+            IProgress<int> Progreso(string fase) => new Progress<int>(cantidad =>
+            {
+                if (!IsDisposed && !Disposing && analizando && cancelacionAnalisis == fuente && !token.IsCancellationRequested)
+                    lblEstado.Text = $"{fase}: {cantidad} archivos...";
+            });
             btnAnalizar.Enabled = false; btnExaminar.Enabled = false;
             txtCarpeta.Enabled = false; chkLinterPhp.Enabled = false; chkLinterJs.Enabled = false; chkLinterCSharp.Enabled = false; chkEstiloJson.Enabled = false; lblEstado.Text = "Analizando archivos locales...";
             hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
             MostrarResultados();
             try
             {
-                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, estiloJson: estiloJson));
+                var progresoBasico = Progreso("Análisis básico");
+                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, maxArchivos: limite, estiloJson: estiloJson, cancelacion: token, progreso: progresoBasico), token);
                 LinterCSharpRoslyn.Resultado csharp = null;
                 if (comprobarCSharp)
                 {
                     if (IsDisposed || Disposing) return;
                     lblEstado.Text = "Comprobando sintaxis C# (Roslyn)...";
-                    csharp = await LinterCSharpRoslyn.AnalizarAsync(carpeta);
+                    csharp = await LinterCSharpRoslyn.AnalizarAsync(carpeta, token, limite, Progreso("C#"));
                 }
                 LinterPhpExterno.Resultado php = null;
                 if (comprobarPhp)
                 {
                     if (IsDisposed || Disposing) return;
                     lblEstado.Text = "Comprobando sintaxis PHP (php -l)...";
-                    php = await LinterPhpExterno.AnalizarAsync(carpeta);
+                    var progresoPhp = Progreso("PHP");
+                    php = await Task.Run(() => LinterPhpExterno.AnalizarAsync(carpeta, token, limite, progresoPhp), token);
                 }
                 LinterJavaScriptExterno.Resultado js = null;
                 if (comprobarJs)
                 {
                     if (IsDisposed || Disposing) return;
                     lblEstado.Text = "Comprobando sintaxis JavaScript (node --check)...";
-                    js = await LinterJavaScriptExterno.AnalizarAsync(carpeta);
+                    var progresoJs = Progreso("JavaScript");
+                    js = await Task.Run(() => LinterJavaScriptExterno.AnalizarAsync(carpeta, token, limite, progresoJs), token);
                 }
                 if (IsDisposed || Disposing) return;
+                token.ThrowIfCancellationRequested();
                 hallazgos = resumen.Hallazgos
                     .Concat(php?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .Concat(js?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .Concat(csharp?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .ToArray();
                 MostrarResultados();
+                btnExportar.Enabled = true; btnResumen.Enabled = true;
                 lblEstado.Text = $"{resumen.ArchivosAnalizados} archivos · {hallazgos.Count} hallazgos" +
+                    (limite > 0 && resumen.ArchivosAnalizados == limite ? " · Tope básico alcanzado" : string.Empty) +
                     (php is null ? string.Empty : $" · PHP: {php.ArchivosComprobados} archivos") +
                     (js is null ? string.Empty : $" · JS: {js.ArchivosComprobados} archivos") +
                     (csharp is null ? string.Empty : $" · C#: {csharp.ArchivosComprobados} archivos") +
                     (string.IsNullOrWhiteSpace(php?.Aviso) ? string.Empty : $" · {php.Aviso}") +
                     (string.IsNullOrWhiteSpace(js?.Aviso) ? string.Empty : $" · {js.Aviso}") +
                     (string.IsNullOrWhiteSpace(csharp?.Aviso) ? string.Empty : $" · {csharp.Aviso}");
+            }
+            catch (OperationCanceledException)
+            {
+                if (!IsDisposed && !Disposing) lblEstado.Text = "Análisis cancelado; no se muestran resultados parciales.";
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -176,9 +202,12 @@ namespace AOUpdate
             }
             finally
             {
+                cancelacionAnalisis = null;
                 if (!IsDisposed && !Disposing)
                 {
                     analizando = false; btnAnalizar.Enabled = true;
+                    numLimite.Enabled = true; btnCancelar.Enabled = false;
+                    barraProgreso.Style = ProgressBarStyle.Blocks; barraProgreso.Value = 0;
                     btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true; chkLinterCSharp.Enabled = true; chkEstiloJson.Enabled = true;
                 }
             }
@@ -246,6 +275,33 @@ namespace AOUpdate
             {
                 MessageBox.Show(this, ex.Message, "No se pudo abrir el hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        private void btnCancelar_Click(object sender, EventArgs e)
+        {
+            cancelacionAnalisis?.Cancel();
+            btnCancelar.Enabled = false;
+            lblEstado.Text = "Cancelando análisis...";
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            cancelacionAnalisis?.Cancel();
+            base.OnFormClosing(e);
+        }
+
+        private void btnResumen_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(this, hallazgos.Count == 0 ? "Sin hallazgos." : AnalizadorCodigoBasico.ResumirHallazgos(hallazgos), "Resumen por regla", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnExportar_Click(object sender, EventArgs e)
+        {
+            using var dialogo = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "analisis-codigo.csv" };
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            try { File.WriteAllText(dialogo.FileName, AnalizadorCodigoBasico.ExportarCsv(hallazgos), new UTF8Encoding(true)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { MessageBox.Show(this, ex.Message, "Error al exportar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void btnCerrar_Click(object sender, EventArgs e) => Close();

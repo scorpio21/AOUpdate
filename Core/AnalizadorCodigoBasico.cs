@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace AOUpdate.Core
 {
@@ -18,10 +19,10 @@ namespace AOUpdate.Core
         public sealed record Resumen(int ArchivosAnalizados, IReadOnlyList<Hallazgo> Hallazgos);
 
         /// <summary>Recorre hasta maxArchivos fuentes de texto de un repositorio; no sigue enlaces simbólicos.</summary>
-        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024, bool estiloJson = false)
+        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024, bool estiloJson = false, CancellationToken cancelacion = default, IProgress<int>? progreso = null)
         {
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
-            if (maxArchivos <= 0 || maxBytesPorArchivo <= 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
+            if (maxArchivos < 0 || maxBytesPorArchivo <= 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
             var hallazgos = new List<Hallazgo>();
@@ -29,8 +30,9 @@ namespace AOUpdate.Core
             var pendientes = new Stack<string>();
             pendientes.Push(raiz);
             var analizados = 0;
-            while (pendientes.Count > 0 && analizados < maxArchivos)
+            while (pendientes.Count > 0 && (maxArchivos == 0 || analizados < maxArchivos))
             {
+                cancelacion.ThrowIfCancellationRequested();
                 var actual = pendientes.Pop();
                 string[] carpetas;
                 string[] archivos;
@@ -51,7 +53,8 @@ namespace AOUpdate.Core
                 }
                 foreach (var archivo in archivos)
                 {
-                    if (analizados >= maxArchivos) break;
+                    cancelacion.ThrowIfCancellationRequested();
+                    if (maxArchivos != 0 && analizados >= maxArchivos) break;
                     if (!Extensiones.Contains(Path.GetExtension(archivo))) continue;
                     try
                     {
@@ -61,12 +64,31 @@ namespace AOUpdate.Core
                         if (texto.IndexOf('\0') >= 0) continue;
                         analizados++;
                         hallazgos.AddRange(AnalizarTextoInterno(Path.GetRelativePath(raiz, archivo), texto, 120, estiloJson, duplicadosCSharp));
+                        progreso?.Report(analizados);
                     }
                     catch (IOException) { /* Archivo bloqueado o desaparecido */ }
                     catch (UnauthorizedAccessException) { /* Archivo sin permiso */ }
                 }
             }
+            cancelacion.ThrowIfCancellationRequested();
             return new Resumen(analizados, hallazgos);
+        }
+
+        public static string ResumirHallazgos(IEnumerable<Hallazgo> hallazgos) =>
+            string.Join(Environment.NewLine, hallazgos.GroupBy(h => h.Regla).OrderBy(g => g.Key)
+                .Select(g => $"{g.Key}: {g.Count()}"));
+
+        public static string ExportarCsv(IEnumerable<Hallazgo> hallazgos)
+        {
+            static string Campo(string valor)
+            {
+                // Evita interpretar datos de archivos como fórmulas al abrir en Excel.
+                if (valor.Length > 0 && ("=+-@\t\r\n".Contains(valor[0]) ||
+                    (valor.TrimStart().Length > 0 && "=+-@".Contains(valor.TrimStart()[0])))) valor = "'" + valor;
+                return "\"" + valor.Replace("\"", "\"\"") + "\"";
+            }
+            return "Archivo;Linea;Regla;Descripcion\r\n" + string.Concat(hallazgos.Select(h =>
+                $"{Campo(h.Archivo)};{h.Linea};{Campo(h.Regla)};{Campo(h.Descripcion)}\r\n"));
         }
 
         /// <summary>Analiza formato y bloques consecutivos idénticos de al menos 6 líneas no vacías.</summary>

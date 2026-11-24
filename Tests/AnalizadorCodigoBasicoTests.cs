@@ -86,4 +86,42 @@ public class AnalizadorCodigoBasicoTests
         Assert.Throws<ArgumentException>(() => AnalizadorCodigoBasico.AnalizarDirectorio(" "));
         Assert.Throws<ArgumentOutOfRangeException>(() => AnalizadorCodigoBasico.AnalizarTexto("a", "x", 0));
     }
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 1)]
+    public void LimiteConfigurable(int limite, int esperado)
+    {
+        var carpeta = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(carpeta);
+        try
+        {
+            for (int i = 0; i < 3; i++) File.WriteAllText(Path.Combine(carpeta, i + ".cs"), "class C {}");
+            Assert.Equal(esperado, AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, maxArchivos: limite).ArchivosAnalizados);
+            Assert.Equal(esperado, LinterCSharpRoslyn.AnalizarDirectorio(carpeta, maxArchivos: limite).ArchivosComprobados);
+        }
+        finally { Directory.Delete(carpeta, true); }
+    }
+
+    [Fact]
+    public void CancelacionBasica()
+    {
+        using var fuente = new System.Threading.CancellationTokenSource();
+        fuente.Cancel();
+        Assert.Throws<OperationCanceledException>(() => AnalizadorCodigoBasico.AnalizarDirectorio(Path.GetTempPath(), cancelacion: fuente.Token));
+    }
+
+    [Fact]
+    public void ResumenAgrupaReglas()
+    {
+        var h = new AnalizadorCodigoBasico.Hallazgo("a", 1, "R", "d");
+        Assert.Equal("R: 2", AnalizadorCodigoBasico.ResumirHallazgos(new[] { h, h }));
+    }
+
+    [Fact]
+    public void CsvProtegeFormulasYComillas()
+    {
+        var h = new AnalizadorCodigoBasico.Hallazgo("=a", 1, "R", "a;\"b");
+        var csv = AnalizadorCodigoBasico.ExportarCsv(new[] { h });
+        Assert.Contains("\"'=a\";1;\"R\";\"a;\"\"b\"", csv);
+    }
 }
