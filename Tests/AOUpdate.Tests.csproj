@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <IsTestProject>true</IsTestProject>
@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
@@ -20,6 +21,7 @@
     <Compile Include="..\Core\AnalizadorCodigoBasico.cs" Link="AnalizadorCodigoBasico.cs" />
     <Compile Include="..\Core\LinterSintaxisEstructurada.cs" Link="LinterSintaxisEstructurada.cs" />
     <Compile Include="..\Core\ComplejidadCodigoCSharp.cs" Link="ComplejidadCodigoCSharp.cs" />
+    <Compile Include="..\Core\LinterCSharpRoslyn.cs" Link="LinterCSharpRoslyn.cs" />
     <Compile Include="..\Core\GitHubIssueLookup.cs" Link="GitHubIssueLookup.cs" />
     <Compile Include="..\Core\GitHubIssueComments.cs" Link="GitHubIssueComments.cs" />
     <Compile Include="..\Core\GitHubIssueManagement.cs" Link="GitHubIssueManagement.cs" />

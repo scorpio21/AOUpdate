@@ -25,9 +25,10 @@ namespace AOUpdate
             modoOscuroActual = modoOscuro;
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpeta ?? string.Empty;
-            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS" });
+            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });
             cboRegla.SelectedIndex = 0;
             AplicarTema(modoOscuro);
+            AjustarColumnaDescripcion();
         }
 
         private void AplicarTema(bool oscuro)
@@ -36,7 +37,8 @@ namespace AOUpdate
             var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs })
+            cboRegla.TemaOscuro = oscuro;
+            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones })
             { control.BackColor = fondo; control.ForeColor = texto; }
             foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos })
             { control.BackColor = panel; control.ForeColor = texto; }
@@ -44,6 +46,62 @@ namespace AOUpdate
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
               boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
               boton.ForeColor = texto; }
+        }
+
+        private void AjustarColumnaDescripcion()
+        {
+            if (!modoOscuroActual) return;
+            // Mantiene el ancho mínimo y ocupa la zona libre de la cabecera al ampliar la ventana.
+            int disponible = listaHallazgos.ClientSize.Width - colArchivo.Width - colLinea.Width - colRegla.Width;
+            int ancho = Math.Max(365, disponible);
+            if (colDescripcion.Width != ancho) colDescripcion.Width = ancho;
+        }
+
+        private void listaHallazgos_SizeChanged(object sender, EventArgs e) => AjustarColumnaDescripcion();
+
+        private void btnCopiar_Paint(object sender, PaintEventArgs e)
+        {
+            if (!modoOscuroActual || btnCopiar.Enabled) return;
+            var interior = Rectangle.Inflate(btnCopiar.ClientRectangle, -2, -2);
+            using var fondo = new SolidBrush(btnCopiar.BackColor);
+            e.Graphics.FillRectangle(fondo, interior);
+            TextRenderer.DrawText(e.Graphics, btnCopiar.Text, btnCopiar.Font, interior,
+                Color.FromArgb(174, 181, 193), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+
+        private void listaHallazgos_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)
+        {
+            if (!modoOscuroActual) { e.DrawDefault = true; return; }
+            using var fondo = new SolidBrush(Color.FromArgb(58, 65, 78));
+            e.Graphics.FillRectangle(fondo, e.Bounds);
+            TextRenderer.DrawText(e.Graphics, e.Header.Text, listaHallazgos.Font,
+                Rectangle.Inflate(e.Bounds, -5, 0), listaHallazgos.ForeColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            using var borde = new Pen(Color.FromArgb(85, 91, 102));
+            e.Graphics.DrawLine(borde, e.Bounds.Right - 1, e.Bounds.Top, e.Bounds.Right - 1, e.Bounds.Bottom);
+        }
+
+        private void listaHallazgos_DrawItem(object sender, DrawListViewItemEventArgs e)
+        {
+            if (listaHallazgos.View != View.Details) e.DrawDefault = true;
+        }
+
+        private void listaHallazgos_DrawSubItem(object sender, DrawListViewSubItemEventArgs e)
+        {
+            e.DrawDefault = true;
+        }
+
+        private void cboRegla_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            bool seleccionado = (e.State & DrawItemState.Selected) != 0;
+            var fondo = seleccionado ? SystemColors.Highlight : cboRegla.BackColor;
+            var texto = seleccionado ? SystemColors.HighlightText : cboRegla.ForeColor;
+            using var brocha = new SolidBrush(fondo);
+            e.Graphics.FillRectangle(brocha, e.Bounds);
+            TextRenderer.DrawText(e.Graphics, cboRegla.GetItemText(cboRegla.Items[e.Index]), cboRegla.Font,
+                e.Bounds, texto, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            e.DrawFocusRectangle();
         }
 
         private void btnExaminar_Click(object sender, EventArgs e)
@@ -59,6 +117,8 @@ namespace AOUpdate
             var carpeta = txtCarpeta.Text.Trim();
             var comprobarPhp = chkLinterPhp.Checked;
             var comprobarJs = chkLinterJs.Checked;
+            var comprobarCSharp = chkLinterCSharp.Checked;
+            var estiloJson = chkEstiloJson.Checked;
             if (!Directory.Exists(carpeta))
             {
                 MessageBox.Show(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -66,12 +126,19 @@ namespace AOUpdate
             }
             analizando = true;
             btnAnalizar.Enabled = false; btnExaminar.Enabled = false;
-            txtCarpeta.Enabled = false; chkLinterPhp.Enabled = false; chkLinterJs.Enabled = false; lblEstado.Text = "Analizando archivos locales...";
+            txtCarpeta.Enabled = false; chkLinterPhp.Enabled = false; chkLinterJs.Enabled = false; chkLinterCSharp.Enabled = false; chkEstiloJson.Enabled = false; lblEstado.Text = "Analizando archivos locales...";
             hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
             MostrarResultados();
             try
             {
-                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta));
+                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, estiloJson: estiloJson));
+                LinterCSharpRoslyn.Resultado csharp = null;
+                if (comprobarCSharp)
+                {
+                    if (IsDisposed || Disposing) return;
+                    lblEstado.Text = "Comprobando sintaxis C# (Roslyn)...";
+                    csharp = await LinterCSharpRoslyn.AnalizarAsync(carpeta);
+                }
                 LinterPhpExterno.Resultado php = null;
                 if (comprobarPhp)
                 {
@@ -90,13 +157,16 @@ namespace AOUpdate
                 hallazgos = resumen.Hallazgos
                     .Concat(php?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .Concat(js?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
+                    .Concat(csharp?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .ToArray();
                 MostrarResultados();
                 lblEstado.Text = $"{resumen.ArchivosAnalizados} archivos · {hallazgos.Count} hallazgos" +
                     (php is null ? string.Empty : $" · PHP: {php.ArchivosComprobados} archivos") +
                     (js is null ? string.Empty : $" · JS: {js.ArchivosComprobados} archivos") +
+                    (csharp is null ? string.Empty : $" · C#: {csharp.ArchivosComprobados} archivos") +
                     (string.IsNullOrWhiteSpace(php?.Aviso) ? string.Empty : $" · {php.Aviso}") +
-                    (string.IsNullOrWhiteSpace(js?.Aviso) ? string.Empty : $" · {js.Aviso}");
+                    (string.IsNullOrWhiteSpace(js?.Aviso) ? string.Empty : $" · {js.Aviso}") +
+                    (string.IsNullOrWhiteSpace(csharp?.Aviso) ? string.Empty : $" · {csharp.Aviso}");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -109,7 +179,7 @@ namespace AOUpdate
                 if (!IsDisposed && !Disposing)
                 {
                     analizando = false; btnAnalizar.Enabled = true;
-                    btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true;
+                    btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true; chkLinterCSharp.Enabled = true; chkEstiloJson.Enabled = true;
                 }
             }
         }
@@ -134,6 +204,7 @@ namespace AOUpdate
                 }
             }
             finally { listaHallazgos.EndUpdate(); }
+            AjustarColumnaDescripcion();
             btnCopiar.Enabled = listaHallazgos.SelectedItems.Count > 0;
         }
 

@@ -2,6 +2,13 @@
 
 ### Mejoras
 
+- Detección de cuerpos C# duplicados mediante Roslyn, dentro de un archivo y entre archivos, con filtro `CS_DUPLICADO`, origen y número de tokens. Ignora comentarios y formato, conserva identificadores y literales; mínimo de cuatro sentencias directas y 30 tokens. Se mantiene la detección de bloques de seis líneas.
+
+- Complejidad ciclomática sintáctica C# mediante Roslyn: umbral inclusivo de 10, métodos de expresión, constructores, accesores y funciones anidadas evaluadas por separado. Se conserva el filtro `COMPLEJIDAD_ALTA`.
+- Opción «Estilo JSON» para recuperar avisos de formato y duplicación; por defecto se conserva únicamente la validación sintáctica JSON.
+
+- **Análisis de código (fase 7):** comprobación sintáctica opcional de C# con Roslyn (`CS_SINTAXIS`), limitada a 100 archivos de 1 MB, sin compilación ni ejecución de código. Casilla y filtro propios, con opciones distribuidas en filas independientes. Siete pruebas unitarias añadidas; pendientes de ejecutar en Windows.
+
 - Analizador de código: validación opcional de sintaxis JavaScript (`node --check`) para `.js`, `.mjs` y `.cjs`, sin ejecutar el código, con filtros, límites y aviso si falta Node.js.
 
 - **Análisis de código (fase 5):** linter externo opcional para PHP mediante `php -n -l`, sin ejecutar los scripts. Casilla en la ventana, filtro `PHP_SINTAXIS`, límites de archivos y tiempo, aviso si falta PHP y siete pruebas unitarias nuevas. Se conserva el análisis interno para proyectos sin PHP instalado.
@@ -40,6 +47,14 @@
 
 ### Correcciones
 
+- Ajustes del tema oscuro en el analizador: relleno de la última columna, flecha del selector de reglas y contraste del botón de copia deshabilitado; pendientes de validación visual en Windows.
+
+- Dibujo personalizado de las cabeceras de resultados y elementos del selector de reglas para respetar el tema oscuro, conservando el tema claro.
+
+- Separadas las casillas de C#, PHP y JavaScript del selector de filtros para evitar solapamientos incluso al reducir el formulario.
+
+- Corregida la distribución inferior del analizador de código: opciones en una primera fila y botones/resumen en una segunda, sin solapamientos ni desplazamiento horizontal.
+
 - Normalizados los finales de línea según `.gitattributes` para evitar avisos de conversión LF/CRLF al ejecutar comandos Git en Windows.
 - Corregida la referencia a `IconosAplicacion` en el visor de hallazgos y el enlace de `RutaHallazgoCodigo` al proyecto de pruebas.
 - Sincronizada la versión `1.0.5` del ejecutable, los textos del diseñador y el instalador; GitHub Actions obtiene la versión del archivo de proyecto y rechaza publicaciones con versiones discordantes.
@@ -52,6 +67,13 @@
 - Corrección de caracteres mal codificados en `README.md` y actualización de las referencias de versión de la aplicación a 1.0.5.
 
 ### Pruebas
+
+- Diez pruebas nuevas de duplicación C# (810 previstas), pendientes de ejecución en Windows.
+
+- Fase 7 validada en Windows: 791 pruebas correctas, cero errores y advertencias, `git diff --check` limpio.
+- Fase 8 validada en Windows: 800 pruebas correctas, cero errores y advertencias, `git diff --check` limpio.
+
+- Añadidas siete pruebas para el analizador Roslyn. Requieren ejecutar `dotnet test` en Windows; no se atribuyen como superadas sin ejecución.
 
 - **743 pruebas automatizadas superadas** en Windows, sin errores ni advertencias de compilación, en la validación de esta versión en desarrollo.
 - Cobertura de consultas y operaciones HTTP simuladas, autenticación, permisos, protección de tokens, fechas de caducidad, cancelación y tratamiento de errores.

@@ -18,13 +18,14 @@ namespace AOUpdate.Core
         public sealed record Resumen(int ArchivosAnalizados, IReadOnlyList<Hallazgo> Hallazgos);
 
         /// <summary>Recorre hasta maxArchivos fuentes de texto de un repositorio; no sigue enlaces simbólicos.</summary>
-        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024)
+        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024, bool estiloJson = false)
         {
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
             if (maxArchivos <= 0 || maxBytesPorArchivo <= 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
             var hallazgos = new List<Hallazgo>();
+            var duplicadosCSharp = new LinterCSharpRoslyn.IndiceDuplicados();
             var pendientes = new Stack<string>();
             pendientes.Push(raiz);
             var analizados = 0;
@@ -59,7 +60,7 @@ namespace AOUpdate.Core
                         var texto = File.ReadAllText(archivo);
                         if (texto.IndexOf('\0') >= 0) continue;
                         analizados++;
-                        hallazgos.AddRange(AnalizarTexto(Path.GetRelativePath(raiz, archivo), texto));
+                        hallazgos.AddRange(AnalizarTextoInterno(Path.GetRelativePath(raiz, archivo), texto, 120, estiloJson, duplicadosCSharp));
                     }
                     catch (IOException) { /* Archivo bloqueado o desaparecido */ }
                     catch (UnauthorizedAccessException) { /* Archivo sin permiso */ }
@@ -69,11 +70,18 @@ namespace AOUpdate.Core
         }
 
         /// <summary>Analiza formato y bloques consecutivos idénticos de al menos 6 líneas no vacías.</summary>
-        public static IReadOnlyList<Hallazgo> AnalizarTexto(string archivo, string texto, int longitudMaxima = 120)
+        public static IReadOnlyList<Hallazgo> AnalizarTexto(string archivo, string texto, int longitudMaxima = 120, bool estiloJson = false)
+        =>
+            AnalizarTextoInterno(archivo, texto, longitudMaxima, estiloJson, new LinterCSharpRoslyn.IndiceDuplicados());
+
+        private static IReadOnlyList<Hallazgo> AnalizarTextoInterno(string archivo, string texto, int longitudMaxima, bool estiloJson,
+            LinterCSharpRoslyn.IndiceDuplicados duplicadosCSharp)
         {
             if (archivo is null) throw new ArgumentNullException(nameof(archivo));
             if (texto is null) throw new ArgumentNullException(nameof(texto));
             if (longitudMaxima <= 0) throw new ArgumentOutOfRangeException(nameof(longitudMaxima));
+            if (!estiloJson && string.Equals(Path.GetExtension(archivo), ".json", StringComparison.OrdinalIgnoreCase))
+                return LinterSintaxisEstructurada.Analizar(archivo, texto);
             var lineas = texto.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
             var resultado = new List<Hallazgo>();
             for (int i = 0; i < lineas.Length; i++)
@@ -103,7 +111,8 @@ namespace AOUpdate.Core
                 }
                 else vistos.Add(clave, i);
             }
-            resultado.AddRange(ComplejidadCodigoCSharp.Analizar(archivo, texto));
+            resultado.AddRange(LinterCSharpRoslyn.AnalizarComplejidad(archivo, texto));
+            resultado.AddRange(duplicadosCSharp.Analizar(archivo, texto));
             resultado.AddRange(LinterSintaxisEstructurada.Analizar(archivo, texto));
             return resultado;
         }

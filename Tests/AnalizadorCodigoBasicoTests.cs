@@ -64,6 +64,23 @@ public class AnalizadorCodigoBasicoTests
     }
 
     [Fact]
+    public void JsonValidoNoGeneraAvisosDeEstiloPorDefecto()
+    {
+        var texto = "{\"dato\":\"" + new string('x', 150) + "\"}  ";
+        Assert.Empty(AnalizadorCodigoBasico.AnalizarTexto("datos.json", texto));
+        var hallazgos = AnalizadorCodigoBasico.AnalizarTexto("datos.json", texto, estiloJson: true);
+        Assert.Contains(hallazgos, h => h.Regla == "LINEA_LARGA");
+        Assert.Contains(hallazgos, h => h.Regla == "ESPACIOS_FINALES");
+    }
+
+    [Fact]
+    public void JsonInvalidoSeValidaConAmbasOpciones()
+    {
+        Assert.Contains(AnalizadorCodigoBasico.AnalizarTexto("datos.JSON", "{]"), h => h.Regla == "JSON_INVALIDO");
+        Assert.Contains(AnalizadorCodigoBasico.AnalizarTexto("datos.JSON", "{]", estiloJson: true), h => h.Regla == "JSON_INVALIDO");
+    }
+
+    [Fact]
     public void ValidaArgumentos()
     {
         Assert.Throws<ArgumentException>(() => AnalizadorCodigoBasico.AnalizarDirectorio(" "));
