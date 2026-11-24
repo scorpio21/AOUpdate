@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -239,7 +239,7 @@ namespace AOUpdate
                     "push", "-u", "origin", "main");
                 if (push.ExitCode != 0)
                 {
-                    AddLine("error", "No se pudo completar el push: " + push.Error + push.Output);
+                    MostrarErrorPush(push.ExitCode, push.Output, push.Error);
                     AddLine("warning", "El repositorio GitHub ya existe. Comprueba el remote y publica manualmente cuando resuelvas el error.");
                     return false;
                 }
@@ -864,7 +864,7 @@ namespace AOUpdate
                 RegistrarComprobacionRemota(push.ExitCode == 0);
                 if (push.ExitCode != 0)
                 {
-                    AddLine("error", "Error al hacer push: " + push.Error + push.Output);
+                    MostrarErrorPush(push.ExitCode, push.Output, push.Error);
                     AddLine("warning", "El commit local se conserva. Podrás volver a subirlo.");
                     return;
                 }
@@ -878,10 +878,19 @@ namespace AOUpdate
             }
             catch (Exception ex)
             {
-                AddLine("error", "Error al subir cambios: " + ex.Message);
+                AddLine("error", "Error al subir cambios. Consulta el detalle.");
+                using (var error = new FrmErrorGit("Error al subir cambios", GitErrorDiagnostic.OcultarCredenciales(ex.Message), config.ModoOscuro))
+                    error.ShowDialog(this);
                 if (commitCreado) AddLine("warning", "El commit local se conserva.");
             }
             finally { TerminarOperacionGit(); }
+        }
+
+        private void MostrarErrorPush(int codigo, string salida, string error)
+        {
+            AddLine("error", $"Error al hacer push (código {codigo}): {GitErrorDiagnostic.Clasificar(error + "\n" + salida)}.");
+            using var dialogo = new FrmErrorGit("Error al hacer push", GitErrorDiagnostic.Formatear(codigo, salida, error), config.ModoOscuro);
+            dialogo.ShowDialog(this);
         }
 
         private void verCommitsNuevosToolStripMenuItem_Click(object sender, EventArgs e)

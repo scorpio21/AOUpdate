@@ -42,12 +42,13 @@ namespace AOUpdate.Core
         public static string CrearCsv(IEnumerable<GitAuditTrail.Entry> entradas)
         {
             if (entradas == null) throw new ArgumentNullException(nameof(entradas));
-            var sb = new StringBuilder("Fecha local;Repositorio;Operación;Resultado;Usuario\r\n");
+            var sb = new StringBuilder("Fecha local;Repositorio;Operación;Resultado;Usuario;Código Git;Diagnóstico\r\n");
             foreach (var e in entradas)
             {
                 sb.Append(Celda(e.FechaUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))).Append(';')
                   .Append(Celda(e.Repositorio)).Append(';').Append(Celda(e.Operacion)).Append(';')
-                  .Append(Celda(e.Resultado)).Append(';').Append(Celda(e.Usuario)).Append("\r\n");
+                  .Append(Celda(e.Resultado)).Append(';').Append(Celda(e.Usuario)).Append(';').Append(Celda(e.CodigoSalida?.ToString(CultureInfo.InvariantCulture)))
+                  .Append(';').Append(Celda(e.Categoria)).Append("\r\n");
             }
             return sb.ToString();
         }

@@ -8,14 +8,14 @@ using System.Text.Json;
 
 namespace AOUpdate.Core
 {
-    /// <summary>Issue #26, fase 1: registro local de operaciones Git; nunca almacena argumentos ni salidas.</summary>
+    /// <summary>Issue #26, fase 1: registro local de operaciones Git; nunca almacena argumentos ni salidas; registra códigos y categorías cerradas.</summary>
     public static class GitAuditTrail
     {
         private static readonly object Sync = new();
         public static string DefaultFile => Path.Combine(Environment.GetFolderPath(
             Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "auditoria-git.jsonl");
 
-        public sealed record Entry(DateTimeOffset FechaUtc, string Repositorio, string Operacion, string Resultado, string Usuario = "");
+        public sealed record Entry(DateTimeOffset FechaUtc, string Repositorio, string Operacion, string Resultado, string Usuario = "", int? CodigoSalida = null, string? Categoria = null);
 
         // Lista cerrada: los argumentos pueden contener tokens, URL con credenciales o textos privados.
         public static string? Clasificar(string[]? arguments)
@@ -82,7 +82,7 @@ namespace AOUpdate.Core
         }
 
         // La auditoría es auxiliar: un disco sin espacio no debe impedir la operación Git.
-        public static void RegistrarSeguro(string repo, string? operacion, string resultado)
+        public static void RegistrarSeguro(string repo, string? operacion, string resultado, int? codigoSalida = null, string? categoria = null)
         {
             if (operacion == null) return;
             try
@@ -92,7 +92,7 @@ namespace AOUpdate.Core
                     repo,
                     operacion,
                     resultado,
-                    Environment.UserName));
+                    Environment.UserName, codigoSalida, categoria));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

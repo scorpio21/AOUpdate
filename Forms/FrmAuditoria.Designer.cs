@@ -15,7 +15,7 @@ namespace AOUpdate
         private TextBox txtRepo, txtUsuario;
         private ComboBox cboOperacion, cboResultado;
         private ListView lista;
-        private ColumnHeader colFecha, colRepositorio, colOperacion, colResultado, colUsuario;
+        private ColumnHeader colFecha, colRepositorio, colOperacion, colResultado, colUsuario, colCodigo, colCategoria;
         private FlowLayoutPanel botones;
         private Button btnAplicar, btnActualizar, btnExportar, btnCerrar;
 
@@ -34,7 +34,7 @@ namespace AOUpdate
             chkFechas = new CheckBox(); chkOcultarSinUsuario = new CheckBox(); fechaDesde = new DateTimePicker(); fechaHasta = new DateTimePicker();
             txtRepo = new TextBox(); txtUsuario = new TextBox(); cboOperacion = new ComboBox(); cboResultado = new ComboBox();
             lista = new ListView(); colFecha = new ColumnHeader(); colRepositorio = new ColumnHeader();
-            colOperacion = new ColumnHeader(); colResultado = new ColumnHeader(); colUsuario = new ColumnHeader();
+            colOperacion = new ColumnHeader(); colResultado = new ColumnHeader(); colUsuario = new ColumnHeader(); colCodigo = new ColumnHeader(); colCategoria = new ColumnHeader();
             btnAplicar = new Button(); btnActualizar = new Button(); btnExportar = new Button(); btnCerrar = new Button();
             SuspendLayout();
             layout.Dock = DockStyle.Fill; layout.Padding = new Padding(12); layout.RowCount = 3; layout.ColumnCount = 1;
@@ -72,10 +72,11 @@ namespace AOUpdate
                 lblResultado, cboResultado, lblUsuario, txtUsuario });
             lista.Dock = DockStyle.Fill; lista.View = View.Details; lista.FullRowSelect = true;
             lista.HideSelection = false; lista.MultiSelect = false;
-            lista.Columns.AddRange(new ColumnHeader[] { colFecha, colRepositorio, colOperacion, colResultado, colUsuario });
+            lista.Columns.AddRange(new ColumnHeader[] { colFecha, colRepositorio, colOperacion, colResultado, colUsuario, colCodigo, colCategoria });
             colFecha.Text = "Fecha"; colFecha.Width = 160; colRepositorio.Text = "Repositorio"; colRepositorio.Width = 335;
             colOperacion.Text = "Operación"; colOperacion.Width = 125; colResultado.Text = "Resultado"; colResultado.Width = 110;
             colUsuario.Text = "Usuario"; colUsuario.Width = 130;
+            colCodigo.Text = "Código Git"; colCodigo.Width = 90; colCategoria.Text = "Diagnóstico"; colCategoria.Width = 190;
             botones.Dock = DockStyle.Fill; botones.WrapContents = false;
             btnAplicar.Text = "Filtrar"; btnAplicar.Size = new Size(98, 32); btnAplicar.Click += btnAplicar_Click;
             btnActualizar.Text = "Actualizar"; btnActualizar.Size = new Size(110, 32); btnActualizar.Click += btnActualizar_Click;

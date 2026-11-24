@@ -585,3 +585,7 @@ En **Herramientas → Analizar código**, marca **PHP -l (opcional)** para compr
 
 
 **Analizador de código — JavaScript (opcional):** marca «JS (Node --check)» para comprobar la sintaxis de `.js`, `.mjs` y `.cjs`. Requiere `node.exe` en PATH; no ejecuta scripts. El linter PHP y las validaciones internas siguen disponibles. Se comprueba la cantidad configurable de archivos JavaScript de 1 MB como máximo, con 10 segundos por archivo.
+
+### Diagnóstico de errores de Git
+
+Si falla un push, AOUpdate presenta un diálogo que permanece abierto hasta cerrarlo, con el código de salida, categoría orientativa y ambas salidas de Git. Se puede copiar el detalle; revisa los datos privados antes de compartirlo, incluso tras el ocultamiento de patrones comunes de credenciales. La auditoría y su CSV guardan código y categoría, no la salida libre de Git. Los registros históricos siguen siendo legibles. No se cambia la autenticación ni se reintenta automáticamente el push.

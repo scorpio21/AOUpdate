@@ -34,421 +34,198 @@ namespace AOUpdate
         {
             layoutPrincipal = new TableLayoutPanel();
             panelCarpeta = new TableLayoutPanel();
-            lblCarpeta = new Label();
-            txtCarpeta = new TextBox();
-            btnExaminar = new Button();
-            listaHallazgos = new ListView();
-            colArchivo = new ColumnHeader();
-            colLinea = new ColumnHeader();
-            colRegla = new ColumnHeader();
-            colDescripcion = new ColumnHeader();
             panelAcciones = new TableLayoutPanel();
             panelFiltros = new FlowLayoutPanel();
-            btnAnalizar = new Button();
-            lblRegla = new Label();
-            cboRegla = new ComboBoxTemaAnalizador();
-            btnExportar = new Button();
-            btnResumen = new Button();
             panelOpciones = new FlowLayoutPanel();
-            chkLinterCSharp = new CheckBox();
+            panelResultado = new TableLayoutPanel();
+            lblCarpeta = new Label(); lblEstado = new Label(); lblRegla = new Label();
+            txtCarpeta = new TextBox();
+            btnExaminar = new Button(); btnAnalizar = new Button(); btnCopiar = new Button(); btnCerrar = new Button();
             chkLinterPhp = new CheckBox();
             chkLinterJs = new CheckBox();
+            chkLinterCSharp = new CheckBox();
             chkEstiloJson = new CheckBox();
+            cboRegla = new ComboBoxTemaAnalizador();
+            listaHallazgos = new ListView();
+            colArchivo = new ColumnHeader(); colLinea = new ColumnHeader();
+            colRegla = new ColumnHeader(); colDescripcion = new ColumnHeader();
             panelProgreso = new FlowLayoutPanel();
-            lblLimite = new Label();
-            numLimite = new NumericUpDown();
+            lblLimite = new Label(); numLimite = new NumericUpDown();
+            btnCancelar = new Button(); btnExportar = new Button(); btnResumen = new Button();
             barraProgreso = new ProgressBar();
-            btnCancelar = new Button();
-            panelResultado = new TableLayoutPanel();
-            btnCopiar = new Button();
-            btnCerrar = new Button();
-            lblEstado = new Label();
-            layoutPrincipal.SuspendLayout();
-            panelCarpeta.SuspendLayout();
-            panelAcciones.SuspendLayout();
-            panelFiltros.SuspendLayout();
-            panelOpciones.SuspendLayout();
-            panelProgreso.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).BeginInit();
-            panelResultado.SuspendLayout();
             SuspendLayout();
-            // 
             // layoutPrincipal
-            // 
-            layoutPrincipal.ColumnCount = 1;
-            layoutPrincipal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            layoutPrincipal.Controls.Add(panelCarpeta, 0, 0);
-            layoutPrincipal.Controls.Add(listaHallazgos, 0, 1);
-            layoutPrincipal.Controls.Add(panelAcciones, 0, 2);
             layoutPrincipal.Dock = DockStyle.Fill;
-            layoutPrincipal.Location = new Point(0, 0);
-            layoutPrincipal.Name = "layoutPrincipal";
             layoutPrincipal.Padding = new Padding(12);
+            layoutPrincipal.ColumnCount = 1;
             layoutPrincipal.RowCount = 3;
+            layoutPrincipal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 172F));
-            layoutPrincipal.Size = new Size(1030, 620);
-            layoutPrincipal.TabIndex = 0;
-            // 
+            layoutPrincipal.Controls.Add(panelCarpeta, 0, 0);
+            layoutPrincipal.Controls.Add(listaHallazgos, 0, 1);
+            layoutPrincipal.Controls.Add(panelAcciones, 0, 2);
             // panelCarpeta
-            // 
+            panelCarpeta.Dock = DockStyle.Fill;
             panelCarpeta.ColumnCount = 3;
             panelCarpeta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
             panelCarpeta.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelCarpeta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115F));
+            panelCarpeta.RowCount = 1;
+            panelCarpeta.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelCarpeta.Controls.Add(lblCarpeta, 0, 0);
             panelCarpeta.Controls.Add(txtCarpeta, 1, 0);
             panelCarpeta.Controls.Add(btnExaminar, 2, 0);
-            panelCarpeta.Dock = DockStyle.Fill;
-            panelCarpeta.Location = new Point(15, 15);
-            panelCarpeta.Name = "panelCarpeta";
-            panelCarpeta.RowCount = 1;
-            panelCarpeta.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelCarpeta.Size = new Size(1000, 48);
-            panelCarpeta.TabIndex = 0;
-            // 
-            // lblCarpeta
-            // 
-            lblCarpeta.Anchor = AnchorStyles.Left;
-            lblCarpeta.AutoSize = true;
-            lblCarpeta.Location = new Point(3, 16);
-            lblCarpeta.Name = "lblCarpeta";
-            lblCarpeta.Size = new Size(51, 15);
-            lblCarpeta.TabIndex = 0;
             lblCarpeta.Text = "Carpeta:";
-            // 
-            // txtCarpeta
-            // 
+            lblCarpeta.AutoSize = true;
+            lblCarpeta.Anchor = AnchorStyles.Left;
             txtCarpeta.Dock = DockStyle.Fill;
-            txtCarpeta.Location = new Point(74, 10);
             txtCarpeta.Margin = new Padding(4, 10, 4, 4);
-            txtCarpeta.Name = "txtCarpeta";
             txtCarpeta.PlaceholderText = "Selecciona una carpeta de código";
-            txtCarpeta.Size = new Size(807, 23);
-            txtCarpeta.TabIndex = 1;
-            // 
-            // btnExaminar
-            // 
-            btnExaminar.Dock = DockStyle.Fill;
-            btnExaminar.Location = new Point(889, 7);
-            btnExaminar.Margin = new Padding(4, 7, 4, 8);
-            btnExaminar.Name = "btnExaminar";
-            btnExaminar.Size = new Size(107, 33);
-            btnExaminar.TabIndex = 2;
             btnExaminar.Text = "Examinar...";
+            btnExaminar.Dock = DockStyle.Fill;
+            btnExaminar.Margin = new Padding(4, 7, 4, 8);
             btnExaminar.Click += btnExaminar_Click;
-            // 
             // listaHallazgos
-            // 
-            listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colDescripcion });
             listaHallazgos.Dock = DockStyle.Fill;
-            listaHallazgos.FullRowSelect = true;
-            listaHallazgos.Location = new Point(15, 69);
-            listaHallazgos.Name = "listaHallazgos";
-            listaHallazgos.OwnerDraw = true;
-            listaHallazgos.Size = new Size(1000, 364);
-            listaHallazgos.TabIndex = 1;
-            listaHallazgos.UseCompatibleStateImageBehavior = false;
             listaHallazgos.View = View.Details;
+            listaHallazgos.OwnerDraw = true;
             listaHallazgos.DrawColumnHeader += listaHallazgos_DrawColumnHeader;
             listaHallazgos.DrawItem += listaHallazgos_DrawItem;
             listaHallazgos.DrawSubItem += listaHallazgos_DrawSubItem;
+            listaHallazgos.FullRowSelect = true;
+            listaHallazgos.MultiSelect = true;
+            listaHallazgos.HideSelection = false;
+            listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colDescripcion });
+            colArchivo.Text = "Archivo"; colArchivo.Width = 320;
+            colLinea.Text = "Línea"; colLinea.Width = 75;
+            colRegla.Text = "Regla"; colRegla.Width = 175;
+            colDescripcion.Text = "Descripción"; colDescripcion.Width = 365;
             listaHallazgos.SelectedIndexChanged += listaHallazgos_SelectedIndexChanged;
-            listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
             listaHallazgos.DoubleClick += listaHallazgos_DoubleClick;
-            // 
-            // colArchivo
-            // 
-            colArchivo.Text = "Archivo";
-            colArchivo.Width = 320;
-            // 
-            // colLinea
-            // 
-            colLinea.Text = "Línea";
-            colLinea.Width = 75;
-            // 
-            // colRegla
-            // 
-            colRegla.Text = "Regla";
-            colRegla.Width = 175;
-            // 
-            // colDescripcion
-            // 
-            colDescripcion.Text = "Descripción";
-            colDescripcion.Width = 365;
-            // 
-            // panelAcciones
-            // 
-            panelAcciones.ColumnCount = 1;
-            panelAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panelAcciones.Controls.Add(panelFiltros, 0, 0);
-            panelAcciones.Controls.Add(panelOpciones, 0, 1);
-            panelAcciones.Controls.Add(panelProgreso, 0, 2);
-            panelAcciones.Controls.Add(panelResultado, 0, 3);
+            listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
+            // panelAcciones: filtros, opciones y estado en filas independientes
             panelAcciones.Dock = DockStyle.Fill;
-            panelAcciones.Location = new Point(12, 436);
             panelAcciones.Margin = new Padding(0);
-            panelAcciones.Name = "panelAcciones";
+            panelAcciones.ColumnCount = 1;
             panelAcciones.RowCount = 4;
+            panelAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelAcciones.Size = new Size(1006, 172);
-            panelAcciones.TabIndex = 2;
-            // 
-            // panelFiltros
-            // 
-            panelFiltros.Controls.Add(btnAnalizar);
-            panelFiltros.Controls.Add(lblRegla);
-            panelFiltros.Controls.Add(cboRegla);
-            panelFiltros.Controls.Add(btnExportar);
-            panelFiltros.Controls.Add(btnResumen);
+            panelAcciones.Controls.Add(panelFiltros, 0, 0);
+            panelAcciones.Controls.Add(panelOpciones, 0, 1);
+            panelAcciones.Controls.Add(panelProgreso, 0, 2);
+            panelAcciones.Controls.Add(panelResultado, 0, 3);
+            // Primera fila: opciones de análisis
             panelFiltros.Dock = DockStyle.Fill;
-            panelFiltros.Location = new Point(0, 0);
             panelFiltros.Margin = new Padding(0);
-            panelFiltros.Name = "panelFiltros";
-            panelFiltros.Size = new Size(1006, 38);
-            panelFiltros.TabIndex = 0;
             panelFiltros.WrapContents = false;
-            // 
-            // btnAnalizar
-            // 
-            btnAnalizar.Location = new Point(3, 3);
-            btnAnalizar.Name = "btnAnalizar";
-            btnAnalizar.Size = new Size(102, 32);
-            btnAnalizar.TabIndex = 0;
+            panelFiltros.AutoScroll = false;
             btnAnalizar.Text = "Analizar";
+            btnAnalizar.Size = new Size(102, 32);
             btnAnalizar.Click += btnAnalizar_Click;
-            // 
-            // lblRegla
-            // 
-            lblRegla.AutoSize = true;
-            lblRegla.Location = new Point(118, 10);
-            lblRegla.Margin = new Padding(10, 10, 3, 0);
-            lblRegla.Name = "lblRegla";
-            lblRegla.Size = new Size(51, 15);
-            lblRegla.TabIndex = 1;
             lblRegla.Text = "Mostrar:";
-            // 
-            // cboRegla
-            // 
-            cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
+            lblRegla.AutoSize = true;
+            lblRegla.Margin = new Padding(10, 10, 3, 0);
             cboRegla.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboRegla.Width = 220;
             cboRegla.FlatStyle = FlatStyle.Flat;
-            cboRegla.Location = new Point(175, 4);
-            cboRegla.Margin = new Padding(3, 4, 4, 0);
-            cboRegla.Name = "cboRegla";
-            cboRegla.Size = new Size(220, 24);
-            cboRegla.TabIndex = 2;
+            cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
             cboRegla.DrawItem += cboRegla_DrawItem;
+            cboRegla.Margin = new Padding(3, 4, 4, 0);
             cboRegla.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
-            // 
-            // btnExportar
-            // 
-            btnExportar.Enabled = false;
-            btnExportar.Location = new Point(402, 3);
-            btnExportar.Name = "btnExportar";
-            btnExportar.Size = new Size(110, 32);
-            btnExportar.TabIndex = 3;
-            btnExportar.Text = "Exportar CSV";
-            btnExportar.Click += btnExportar_Click;
-            // 
-            // btnResumen
-            // 
-            btnResumen.Enabled = false;
-            btnResumen.Location = new Point(518, 3);
-            btnResumen.Name = "btnResumen";
-            btnResumen.Size = new Size(90, 32);
-            btnResumen.TabIndex = 4;
-            btnResumen.Text = "Resumen";
-            btnResumen.Click += btnResumen_Click;
-            // 
-            // panelOpciones
-            // 
-            panelOpciones.Controls.Add(chkLinterCSharp);
-            panelOpciones.Controls.Add(chkLinterPhp);
-            panelOpciones.Controls.Add(chkLinterJs);
-            panelOpciones.Controls.Add(chkEstiloJson);
-            panelOpciones.Dock = DockStyle.Fill;
-            panelOpciones.Location = new Point(0, 38);
-            panelOpciones.Margin = new Padding(0);
-            panelOpciones.Name = "panelOpciones";
-            panelOpciones.Size = new Size(1006, 38);
-            panelOpciones.TabIndex = 1;
-            panelOpciones.WrapContents = false;
-            // 
-            // chkLinterCSharp
-            // 
-            chkLinterCSharp.AutoSize = true;
-            chkLinterCSharp.Location = new Point(7, 9);
-            chkLinterCSharp.Margin = new Padding(7, 9, 12, 0);
-            chkLinterCSharp.Name = "chkLinterCSharp";
-            chkLinterCSharp.Size = new Size(87, 19);
-            chkLinterCSharp.TabIndex = 0;
-            chkLinterCSharp.Text = "C# (Roslyn)";
-            // 
-            // chkLinterPhp
-            // 
-            chkLinterPhp.AutoSize = true;
-            chkLinterPhp.Location = new Point(113, 9);
-            chkLinterPhp.Margin = new Padding(7, 9, 4, 0);
-            chkLinterPhp.Name = "chkLinterPhp";
-            chkLinterPhp.Size = new Size(117, 19);
-            chkLinterPhp.TabIndex = 1;
             chkLinterPhp.Text = "PHP -l (opcional)";
-            // 
-            // chkLinterJs
-            // 
-            chkLinterJs.AutoSize = true;
-            chkLinterJs.Location = new Point(241, 9);
-            chkLinterJs.Margin = new Padding(7, 9, 4, 0);
-            chkLinterJs.Name = "chkLinterJs";
-            chkLinterJs.Size = new Size(120, 19);
-            chkLinterJs.TabIndex = 2;
+            chkLinterPhp.AutoSize = true;
+            chkLinterPhp.Margin = new Padding(7, 9, 4, 0);
+            chkLinterPhp.Checked = false;
             chkLinterJs.Text = "JS (Node --check)";
-            // 
-            // chkEstiloJson
-            // 
-            chkEstiloJson.AutoSize = true;
-            chkEstiloJson.Location = new Point(372, 9);
-            chkEstiloJson.Margin = new Padding(7, 9, 4, 0);
-            chkEstiloJson.Name = "chkEstiloJson";
-            chkEstiloJson.Size = new Size(85, 19);
-            chkEstiloJson.TabIndex = 3;
+            chkLinterJs.AutoSize = true;
+            chkLinterJs.Margin = new Padding(7, 9, 4, 0);
+            chkLinterJs.Checked = false;
+            panelFiltros.Controls.AddRange(new Control[] { btnAnalizar, lblRegla, cboRegla });
+            // Segunda fila: opciones independientes, sin solaparse con los filtros
+            panelOpciones.Dock = DockStyle.Fill;
+            panelOpciones.Margin = new Padding(0);
+            panelOpciones.WrapContents = false;
+            panelOpciones.AutoScroll = false;
+            chkLinterCSharp.Text = "C# (Roslyn)";
+            chkLinterCSharp.AutoSize = true;
+            chkLinterCSharp.Margin = new Padding(7, 9, 12, 0);
             chkEstiloJson.Text = "Estilo JSON";
-            // 
-            // panelProgreso
-            // 
-            panelProgreso.Controls.Add(lblLimite);
-            panelProgreso.Controls.Add(numLimite);
-            panelProgreso.Controls.Add(barraProgreso);
-            panelProgreso.Controls.Add(btnCancelar);
+            chkEstiloJson.AutoSize = true;
+            chkEstiloJson.Margin = new Padding(7, 9, 4, 0);
+            panelOpciones.Controls.AddRange(new Control[] { chkLinterCSharp, chkLinterPhp, chkLinterJs, chkEstiloJson });
+            // Tercera fila: límite, progreso y cancelación
             panelProgreso.Dock = DockStyle.Fill;
-            panelProgreso.Location = new Point(0, 76);
             panelProgreso.Margin = new Padding(0);
-            panelProgreso.Name = "panelProgreso";
-            panelProgreso.Size = new Size(1006, 50);
-            panelProgreso.TabIndex = 2;
             panelProgreso.WrapContents = false;
-            // 
-            // lblLimite
-            // 
-            lblLimite.AutoSize = true;
-            lblLimite.Location = new Point(3, 9);
-            lblLimite.Margin = new Padding(3, 9, 3, 0);
-            lblLimite.Name = "lblLimite";
-            lblLimite.Size = new Size(223, 15);
-            lblLimite.TabIndex = 0;
             lblLimite.Text = "Máx. archivos por análisis (0 = sin límite):";
-            // 
-            // numLimite
-            // 
-            numLimite.Location = new Point(232, 5);
+            lblLimite.AutoSize = true;
+            lblLimite.Margin = new Padding(3, 9, 3, 0);
+            numLimite.Minimum = 0;
+            numLimite.Maximum = 1000000;
+            numLimite.Value = 2000;
+            numLimite.Width = 80;
             numLimite.Margin = new Padding(3, 5, 3, 0);
-            numLimite.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
-            numLimite.Name = "numLimite";
-            numLimite.Size = new Size(80, 23);
-            numLimite.TabIndex = 1;
-            numLimite.Value = new decimal(new int[] { 2000, 0, 0, 0 });
-            // 
-            // barraProgreso
-            // 
-            barraProgreso.Location = new Point(321, 5);
+            barraProgreso.Width = 130;
+            barraProgreso.Height = 23;
             barraProgreso.Margin = new Padding(6, 5, 3, 0);
-            barraProgreso.Name = "barraProgreso";
-            barraProgreso.Size = new Size(130, 23);
-            barraProgreso.TabIndex = 2;
-            // 
-            // btnCancelar
-            // 
-            btnCancelar.Enabled = false;
-            btnCancelar.Location = new Point(457, 3);
-            btnCancelar.Margin = new Padding(3, 3, 3, 5);
-            btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(90, 32);
-            btnCancelar.TabIndex = 3;
             btnCancelar.Text = "Cancelar";
+            btnCancelar.Size = new Size(90, 32);
+            btnCancelar.Margin = new Padding(3, 3, 3, 5);
+            btnCancelar.Enabled = false;
             btnCancelar.Click += btnCancelar_Click;
             btnCancelar.Paint += botonDeshabilitado_Paint;
-            // 
-            // panelResultado
-            // 
+            panelProgreso.Controls.AddRange(new Control[] { lblLimite, numLimite, barraProgreso, btnCancelar });
+            btnExportar.Text = "Exportar CSV";
+            btnExportar.Size = new Size(110, 32);
+            btnExportar.Enabled = false;
+            btnExportar.Click += btnExportar_Click;
+            btnResumen.Text = "Resumen";
+            btnResumen.Size = new Size(90, 32);
+            btnResumen.Enabled = false;
+            btnResumen.Click += btnResumen_Click;
+            panelFiltros.Controls.AddRange(new Control[] { btnExportar, btnResumen });
+            // Cuarta fila: acciones y resumen, con espacio flexible para el mensaje
+            panelResultado.Dock = DockStyle.Fill;
+            panelResultado.Margin = new Padding(0);
             panelResultado.ColumnCount = 3;
+            panelResultado.RowCount = 1;
             panelResultado.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145F));
             panelResultado.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100F));
             panelResultado.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            panelResultado.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            btnCopiar.Text = "Copiar hallazgo";
+            btnCopiar.Dock = DockStyle.Fill;
+            btnCopiar.Margin = new Padding(3, 2, 7, 8);
+            btnCopiar.Enabled = false;
+            btnCopiar.Click += btnCopiar_Click;
+            btnCopiar.Paint += botonDeshabilitado_Paint;
+            btnCerrar.Text = "Cerrar";
+            btnCerrar.Dock = DockStyle.Fill;
+            btnCerrar.Margin = new Padding(3, 2, 7, 8);
+            btnCerrar.Click += btnCerrar_Click;
+            lblEstado.Text = "Selecciona una carpeta para analizar.";
+            lblEstado.AutoSize = false;
+            lblEstado.AutoEllipsis = true;
+            lblEstado.Dock = DockStyle.Fill;
+            lblEstado.TextAlign = ContentAlignment.MiddleLeft;
+            lblEstado.Margin = new Padding(10, 0, 0, 6);
             panelResultado.Controls.Add(btnCopiar, 0, 0);
             panelResultado.Controls.Add(btnCerrar, 1, 0);
             panelResultado.Controls.Add(lblEstado, 2, 0);
-            panelResultado.Dock = DockStyle.Fill;
-            panelResultado.Location = new Point(0, 126);
-            panelResultado.Margin = new Padding(0);
-            panelResultado.Name = "panelResultado";
-            panelResultado.RowCount = 1;
-            panelResultado.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            panelResultado.Size = new Size(1006, 46);
-            panelResultado.TabIndex = 3;
-            // 
-            // btnCopiar
-            // 
-            btnCopiar.Dock = DockStyle.Fill;
-            btnCopiar.Enabled = false;
-            btnCopiar.Location = new Point(3, 2);
-            btnCopiar.Margin = new Padding(3, 2, 7, 8);
-            btnCopiar.Name = "btnCopiar";
-            btnCopiar.Size = new Size(135, 36);
-            btnCopiar.TabIndex = 0;
-            btnCopiar.Text = "Copiar hallazgo";
-            btnCopiar.Click += btnCopiar_Click;
-            btnCopiar.Paint += botonDeshabilitado_Paint;
-            // 
-            // btnCerrar
-            // 
-            btnCerrar.Dock = DockStyle.Fill;
-            btnCerrar.Location = new Point(148, 2);
-            btnCerrar.Margin = new Padding(3, 2, 7, 8);
-            btnCerrar.Name = "btnCerrar";
-            btnCerrar.Size = new Size(90, 36);
-            btnCerrar.TabIndex = 1;
-            btnCerrar.Text = "Cerrar";
-            btnCerrar.Click += btnCerrar_Click;
-            // 
-            // lblEstado
-            // 
-            lblEstado.AutoEllipsis = true;
-            lblEstado.Dock = DockStyle.Fill;
-            lblEstado.Location = new Point(255, 0);
-            lblEstado.Margin = new Padding(10, 0, 0, 6);
-            lblEstado.Name = "lblEstado";
-            lblEstado.Size = new Size(751, 40);
-            lblEstado.TabIndex = 2;
-            lblEstado.Text = "Selecciona una carpeta para analizar.";
-            lblEstado.TextAlign = ContentAlignment.MiddleLeft;
-            // 
             // FrmAnalizadorCodigo
-            // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1030, 620);
-            Controls.Add(layoutPrincipal);
             MinimumSize = new Size(850, 460);
-            Name = "FrmAnalizadorCodigo";
+            Controls.Add(layoutPrincipal);
             StartPosition = FormStartPosition.CenterParent;
             Text = "Análisis básico de código — AOUpdate";
-            layoutPrincipal.ResumeLayout(false);
-            panelCarpeta.ResumeLayout(false);
-            panelCarpeta.PerformLayout();
-            panelAcciones.ResumeLayout(false);
-            panelFiltros.ResumeLayout(false);
-            panelFiltros.PerformLayout();
-            panelOpciones.ResumeLayout(false);
-            panelOpciones.PerformLayout();
-            panelProgreso.ResumeLayout(false);
-            panelProgreso.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).EndInit();
-            panelResultado.ResumeLayout(false);
             ResumeLayout(false);
         }
     }

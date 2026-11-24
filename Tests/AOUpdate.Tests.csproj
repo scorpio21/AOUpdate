@@ -39,6 +39,7 @@
     <Compile Include="..\Core\GitCommitFileSelection.cs" Link="GitCommitFileSelection.cs" />
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
+    <Compile Include="..\Core\GitErrorDiagnostic.cs" Link="GitErrorDiagnostic.cs" />
     <Compile Include="..\Core\GitProcessRunner.cs" Link="GitProcessRunner.cs" />
     <Compile Include="..\Core\GitAuditTrail.cs" Link="GitAuditTrail.cs" />
     <Compile Include="..\Core\GitAuditReport.cs" Link="GitAuditReport.cs" />

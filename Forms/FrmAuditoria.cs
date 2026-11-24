@@ -67,6 +67,8 @@ namespace AOUpdate
                         var fila = new ListViewItem(e.FechaUtc.ToLocalTime().ToString("g"));
                         fila.SubItems.Add(e.Repositorio); fila.SubItems.Add(e.Operacion); fila.SubItems.Add(e.Resultado);
                         fila.SubItems.Add(string.IsNullOrWhiteSpace(e.Usuario) ? "(sin usuario - histórico)" : e.Usuario);
+                        fila.SubItems.Add(e.CodigoSalida?.ToString() ?? "");
+                        fila.SubItems.Add(e.Categoria ?? "");
                         lista.Items.Add(fila);
                     }
                 }

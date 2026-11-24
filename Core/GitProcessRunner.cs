@@ -36,7 +36,7 @@ namespace AOUpdate.Core
             }
             catch
             {
-                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, "error");
+                GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation, "error", categoria: "inicio de Git fallido");
                 throw;
             }
             try
@@ -47,7 +47,8 @@ namespace AOUpdate.Core
                 await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
                 var resultado = (process.ExitCode, await stdout.ConfigureAwait(false), await stderr.ConfigureAwait(false));
                 GitAuditTrail.RegistrarSeguro(workingDirectory, auditOperation,
-                    GitAuditTrail.ClasificarResultado(auditOperation, resultado.ExitCode, resultado.Item2));
+                    GitAuditTrail.ClasificarResultado(auditOperation, resultado.ExitCode, resultado.Item2),
+                    resultado.ExitCode, resultado.ExitCode != 0 ? GitErrorDiagnostic.Clasificar(resultado.Item3 + "\n" + resultado.Item2) : null);
                 return resultado;
             }
             catch (OperationCanceledException)

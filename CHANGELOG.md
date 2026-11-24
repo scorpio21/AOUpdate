@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- Diagnóstico de Git: código de salida y categoría orientativa en auditoría y CSV, compatible con registros anteriores. Diálogo de error de push con salida estándar y de error, desplazamiento y copia, ocultando patrones comunes de credenciales. No se guarda la salida libre en auditoría.
+
 - Analizador: límite configurable por análisis básico y por linter (0 sin límite de cantidad), progreso indeterminado con contador de archivos, cancelación cooperativa, resumen por regla y exportación CSV completa con protección de fórmulas. Se conservan los límites de tamaño y tiempo.
 
 - Detección de cuerpos C# duplicados mediante Roslyn, dentro de un archivo y entre archivos, con filtro `CS_DUPLICADO`, origen y número de tokens. Ignora comentarios y formato, conserva identificadores y literales; mínimo de cuatro sentencias directas y 30 tokens. Se mantiene la detección de bloques de seis líneas.
@@ -49,6 +51,8 @@
 
 ### Correcciones
 
+- Los errores de push ya no dependen únicamente de avisos temporales truncados. La ventana de detalles espera al cierre explícito. La causa del fallo original sigue sin confirmarse.
+
 - Ampliada la fila de progreso del analizador y ajustados los márgenes de Cancelar para evitar recortes; texto deshabilitado con contraste en modo oscuro. Validación visual en Windows pendiente.
 
 - Ajustes del tema oscuro en el analizador: relleno de la última columna, flecha del selector de reglas y contraste del botón de copia deshabilitado; pendientes de validación visual en Windows.
@@ -72,7 +76,9 @@
 
 ### Pruebas
 
-- 810 pruebas validadas en Windows, sin errores ni advertencias; cinco casos nuevos de límite, cancelación, resumen y CSV (815 previstos, pendientes de ejecución).
+- 815 pruebas confirmadas en Windows tras la corrección del botón Cancelar; 12 casos nuevos de diagnóstico y auditoría pendientes de ejecución (827 previstos).
+
+- 810 pruebas validadas en Windows, sin errores ni advertencias; cinco casos adicionales de límite, cancelación, resumen y CSV validados posteriormente (815).
 
 - Diez pruebas de duplicación C# incluidas en las 810 validadas.
 
