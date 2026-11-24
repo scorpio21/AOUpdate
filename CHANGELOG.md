@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- **Análisis de código (fase 5):** linter externo opcional para PHP mediante `php -n -l`, sin ejecutar los scripts. Casilla en la ventana, filtro `PHP_SINTAXIS`, límites de archivos y tiempo, aviso si falta PHP y siete pruebas unitarias nuevas. Se conserva el análisis interno para proyectos sin PHP instalado.
+
 - **Análisis de código (fase 4):** validadores locales de sintaxis JSON y XML, con reglas `JSON_INVALIDO` y `XML_INVALIDO`, línea del error y filtros en WinForms. XML bloquea DTD y recursos externos por seguridad; nueve pruebas unitarias nuevas. No requiere instalar herramientas. Queda pendiente integrar linters externos (C#, PHP, JS/TS).
 
 - **Visor de hallazgos:** números de línea en un margen fijo, sincronizados con el desplazamiento vertical y con resaltado del número de línea seleccionado.

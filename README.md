@@ -571,3 +571,8 @@ El motor inicial de análisis local detecta espacios al final de las líneas, l�
 El analizador valida también la **sintaxis de JSON y XML**: los hallazgos `JSON_INVALIDO` y `XML_INVALIDO` indican una línea aproximada y pueden filtrarse. XML no permite declaraciones DTD ni acceso a recursos externos. No se comprueban esquemas JSON/XML ni se ejecutan herramientas externas; la integración con linters de C#, PHP y JavaScript sigue pendiente.
 
 En el analizador, un **doble clic sobre un hallazgo** abre un visor de solo lectura en la línea correspondiente, sin requerir editores externos.
+
+
+### Analizador: comprobación opcional de PHP
+
+En **Herramientas → Analizar código**, marca **PHP -l (opcional)** para comprobar sintaxis con `php.exe` instalado en el PATH del sistema. Se ejecuta `php -n -l` sin shell y sin ejecutar los scripts; hasta 100 archivos PHP, de 1 MB como máximo, con límite de 10 segundos por archivo. Los resultados aparecen bajo la regla `PHP_SINTAXIS`. Si PHP no está instalado, la aplicación informa del motivo y conserva los resultados del análisis interno. No es necesario PHP para utilizar el resto de funciones.
