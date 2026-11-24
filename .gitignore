@@ -37,3 +37,7 @@ review_tokens.json
 config.json
 
 *.csproj.user
+
+# Copias de seguridad y temporales del corrector AOUpdate.
+*.aoupdate-*.bak
+*.aoupdate-*.tmp

@@ -1,5 +1,7 @@
 # AOUpdate — v1.0.5 en desarrollo
 
+**Corrección de código:** selecciona un hallazgo para consultar su gravedad y recomendación. Para `ESPACIOS_FINALES` en C# o JSON válido UTF-8, «Vista previa / corregir» permite revisar una única línea antes de confirmar. Se conserva el BOM y los finales de línea; se crea una copia `.aoupdate-….bak` junto al archivo y se descartan resultados antiguos. Roslyn exige trivia de espacio exterior, árboles sin errores y equivalencia sintáctica sin trivia; rechaza modificaciones dentro de literales, comentarios y directivas. No corrige automáticamente otros lenguajes, errores sintácticos ni complejidad. Guarda los cambios de tu editor y evita editar simultáneamente mientras aplicas una corrección. Vuelve a analizar y ejecutar las pruebas.
+
 **Visor de hallazgos:** doble clic para ver el archivo en solo lectura, con números de línea y la línea del hallazgo resaltada.
 
 **Aplicación profesional de gestión Git para Windows**

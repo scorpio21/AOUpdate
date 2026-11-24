@@ -16,6 +16,7 @@ namespace AOUpdate
     {
         private IReadOnlyList<AnalizadorCodigoBasico.Hallazgo> hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
         private bool analizando;
+        private string carpetaAnalizada = string.Empty;
         private CancellationTokenSource cancelacionAnalisis;
         private readonly bool modoOscuroActual;
 
@@ -41,11 +42,11 @@ namespace AOUpdate
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
             cboRegla.TemaOscuro = oscuro;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, lblLimite })
+            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, panelCorrecciones, lblLimite })
             { control.BackColor = fondo; control.ForeColor = texto; }
             foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite })
             { control.BackColor = panel; control.ForeColor = texto; }
-            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen })
+            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir })
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
               boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
               boton.ForeColor = texto; }
@@ -55,7 +56,7 @@ namespace AOUpdate
         {
             if (!modoOscuroActual) return;
             // Mantiene el ancho mínimo y ocupa la zona libre de la cabecera al ampliar la ventana.
-            int disponible = listaHallazgos.ClientSize.Width - colArchivo.Width - colLinea.Width - colRegla.Width;
+            int disponible = listaHallazgos.ClientSize.Width - colArchivo.Width - colLinea.Width - colRegla.Width - colGravedad.Width;
             int ancho = Math.Max(365, disponible);
             if (colDescripcion.Width != ancho) colDescripcion.Width = ancho;
         }
@@ -127,6 +128,7 @@ namespace AOUpdate
                 MessageBox.Show(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            carpetaAnalizada = Path.GetFullPath(carpeta);
             analizando = true;
             var limite = (int)numLimite.Value;
             using var fuente = new CancellationTokenSource();
@@ -206,6 +208,7 @@ namespace AOUpdate
                 if (!IsDisposed && !Disposing)
                 {
                     analizando = false; btnAnalizar.Enabled = true;
+                    ActualizarAcciones();
                     numLimite.Enabled = true; btnCancelar.Enabled = false;
                     barraProgreso.Style = ProgressBarStyle.Blocks; barraProgreso.Value = 0;
                     btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true; chkLinterCSharp.Enabled = true; chkEstiloJson.Enabled = true;
@@ -227,6 +230,7 @@ namespace AOUpdate
                     var item = new ListViewItem(hallazgo.Archivo);
                     item.SubItems.Add(hallazgo.Linea.ToString());
                     item.SubItems.Add(hallazgo.Regla);
+                    item.SubItems.Add(CorreccionCodigo.Gravedad(hallazgo.Regla));
                     item.SubItems.Add(hallazgo.Descripcion);
                     item.Tag = hallazgo;
                     listaHallazgos.Items.Add(item);
@@ -234,12 +238,50 @@ namespace AOUpdate
             }
             finally { listaHallazgos.EndUpdate(); }
             AjustarColumnaDescripcion();
-            btnCopiar.Enabled = listaHallazgos.SelectedItems.Count > 0;
+            ActualizarAcciones();
         }
 
         private void cboRegla_SelectedIndexChanged(object sender, EventArgs e) => MostrarResultados();
-        private void listaHallazgos_SelectedIndexChanged(object sender, EventArgs e) =>
+        private void listaHallazgos_SelectedIndexChanged(object sender, EventArgs e) => ActualizarAcciones();
+
+        private AnalizadorCodigoBasico.Hallazgo HallazgoIndividual() => listaHallazgos.SelectedItems.Count == 1
+            ? listaHallazgos.SelectedItems[0].Tag as AnalizadorCodigoBasico.Hallazgo : null;
+
+        private void ActualizarAcciones()
+        {
+            var h = HallazgoIndividual();
             btnCopiar.Enabled = listaHallazgos.SelectedItems.Count > 0;
+            btnRecomendacion.Enabled = !analizando && h != null;
+            btnCorregir.Enabled = !analizando && h != null && CorreccionCodigo.Admite(h);
+        }
+
+        private void btnRecomendacion_Click(object sender, EventArgs e)
+        {
+            var h = HallazgoIndividual();
+            if (h == null) return;
+            MessageBox.Show(this, $"{h.Archivo}:{h.Linea} · {CorreccionCodigo.Gravedad(h.Regla)}\n\n{h.Descripcion}\n\n{CorreccionCodigo.Recomendacion(h.Regla)}",
+                "Recomendación", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnCorregir_Click(object sender, EventArgs e)
+        {
+            var h = HallazgoIndividual();
+            if (analizando || h == null || !CorreccionCodigo.Admite(h)) return;
+            try
+            {
+                var previa = CorreccionCodigo.Preparar(carpetaAnalizada, h);
+                using var dialogo = new FrmVistaPreviaCorreccion(h.Archivo, h.Linea, previa, modoOscuroActual);
+                if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+                var copia = CorreccionCodigo.Aplicar(previa);
+                hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
+                MostrarResultados();
+                btnExportar.Enabled = false; btnResumen.Enabled = false;
+                lblEstado.Text = "Corrección aplicada. Repite el análisis para actualizar los resultados.";
+                MessageBox.Show(this, $"Corrección aplicada. Copia de seguridad:\n{copia}", "Corrección", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
+            { MessageBox.Show(this, ex.Message, "No se pudo corregir", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
 
         private void btnCopiar_Click(object sender, EventArgs e)
         {
@@ -258,7 +300,7 @@ namespace AOUpdate
             if (listaHallazgos.SelectedItems[0].Tag is not AnalizadorCodigoBasico.Hallazgo hallazgo) return;
             try
             {
-                var ruta = RutaHallazgoCodigo.Resolver(txtCarpeta.Text, hallazgo.Archivo);
+                var ruta = RutaHallazgoCodigo.Resolver(carpetaAnalizada, hallazgo.Archivo);
                 var informacion = new FileInfo(ruta);
                 if (!informacion.Exists || informacion.Length > 1024 * 1024)
                 {

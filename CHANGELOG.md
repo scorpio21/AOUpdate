@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- Analizador: clasificación orientativa por gravedad, recomendaciones por regla y vista previa de la corrección individual de espacios y tabuladores finales en C# y JSON UTF-8. Confirmación explícita y copia de seguridad junto al archivo; se conservan BOM y finales de línea. El visor de línea existente se mantiene.
+
 - Diagnóstico de Git: código de salida y categoría orientativa en auditoría y CSV, compatible con registros anteriores. Diálogo de error de push con salida estándar y de error, desplazamiento y copia, ocultando patrones comunes de credenciales. No se guarda la salida libre en auditoría.
 
 - Analizador: límite configurable por análisis básico y por linter (0 sin límite de cantidad), progreso indeterminado con contador de archivos, cancelación cooperativa, resumen por regla y exportación CSV completa con protección de fórmulas. Se conservan los límites de tamaño y tiempo.
@@ -51,6 +53,10 @@
 
 ### Correcciones
 
+- Corrector C#: comparación sintáctica mediante `SyntaxFactory.AreEquivalent` sin trivia, validación de ambos árboles y comprobación de espacios exteriores sin descender en trivia estructurada. Renombrado el método de representación de espacios para evitar CS0108.
+
+- El visor y el corrector utilizan la carpeta del último análisis, no una ruta editada posteriormente. Se invalidan los resultados al aplicar una corrección. Se recupera el recurso del analizador que faltaba en el ZIP, idéntico al registrado en Git.
+
 - Los errores de push ya no dependen únicamente de avisos temporales truncados. La ventana de detalles espera al cierre explícito. La causa del fallo original sigue sin confirmarse.
 
 - Ampliada la fila de progreso del analizador y ajustados los márgenes de Cancelar para evitar recortes; texto deshabilitado con contraste en modo oscuro. Validación visual en Windows pendiente.
@@ -75,6 +81,8 @@
 - Corrección de caracteres mal codificados en `README.md` y actualización de las referencias de versión de la aplicación a 1.0.5.
 
 ### Pruebas
+
+- Primera validación del corrector en Windows: 837 de 838 pruebas correctas y una advertencia CS0108. Corregidas ambas incidencias y añadidos seis casos de regresión; 844 pruebas previstas, pendientes de validar.
 
 - 815 pruebas confirmadas en Windows tras la corrección del botón Cancelar; 12 casos nuevos de diagnóstico y auditoría pendientes de ejecución (827 previstos).
 

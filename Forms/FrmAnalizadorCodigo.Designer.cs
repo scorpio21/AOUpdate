@@ -18,11 +18,11 @@ namespace AOUpdate
         private ComboBoxTemaAnalizador cboRegla;
         private Label lblRegla, lblLimite;
         private NumericUpDown numLimite;
-        private Button btnCancelar, btnExportar, btnResumen;
+        private Button btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir;
         private ProgressBar barraProgreso;
-        private FlowLayoutPanel panelProgreso;
+        private FlowLayoutPanel panelProgreso, panelCorrecciones;
         private ListView listaHallazgos;
-        private ColumnHeader colArchivo, colLinea, colRegla, colDescripcion;
+        private ColumnHeader colArchivo, colLinea, colRegla, colGravedad, colDescripcion;
 
         protected override void Dispose(bool disposing)
         {
@@ -48,11 +48,13 @@ namespace AOUpdate
             cboRegla = new ComboBoxTemaAnalizador();
             listaHallazgos = new ListView();
             colArchivo = new ColumnHeader(); colLinea = new ColumnHeader();
-            colRegla = new ColumnHeader(); colDescripcion = new ColumnHeader();
+            colRegla = new ColumnHeader(); colGravedad = new ColumnHeader(); colDescripcion = new ColumnHeader();
             panelProgreso = new FlowLayoutPanel();
+            panelCorrecciones = new FlowLayoutPanel();
             lblLimite = new Label(); numLimite = new NumericUpDown();
             btnCancelar = new Button(); btnExportar = new Button(); btnResumen = new Button();
             barraProgreso = new ProgressBar();
+            btnRecomendacion = new Button(); btnCorregir = new Button();
             ((System.ComponentModel.ISupportInitialize)numLimite).BeginInit();
             SuspendLayout();
             // layoutPrincipal
@@ -63,7 +65,7 @@ namespace AOUpdate
             layoutPrincipal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 172F));
+            layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 216F));
             layoutPrincipal.Controls.Add(panelCarpeta, 0, 0);
             layoutPrincipal.Controls.Add(listaHallazgos, 0, 1);
             layoutPrincipal.Controls.Add(panelAcciones, 0, 2);
@@ -98,10 +100,11 @@ namespace AOUpdate
             listaHallazgos.FullRowSelect = true;
             listaHallazgos.MultiSelect = true;
             listaHallazgos.HideSelection = false;
-            listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colDescripcion });
+            listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colGravedad, colDescripcion });
             colArchivo.Text = "Archivo"; colArchivo.Width = 320;
             colLinea.Text = "Línea"; colLinea.Width = 75;
             colRegla.Text = "Regla"; colRegla.Width = 175;
+            colGravedad.Text = "Gravedad"; colGravedad.Width = 100;
             colDescripcion.Text = "Descripción"; colDescripcion.Width = 365;
             listaHallazgos.SelectedIndexChanged += listaHallazgos_SelectedIndexChanged;
             listaHallazgos.DoubleClick += listaHallazgos_DoubleClick;
@@ -110,16 +113,18 @@ namespace AOUpdate
             panelAcciones.Dock = DockStyle.Fill;
             panelAcciones.Margin = new Padding(0);
             panelAcciones.ColumnCount = 1;
-            panelAcciones.RowCount = 4;
+            panelAcciones.RowCount = 5;
             panelAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+            panelAcciones.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelAcciones.Controls.Add(panelFiltros, 0, 0);
             panelAcciones.Controls.Add(panelOpciones, 0, 1);
             panelAcciones.Controls.Add(panelProgreso, 0, 2);
-            panelAcciones.Controls.Add(panelResultado, 0, 3);
+            panelAcciones.Controls.Add(panelResultado, 0, 4);
+            panelAcciones.Controls.Add(panelCorrecciones, 0, 3);
             // Primera fila: opciones de análisis
             panelFiltros.Dock = DockStyle.Fill;
             panelFiltros.Margin = new Padding(0);
@@ -190,7 +195,22 @@ namespace AOUpdate
             btnResumen.Enabled = false;
             btnResumen.Click += btnResumen_Click;
             panelFiltros.Controls.AddRange(new Control[] { btnExportar, btnResumen });
-            // Cuarta fila: acciones y resumen, con espacio flexible para el mensaje
+            // Cuarta fila: recomendaciones y corrección individual
+            panelCorrecciones.Dock = DockStyle.Fill;
+            panelCorrecciones.Margin = Padding.Empty;
+            panelCorrecciones.WrapContents = false;
+            btnRecomendacion.Text = "Recomendación";
+            btnRecomendacion.Size = new Size(145, 32);
+            btnRecomendacion.Enabled = false;
+            btnRecomendacion.Click += btnRecomendacion_Click;
+            btnRecomendacion.Paint += botonDeshabilitado_Paint;
+            btnCorregir.Text = "Vista previa / corregir";
+            btnCorregir.Size = new Size(180, 32);
+            btnCorregir.Enabled = false;
+            btnCorregir.Click += btnCorregir_Click;
+            btnCorregir.Paint += botonDeshabilitado_Paint;
+            panelCorrecciones.Controls.AddRange(new Control[] { btnRecomendacion, btnCorregir });
+            // Quinta fila: acciones y resumen, con espacio flexible para el mensaje
             panelResultado.Dock = DockStyle.Fill;
             panelResultado.Margin = new Padding(0);
             panelResultado.ColumnCount = 3;
