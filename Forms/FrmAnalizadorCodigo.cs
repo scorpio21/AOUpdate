@@ -25,7 +25,7 @@ namespace AOUpdate
             modoOscuroActual = modoOscuro;
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpeta ?? string.Empty;
-            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS" });
+            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS" });
             cboRegla.SelectedIndex = 0;
             AplicarTema(modoOscuro);
         }
@@ -36,7 +36,7 @@ namespace AOUpdate
             var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, lblCarpeta, lblRegla, lblEstado, chkLinterPhp })
+            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs })
             { control.BackColor = fondo; control.ForeColor = texto; }
             foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos })
             { control.BackColor = panel; control.ForeColor = texto; }
@@ -58,6 +58,7 @@ namespace AOUpdate
             if (analizando) return;
             var carpeta = txtCarpeta.Text.Trim();
             var comprobarPhp = chkLinterPhp.Checked;
+            var comprobarJs = chkLinterJs.Checked;
             if (!Directory.Exists(carpeta))
             {
                 MessageBox.Show(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -65,7 +66,7 @@ namespace AOUpdate
             }
             analizando = true;
             btnAnalizar.Enabled = false; btnExaminar.Enabled = false;
-            txtCarpeta.Enabled = false; chkLinterPhp.Enabled = false; lblEstado.Text = "Analizando archivos locales...";
+            txtCarpeta.Enabled = false; chkLinterPhp.Enabled = false; chkLinterJs.Enabled = false; lblEstado.Text = "Analizando archivos locales...";
             hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
             MostrarResultados();
             try
@@ -78,12 +79,24 @@ namespace AOUpdate
                     lblEstado.Text = "Comprobando sintaxis PHP (php -l)...";
                     php = await LinterPhpExterno.AnalizarAsync(carpeta);
                 }
+                LinterJavaScriptExterno.Resultado js = null;
+                if (comprobarJs)
+                {
+                    if (IsDisposed || Disposing) return;
+                    lblEstado.Text = "Comprobando sintaxis JavaScript (node --check)...";
+                    js = await LinterJavaScriptExterno.AnalizarAsync(carpeta);
+                }
                 if (IsDisposed || Disposing) return;
-                hallazgos = php is null ? resumen.Hallazgos : resumen.Hallazgos.Concat(php.Hallazgos).ToArray();
+                hallazgos = resumen.Hallazgos
+                    .Concat(php?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
+                    .Concat(js?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
+                    .ToArray();
                 MostrarResultados();
                 lblEstado.Text = $"{resumen.ArchivosAnalizados} archivos · {hallazgos.Count} hallazgos" +
                     (php is null ? string.Empty : $" · PHP: {php.ArchivosComprobados} archivos") +
-                    (string.IsNullOrWhiteSpace(php?.Aviso) ? string.Empty : $" · {php.Aviso}");
+                    (js is null ? string.Empty : $" · JS: {js.ArchivosComprobados} archivos") +
+                    (string.IsNullOrWhiteSpace(php?.Aviso) ? string.Empty : $" · {php.Aviso}") +
+                    (string.IsNullOrWhiteSpace(js?.Aviso) ? string.Empty : $" · {js.Aviso}");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
@@ -96,7 +109,7 @@ namespace AOUpdate
                 if (!IsDisposed && !Disposing)
                 {
                     analizando = false; btnAnalizar.Enabled = true;
-                    btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true;
+                    btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true;
                 }
             }
         }

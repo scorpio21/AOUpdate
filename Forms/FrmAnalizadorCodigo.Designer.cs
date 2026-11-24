@@ -12,7 +12,7 @@ namespace AOUpdate
         private Label lblCarpeta, lblEstado;
         private TextBox txtCarpeta;
         private Button btnExaminar, btnAnalizar, btnCopiar, btnCerrar;
-        private CheckBox chkLinterPhp;
+        private CheckBox chkLinterPhp, chkLinterJs;
         private ComboBox cboRegla;
         private Label lblRegla;
         private ListView listaHallazgos;
@@ -33,6 +33,7 @@ namespace AOUpdate
             txtCarpeta = new TextBox();
             btnExaminar = new Button(); btnAnalizar = new Button(); btnCopiar = new Button(); btnCerrar = new Button();
             chkLinterPhp = new CheckBox();
+            chkLinterJs = new CheckBox();
             cboRegla = new ComboBox();
             listaHallazgos = new ListView();
             colArchivo = new ColumnHeader(); colLinea = new ColumnHeader();
@@ -96,13 +97,16 @@ namespace AOUpdate
             chkLinterPhp.Text = "PHP -l (opcional)"; chkLinterPhp.AutoSize = true;
             chkLinterPhp.Margin = new Padding(7, 9, 4, 0);
             chkLinterPhp.Checked = false;
+            chkLinterJs.Text = "JS (Node --check)"; chkLinterJs.AutoSize = true;
+            chkLinterJs.Margin = new Padding(7, 9, 4, 0);
+            chkLinterJs.Checked = false;
             btnCopiar.Text = "Copiar hallazgo"; btnCopiar.Size = new Size(135, 32); btnCopiar.Enabled = false;
             btnCopiar.Click += btnCopiar_Click;
             btnCerrar.Text = "Cerrar"; btnCerrar.Size = new Size(88, 32);
             btnCerrar.Click += btnCerrar_Click;
             lblEstado.AutoSize = true; lblEstado.Text = "Selecciona una carpeta para analizar.";
             lblEstado.Margin = new Padding(10, 10, 0, 0);
-            panelAcciones.Controls.AddRange(new Control[] { btnAnalizar, lblRegla, cboRegla, chkLinterPhp, btnCopiar, btnCerrar, lblEstado });
+            panelAcciones.Controls.AddRange(new Control[] { btnAnalizar, lblRegla, cboRegla, chkLinterPhp, chkLinterJs, btnCopiar, btnCerrar, lblEstado });
             // FrmAnalizadorCodigo
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1030, 620);

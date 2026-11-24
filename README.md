@@ -1,4 +1,4 @@
-﻿# AOUpdate — v1.0.5 en desarrollo
+# AOUpdate — v1.0.5 en desarrollo
 
 **Visor de hallazgos:** doble clic para ver el archivo en solo lectura, con números de línea y la línea del hallazgo resaltada.
 
@@ -576,3 +576,6 @@ En el analizador, un **doble clic sobre un hallazgo** abre un visor de solo lect
 ### Analizador: comprobación opcional de PHP
 
 En **Herramientas → Analizar código**, marca **PHP -l (opcional)** para comprobar sintaxis con `php.exe` instalado en el PATH del sistema. Se ejecuta `php -n -l` sin shell y sin ejecutar los scripts; hasta 100 archivos PHP, de 1 MB como máximo, con límite de 10 segundos por archivo. Los resultados aparecen bajo la regla `PHP_SINTAXIS`. Si PHP no está instalado, la aplicación informa del motivo y conserva los resultados del análisis interno. No es necesario PHP para utilizar el resto de funciones.
+
+
+**Analizador de código — JavaScript (opcional):** marca «JS (Node --check)» para comprobar la sintaxis de `.js`, `.mjs` y `.cjs`. Requiere `node.exe` en PATH; no ejecuta scripts. El linter PHP y las validaciones internas siguen disponibles. Se comprueban hasta 100 archivos JavaScript de 1 MB como máximo, con 10 segundos por archivo.
