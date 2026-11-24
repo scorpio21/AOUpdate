@@ -1,4 +1,4 @@
-# AOUpdate — v1.0.5 en desarrollo
+﻿# AOUpdate — v1.0.5 en desarrollo
 
 **Aplicación profesional de gestión Git para Windows**
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
@@ -561,4 +561,4 @@ Cuando GitHub indique que quedan 14 días o menos para el vencimiento del token,
 
 ### Análisis de código (en desarrollo)
 
-El motor inicial de análisis local detecta espacios al final de las líneas, líneas largas y bloques de seis líneas idénticas. Excluye carpetas generadas como `bin`, `obj` y `.git`. Todavía no existe un botón de interfaz para ejecutarlo: se incorporará en una fase posterior de la Issue #30. No equivale a un linter completo ni a un análisis de complejidad.
+El motor inicial de análisis local detecta espacios al final de las líneas, líneas largas y bloques de seis líneas idénticas. Excluye carpetas generadas como `bin`, `obj` y `.git`. Desde **Herramientas → Analizar código...** se abre una ventana WinForms con selección de carpeta, análisis en segundo plano, filtro por regla y copia de hallazgos. Todos los controles están en `FrmAnalizadorCodigo.Designer.cs` y admiten edición visual en Visual Studio. No equivale a un linter completo ni a un análisis de complejidad.

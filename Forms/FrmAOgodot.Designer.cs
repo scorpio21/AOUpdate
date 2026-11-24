@@ -1,4 +1,4 @@
-using System.Windows.Forms;
+﻿using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -83,6 +83,7 @@ namespace AOUpdate
             gestionarPluginsToolStripMenuItem = new ToolStripMenuItem();
             verLogsToolStripMenuItem = new ToolStripMenuItem();
             auditoriaGitToolStripMenuItem = new ToolStripMenuItem();
+            analizarCodigoToolStripMenuItem = new ToolStripMenuItem();
             limpiarLogsToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator2 = new ToolStripSeparator();
             comfiguraciònAvanzadaToolStripMenuItem = new ToolStripMenuItem();
@@ -553,7 +554,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -580,6 +581,13 @@ namespace AOUpdate
             auditoriaGitToolStripMenuItem.Text = "Auditoría Git...";
             auditoriaGitToolStripMenuItem.Click += auditoriaGitToolStripMenuItem_Click;
             // 
+            // analizarCodigoToolStripMenuItem
+            //
+            analizarCodigoToolStripMenuItem.Name = "analizarCodigoToolStripMenuItem";
+            analizarCodigoToolStripMenuItem.Size = new Size(312, 22);
+            analizarCodigoToolStripMenuItem.Text = "Analizar código...";
+            analizarCodigoToolStripMenuItem.Click += analizarCodigoToolStripMenuItem_Click;
+            //
             // limpiarLogsToolStripMenuItem
             // 
             limpiarLogsToolStripMenuItem.Name = "limpiarLogsToolStripMenuItem";
@@ -1190,6 +1198,7 @@ namespace AOUpdate
         private ToolStripMenuItem gestionarPluginsToolStripMenuItem;
         private ToolStripMenuItem verLogsToolStripMenuItem;
         private ToolStripMenuItem auditoriaGitToolStripMenuItem;
+        private ToolStripMenuItem analizarCodigoToolStripMenuItem;
         private ToolStripMenuItem limpiarLogsToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem comfiguraciònAvanzadaToolStripMenuItem;
