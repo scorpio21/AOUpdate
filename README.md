@@ -3,6 +3,9 @@
 **Aplicación profesional de gestión Git para Windows**
 Interfaz WinForms (.NET 8.0) diseñada para simplificar operaciones Git con feedback visual claro y actualizaciones sin bloqueo.
 
+
+**Análisis de código (Issue #30):** en **Herramientas → Analizar código…** puedes seleccionar una carpeta y filtrar espacios finales, líneas largas, bloques duplicados y `COMPLEJIDAD_ALTA`. Esta última es una **estimación** para métodos C# con cuerpo entre llaves: cuenta bifurcaciones y operadores `&&`/`||`, con umbral de 10. No usa Roslyn ni analiza aún funciones de expresión (`=>`) ni complejidad de otros lenguajes; no constituye una medida exacta de complejidad ciclomática.
+
 ---
 
 **Visibilidad de tokens (Issue #25).** Los campos de token de Revisiones GitHub/GitLab, Consulta Jira y Commit + Push incluyen un monito para mostrar u ocultar el contenido y un boton para copiarlo. Se mantienen ocultos al abrir las ventanas. Al copiar, el token pasa al portapapeles de Windows, que conviene limpiar despues de usarlo.

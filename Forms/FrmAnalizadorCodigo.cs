@@ -23,7 +23,7 @@ namespace AOUpdate
             InitializeComponent();
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpeta ?? string.Empty;
-            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO" });
+            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA" });
             cboRegla.SelectedIndex = 0;
             AplicarTema(modoOscuro);
         }

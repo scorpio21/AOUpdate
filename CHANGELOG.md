@@ -2,9 +2,11 @@
 
 ### Mejoras
 
+- **Análisis de código (fase 3):** detección heurística de métodos C# con complejidad elevada (umbral aproximado de 10 por decisiones y operadores lógicos), disponible en el filtro `COMPLEJIDAD_ALTA`. No se analizan métodos de expresión ni equivale al cálculo de Roslyn; seis pruebas nuevas.
+
 - **Análisis de código (fase 2):** nueva ventana en Herramientas para elegir carpeta, ejecutar el análisis sin bloquear la interfaz, filtrar hallazgos por regla y copiar las entradas seleccionadas. Controles editables desde el diseñador WinForms, con modo claro y oscuro.
 
-- **Análisis de código (Issue #30, fase 1):** motor local para detectar espacios finales, líneas demasiado largas y bloques idénticos de seis líneas, con exclusión de carpetas generadas, límites de lectura y pruebas. La integración con linters y el análisis de complejidad quedan pendientes.
+- **Análisis de código (Issue #30, fase 1):** motor local para detectar espacios finales, líneas demasiado largas y bloques idénticos de seis líneas, con exclusión de carpetas generadas, límites de lectura y pruebas. La integración con linters queda pendiente.
 
 - **GitHub Issues:** vinculación de commits mediante `Refs #N` y solicitud de cierre con `Fixes #N` al integrar cambios en la rama predeterminada. Cierre automático comprobado con una incidencia de prueba.
 - Consulta de incidencias públicas y privadas con autenticación; selector paginado de abiertas, búsqueda local, detalles y enlaces al navegador.
