@@ -34,7 +34,7 @@ namespace AOUpdate
             txtAntes.Multiline = true; txtAntes.ReadOnly = true; txtAntes.WordWrap = false; txtAntes.ScrollBars = ScrollBars.Both; txtAntes.Dock = DockStyle.Fill; txtAntes.Font = new Font("Consolas", 10F);
             txtDespues.Multiline = true; txtDespues.ReadOnly = true; txtDespues.WordWrap = false; txtDespues.ScrollBars = ScrollBars.Both; txtDespues.Dock = DockStyle.Fill; txtDespues.Font = new Font("Consolas", 10F);
             lblAviso.Dock = DockStyle.Fill;
-            lblAviso.Text = "· = espacio, → = tabulador. Solo se modifica esta línea. Se crea una copia .bak junto al archivo. Revisa el resultado y ejecuta las pruebas del proyecto.";
+            lblAviso.Text = "· = espacio, → = tabulador. Solo se modifican las líneas de la vista previa. Se crea una copia .bak junto al archivo. Revisa el resultado y ejecuta las pruebas del proyecto.";
             panelBotones.Dock = DockStyle.Fill; panelBotones.FlowDirection = FlowDirection.RightToLeft;
             btnCancelar.Text = "Cancelar"; btnCancelar.Size = new Size(105, 32); btnCancelar.DialogResult = DialogResult.Cancel;
             btnAplicar.Text = "Aplicar y guardar copia"; btnAplicar.Size = new Size(190, 32); btnAplicar.DialogResult = DialogResult.OK;

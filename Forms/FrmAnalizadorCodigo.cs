@@ -1,6 +1,7 @@
 using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -16,9 +17,13 @@ namespace AOUpdate
     {
         private IReadOnlyList<AnalizadorCodigoBasico.Hallazgo> hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
         private bool analizando;
+        private CorreccionCodigo.VistaPrevia ultimaCorreccion;
+        private string ultimaCopia;
         private string carpetaAnalizada = string.Empty;
         private CancellationTokenSource cancelacionAnalisis;
         private readonly bool modoOscuroActual;
+        private readonly string carpetaInicial;
+        private bool interfazInicializada;
 
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
         public FrmAnalizadorCodigo() : this(string.Empty, false) { }
@@ -27,11 +32,27 @@ namespace AOUpdate
         {
             InitializeComponent();
             modoOscuroActual = modoOscuro;
+            carpetaInicial = carpeta ?? string.Empty;
+        }
+
+        // El diseñador usa el constructor vacío; no debe ejecutar la configuración de uso.
+        protected override void OnLoad(EventArgs e)
+        {
+            if (!interfazInicializada && !DesignMode && LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+            {
+                interfazInicializada = true;
+                InicializarInterfaz();
+            }
+            base.OnLoad(e);
+        }
+
+        private void InicializarInterfaz()
+        {
             Icon = IconosAplicacion.Principal;
-            txtCarpeta.Text = carpeta ?? string.Empty;
+            txtCarpeta.Text = carpetaInicial;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });
             cboRegla.SelectedIndex = 0;
-            AplicarTema(modoOscuro);
+            AplicarTema(modoOscuroActual);
             AjustarColumnaDescripcion();
         }
 
@@ -46,7 +67,7 @@ namespace AOUpdate
             { control.BackColor = fondo; control.ForeColor = texto; }
             foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite })
             { control.BackColor = panel; control.ForeColor = texto; }
-            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir })
+            foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir, btnAbrir, btnRestaurar })
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
               boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
               boton.ForeColor = texto; }
@@ -54,7 +75,7 @@ namespace AOUpdate
 
         private void AjustarColumnaDescripcion()
         {
-            if (!modoOscuroActual) return;
+            if (!interfazInicializada || !modoOscuroActual) return;
             // Mantiene el ancho mínimo y ocupa la zona libre de la cabecera al ampliar la ventana.
             int disponible = listaHallazgos.ClientSize.Width - colArchivo.Width - colLinea.Width - colRegla.Width - colGravedad.Width;
             int ancho = Math.Max(365, disponible);
@@ -241,8 +262,14 @@ namespace AOUpdate
             ActualizarAcciones();
         }
 
-        private void cboRegla_SelectedIndexChanged(object sender, EventArgs e) => MostrarResultados();
-        private void listaHallazgos_SelectedIndexChanged(object sender, EventArgs e) => ActualizarAcciones();
+        private void cboRegla_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (interfazInicializada) MostrarResultados();
+        }
+        private void listaHallazgos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (interfazInicializada) ActualizarAcciones();
+        }
 
         private AnalizadorCodigoBasico.Hallazgo HallazgoIndividual() => listaHallazgos.SelectedItems.Count == 1
             ? listaHallazgos.SelectedItems[0].Tag as AnalizadorCodigoBasico.Hallazgo : null;
@@ -252,7 +279,19 @@ namespace AOUpdate
             var h = HallazgoIndividual();
             btnCopiar.Enabled = listaHallazgos.SelectedItems.Count > 0;
             btnRecomendacion.Enabled = !analizando && h != null;
-            btnCorregir.Enabled = !analizando && h != null && CorreccionCodigo.Admite(h);
+            var seleccion = SeleccionCorregible();
+            btnCorregir.Enabled = !analizando && seleccion.Length > 0;
+            btnAbrir.Enabled = !analizando && h != null;
+            btnRestaurar.Enabled = !analizando && ultimaCorreccion != null;
+        }
+
+        private AnalizadorCodigoBasico.Hallazgo[] SeleccionCorregible()
+        {
+            var items = listaHallazgos.SelectedItems.Cast<ListViewItem>()
+                .Select(i => (AnalizadorCodigoBasico.Hallazgo)i.Tag).ToArray();
+            return items.Length > 0 && items.Length <= 100 && items.All(CorreccionCodigo.Admite) &&
+                items.All(i => string.Equals(i.Archivo, items[0].Archivo, StringComparison.OrdinalIgnoreCase))
+                ? items : Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
         }
 
         private void btnRecomendacion_Click(object sender, EventArgs e)
@@ -265,22 +304,48 @@ namespace AOUpdate
 
         private void btnCorregir_Click(object sender, EventArgs e)
         {
-            var h = HallazgoIndividual();
-            if (analizando || h == null || !CorreccionCodigo.Admite(h)) return;
+            var seleccion = SeleccionCorregible();
+            if (analizando || seleccion.Length == 0) return;
             try
             {
-                var previa = CorreccionCodigo.Preparar(carpetaAnalizada, h);
-                using var dialogo = new FrmVistaPreviaCorreccion(h.Archivo, h.Linea, previa, modoOscuroActual);
+                var h = seleccion[0];
+                var previa = seleccion.Length == 1 ? CorreccionCodigo.Preparar(carpetaAnalizada, h) :
+                    CorreccionCodigo.PrepararMultiple(carpetaAnalizada, seleccion);
+                using var dialogo = new FrmVistaPreviaCorreccion(h.Archivo, seleccion.Length == 1 ? h.Linea : 0, previa, modoOscuroActual);
                 if (dialogo.ShowDialog(this) != DialogResult.OK) return;
-                var copia = CorreccionCodigo.Aplicar(previa);
-                hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
-                MostrarResultados();
-                btnExportar.Enabled = false; btnResumen.Enabled = false;
-                lblEstado.Text = "Corrección aplicada. Repite el análisis para actualizar los resultados.";
-                MessageBox.Show(this, $"Corrección aplicada. Copia de seguridad:\n{copia}", "Corrección", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ultimaCopia = CorreccionCodigo.Aplicar(previa);
+                ultimaCorreccion = previa;
+                MessageBox.Show(this, $"Corrección aplicada. Copia de seguridad:\n{ultimaCopia}", "Corrección", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ReanalizarCarpeta();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
             { MessageBox.Show(this, ex.Message, "No se pudo corregir", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        private void ReanalizarCarpeta()
+        {
+            hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
+            MostrarResultados();
+            btnExportar.Enabled = false; btnResumen.Enabled = false;
+            txtCarpeta.Text = carpetaAnalizada;
+            btnAnalizar_Click(this, EventArgs.Empty);
+        }
+
+        private void btnRestaurar_Click(object sender, EventArgs e)
+        {
+            if (analizando || ultimaCorreccion == null) return;
+            if (MessageBox.Show(this, $"¿Restaurar la última corrección de {ultimaCorreccion.Relativa}?", "Restaurar copia", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try
+            {
+                var copiaActual = CorreccionCodigo.Restaurar(ultimaCorreccion, ultimaCopia);
+                var raiz = ultimaCorreccion.Raiz;
+                ultimaCorreccion = null; ultimaCopia = null;
+                MessageBox.Show(this, $"Archivo restaurado. Copia del estado anterior:\n{copiaActual}", "Restaurar copia", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                carpetaAnalizada = raiz;
+                ReanalizarCarpeta();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+            { MessageBox.Show(this, ex.Message, "No se pudo restaurar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void btnCopiar_Click(object sender, EventArgs e)
@@ -296,7 +361,7 @@ namespace AOUpdate
 
         private void listaHallazgos_DoubleClick(object sender, EventArgs e)
         {
-            if (analizando || listaHallazgos.SelectedItems.Count == 0) return;
+            if (analizando || listaHallazgos.SelectedItems.Count != 1) return;
             if (listaHallazgos.SelectedItems[0].Tag is not AnalizadorCodigoBasico.Hallazgo hallazgo) return;
             try
             {

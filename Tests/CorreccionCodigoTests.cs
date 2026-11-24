@@ -111,4 +111,61 @@ public sealed class CorreccionCodigoTests : IDisposable
         File.WriteAllBytes(Path.Combine(carpeta, "a.cs"), new byte[] { 0xFF, 0x20 });
         Assert.Throws<DecoderFallbackException>(() => CorreccionCodigo.Preparar(carpeta, H("a.cs")));
     }
+    [Fact]
+    public void MultipleCorrigeVariasLineasConUnaCopia()
+    {
+        var ruta = Path.Combine(carpeta, "a.json");
+        File.WriteAllText(ruta, "{  \n  \"a\": 1 \t\n}\n");
+        var original = File.ReadAllBytes(ruta);
+        var previa = CorreccionCodigo.PrepararMultiple(carpeta, new[] { H("a.json", 1), H("a.json", 2), H("a.json", 2) });
+        Assert.Equal(original, File.ReadAllBytes(ruta));
+        var copia = CorreccionCodigo.Aplicar(previa);
+        Assert.Equal(original, File.ReadAllBytes(copia));
+        Assert.Equal("{\n  \"a\": 1\n}\n", File.ReadAllText(ruta));
+        Assert.Single(Directory.GetFiles(carpeta, "*.bak"));
+    }
+
+    [Fact]
+    public void MultipleRechazaArchivosDistintos()
+    {
+        File.WriteAllText(Path.Combine(carpeta, "a.json"), "{}  ");
+        File.WriteAllText(Path.Combine(carpeta, "b.json"), "{}  ");
+        Assert.Throws<InvalidOperationException>(() => CorreccionCodigo.PrepararMultiple(carpeta, new[] { H("a.json"), H("b.json") }));
+    }
+
+    [Fact]
+    public void MultipleNoEscribeSiUnaLineaNoEsCorregible()
+    {
+        var ruta = Path.Combine(carpeta, "a.cs");
+        const string original = "class A {  \n// comentario  \n}\n";
+        File.WriteAllText(ruta, original);
+        Assert.Throws<InvalidOperationException>(() => CorreccionCodigo.PrepararMultiple(carpeta, new[] { H("a.cs", 1), H("a.cs", 2) }));
+        Assert.Equal(original, File.ReadAllText(ruta));
+        Assert.Empty(Directory.GetFiles(carpeta, "*.bak"));
+    }
+
+    [Fact]
+    public void RestaurarRecuperaOriginalYConservaEstadoCorregido()
+    {
+        var ruta = Path.Combine(carpeta, "a.json");
+        File.WriteAllText(ruta, "{}  \n");
+        var previa = CorreccionCodigo.Preparar(carpeta, H("a.json"));
+        var copia = CorreccionCodigo.Aplicar(previa);
+        var copiaCorregida = CorreccionCodigo.Restaurar(previa, copia);
+        Assert.Equal("{}  \n", File.ReadAllText(ruta));
+        Assert.Equal("{}\n", File.ReadAllText(copiaCorregida));
+        Assert.True(File.Exists(copia));
+    }
+
+    [Fact]
+    public void RestaurarRechazaCambiosPosteriores()
+    {
+        var ruta = Path.Combine(carpeta, "a.json");
+        File.WriteAllText(ruta, "{}  \n");
+        var previa = CorreccionCodigo.Preparar(carpeta, H("a.json"));
+        var copia = CorreccionCodigo.Aplicar(previa);
+        File.WriteAllText(ruta, "[]\n");
+        Assert.Throws<InvalidOperationException>(() => CorreccionCodigo.Restaurar(previa, copia));
+        Assert.Equal("[]\n", File.ReadAllText(ruta));
+    }
 }

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -61,7 +62,11 @@ namespace AOUpdate.Core
             if (!Admite(h)) throw new InvalidOperationException("Esta regla o extensión no admite corrección automática.");
             raiz = Path.GetFullPath(raiz);
             var ruta = RutaSegura(raiz, h.Archivo);
-            var original = File.ReadAllBytes(ruta);
+            return PrepararBytes(raiz, h, ruta, File.ReadAllBytes(ruta));
+        }
+
+        private static VistaPrevia PrepararBytes(string raiz, AnalizadorCodigoBasico.Hallazgo h, string ruta, byte[] original)
+        {
             var utf8 = new UTF8Encoding(false, true);
             int bom = original.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }) ? 3 : 0;
             var texto = utf8.GetString(original, bom, original.Length - bom);
@@ -95,6 +100,47 @@ namespace AOUpdate.Core
             }
             var modificado = original.Take(bom).Concat(utf8.GetBytes(nuevo)).ToArray();
             return new VistaPrevia(raiz, h.Archivo, original, modificado, antes, despues);
+        }
+
+        public static VistaPrevia PrepararMultiple(string raiz, IEnumerable<AnalizadorCodigoBasico.Hallazgo> seleccion)
+        {
+            var items = seleccion.ToArray();
+            if (items.Length == 0 || items.Length > 100 || items.Any(h => !Admite(h)))
+                throw new InvalidOperationException("Selecciona entre 1 y 100 hallazgos corregibles del mismo archivo.");
+            raiz = Path.GetFullPath(raiz);
+            var ruta = RutaSegura(raiz, items[0].Archivo);
+            if (items.Any(h => !string.Equals(RutaSegura(raiz, h.Archivo), ruta, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("La corrección múltiple requiere un único archivo.");
+            var original = File.ReadAllBytes(ruta);
+            var actual = original;
+            var antes = new List<string>();
+            var despues = new List<string>();
+            foreach (var h in items.GroupBy(h => h.Linea).Select(g => g.First()).OrderBy(h => h.Linea))
+            {
+                var previa = PrepararBytes(raiz, h, ruta, actual);
+                actual = previa.Modificado;
+                antes.Add($"Línea {h.Linea}: {previa.Antes}");
+                despues.Add($"Línea {h.Linea}: {previa.Despues}");
+            }
+            return new VistaPrevia(raiz, items[0].Archivo, original, actual,
+                string.Join(Environment.NewLine, antes), string.Join(Environment.NewLine, despues));
+        }
+
+        public static string Restaurar(VistaPrevia previa, string copia)
+        {
+            var ruta = RutaSegura(previa.Raiz, previa.Relativa);
+            var prefijo = ruta + ".aoupdate-";
+            var rutaCopia = Path.GetFullPath(copia);
+            if (!rutaCopia.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase) ||
+                rutaCopia.Length != prefijo.Length + 36 ||
+                !rutaCopia.EndsWith(".bak", StringComparison.OrdinalIgnoreCase) ||
+                !Guid.TryParseExact(rutaCopia.Substring(prefijo.Length, rutaCopia.Length - prefijo.Length - 4), "N", out _))
+                throw new InvalidOperationException("La copia no corresponde al archivo corregido.");
+            var segura = RutaSegura(previa.Raiz, Path.GetRelativePath(previa.Raiz, rutaCopia));
+            var bytes = File.ReadAllBytes(segura);
+            if (!bytes.SequenceEqual(previa.Original))
+                throw new InvalidOperationException("La copia de seguridad cambió.");
+            return Aplicar(new VistaPrevia(previa.Raiz, previa.Relativa, previa.Modificado, bytes, previa.Despues, previa.Antes));
         }
 
         public static string Aplicar(VistaPrevia previa)

@@ -9,7 +9,7 @@ namespace AOUpdate
         public FrmVistaPreviaCorreccion() { InitializeComponent(); }
         public FrmVistaPreviaCorreccion(string archivo, int linea, CorreccionCodigo.VistaPrevia previa, bool oscuro) : this()
         {
-            lblArchivo.Text = $"{archivo} · Línea {linea}";
+            lblArchivo.Text = linea > 0 ? $"{archivo} · Línea {linea}" : $"{archivo} · Varias líneas";
             txtAntes.Text = RepresentarEspacios(previa.Antes);
             txtDespues.Text = RepresentarEspacios(previa.Despues);
             var fondo = oscuro ? Color.FromArgb(30, 32, 37) : Color.WhiteSmoke;
