@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -81,6 +81,7 @@ namespace AOUpdate
             colRegla.Text = "Regla"; colRegla.Width = 175;
             colDescripcion.Text = "Descripción"; colDescripcion.Width = 365;
             listaHallazgos.SelectedIndexChanged += listaHallazgos_SelectedIndexChanged;
+            listaHallazgos.DoubleClick += listaHallazgos_DoubleClick;
             // panelAcciones
             panelAcciones.Dock = DockStyle.Fill;
             panelAcciones.WrapContents = false;

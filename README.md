@@ -565,3 +565,5 @@ Cuando GitHub indique que quedan 14 días o menos para el vencimiento del token,
 ### Análisis de código (en desarrollo)
 
 El motor inicial de análisis local detecta espacios al final de las líneas, líneas largas y bloques de seis líneas idénticas. Excluye carpetas generadas como `bin`, `obj` y `.git`. Desde **Herramientas → Analizar código...** se abre una ventana WinForms con selección de carpeta, análisis en segundo plano, filtro por regla y copia de hallazgos. Todos los controles están en `FrmAnalizadorCodigo.Designer.cs` y admiten edición visual en Visual Studio. No equivale a un linter completo ni a un análisis de complejidad.
+
+En el analizador, un **doble clic sobre un hallazgo** abre un visor de solo lectura en la línea correspondiente, sin requerir editores externos.

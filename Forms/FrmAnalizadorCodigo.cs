@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -14,6 +14,7 @@ namespace AOUpdate
     {
         private IReadOnlyList<AnalizadorCodigoBasico.Hallazgo> hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
         private bool analizando;
+        private readonly bool modoOscuroActual;
 
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
         public FrmAnalizadorCodigo() : this(string.Empty, false) { }
@@ -21,6 +22,7 @@ namespace AOUpdate
         public FrmAnalizadorCodigo(string carpeta, bool modoOscuro)
         {
             InitializeComponent();
+            modoOscuroActual = modoOscuro;
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpeta ?? string.Empty;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA" });
@@ -125,6 +127,31 @@ namespace AOUpdate
             try { Clipboard.SetText(string.Join(Environment.NewLine, lineas)); }
             catch (System.Runtime.InteropServices.ExternalException ex)
             { MessageBox.Show(this, ex.Message, "Portapapeles ocupado", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        private void listaHallazgos_DoubleClick(object sender, EventArgs e)
+        {
+            if (analizando || listaHallazgos.SelectedItems.Count == 0) return;
+            if (listaHallazgos.SelectedItems[0].Tag is not AnalizadorCodigoBasico.Hallazgo hallazgo) return;
+            try
+            {
+                var ruta = RutaHallazgoCodigo.Resolver(txtCarpeta.Text, hallazgo.Archivo);
+                var informacion = new FileInfo(ruta);
+                if (!informacion.Exists || informacion.Length > 1024 * 1024)
+                {
+                    MessageBox.Show(this, "El archivo no existe o supera el límite de lectura de 1 MB.",
+                        "Abrir hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                if ((informacion.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidOperationException("No se abren enlaces simbólicos.");
+                using var visor = new FrmVisorCodigo(ruta, hallazgo.Linea, modoOscuroActual);
+                visor.ShowDialog(this);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+            {
+                MessageBox.Show(this, ex.Message, "No se pudo abrir el hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void btnCerrar_Click(object sender, EventArgs e) => Close();

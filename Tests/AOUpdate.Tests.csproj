@@ -13,6 +13,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
+    <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />
     <Compile Include="..\Core\AnalizadorCodigoBasico.cs" Link="AnalizadorCodigoBasico.cs" />
     <Compile Include="..\Core\ComplejidadCodigoCSharp.cs" Link="ComplejidadCodigoCSharp.cs" />
     <Compile Include="..\Core\GitHubIssueLookup.cs" Link="GitHubIssueLookup.cs" />
