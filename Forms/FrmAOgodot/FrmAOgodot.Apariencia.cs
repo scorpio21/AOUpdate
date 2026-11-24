@@ -23,7 +23,7 @@ namespace AOUpdate
             iconosModernos.Images.Add("line", CrearIcono(Color.DeepSkyBlue));
 
             lvCambios.SmallImageList = iconosModernos;
-            
+
             AsignarIconosMenu();
         }
 
@@ -82,7 +82,7 @@ namespace AOUpdate
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(config.ModoOscuro));
 
             var imgList = config.IconosModernos ? imageList1 : iconosModernos;
-            
+
             lvCambios.SmallImageList = imgList;
             menuStrip1.ImageList = imgList;
 
