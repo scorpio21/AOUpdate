@@ -13,6 +13,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Core\AnalizadorCodigoBasico.cs" Link="AnalizadorCodigoBasico.cs" />
     <Compile Include="..\Core\GitHubIssueLookup.cs" Link="GitHubIssueLookup.cs" />
     <Compile Include="..\Core\GitHubIssueComments.cs" Link="GitHubIssueComments.cs" />
     <Compile Include="..\Core\GitHubIssueManagement.cs" Link="GitHubIssueManagement.cs" />

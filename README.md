@@ -557,3 +557,8 @@ En **Commit + Push → Consultar Issue** y **Ver abiertas**, AOUpdate avisa cuan
 ### Renovación manual asistida de tokens GitHub (Issue #25, fase 5)
 
 Cuando GitHub indique que quedan 14 días o menos para el vencimiento del token, AOUpdate permite elegir si quieres revisarlo en ese momento. Al aceptar, selecciona el campo del token para introducir uno nuevo, sin repetir la consulta ni enviar o cambiar credenciales automáticamente. El aviso no se repite para la misma fecha en la misma ventana, excepto si cambias el token. La emisión de un token nuevo se realiza desde GitHub. Los tokens PAT de GitHub no tienen un mecanismo universal de renovación automática.
+
+
+### Análisis de código (en desarrollo)
+
+El motor inicial de análisis local detecta espacios al final de las líneas, líneas largas y bloques de seis líneas idénticas. Excluye carpetas generadas como `bin`, `obj` y `.git`. Todavía no existe un botón de interfaz para ejecutarlo: se incorporará en una fase posterior de la Issue #30. No equivale a un linter completo ni a un análisis de complejidad.

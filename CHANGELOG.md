@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- **Análisis de código (Issue #30, fase 1):** motor local para detectar espacios finales, líneas demasiado largas y bloques idénticos de seis líneas, con exclusión de carpetas generadas, límites de lectura y pruebas. La interfaz y la integración con linters quedan pendientes.
+
 - **GitHub Issues:** vinculación de commits mediante `Refs #N` y solicitud de cierre con `Fixes #N` al integrar cambios en la rama predeterminada. Cierre automático comprobado con una incidencia de prueba.
 - Consulta de incidencias públicas y privadas con autenticación; selector paginado de abiertas, búsqueda local, detalles y enlaces al navegador.
 - Gestión de GitHub Issues: publicación, edición y eliminación de comentarios propios; etiquetas, responsables y cierre o reapertura con confirmación.
