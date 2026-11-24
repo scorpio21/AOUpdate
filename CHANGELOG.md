@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- **Análisis de código (fase 4):** validadores locales de sintaxis JSON y XML, con reglas `JSON_INVALIDO` y `XML_INVALIDO`, línea del error y filtros en WinForms. XML bloquea DTD y recursos externos por seguridad; nueve pruebas unitarias nuevas. No requiere instalar herramientas. Queda pendiente integrar linters externos (C#, PHP, JS/TS).
+
 - **Visor de hallazgos:** números de línea en un margen fijo, sincronizados con el desplazamiento vertical y con resaltado del número de línea seleccionado.
 
 - **Analizador de código:** doble clic sobre un hallazgo para abrir un visor interno de solo lectura, situado en la línea correspondiente. Se comprueba que la ruta permanezca dentro de la carpeta analizada; cinco pruebas nuevas de validación.

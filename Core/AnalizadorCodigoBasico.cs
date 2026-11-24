@@ -104,6 +104,7 @@ namespace AOUpdate.Core
                 else vistos.Add(clave, i);
             }
             resultado.AddRange(ComplejidadCodigoCSharp.Analizar(archivo, texto));
+            resultado.AddRange(LinterSintaxisEstructurada.Analizar(archivo, texto));
             return resultado;
         }
     }

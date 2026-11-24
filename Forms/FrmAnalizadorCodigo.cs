@@ -1,4 +1,4 @@
-﻿using AOUpdate.Core;
+using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -25,7 +25,7 @@ namespace AOUpdate
             modoOscuroActual = modoOscuro;
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpeta ?? string.Empty;
-            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA" });
+            cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO" });
             cboRegla.SelectedIndex = 0;
             AplicarTema(modoOscuro);
         }
