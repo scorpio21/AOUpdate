@@ -2,6 +2,10 @@
 
 ### Mejoras
 
+- Iconos propios para el asistente de publicación, primer commit y creación/conexión de repositorios GitHub. Tres ICO multirresolución (16–256 px) incrustados como recursos byte[], sin dependencia de archivos externos. Validación visual y compilación pendientes en Windows.
+
+- Asistente de publicación: pasos completados en verde, botones inactivos diferenciados en ambos temas, indicador de actividad indeterminado durante inspección, preparación local, conexión remota y push, y mensaje final de publicación verificada.
+
 - Asistente de publicación con pasos numerados, acciones habilitadas según el estado real de Git, recuperación local de la última carpeta e inspección al abrir o seleccionar. Primer push explícito del commit confirmado y su historial alcanzable a un origin HTTPS de GitHub; verificación de referencias vacías, sin fuerza ni tags automáticos, comprobación del commit remoto y configuración de seguimiento. Utiliza las credenciales de Git para Windows. No guarda tokens en la preferencia de carpeta.
 
 - Publicación local: creación de repositorios GitHub públicos o privados y conexión de repositorios vacíos de la cuenta autenticada. Verificación de permisos, referencias y ausencia de remotos locales; confirmaciones separadas de creación y conexión. No realiza push.
@@ -26,6 +30,8 @@
 - Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
 
 ### Pruebas
+
+- 910 pruebas confirmadas en Windows, cero errores y advertencias de compilación. Primer push y recuperación del proyecto verificados con un repositorio privado de prueba. Cambios visuales finales pendientes de validar en Windows.
 
 - 896 pruebas confirmadas en Windows tras la fase de conexión remota. Catorce casos nuevos de estado del asistente, validación de destino, referencias y argumentos del push: 910 previstos, pendientes de ejecución en Windows.
 

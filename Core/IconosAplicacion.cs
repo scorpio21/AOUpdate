@@ -27,6 +27,10 @@ namespace AOUpdate.Core
         internal static Icon ConfirmacionJira => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoConfirmacionJiraVentana"));
 
 
+        internal static Icon PublicarProyecto => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoPublicarProyectoVentana"));
+        internal static Icon PrimerCommitProyecto => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoPrimerCommitProyectoVentana"));
+        internal static Icon RemotoGitHub => CrearIcono((byte[])Properties.Resources.ResourceManager.GetObject("IconoRemotoGitHubVentana"));
+
         private static Icon CrearIcono(byte[] datos)
         {
             if (datos == null || datos.Length == 0)

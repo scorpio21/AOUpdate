@@ -14,6 +14,7 @@ namespace AOUpdate
         public FrmPrimerCommitProyecto() { InitializeComponent(); }
         public FrmPrimerCommitProyecto(string ruta, bool oscuro) : this()
         {
+            Icon = IconosAplicacion.PrimerCommitProyecto;
             carpeta = ruta;
             BackColor = oscuro ? Color.FromArgb(30,32,37) : Color.WhiteSmoke;
             ForeColor = oscuro ? Color.WhiteSmoke : Color.FromArgb(29,39,52);

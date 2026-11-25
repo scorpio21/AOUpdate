@@ -18,6 +18,7 @@ namespace AOUpdate
         public FrmCrearRepoGitHub(ConfigGit configGit, bool modoOscuro, bool conectarExistente)
         {
             InitializeComponent();
+            Icon = IconosAplicacion.RemotoGitHub;
             configuracion = configGit;
             AplicarTema(modoOscuro);
             if (conectarExistente)

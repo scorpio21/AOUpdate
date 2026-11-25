@@ -13,9 +13,50 @@ namespace AOUpdate
         private CancellationTokenSource inspeccion;
         private bool usoReal;
         private bool temaOscuro;
+        private readonly System.Collections.Generic.HashSet<Button> completados = new();
+
+        private Button[] BotonesPaso() => new[] { btnInspeccionar, btnInicializar, btnGuardarGitignore, btnPrimerCommit, btnRemoto, btnPublicar, btnPlantilla, btnExaminar, btnCerrar };
+
+        private void ActualizarAspecto()
+        {
+            if (!usoReal || IsDisposed || Disposing) return;
+            foreach (var boton in BotonesPaso())
+            {
+                bool hecho = completados.Contains(boton);
+                boton.BackColor = hecho ? (temaOscuro ? Color.FromArgb(28, 76, 49) : Color.FromArgb(220, 243, 225))
+                    : boton.Enabled ? (temaOscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243))
+                    : (temaOscuro ? Color.FromArgb(43, 45, 49) : Color.FromArgb(235, 235, 235));
+                boton.FlatAppearance.BorderColor = hecho ? Color.SeaGreen : boton.Enabled ? ForeColor : Color.Gray;
+                boton.ForeColor = ForeColor;
+                boton.Invalidate();
+            }
+        }
+
+        private void PintarBotonInactivo(object sender, PaintEventArgs e)
+        {
+            if (!usoReal || sender is not Button boton || boton.Enabled) return;
+            bool hecho = completados.Contains(boton);
+            var color = hecho ? (temaOscuro ? Color.FromArgb(167, 230, 185) : Color.FromArgb(25, 100, 48))
+                : (temaOscuro ? Color.FromArgb(157, 161, 168) : Color.FromArgb(105, 105, 105));
+            var area = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
+            using var fondo = new SolidBrush(boton.BackColor);
+            e.Graphics.FillRectangle(fondo, area);
+            TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, area, color,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
+        private void Actividad(bool activa)
+        {
+            if (IsDisposed || Disposing) return;
+            progreso.Visible = activa;
+            progreso.Style = activa ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
+            UseWaitCursor = activa;
+            ActualizarAspecto();
+        }
         public FrmPublicarProyecto() { InitializeComponent(); }
         public FrmPublicarProyecto(string carpeta, bool oscuro) : this()
         {
+            Icon = IconosAplicacion.PublicarProyecto;
             usoReal = true;
             temaOscuro = oscuro;
             cboPlantilla.SelectedIndex = 0;
@@ -36,7 +77,10 @@ namespace AOUpdate
                 boton.UseVisualStyleBackColor = false;
                 boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
                 boton.ForeColor = ForeColor;
+                boton.Paint += PintarBotonInactivo;
+                boton.EnabledChanged += (_, _) => ActualizarAspecto();
             }
+            ActualizarAspecto();
         }
 
         private void btnExaminar_Click(object sender, EventArgs e)
@@ -48,6 +92,8 @@ namespace AOUpdate
         private void txtCarpeta_TextChanged(object sender, EventArgs e)
         {
             if (!usoReal) return;
+            completados.Clear();
+            lblAviso.ForeColor = ForeColor;
             txtResultado.Clear();
             txtGitignore.Clear();
             BloquearPasos();
@@ -57,6 +103,7 @@ namespace AOUpdate
             btnRemoto.Enabled = false;
             btnInicializar.Enabled = false;
             btnGuardarGitignore.Enabled = false;
+            ActualizarAspecto();
         }
 
         protected override void OnShown(EventArgs e)
@@ -76,11 +123,15 @@ namespace AOUpdate
             if (!usoReal || inspeccion != null) return;
             using var fuente = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             inspeccion = fuente;
+            Actividad(true);
             btnInspeccionar.Enabled = false; btnExaminar.Enabled = false; txtCarpeta.Enabled = false;
             btnPrimerCommit.Enabled = false;
             btnRemoto.Enabled = false;
             btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
             BloquearPasos();
+            completados.Clear();
+            lblAviso.ForeColor = ForeColor;
+            ActualizarAspecto();
             lblAviso.Text = "2. Inspeccionando...";
             txtResultado.Text = "Inspeccionando carpeta...";
             try
@@ -125,7 +176,15 @@ namespace AOUpdate
                 if (pasos.Gitignore && (txtGitignore.TextLength == 0 || txtGitignore.Text == ".gitignore existente: se conserva sin modificar.") && cboPlantilla.SelectedItem != null)
                     txtGitignore.Text = PreparacionProyectoGit.Plantilla(cboPlantilla.SelectedItem.ToString()).Replace("\n", Environment.NewLine);
                 if (ignore) { txtGitignore.Clear(); txtGitignore.Text = ".gitignore existente: se conserva sin modificar."; }
-                lblAviso.Text = "Siguiente: " + pasos.Siguiente;
+                if (git || r.Tipo == ProyectoLocalGit.Estado.SinGit) completados.Add(btnInspeccionar);
+                if (git) completados.Add(btnInicializar);
+                if (git && ignore) completados.Add(btnGuardarGitignore);
+                if (commit) completados.Add(btnPrimerCommit);
+                if (origin || publicado) completados.Add(btnRemoto);
+                if (publicado) completados.Add(btnPublicar);
+                lblAviso.Text = publicado ? "Proyecto publicado correctamente en GitHub." : "Siguiente: " + pasos.Siguiente;
+                lblAviso.ForeColor = publicado ? (temaOscuro ? Color.LightGreen : Color.DarkGreen) : ForeColor;
+                ActualizarAspecto();
                 txtResultado.Text = $"Carpeta: {r.Carpeta}\r\nEstado: {r.Detalle}\r\nRaíz Git: {Valor(r.Raiz)}\r\nRama: {Valor(r.Rama)}\r\nRemotos: {Valor(r.Remotos)}\r\n3. Git: {(git ? "completado" : "pendiente")}\r\n4. .gitignore: {(ignore ? "existente" : "pendiente")}\r\n5. Commit: {(commit ? "existente" : "pendiente")}\r\n6. Remoto: {(string.IsNullOrWhiteSpace(r.Remotos) ? "pendiente" : "configurado")}\r\n7. {detalle}";
             }
             catch (OperationCanceledException) { if (!IsDisposed && !Disposing) { lblAviso.Text = "2. Repite la inspección."; txtResultado.Text = "Inspección cancelada o tiempo agotado. Pulsa 2. Inspeccionar para reintentar."; } }
@@ -133,6 +192,7 @@ namespace AOUpdate
             finally
             {
                 inspeccion = null;
+                Actividad(false);
                 if (!IsDisposed && !Disposing) { btnInspeccionar.Enabled = Directory.Exists(txtCarpeta.Text); btnExaminar.Enabled = true; txtCarpeta.Enabled = true; }
             }
         }
@@ -161,7 +221,9 @@ namespace AOUpdate
             if (!usoReal || inspeccion != null) return;
             using var fuente = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             inspeccion = fuente;
+            Actividad(true);
             BloquearPasos();
+            lblAviso.Text = "Preparando el proyecto local...";
             btnPrimerCommit.Enabled = false;
             btnRemoto.Enabled = false;
             btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
@@ -178,6 +240,7 @@ namespace AOUpdate
             finally
             {
                 inspeccion = null;
+                Actividad(false);
                 if (!IsDisposed && !Disposing) { btnExaminar.Enabled = true; btnInspeccionar.Enabled = true; txtCarpeta.Enabled = true; btnInspeccionar_Click(this, EventArgs.Empty); }
             }
         }
@@ -203,6 +266,7 @@ namespace AOUpdate
             var privado = dialogo.EsPrivado;
             using var fuente = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             inspeccion = fuente;
+            Actividad(true);
             BloquearPasos();
             btnRemoto.Enabled = false; btnPrimerCommit.Enabled = false; btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
             btnExaminar.Enabled = false; btnInspeccionar.Enabled = false; txtCarpeta.Enabled = false;
@@ -210,6 +274,7 @@ namespace AOUpdate
             {
                 using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
                 var servicio = new RemotoProyectoGitHub(http, dialogo.TokenGitHub);
+                lblAviso.Text = "6. Verificando proyecto y autenticación GitHub...";
                 txtResultado.Text = "Verificando proyecto y autenticación GitHub...";
                 await RemotoProyectoGitHub.VerificarLocalAsync(carpeta, fuente.Token);
                 var usuario = await servicio.UsuarioAsync(fuente.Token);
@@ -236,6 +301,7 @@ namespace AOUpdate
             finally
             {
                 inspeccion = null;
+                Actividad(false);
                 if (!IsDisposed && !Disposing) { btnExaminar.Enabled = true; btnInspeccionar.Enabled = true; txtCarpeta.Enabled = true; btnInspeccionar_Click(this, EventArgs.Empty); }
             }
         }
@@ -245,6 +311,7 @@ namespace AOUpdate
             if (!usoReal || inspeccion != null || !btnPublicar.Enabled) return;
             using var fuente = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             inspeccion = fuente;
+            Actividad(true);
             BloquearPasos();
             btnExaminar.Enabled = btnInspeccionar.Enabled = txtCarpeta.Enabled = false;
             try
@@ -264,6 +331,7 @@ namespace AOUpdate
             finally
             {
                 inspeccion = null;
+                Actividad(false);
                 if (!IsDisposed && !Disposing) { btnExaminar.Enabled = btnInspeccionar.Enabled = txtCarpeta.Enabled = true; btnInspeccionar_Click(this, EventArgs.Empty); }
             }
         }
