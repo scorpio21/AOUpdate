@@ -35,7 +35,7 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj
 ```
 
-Los formularios se editan desde el diseñador WinForms; el dibujo personalizado del analizador se activa en ejecución. Los workflows `build-and-test` y `build-and-release` son manuales.
+Los formularios se editan desde el diseñador WinForms. Los workflows `build-and-test` y `build-and-release` son manuales.
 
 ## Documentación y soporte
 

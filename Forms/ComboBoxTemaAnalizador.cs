@@ -10,11 +10,18 @@ namespace AOUpdate
     {
         private bool temaOscuro;
 
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [DefaultValue(false)]
         public bool TemaOscuro
         {
             get => temaOscuro;
-            set { temaOscuro = value; Invalidate(); }
+            set
+            {
+                if (temaOscuro == value) return;
+                temaOscuro = value;
+                if (!DesignMode && LicenseManager.UsageMode != LicenseUsageMode.Designtime) Invalidate();
+            }
         }
 
         protected override void WndProc(ref Message m)
@@ -22,7 +29,8 @@ namespace AOUpdate
             base.WndProc(ref m);
             const int WM_PAINT = 0x000F;
             if (m.Msg != WM_PAINT || !temaOscuro || !IsHandleCreated || IsDisposed ||
-                DropDownStyle != ComboBoxStyle.DropDownList || DesignMode) return;
+                DropDownStyle != ComboBoxStyle.DropDownList || DesignMode ||
+                LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
             int ancho = SystemInformation.VerticalScrollBarWidth;
             var rect = new Rectangle(ClientSize.Width - ancho - 1, 1, ancho, ClientSize.Height - 2);
             if (rect.Width <= 0 || rect.Height <= 0 || rect.X < 0) return;

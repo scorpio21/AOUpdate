@@ -57,6 +57,23 @@ namespace AOUpdate
 
         private void InicializarInterfaz()
         {
+            // Dibujo y ajustes exclusivos de ejecución: el diseñador usa controles nativos.
+            listaHallazgos.DrawColumnHeader += listaHallazgos_DrawColumnHeader;
+            listaHallazgos.DrawItem += listaHallazgos_DrawItem;
+            listaHallazgos.DrawSubItem += listaHallazgos_DrawSubItem;
+            listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
+            cboRegla.DrawItem += cboRegla_DrawItem;
+            cboGravedad.DrawItem += cboRegla_DrawItem;
+            btnCancelar.Paint += botonDeshabilitado_Paint;
+            btnCopiar.Paint += botonDeshabilitado_Paint;
+            btnRecomendacion.Paint += botonDeshabilitado_Paint;
+            btnCorregir.Paint += botonDeshabilitado_Paint;
+            btnAbrir.Paint += botonDeshabilitado_Paint;
+            btnRestaurar.Paint += botonDeshabilitado_Paint;
+            listaHallazgos.HideSelection = false;
+            listaHallazgos.OwnerDraw = true;
+            cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
+            cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
             Icon = IconosAplicacion.Principal;
             txtCarpeta.Text = carpetaInicial;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });

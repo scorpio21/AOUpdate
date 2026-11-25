@@ -2,7 +2,7 @@
 
 ### Mejoras
 
-- Iconos propios para el asistente de publicación, primer commit y creación/conexión de repositorios GitHub. Tres ICO multirresolución (16–256 px) incrustados como recursos byte[], sin dependencia de archivos externos. Validación visual y compilación pendientes en Windows.
+- Iconos propios para el asistente de publicación, primer commit y creación/conexión de repositorios GitHub. Tres ICO multirresolución (16–256 px) incrustados como recursos byte[], sin dependencia de archivos externos. Validación visual y compilación confirmadas en Windows.
 
 - Asistente de publicación: pasos completados en verde, botones inactivos diferenciados en ambos temas, indicador de actividad indeterminado durante inspección, preparación local, conexión remota y push, y mensaje final de publicación verificada.
 
@@ -20,18 +20,16 @@
 
 ### Correcciones
 
+- Issue #34: corregido el cambio automático de tamaño de txtCarpeta en el diseñador WinForms mediante anclaje horizontal en lugar de DockStyle.Fill. Los registros confirmaron el origen en TableLayoutPanel. La variante de diagnóstico se validó sin asterisco, sin solicitud de guardado y con F5 correcto; se retiran los logs y los ensayos de aislamiento. Pendiente repetir la validación de esta variante limpia.
+
 - Verificada la inclusión explícita de RemotoProyectoGitHub.cs en el proyecto de pruebas y actualizado el paquete para evitar conservar un proyecto de pruebas anterior durante la extracción. Limpieza de espacios de separadores del diseñador, sin cambios funcionales.
-
-- Diagnóstico temporal del diseñador: los dos selectores del analizador usan ComboBox estándar. Se conserva intacto ComboBoxTemaAnalizador.cs para restaurarlo tras la prueba. Pendiente de validar en Visual Studio.
-
-- Analizador: dibujo personalizado, selección visible y ajuste de columnas reservados a la inicialización de ejecución; propiedad de tema del selector no serializable. Ensayo de aislamiento del diseñador, pendiente de comprobar el asterisco y las notificaciones ComponentChanging en Visual Studio.
 
 - Sincronizada la versión 1.0.6 del proyecto, instalador y textos visibles de versión.
 - Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
 
 ### Pruebas
 
-- 910 pruebas confirmadas en Windows, cero errores y advertencias de compilación. Primer push y recuperación del proyecto verificados con un repositorio privado de prueba. Cambios visuales finales pendientes de validar en Windows.
+- 910 pruebas confirmadas en Windows, cero errores y advertencias de compilación. Primer push y recuperación del proyecto verificados con un repositorio privado de prueba. Cambios visuales finales comprobados en ambos temas. Pendiente repetir las pruebas tras la limpieza de la issue #34.
 
 - 896 pruebas confirmadas en Windows tras la fase de conexión remota. Catorce casos nuevos de estado del asistente, validación de destino, referencias y argumentos del push: 910 previstos, pendientes de ejecución en Windows.
 

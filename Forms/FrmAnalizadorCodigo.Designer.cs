@@ -51,18 +51,18 @@ namespace AOUpdate
             btnAnalizar = new Button();
             lblRegla = new Label();
             cboRegla = new ComboBoxTemaAnalizador();
-            cboGravedad = new ComboBoxTemaAnalizador();
-            lblGravedad = new Label();
-            lblUmbral = new Label();
-            numUmbral = new NumericUpDown();
-            chkExcluirDesigner = new CheckBox();
             btnExportar = new Button();
             btnResumen = new Button();
+            lblGravedad = new Label();
+            cboGravedad = new ComboBoxTemaAnalizador();
             panelOpciones = new FlowLayoutPanel();
             chkLinterCSharp = new CheckBox();
             chkLinterPhp = new CheckBox();
             chkLinterJs = new CheckBox();
             chkEstiloJson = new CheckBox();
+            chkExcluirDesigner = new CheckBox();
+            lblUmbral = new Label();
+            numUmbral = new NumericUpDown();
             panelProgreso = new FlowLayoutPanel();
             lblLimite = new Label();
             numLimite = new NumericUpDown();
@@ -82,9 +82,9 @@ namespace AOUpdate
             panelAcciones.SuspendLayout();
             panelFiltros.SuspendLayout();
             panelOpciones.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).BeginInit();
             panelProgreso.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)numUmbral).BeginInit();
             panelResultado.SuspendLayout();
             panelCorrecciones.SuspendLayout();
             SuspendLayout();
@@ -136,9 +136,9 @@ namespace AOUpdate
             //
             // txtCarpeta
             //
-            txtCarpeta.Dock = DockStyle.Fill;
-            txtCarpeta.Location = new Point(74, 10);
-            txtCarpeta.Margin = new Padding(4, 10, 4, 4);
+            txtCarpeta.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtCarpeta.Location = new Point(74, 12);
+            txtCarpeta.Margin = new Padding(4, 0, 4, 0);
             txtCarpeta.Name = "txtCarpeta";
             txtCarpeta.PlaceholderText = "Selecciona una carpeta de código";
             txtCarpeta.Size = new Size(807, 23);
@@ -161,19 +161,13 @@ namespace AOUpdate
             listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colGravedad, colDescripcion });
             listaHallazgos.Dock = DockStyle.Fill;
             listaHallazgos.FullRowSelect = true;
-            listaHallazgos.HideSelection = false;
             listaHallazgos.Location = new Point(15, 69);
             listaHallazgos.Name = "listaHallazgos";
-            listaHallazgos.OwnerDraw = true;
             listaHallazgos.Size = new Size(1000, 320);
             listaHallazgos.TabIndex = 1;
             listaHallazgos.UseCompatibleStateImageBehavior = false;
             listaHallazgos.View = View.Details;
-            listaHallazgos.DrawColumnHeader += listaHallazgos_DrawColumnHeader;
-            listaHallazgos.DrawItem += listaHallazgos_DrawItem;
-            listaHallazgos.DrawSubItem += listaHallazgos_DrawSubItem;
             listaHallazgos.SelectedIndexChanged += listaHallazgos_SelectedIndexChanged;
-            listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
             listaHallazgos.DoubleClick += listaHallazgos_DoubleClick;
             //
             // colArchivo
@@ -261,15 +255,13 @@ namespace AOUpdate
             //
             // cboRegla
             //
-            cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
             cboRegla.DropDownStyle = ComboBoxStyle.DropDownList;
             cboRegla.FlatStyle = FlatStyle.Flat;
             cboRegla.Location = new Point(175, 4);
             cboRegla.Margin = new Padding(3, 4, 4, 0);
             cboRegla.Name = "cboRegla";
-            cboRegla.Size = new Size(220, 24);
+            cboRegla.Size = new Size(220, 23);
             cboRegla.TabIndex = 2;
-            cboRegla.DrawItem += cboRegla_DrawItem;
             cboRegla.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
             //
             // btnExportar
@@ -298,21 +290,19 @@ namespace AOUpdate
             lblGravedad.Location = new Point(618, 10);
             lblGravedad.Margin = new Padding(7, 10, 3, 0);
             lblGravedad.Name = "lblGravedad";
-            lblGravedad.Size = new Size(59, 15);
+            lblGravedad.Size = new Size(60, 15);
             lblGravedad.TabIndex = 5;
             lblGravedad.Text = "Gravedad:";
             //
             // cboGravedad
             //
-            cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
             cboGravedad.DropDownStyle = ComboBoxStyle.DropDownList;
             cboGravedad.FlatStyle = FlatStyle.Flat;
-            cboGravedad.Location = new Point(683, 4);
+            cboGravedad.Location = new Point(684, 4);
             cboGravedad.Margin = new Padding(3, 4, 3, 0);
             cboGravedad.Name = "cboGravedad";
-            cboGravedad.Size = new Size(125, 24);
+            cboGravedad.Size = new Size(125, 23);
             cboGravedad.TabIndex = 6;
-            cboGravedad.DrawItem += cboRegla_DrawItem;
             cboGravedad.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
             //
             // panelOpciones
@@ -382,7 +372,7 @@ namespace AOUpdate
             chkExcluirDesigner.Location = new Point(468, 9);
             chkExcluirDesigner.Margin = new Padding(7, 9, 4, 0);
             chkExcluirDesigner.Name = "chkExcluirDesigner";
-            chkExcluirDesigner.Size = new Size(130, 19);
+            chkExcluirDesigner.Size = new Size(126, 19);
             chkExcluirDesigner.TabIndex = 4;
             chkExcluirDesigner.Text = "Excluir .Designer.cs";
             chkExcluirDesigner.CheckedChanged += OpcionesAnalisis_Changed;
@@ -390,7 +380,7 @@ namespace AOUpdate
             // lblUmbral
             //
             lblUmbral.AutoSize = true;
-            lblUmbral.Location = new Point(609, 9);
+            lblUmbral.Location = new Point(605, 9);
             lblUmbral.Margin = new Padding(7, 9, 3, 0);
             lblUmbral.Name = "lblUmbral";
             lblUmbral.Size = new Size(78, 15);
@@ -399,7 +389,7 @@ namespace AOUpdate
             //
             // numUmbral
             //
-            numUmbral.Location = new Point(693, 5);
+            numUmbral.Location = new Point(689, 5);
             numUmbral.Margin = new Padding(3, 5, 3, 0);
             numUmbral.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numUmbral.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
@@ -462,7 +452,6 @@ namespace AOUpdate
             btnCancelar.TabIndex = 3;
             btnCancelar.Text = "Cancelar";
             btnCancelar.Click += btnCancelar_Click;
-            btnCancelar.Paint += botonDeshabilitado_Paint;
             //
             // panelResultado
             //
@@ -493,7 +482,6 @@ namespace AOUpdate
             btnCopiar.TabIndex = 0;
             btnCopiar.Text = "Copiar hallazgo";
             btnCopiar.Click += btnCopiar_Click;
-            btnCopiar.Paint += botonDeshabilitado_Paint;
             //
             // btnCerrar
             //
@@ -541,7 +529,6 @@ namespace AOUpdate
             btnRecomendacion.TabIndex = 0;
             btnRecomendacion.Text = "Recomendación";
             btnRecomendacion.Click += btnRecomendacion_Click;
-            btnRecomendacion.Paint += botonDeshabilitado_Paint;
             //
             // btnCorregir
             //
@@ -552,7 +539,6 @@ namespace AOUpdate
             btnCorregir.TabIndex = 1;
             btnCorregir.Text = "Vista previa / corregir";
             btnCorregir.Click += btnCorregir_Click;
-            btnCorregir.Paint += botonDeshabilitado_Paint;
             //
             // btnAbrir
             //
@@ -563,7 +549,6 @@ namespace AOUpdate
             btnAbrir.TabIndex = 2;
             btnAbrir.Text = "Abrir línea";
             btnAbrir.Click += listaHallazgos_DoubleClick;
-            btnAbrir.Paint += botonDeshabilitado_Paint;
             //
             // btnRestaurar
             //
@@ -574,7 +559,6 @@ namespace AOUpdate
             btnRestaurar.TabIndex = 3;
             btnRestaurar.Text = "Deshacer corrección";
             btnRestaurar.Click += btnRestaurar_Click;
-            btnRestaurar.Paint += botonDeshabilitado_Paint;
             //
             // FrmAnalizadorCodigo
             //
@@ -594,10 +578,10 @@ namespace AOUpdate
             panelFiltros.PerformLayout();
             panelOpciones.ResumeLayout(false);
             panelOpciones.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).EndInit();
             panelProgreso.ResumeLayout(false);
             panelProgreso.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).EndInit();
-            ((System.ComponentModel.ISupportInitialize)numUmbral).EndInit();
             panelResultado.ResumeLayout(false);
             panelCorrecciones.ResumeLayout(false);
             ResumeLayout(false);
