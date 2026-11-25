@@ -1,45 +1,25 @@
-## v1.0.6 - En desarrollo
+## v1.0.6 - 2026-11-25
 
 ### Mejoras
 
-- Iconos propios para el asistente de publicación, primer commit y creación/conexión de repositorios GitHub. Tres ICO multirresolución (16–256 px) incrustados como recursos byte[], sin dependencia de archivos externos. Validación visual y compilación confirmadas en Windows.
-
-- Asistente de publicación: pasos completados en verde, botones inactivos diferenciados en ambos temas, indicador de actividad indeterminado durante inspección, preparación local, conexión remota y push, y mensaje final de publicación verificada.
-
-- Asistente de publicación con pasos numerados, acciones habilitadas según el estado real de Git, recuperación local de la última carpeta e inspección al abrir o seleccionar. Primer push explícito del commit confirmado y su historial alcanzable a un origin HTTPS de GitHub; verificación de referencias vacías, sin fuerza ni tags automáticos, comprobación del commit remoto y configuración de seguimiento. Utiliza las credenciales de Git para Windows. No guarda tokens en la preferencia de carpeta.
-
-- Publicación local: creación de repositorios GitHub públicos o privados y conexión de repositorios vacíos de la cuenta autenticada. Verificación de permisos, referencias y ausencia de remotos locales; confirmaciones separadas de creación y conexión. No realiza push.
-
-- Publicación local: selección explícita de archivos no ignorados por Git para el primer commit, avisos de tamaño y posibles secretos, bloqueo de rutas sensibles y confirmación local. Solo repositorios sin historial e índice inicialmente vacío; no realiza push.
-
-- Publicación local: inicialización Git con rama configurable, plantillas .gitignore editables para C#, Visual Basic, PHP, Godot y genérica. Confirmaciones independientes y protección contra sobrescritura de .gitignore existente. Sin commit ni push.
-
-- Publicación de proyectos locales: ventana de preparación en el menú Git, selección de carpeta e inspección de solo lectura de raíz, rama y nombres de remotos. Distingue carpetas interiores, repositorios bare y errores de verificación. Todavía no inicializa ni publica repositorios.
-
-- README simplificado: descripción, funciones principales, instalación y desarrollo. Se conserva la guía anterior como documentación histórica.
+- Issue #33: asistente guiado para publicar proyectos locales en GitHub. Inspección del repositorio, inicialización Git, rama configurable y plantillas `.gitignore` editables para C#, Visual Basic, PHP, Godot y genérica.
+- Selección explícita de archivos para el primer commit, avisos de tamaño y posibles secretos, y confirmaciones independientes para commit, creación o conexión de remoto y push.
+- Creación de repositorios públicos o privados y conexión de repositorios vacíos de la cuenta autenticada. Primer push verificado sin fuerza ni tags automáticos, con configuración de seguimiento y protección del historial existente.
+- Asistente con pasos numerados, recuperación de la última carpeta, indicador de actividad, estados visuales en ambos temas y tres iconos multirresolución incrustados.
+- README simplificado; guía anterior conservada como documentación histórica.
 
 ### Correcciones
 
-- Issue #34: corregido el cambio automático de tamaño de txtCarpeta en el diseñador WinForms mediante anclaje horizontal en lugar de DockStyle.Fill. Los registros confirmaron el origen en TableLayoutPanel. La variante de diagnóstico se validó sin asterisco, sin solicitud de guardado y con F5 correcto; se retiran los logs y los ensayos de aislamiento. Pendiente repetir la validación de esta variante limpia.
-
-- Verificada la inclusión explícita de RemotoProyectoGitHub.cs en el proyecto de pruebas y actualizado el paquete para evitar conservar un proyecto de pruebas anterior durante la extracción. Limpieza de espacios de separadores del diseñador, sin cambios funcionales.
-
-- Sincronizada la versión 1.0.6 del proyecto, instalador y textos visibles de versión.
-- Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
+- Issue #34: corregidas las modificaciones involuntarias del diseñador de `FrmAnalizadorCodigo`. Anclaje horizontal de `txtCarpeta` en lugar de `DockStyle.Fill` y conservación de los ajustes de diseño necesarios. Retirado el diagnóstico temporal.
+- Eliminados archivos gráficos redundantes tras comprobar la compilación con los recursos incrustados. Conservados los archivos gráficos necesarios.
+- Sincronizada la versión 1.0.6 del proyecto, instalador y textos visibles.
 
 ### Pruebas
 
-- 910 pruebas confirmadas en Windows, cero errores y advertencias de compilación. Primer push y recuperación del proyecto verificados con un repositorio privado de prueba. Cambios visuales finales comprobados en ambos temas. Pendiente repetir las pruebas tras la limpieza de la issue #34.
-
-- 896 pruebas confirmadas en Windows tras la fase de conexión remota. Catorce casos nuevos de estado del asistente, validación de destino, referencias y argumentos del push: 910 previstos, pendientes de ejecución en Windows.
-
-- Base de publicación local validada con 886 pruebas en Windows. Diez casos nuevos de autenticación, creación, verificación remota y cancelación; total previsto: 896, pendiente de ejecutar.
-
-- 886 pruebas confirmadas en Windows, cero errores y advertencias. Pendiente validación visual del primer commit y repetición de pruebas tras el aislamiento del diseñador.
-
-- 869 pruebas confirmadas en Windows. Nueve casos nuevos para plantillas, argumentos y cancelación; total previsto: 878, pendiente de ejecutar.
-
-- Base v1.0.6 validada en Windows: 858 pruebas correctas, cero errores y advertencias. Once casos nuevos de preparación local y cancelación; total previsto: 869, pendiente de ejecución.
+- 910 pruebas correctas en Windows, sin errores ni advertencias de compilación. `git diff --check` correcto tras la limpieza de recursos.
+- Publicación real en un repositorio privado de prueba, verificación del primer push y recuperación del estado al reabrir el asistente.
+- Temas claro y oscuro e iconos nuevos comprobados visualmente.
+- Diseñador de `FrmAnalizadorCodigo` validado sin asterisco, sin solicitud de guardar al cerrar y con F5 sin errores.
 
 ## v1.0.5 - 2026-11-25
 

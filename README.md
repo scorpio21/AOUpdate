@@ -2,14 +2,14 @@
 
 **Cliente gráfico de Git para Windows**, desarrollado en C# con .NET 8 y WinForms. Permite gestionar repositorios locales y remotos, revisar cambios y trabajar con GitHub, GitLab y Jira desde una misma aplicación.
 
-Versión estable: **[v1.0.5](https://github.com/scorpio21/AOUpdate/releases/tag/v1.0.5)** · En desarrollo: **v1.0.6**.
+Versión: **v1.0.6** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
 ## Funciones principales
 
 - **Git:** estado, fetch, pull, commit y push con selección de archivos; ramas, tags, stash, historial, diferencias y resolución de conflictos.
-- **GitHub y GitLab:** gestión de repositorios (en desarrollo: asistente numerado para publicar proyectos locales en GitHub, con selección de archivos, `.gitignore`, recuperación de la última carpeta, pasos completados, indicador de actividad e iconos propios), consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
+- **GitHub y GitLab:** gestión de repositorios (asistente numerado para publicar proyectos locales en GitHub, con selección de archivos, `.gitignore`, recuperación de la última carpeta, pasos completados, indicador de actividad e iconos propios), consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
 - **Jira Cloud:** búsqueda, creación y edición de incidencias, comentarios y adjuntos.
 - **Análisis de código:** sintaxis C#, JSON y XML; PHP y JavaScript opcionales; complejidad, duplicados, filtros, CSV y corrección segura de espacios finales en C# y JSON con vista previa y respaldo.
 - **Interfaz y seguridad:** temas claro y oscuro, auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
