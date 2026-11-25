@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Net.Http;
 using System.Threading;
 using System.Windows.Forms;
 using AOUpdate.Core;
@@ -18,7 +19,8 @@ namespace AOUpdate
             usoReal = true;
             temaOscuro = oscuro;
             cboPlantilla.SelectedIndex = 0;
-            txtCarpeta.Text = Directory.Exists(carpeta) ? carpeta : string.Empty;
+            txtCarpeta.Text = PublicacionProyectoGit.RecuperarCarpeta(carpeta);
+            txtCarpeta_TextChanged(this, EventArgs.Empty);
             BackColor = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
             ForeColor = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             foreach (var texto in new[] { txtCarpeta, txtResultado, txtRama, txtGitignore })
@@ -28,7 +30,7 @@ namespace AOUpdate
             }
             cboPlantilla.BackColor = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             cboPlantilla.ForeColor = ForeColor;
-            foreach (var boton in new[] { btnExaminar, btnInspeccionar, btnCerrar, btnInicializar, btnPlantilla, btnGuardarGitignore, btnPrimerCommit })
+            foreach (var boton in new[] { btnExaminar, btnInspeccionar, btnCerrar, btnInicializar, btnPlantilla, btnGuardarGitignore, btnPrimerCommit, btnRemoto, btnPublicar })
             {
                 boton.FlatStyle = FlatStyle.Flat;
                 boton.UseVisualStyleBackColor = false;
@@ -40,7 +42,7 @@ namespace AOUpdate
         private void btnExaminar_Click(object sender, EventArgs e)
         {
             using var dialogo = new FolderBrowserDialog { Description = "Selecciona la carpeta del proyecto", SelectedPath = txtCarpeta.Text };
-            if (dialogo.ShowDialog(this) == DialogResult.OK) txtCarpeta.Text = dialogo.SelectedPath;
+            if (dialogo.ShowDialog(this) == DialogResult.OK) { txtCarpeta.Text = dialogo.SelectedPath; btnInspeccionar_Click(this, EventArgs.Empty); }
         }
 
         private void txtCarpeta_TextChanged(object sender, EventArgs e)
@@ -48,9 +50,25 @@ namespace AOUpdate
             if (!usoReal) return;
             txtResultado.Clear();
             txtGitignore.Clear();
+            BloquearPasos();
+            btnInspeccionar.Enabled = Directory.Exists(txtCarpeta.Text);
+            lblAviso.Text = btnInspeccionar.Enabled ? "2. Inspeccionar el proyecto." : "1. Selecciona una carpeta.";
             btnPrimerCommit.Enabled = false;
+            btnRemoto.Enabled = false;
             btnInicializar.Enabled = false;
             btnGuardarGitignore.Enabled = false;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (usoReal && Directory.Exists(txtCarpeta.Text)) btnInspeccionar_Click(this, EventArgs.Empty);
+        }
+
+        private void BloquearPasos()
+        {
+            btnInicializar.Enabled = btnGuardarGitignore.Enabled = btnPrimerCommit.Enabled = btnRemoto.Enabled = btnPublicar.Enabled = false;
+            txtRama.Enabled = cboPlantilla.Enabled = btnPlantilla.Enabled = txtGitignore.Enabled = false;
         }
 
         private async void btnInspeccionar_Click(object sender, EventArgs e)
@@ -60,23 +78,62 @@ namespace AOUpdate
             inspeccion = fuente;
             btnInspeccionar.Enabled = false; btnExaminar.Enabled = false; txtCarpeta.Enabled = false;
             btnPrimerCommit.Enabled = false;
+            btnRemoto.Enabled = false;
             btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
+            BloquearPasos();
+            lblAviso.Text = "2. Inspeccionando...";
             txtResultado.Text = "Inspeccionando carpeta...";
             try
             {
                 var r = await ProyectoLocalGit.InspeccionarAsync(txtCarpeta.Text, fuente.Token);
                 if (IsDisposed || Disposing) return;
-                btnPrimerCommit.Enabled = r.Tipo == ProyectoLocalGit.Estado.Repositorio;
-                btnInicializar.Enabled = r.Tipo == ProyectoLocalGit.Estado.SinGit;
-                btnGuardarGitignore.Enabled = (r.Tipo == ProyectoLocalGit.Estado.SinGit || r.Tipo == ProyectoLocalGit.Estado.Repositorio) && !File.Exists(Path.Combine(r.Carpeta, ".gitignore")) && !Directory.Exists(Path.Combine(r.Carpeta, ".gitignore"));
-                txtResultado.Text = $"Carpeta: {r.Carpeta}\r\nEstado: {r.Detalle}\r\nRaíz Git: {Valor(r.Raiz)}\r\nRama: {Valor(r.Rama)}\r\nRemotos (nombres):\r\n{Valor(r.Remotos)}";
+                bool git = r.Tipo == ProyectoLocalGit.Estado.Repositorio;
+                if (git || r.Tipo == ProyectoLocalGit.Estado.SinGit) PublicacionProyectoGit.RecordarCarpeta(r.Carpeta);
+                bool activa = git && r.Rama != "HEAD separado" && !string.IsNullOrWhiteSpace(r.Rama);
+                bool ignore = File.Exists(Path.Combine(r.Carpeta, ".gitignore"));
+                bool commit = false, origin = false, publicado = false;
+                string detalle = "";
+                if (git && activa)
+                {
+                    var head = await GitProcessRunner.RunAsync(r.Carpeta, fuente.Token, "rev-parse", "--verify", "--quiet", "HEAD");
+                    if (head.ExitCode != 0 && head.ExitCode != 1) throw new InvalidOperationException("No se pudo comprobar HEAD.");
+                    commit = head.ExitCode == 0;
+                    if (r.Remotos.Trim() == "origin")
+                    {
+                        try
+                        {
+                            await PublicacionProyectoGit.OriginAsync(r.Carpeta, fuente.Token);
+                            origin = true;
+                            if (commit)
+                            {
+                                var refs = await PublicacionProyectoGit.GitAsync(r.Carpeta, fuente.Token, "ls-remote", "--refs", "origin");
+                                publicado = PublicacionProyectoGit.Coincide(refs, r.Rama, head.Output.Trim());
+                                detalle = publicado ? "Publicado y verificado en GitHub." : refs.Length == 0 ? "Remoto vacío." : "Remoto no vacío: no se permite el primer push.";
+                                if (refs.Length != 0 && !publicado) origin = false;
+                            }
+                        }
+                        catch (InvalidOperationException ex) { detalle = "Remoto pendiente de verificar: " + GitErrorDiagnostic.OcultarCredenciales(ex.Message); }
+                    }
+                }
+                if (IsDisposed || Disposing) return;
+                var pasos = PublicacionProyectoGit.Pasos(r.Tipo, activa, ignore, commit, string.IsNullOrWhiteSpace(r.Remotos), origin, publicado);
+                btnInicializar.Enabled = txtRama.Enabled = pasos.Inicializar;
+                btnGuardarGitignore.Enabled = cboPlantilla.Enabled = btnPlantilla.Enabled = txtGitignore.Enabled = pasos.Gitignore;
+                btnPrimerCommit.Enabled = pasos.PrimerCommit;
+                btnRemoto.Enabled = pasos.Remoto;
+                btnPublicar.Enabled = pasos.Publicar;
+                if (pasos.Gitignore && (txtGitignore.TextLength == 0 || txtGitignore.Text == ".gitignore existente: se conserva sin modificar.") && cboPlantilla.SelectedItem != null)
+                    txtGitignore.Text = PreparacionProyectoGit.Plantilla(cboPlantilla.SelectedItem.ToString()).Replace("\n", Environment.NewLine);
+                if (ignore) { txtGitignore.Clear(); txtGitignore.Text = ".gitignore existente: se conserva sin modificar."; }
+                lblAviso.Text = "Siguiente: " + pasos.Siguiente;
+                txtResultado.Text = $"Carpeta: {r.Carpeta}\r\nEstado: {r.Detalle}\r\nRaíz Git: {Valor(r.Raiz)}\r\nRama: {Valor(r.Rama)}\r\nRemotos: {Valor(r.Remotos)}\r\n3. Git: {(git ? "completado" : "pendiente")}\r\n4. .gitignore: {(ignore ? "existente" : "pendiente")}\r\n5. Commit: {(commit ? "existente" : "pendiente")}\r\n6. Remoto: {(string.IsNullOrWhiteSpace(r.Remotos) ? "pendiente" : "configurado")}\r\n7. {detalle}";
             }
-            catch (OperationCanceledException) { if (!IsDisposed && !Disposing) txtResultado.Text = "Inspección cancelada o tiempo agotado."; }
-            catch (Exception ex) { if (!IsDisposed && !Disposing) txtResultado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message); }
+            catch (OperationCanceledException) { if (!IsDisposed && !Disposing) { lblAviso.Text = "2. Repite la inspección."; txtResultado.Text = "Inspección cancelada o tiempo agotado. Pulsa 2. Inspeccionar para reintentar."; } }
+            catch (Exception ex) { if (!IsDisposed && !Disposing) { lblAviso.Text = "2. Revisa la carpeta y repite la inspección."; txtResultado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message); } }
             finally
             {
                 inspeccion = null;
-                if (!IsDisposed && !Disposing) { btnInspeccionar.Enabled = true; btnExaminar.Enabled = true; txtCarpeta.Enabled = true; }
+                if (!IsDisposed && !Disposing) { btnInspeccionar.Enabled = Directory.Exists(txtCarpeta.Text); btnExaminar.Enabled = true; txtCarpeta.Enabled = true; }
             }
         }
 
@@ -104,7 +161,9 @@ namespace AOUpdate
             if (!usoReal || inspeccion != null) return;
             using var fuente = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             inspeccion = fuente;
+            BloquearPasos();
             btnPrimerCommit.Enabled = false;
+            btnRemoto.Enabled = false;
             btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
             btnExaminar.Enabled = false; btnInspeccionar.Enabled = false; txtCarpeta.Enabled = false;
             try
@@ -129,6 +188,84 @@ namespace AOUpdate
             using var dialogo = new FrmPrimerCommitProyecto(txtCarpeta.Text, temaOscuro);
             dialogo.ShowDialog(this);
             btnInspeccionar_Click(this, EventArgs.Empty);
+        }
+
+        private async void btnRemoto_Click(object sender, EventArgs e)
+        {
+            if (!usoReal || inspeccion != null) return;
+            var opcion = MessageBox.Show(this, "¿Crear un repositorio nuevo?\r\nSí: crear. No: conectar uno existente vacío de tu cuenta. Cancelar: salir.", "Remoto GitHub", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (opcion == DialogResult.Cancel) return;
+            bool crear = opcion == DialogResult.Yes;
+            using var dialogo = new FrmCrearRepoGitHub(ConfigGit.Cargar(), temaOscuro, !crear);
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            var carpeta = txtCarpeta.Text;
+            var nombre = dialogo.NombreRepositorio;
+            var privado = dialogo.EsPrivado;
+            using var fuente = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+            inspeccion = fuente;
+            BloquearPasos();
+            btnRemoto.Enabled = false; btnPrimerCommit.Enabled = false; btnInicializar.Enabled = false; btnGuardarGitignore.Enabled = false;
+            btnExaminar.Enabled = false; btnInspeccionar.Enabled = false; txtCarpeta.Enabled = false;
+            try
+            {
+                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
+                var servicio = new RemotoProyectoGitHub(http, dialogo.TokenGitHub);
+                txtResultado.Text = "Verificando proyecto y autenticación GitHub...";
+                await RemotoProyectoGitHub.VerificarLocalAsync(carpeta, fuente.Token);
+                var usuario = await servicio.UsuarioAsync(fuente.Token);
+                var url = RemotoProyectoGitHub.Url(usuario, nombre);
+                if (IsDisposed || Disposing) return;
+                if (crear)
+                {
+                    if (MessageBox.Show(this, $"¿Crear {url} ({(privado ? "privado" : "público")}) vacío? No se enviarán archivos.", "Confirmar creación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                    await RemotoProyectoGitHub.VerificarLocalAsync(carpeta, fuente.Token);
+                    await servicio.CrearAsync(nombre, privado, fuente.Token);
+                    if (IsDisposed || Disposing) return;
+                    txtResultado.Text = "Repositorio creado: " + url;
+                }
+                await servicio.VerificarVacioAsync(usuario, nombre, fuente.Token);
+                if (IsDisposed || Disposing) return;
+                if (MessageBox.Show(this, $"¿Añadir origin a {carpeta} apuntando a {url}? No se realizará push.", "Confirmar conexión", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                await servicio.ConectarAsync(carpeta, usuario, nombre, fuente.Token);
+                if (!IsDisposed && !Disposing) MessageBox.Show(this, "Remoto origin conectado. No se han enviado archivos.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed && !Disposing) MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub y el estado local antes de repetir. Una creación remota podría haberse completado.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                inspeccion = null;
+                if (!IsDisposed && !Disposing) { btnExaminar.Enabled = true; btnInspeccionar.Enabled = true; txtCarpeta.Enabled = true; btnInspeccionar_Click(this, EventArgs.Empty); }
+            }
+        }
+
+        private async void btnPublicar_Click(object sender, EventArgs e)
+        {
+            if (!usoReal || inspeccion != null || !btnPublicar.Enabled) return;
+            using var fuente = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+            inspeccion = fuente;
+            BloquearPasos();
+            btnExaminar.Enabled = btnInspeccionar.Enabled = txtCarpeta.Enabled = false;
+            try
+            {
+                lblAviso.Text = "7. Comprobando el remoto y el commit...";
+                var plan = await PublicacionProyectoGit.PrepararAsync(txtCarpeta.Text, fuente.Token);
+                if (IsDisposed || Disposing) return;
+                if (MessageBox.Show(this, $"¿Publicar el commit {plan.Sha} y su historial alcanzable?\r\nRama: {plan.Rama}\r\nDestino: {plan.Url}\r\nRevisa que el historial no contenga secretos. Los archivos sin commit no se enviarán.", "Confirmar primer push", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                lblAviso.Text = "7. Publicando y verificando GitHub...";
+                await PublicacionProyectoGit.PublicarAsync(plan, fuente.Token);
+                if (!IsDisposed && !Disposing) MessageBox.Show(this, "Publicación verificada en GitHub.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed && !Disposing) MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub antes de repetir; el push podría haberse completado.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                inspeccion = null;
+                if (!IsDisposed && !Disposing) { btnExaminar.Enabled = btnInspeccionar.Enabled = txtCarpeta.Enabled = true; btnInspeccionar_Click(this, EventArgs.Empty); }
+            }
         }
 
         private static string Valor(string texto) => string.IsNullOrWhiteSpace(texto) ? "—" : texto;

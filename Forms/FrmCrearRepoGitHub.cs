@@ -13,11 +13,20 @@ namespace AOUpdate
         public string TokenGitHub => txtToken.Text.Trim();
         public bool EsPrivado => rbPrivado.Checked;
 
-        public FrmCrearRepoGitHub(ConfigGit configGit, bool modoOscuro)
+        public FrmCrearRepoGitHub(ConfigGit configGit, bool modoOscuro) : this(configGit, modoOscuro, false) { }
+
+        public FrmCrearRepoGitHub(ConfigGit configGit, bool modoOscuro, bool conectarExistente)
         {
             InitializeComponent();
             configuracion = configGit;
             AplicarTema(modoOscuro);
+            if (conectarExistente)
+            {
+                Text = "Conectar repositorio GitHub vacío de tu cuenta";
+                btnAceptar.Text = "Continuar";
+                rbPublico.Enabled = false;
+                rbPrivado.Enabled = false;
+            }
             chkRecordar.Checked = configGit.RecordarToken;
             if (configGit.RecordarToken && !string.IsNullOrWhiteSpace(configGit.TokenCifrado))
             {

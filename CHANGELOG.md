@@ -2,6 +2,10 @@
 
 ### Mejoras
 
+- Asistente de publicación con pasos numerados, acciones habilitadas según el estado real de Git, recuperación local de la última carpeta e inspección al abrir o seleccionar. Primer push explícito del commit confirmado y su historial alcanzable a un origin HTTPS de GitHub; verificación de referencias vacías, sin fuerza ni tags automáticos, comprobación del commit remoto y configuración de seguimiento. Utiliza las credenciales de Git para Windows. No guarda tokens en la preferencia de carpeta.
+
+- Publicación local: creación de repositorios GitHub públicos o privados y conexión de repositorios vacíos de la cuenta autenticada. Verificación de permisos, referencias y ausencia de remotos locales; confirmaciones separadas de creación y conexión. No realiza push.
+
 - Publicación local: selección explícita de archivos no ignorados por Git para el primer commit, avisos de tamaño y posibles secretos, bloqueo de rutas sensibles y confirmación local. Solo repositorios sin historial e índice inicialmente vacío; no realiza push.
 
 - Publicación local: inicialización Git con rama configurable, plantillas .gitignore editables para C#, Visual Basic, PHP, Godot y genérica. Confirmaciones independientes y protección contra sobrescritura de .gitignore existente. Sin commit ni push.
@@ -12,6 +16,8 @@
 
 ### Correcciones
 
+- Verificada la inclusión explícita de RemotoProyectoGitHub.cs en el proyecto de pruebas y actualizado el paquete para evitar conservar un proyecto de pruebas anterior durante la extracción. Limpieza de espacios de separadores del diseñador, sin cambios funcionales.
+
 - Diagnóstico temporal del diseñador: los dos selectores del analizador usan ComboBox estándar. Se conserva intacto ComboBoxTemaAnalizador.cs para restaurarlo tras la prueba. Pendiente de validar en Visual Studio.
 
 - Analizador: dibujo personalizado, selección visible y ajuste de columnas reservados a la inicialización de ejecución; propiedad de tema del selector no serializable. Ensayo de aislamiento del diseñador, pendiente de comprobar el asterisco y las notificaciones ComponentChanging en Visual Studio.
@@ -20,6 +26,10 @@
 - Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
 
 ### Pruebas
+
+- 896 pruebas confirmadas en Windows tras la fase de conexión remota. Catorce casos nuevos de estado del asistente, validación de destino, referencias y argumentos del push: 910 previstos, pendientes de ejecución en Windows.
+
+- Base de publicación local validada con 886 pruebas en Windows. Diez casos nuevos de autenticación, creación, verificación remota y cancelación; total previsto: 896, pendiente de ejecutar.
 
 - 886 pruebas confirmadas en Windows, cero errores y advertencias. Pendiente validación visual del primer commit y repetición de pruebas tras el aislamiento del diseñador.
 

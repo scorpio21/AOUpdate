@@ -8,7 +8,7 @@ namespace AOUpdate
     {
         private void publicarProyectoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            using var ventana = new FrmPublicarProyecto(repoPath, config.ModoOscuro);
+            using var ventana = new FrmPublicarProyecto(string.Empty, config.ModoOscuro);
             ReviewNavigation.Mostrar(this, ventana);
         }
 
