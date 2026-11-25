@@ -1,4 +1,19 @@
-## v1.0.5 - En desarrollo
+## v1.0.6 - En desarrollo
+
+### Mejoras
+
+- README simplificado: descripción, funciones principales, instalación y desarrollo. Se conserva la guía anterior como documentación histórica.
+
+### Correcciones
+
+- Sincronizada la versión 1.0.6 del proyecto, instalador y textos visibles de versión.
+- Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
+
+### Pruebas
+
+- Base estable v1.0.5: 858 pruebas superadas en Windows. Pendiente repetir la validación tras el cambio de versión.
+
+## v1.0.5 - 2026-11-25
 
 ### Mejoras
 
@@ -90,7 +105,7 @@
 
 ### Pruebas
 
-- 855 pruebas confirmadas en Windows. Tres casos de regresión CSV por gravedad añadidos; total previsto: 858, pendiente de ejecución.
+- Validación final en Windows: **858 pruebas superadas**, cero errores y advertencias de compilación, `git diff --check` limpio antes de publicar. La incidencia del asterisco del diseñador sigue abierta por separado. Los resultados inferiores son registros históricos de validaciones intermedias.
 
 - 849 pruebas confirmadas en Windows y diseñador validado sin cambios involuntarios. Seis pruebas nuevas de preferencias, exclusión y umbral; total previsto: 855, pendiente de ejecución.
 

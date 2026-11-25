@@ -135,7 +135,7 @@ namespace AOUpdate
             txtNombre.Location = new Point(103, 4);
             txtNombre.Margin = new Padding(3, 4, 3, 4);
             txtNombre.Name = "txtNombre";
-            txtNombre.PlaceholderText = "v1.0.5";
+            txtNombre.PlaceholderText = "v1.0.6";
             txtNombre.Size = new Size(669, 23);
             txtNombre.TabIndex = 1;
             // 

@@ -51,18 +51,18 @@ namespace AOUpdate
             btnAnalizar = new Button();
             lblRegla = new Label();
             cboRegla = new ComboBoxTemaAnalizador();
+            cboGravedad = new ComboBoxTemaAnalizador();
+            lblGravedad = new Label();
+            lblUmbral = new Label();
+            numUmbral = new NumericUpDown();
+            chkExcluirDesigner = new CheckBox();
             btnExportar = new Button();
             btnResumen = new Button();
-            lblGravedad = new Label();
-            cboGravedad = new ComboBoxTemaAnalizador();
             panelOpciones = new FlowLayoutPanel();
             chkLinterCSharp = new CheckBox();
             chkLinterPhp = new CheckBox();
             chkLinterJs = new CheckBox();
             chkEstiloJson = new CheckBox();
-            chkExcluirDesigner = new CheckBox();
-            lblUmbral = new Label();
-            numUmbral = new NumericUpDown();
             panelProgreso = new FlowLayoutPanel();
             lblLimite = new Label();
             numLimite = new NumericUpDown();
@@ -82,15 +82,15 @@ namespace AOUpdate
             panelAcciones.SuspendLayout();
             panelFiltros.SuspendLayout();
             panelOpciones.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numUmbral).BeginInit();
             panelProgreso.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).BeginInit();
             panelResultado.SuspendLayout();
             panelCorrecciones.SuspendLayout();
             SuspendLayout();
-            // 
+            //
             // layoutPrincipal
-            // 
+            //
             layoutPrincipal.ColumnCount = 1;
             layoutPrincipal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             layoutPrincipal.Controls.Add(panelCarpeta, 0, 0);
@@ -106,9 +106,9 @@ namespace AOUpdate
             layoutPrincipal.RowStyles.Add(new RowStyle(SizeType.Absolute, 216F));
             layoutPrincipal.Size = new Size(1030, 620);
             layoutPrincipal.TabIndex = 0;
-            // 
+            //
             // panelCarpeta
-            // 
+            //
             panelCarpeta.ColumnCount = 3;
             panelCarpeta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
             panelCarpeta.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -123,9 +123,9 @@ namespace AOUpdate
             panelCarpeta.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelCarpeta.Size = new Size(1000, 48);
             panelCarpeta.TabIndex = 0;
-            // 
+            //
             // lblCarpeta
-            // 
+            //
             lblCarpeta.Anchor = AnchorStyles.Left;
             lblCarpeta.AutoSize = true;
             lblCarpeta.Location = new Point(3, 16);
@@ -133,9 +133,9 @@ namespace AOUpdate
             lblCarpeta.Size = new Size(51, 15);
             lblCarpeta.TabIndex = 0;
             lblCarpeta.Text = "Carpeta:";
-            // 
+            //
             // txtCarpeta
-            // 
+            //
             txtCarpeta.Dock = DockStyle.Fill;
             txtCarpeta.Location = new Point(74, 10);
             txtCarpeta.Margin = new Padding(4, 10, 4, 4);
@@ -144,9 +144,9 @@ namespace AOUpdate
             txtCarpeta.Size = new Size(807, 23);
             txtCarpeta.TabIndex = 1;
             txtCarpeta.TextChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // btnExaminar
-            // 
+            //
             btnExaminar.Dock = DockStyle.Fill;
             btnExaminar.Location = new Point(889, 7);
             btnExaminar.Margin = new Padding(4, 7, 4, 8);
@@ -155,12 +155,13 @@ namespace AOUpdate
             btnExaminar.TabIndex = 2;
             btnExaminar.Text = "Examinar...";
             btnExaminar.Click += btnExaminar_Click;
-            // 
+            //
             // listaHallazgos
-            // 
+            //
             listaHallazgos.Columns.AddRange(new ColumnHeader[] { colArchivo, colLinea, colRegla, colGravedad, colDescripcion });
             listaHallazgos.Dock = DockStyle.Fill;
             listaHallazgos.FullRowSelect = true;
+            listaHallazgos.HideSelection = false;
             listaHallazgos.Location = new Point(15, 69);
             listaHallazgos.Name = "listaHallazgos";
             listaHallazgos.OwnerDraw = true;
@@ -174,34 +175,34 @@ namespace AOUpdate
             listaHallazgos.SelectedIndexChanged += listaHallazgos_SelectedIndexChanged;
             listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
             listaHallazgos.DoubleClick += listaHallazgos_DoubleClick;
-            // 
+            //
             // colArchivo
-            // 
+            //
             colArchivo.Text = "Archivo";
             colArchivo.Width = 320;
-            // 
+            //
             // colLinea
-            // 
+            //
             colLinea.Text = "Línea";
             colLinea.Width = 75;
-            // 
+            //
             // colRegla
-            // 
+            //
             colRegla.Text = "Regla";
             colRegla.Width = 175;
-            // 
+            //
             // colGravedad
-            // 
+            //
             colGravedad.Text = "Gravedad";
             colGravedad.Width = 100;
-            // 
+            //
             // colDescripcion
-            // 
+            //
             colDescripcion.Text = "Descripción";
             colDescripcion.Width = 365;
-            // 
+            //
             // panelAcciones
-            // 
+            //
             panelAcciones.ColumnCount = 1;
             panelAcciones.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelAcciones.Controls.Add(panelFiltros, 0, 0);
@@ -221,9 +222,9 @@ namespace AOUpdate
             panelAcciones.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelAcciones.Size = new Size(1006, 216);
             panelAcciones.TabIndex = 2;
-            // 
+            //
             // panelFiltros
-            // 
+            //
             panelFiltros.Controls.Add(btnAnalizar);
             panelFiltros.Controls.Add(lblRegla);
             panelFiltros.Controls.Add(cboRegla);
@@ -238,18 +239,18 @@ namespace AOUpdate
             panelFiltros.Size = new Size(1006, 38);
             panelFiltros.TabIndex = 0;
             panelFiltros.WrapContents = false;
-            // 
+            //
             // btnAnalizar
-            // 
+            //
             btnAnalizar.Location = new Point(3, 3);
             btnAnalizar.Name = "btnAnalizar";
             btnAnalizar.Size = new Size(102, 32);
             btnAnalizar.TabIndex = 0;
             btnAnalizar.Text = "Analizar";
             btnAnalizar.Click += btnAnalizar_Click;
-            // 
+            //
             // lblRegla
-            // 
+            //
             lblRegla.AutoSize = true;
             lblRegla.Location = new Point(118, 10);
             lblRegla.Margin = new Padding(10, 10, 3, 0);
@@ -257,9 +258,9 @@ namespace AOUpdate
             lblRegla.Size = new Size(51, 15);
             lblRegla.TabIndex = 1;
             lblRegla.Text = "Mostrar:";
-            // 
+            //
             // cboRegla
-            // 
+            //
             cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
             cboRegla.DropDownStyle = ComboBoxStyle.DropDownList;
             cboRegla.FlatStyle = FlatStyle.Flat;
@@ -270,9 +271,9 @@ namespace AOUpdate
             cboRegla.TabIndex = 2;
             cboRegla.DrawItem += cboRegla_DrawItem;
             cboRegla.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
-            // 
+            //
             // btnExportar
-            // 
+            //
             btnExportar.Enabled = false;
             btnExportar.Location = new Point(402, 3);
             btnExportar.Name = "btnExportar";
@@ -280,9 +281,9 @@ namespace AOUpdate
             btnExportar.TabIndex = 3;
             btnExportar.Text = "Exportar CSV";
             btnExportar.Click += btnExportar_Click;
-            // 
+            //
             // btnResumen
-            // 
+            //
             btnResumen.Enabled = false;
             btnResumen.Location = new Point(518, 3);
             btnResumen.Name = "btnResumen";
@@ -290,32 +291,32 @@ namespace AOUpdate
             btnResumen.TabIndex = 4;
             btnResumen.Text = "Resumen";
             btnResumen.Click += btnResumen_Click;
-            // 
+            //
             // lblGravedad
-            // 
+            //
             lblGravedad.AutoSize = true;
             lblGravedad.Location = new Point(618, 10);
             lblGravedad.Margin = new Padding(7, 10, 3, 0);
             lblGravedad.Name = "lblGravedad";
-            lblGravedad.Size = new Size(60, 15);
+            lblGravedad.Size = new Size(59, 15);
             lblGravedad.TabIndex = 5;
             lblGravedad.Text = "Gravedad:";
-            // 
+            //
             // cboGravedad
-            // 
+            //
             cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
             cboGravedad.DropDownStyle = ComboBoxStyle.DropDownList;
             cboGravedad.FlatStyle = FlatStyle.Flat;
-            cboGravedad.Location = new Point(684, 4);
+            cboGravedad.Location = new Point(683, 4);
             cboGravedad.Margin = new Padding(3, 4, 3, 0);
             cboGravedad.Name = "cboGravedad";
             cboGravedad.Size = new Size(125, 24);
             cboGravedad.TabIndex = 6;
             cboGravedad.DrawItem += cboRegla_DrawItem;
             cboGravedad.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
-            // 
+            //
             // panelOpciones
-            // 
+            //
             panelOpciones.Controls.Add(chkLinterCSharp);
             panelOpciones.Controls.Add(chkLinterPhp);
             panelOpciones.Controls.Add(chkLinterJs);
@@ -330,9 +331,9 @@ namespace AOUpdate
             panelOpciones.Size = new Size(1006, 38);
             panelOpciones.TabIndex = 1;
             panelOpciones.WrapContents = false;
-            // 
+            //
             // chkLinterCSharp
-            // 
+            //
             chkLinterCSharp.AutoSize = true;
             chkLinterCSharp.Location = new Point(7, 9);
             chkLinterCSharp.Margin = new Padding(7, 9, 12, 0);
@@ -341,9 +342,9 @@ namespace AOUpdate
             chkLinterCSharp.TabIndex = 0;
             chkLinterCSharp.Text = "C# (Roslyn)";
             chkLinterCSharp.CheckedChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // chkLinterPhp
-            // 
+            //
             chkLinterPhp.AutoSize = true;
             chkLinterPhp.Location = new Point(113, 9);
             chkLinterPhp.Margin = new Padding(7, 9, 4, 0);
@@ -352,9 +353,9 @@ namespace AOUpdate
             chkLinterPhp.TabIndex = 1;
             chkLinterPhp.Text = "PHP -l (opcional)";
             chkLinterPhp.CheckedChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // chkLinterJs
-            // 
+            //
             chkLinterJs.AutoSize = true;
             chkLinterJs.Location = new Point(241, 9);
             chkLinterJs.Margin = new Padding(7, 9, 4, 0);
@@ -363,9 +364,9 @@ namespace AOUpdate
             chkLinterJs.TabIndex = 2;
             chkLinterJs.Text = "JS (Node --check)";
             chkLinterJs.CheckedChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // chkEstiloJson
-            // 
+            //
             chkEstiloJson.AutoSize = true;
             chkEstiloJson.Location = new Point(372, 9);
             chkEstiloJson.Margin = new Padding(7, 9, 4, 0);
@@ -374,31 +375,31 @@ namespace AOUpdate
             chkEstiloJson.TabIndex = 3;
             chkEstiloJson.Text = "Estilo JSON";
             chkEstiloJson.CheckedChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // chkExcluirDesigner
-            // 
+            //
             chkExcluirDesigner.AutoSize = true;
             chkExcluirDesigner.Location = new Point(468, 9);
             chkExcluirDesigner.Margin = new Padding(7, 9, 4, 0);
             chkExcluirDesigner.Name = "chkExcluirDesigner";
-            chkExcluirDesigner.Size = new Size(126, 19);
+            chkExcluirDesigner.Size = new Size(130, 19);
             chkExcluirDesigner.TabIndex = 4;
             chkExcluirDesigner.Text = "Excluir .Designer.cs";
             chkExcluirDesigner.CheckedChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // lblUmbral
-            // 
+            //
             lblUmbral.AutoSize = true;
-            lblUmbral.Location = new Point(605, 9);
+            lblUmbral.Location = new Point(609, 9);
             lblUmbral.Margin = new Padding(7, 9, 3, 0);
             lblUmbral.Name = "lblUmbral";
             lblUmbral.Size = new Size(78, 15);
             lblUmbral.TabIndex = 5;
             lblUmbral.Text = "Complejidad:";
-            // 
+            //
             // numUmbral
-            // 
-            numUmbral.Location = new Point(689, 5);
+            //
+            numUmbral.Location = new Point(693, 5);
             numUmbral.Margin = new Padding(3, 5, 3, 0);
             numUmbral.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             numUmbral.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
@@ -407,9 +408,9 @@ namespace AOUpdate
             numUmbral.TabIndex = 6;
             numUmbral.Value = new decimal(new int[] { 10, 0, 0, 0 });
             numUmbral.ValueChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // panelProgreso
-            // 
+            //
             panelProgreso.Controls.Add(lblLimite);
             panelProgreso.Controls.Add(numLimite);
             panelProgreso.Controls.Add(barraProgreso);
@@ -421,9 +422,9 @@ namespace AOUpdate
             panelProgreso.Size = new Size(1006, 50);
             panelProgreso.TabIndex = 2;
             panelProgreso.WrapContents = false;
-            // 
+            //
             // lblLimite
-            // 
+            //
             lblLimite.AutoSize = true;
             lblLimite.Location = new Point(3, 9);
             lblLimite.Margin = new Padding(3, 9, 3, 0);
@@ -431,9 +432,9 @@ namespace AOUpdate
             lblLimite.Size = new Size(223, 15);
             lblLimite.TabIndex = 0;
             lblLimite.Text = "Máx. archivos por análisis (0 = sin límite):";
-            // 
+            //
             // numLimite
-            // 
+            //
             numLimite.Location = new Point(232, 5);
             numLimite.Margin = new Padding(3, 5, 3, 0);
             numLimite.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
@@ -442,17 +443,17 @@ namespace AOUpdate
             numLimite.TabIndex = 1;
             numLimite.Value = new decimal(new int[] { 2000, 0, 0, 0 });
             numLimite.ValueChanged += OpcionesAnalisis_Changed;
-            // 
+            //
             // barraProgreso
-            // 
+            //
             barraProgreso.Location = new Point(321, 5);
             barraProgreso.Margin = new Padding(6, 5, 3, 0);
             barraProgreso.Name = "barraProgreso";
             barraProgreso.Size = new Size(130, 23);
             barraProgreso.TabIndex = 2;
-            // 
+            //
             // btnCancelar
-            // 
+            //
             btnCancelar.Enabled = false;
             btnCancelar.Location = new Point(457, 3);
             btnCancelar.Margin = new Padding(3, 3, 3, 5);
@@ -462,9 +463,9 @@ namespace AOUpdate
             btnCancelar.Text = "Cancelar";
             btnCancelar.Click += btnCancelar_Click;
             btnCancelar.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // panelResultado
-            // 
+            //
             panelResultado.ColumnCount = 3;
             panelResultado.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145F));
             panelResultado.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100F));
@@ -480,9 +481,9 @@ namespace AOUpdate
             panelResultado.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panelResultado.Size = new Size(1006, 46);
             panelResultado.TabIndex = 3;
-            // 
+            //
             // btnCopiar
-            // 
+            //
             btnCopiar.Dock = DockStyle.Fill;
             btnCopiar.Enabled = false;
             btnCopiar.Location = new Point(3, 2);
@@ -493,9 +494,9 @@ namespace AOUpdate
             btnCopiar.Text = "Copiar hallazgo";
             btnCopiar.Click += btnCopiar_Click;
             btnCopiar.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // btnCerrar
-            // 
+            //
             btnCerrar.Dock = DockStyle.Fill;
             btnCerrar.Location = new Point(148, 2);
             btnCerrar.Margin = new Padding(3, 2, 7, 8);
@@ -504,9 +505,9 @@ namespace AOUpdate
             btnCerrar.TabIndex = 1;
             btnCerrar.Text = "Cerrar";
             btnCerrar.Click += btnCerrar_Click;
-            // 
+            //
             // lblEstado
-            // 
+            //
             lblEstado.AutoEllipsis = true;
             lblEstado.Dock = DockStyle.Fill;
             lblEstado.Location = new Point(255, 0);
@@ -516,9 +517,9 @@ namespace AOUpdate
             lblEstado.TabIndex = 2;
             lblEstado.Text = "Selecciona una carpeta para analizar.";
             lblEstado.TextAlign = ContentAlignment.MiddleLeft;
-            // 
+            //
             // panelCorrecciones
-            // 
+            //
             panelCorrecciones.Controls.Add(btnRecomendacion);
             panelCorrecciones.Controls.Add(btnCorregir);
             panelCorrecciones.Controls.Add(btnAbrir);
@@ -530,9 +531,9 @@ namespace AOUpdate
             panelCorrecciones.Size = new Size(1006, 44);
             panelCorrecciones.TabIndex = 4;
             panelCorrecciones.WrapContents = false;
-            // 
+            //
             // btnRecomendacion
-            // 
+            //
             btnRecomendacion.Enabled = false;
             btnRecomendacion.Location = new Point(3, 3);
             btnRecomendacion.Name = "btnRecomendacion";
@@ -541,9 +542,9 @@ namespace AOUpdate
             btnRecomendacion.Text = "Recomendación";
             btnRecomendacion.Click += btnRecomendacion_Click;
             btnRecomendacion.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // btnCorregir
-            // 
+            //
             btnCorregir.Enabled = false;
             btnCorregir.Location = new Point(154, 3);
             btnCorregir.Name = "btnCorregir";
@@ -552,9 +553,9 @@ namespace AOUpdate
             btnCorregir.Text = "Vista previa / corregir";
             btnCorregir.Click += btnCorregir_Click;
             btnCorregir.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // btnAbrir
-            // 
+            //
             btnAbrir.Enabled = false;
             btnAbrir.Location = new Point(340, 3);
             btnAbrir.Name = "btnAbrir";
@@ -563,9 +564,9 @@ namespace AOUpdate
             btnAbrir.Text = "Abrir línea";
             btnAbrir.Click += listaHallazgos_DoubleClick;
             btnAbrir.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // btnRestaurar
-            // 
+            //
             btnRestaurar.Enabled = false;
             btnRestaurar.Location = new Point(456, 3);
             btnRestaurar.Name = "btnRestaurar";
@@ -574,9 +575,9 @@ namespace AOUpdate
             btnRestaurar.Text = "Deshacer corrección";
             btnRestaurar.Click += btnRestaurar_Click;
             btnRestaurar.Paint += botonDeshabilitado_Paint;
-            // 
+            //
             // FrmAnalizadorCodigo
-            // 
+            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1030, 620);
@@ -593,10 +594,10 @@ namespace AOUpdate
             panelFiltros.PerformLayout();
             panelOpciones.ResumeLayout(false);
             panelOpciones.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)numUmbral).EndInit();
             panelProgreso.ResumeLayout(false);
             panelProgreso.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).EndInit();
             panelResultado.ResumeLayout(false);
             panelCorrecciones.ResumeLayout(false);
             ResumeLayout(false);

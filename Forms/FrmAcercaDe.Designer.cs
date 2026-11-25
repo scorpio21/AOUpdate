@@ -110,7 +110,7 @@ namespace AOUpdate
             lblVersion.Name = "lblVersion";
             lblVersion.Dock = DockStyle.Fill;
             lblVersion.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblVersion.Text = "Versión 1.0.5";
+            lblVersion.Text = "Versión 1.0.6";
             lblVersion.TextAlign = ContentAlignment.MiddleLeft;
             linea.Name = "linea";
             linea.Dock = DockStyle.Fill;
