@@ -110,7 +110,7 @@ namespace AOUpdate
             lblVersion.Name = "lblVersion";
             lblVersion.Dock = DockStyle.Fill;
             lblVersion.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblVersion.Text = "Versión 1.0.6";
+            lblVersion.Text = "Versión 1.0.7";
             lblVersion.TextAlign = ContentAlignment.MiddleLeft;
             linea.Name = "linea";
             linea.Dock = DockStyle.Fill;
@@ -148,7 +148,7 @@ namespace AOUpdate
             lblTecnologia.Name = "lblTecnologia";
             lblTecnologia.Dock = DockStyle.Fill;
             lblTecnologia.Font = new Font("Segoe UI", 9F);
-            lblTecnologia.Text = "C# · .NET 8 · Windows Forms";
+            lblTecnologia.Text = "C# · .NET 10 · Windows Forms";
             lblTecnologia.TextAlign = ContentAlignment.MiddleLeft;
             // Botones
             barraBotones.Name = "barraBotones";

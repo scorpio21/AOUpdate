@@ -91,6 +91,7 @@ namespace AOUpdate
             herramientasToolStripMenuItem.DropDown.ImageList = imgList;
             aparienciaToolStripMenuItem.DropDown.ImageList = imgList;
             ayudaToolStripMenuItem.DropDown.ImageList = imgList;
+            AplicarIconosPersonalizados();
         }
 
         private void SetModoClaro()

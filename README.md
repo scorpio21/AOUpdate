@@ -1,8 +1,8 @@
 # AOUpdate
 
-**Cliente gráfico de Git para Windows**, desarrollado en C# con .NET 8 y WinForms. Permite gestionar repositorios locales y remotos, revisar cambios y trabajar con GitHub, GitLab y Jira desde una misma aplicación.
+**Cliente gráfico de Git para Windows**, desarrollado en C# con .NET 10 y WinForms. Permite gestionar repositorios locales y remotos, revisar cambios y trabajar con GitHub, GitLab y Jira desde una misma aplicación.
 
-Versión: **v1.0.6** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
+Versión: **v1.0.7 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -21,11 +21,11 @@ Versión: **v1.0.6** · [Descargas oficiales](https://github.com/scorpio21/AOUpd
 2. Descarga el instalador o la versión portable desde [GitHub Releases](https://github.com/scorpio21/AOUpdate/releases).
 3. Abre AOUpdate y selecciona un repositorio local. Configura las credenciales únicamente para los servicios que utilices.
 
-Requisitos: Windows 10/11 x64. Las distribuciones autónomas incluyen .NET 8. PHP y Node.js solo son necesarios para sus linters opcionales. Las integraciones remotas requieren credenciales y permisos adecuados.
+Requisitos: Windows 10/11 x64. Las distribuciones autónomas incluyen .NET 10. PHP y Node.js solo son necesarios para sus linters opcionales. Las integraciones remotas requieren credenciales y permisos adecuados.
 
 ## Desarrollo
 
-Requiere Visual Studio con desarrollo de escritorio .NET y SDK .NET 8.
+Requiere Visual Studio 2026 (18.0 o superior) con desarrollo de escritorio .NET y SDK .NET 10.
 
 ```powershell
 git clone https://github.com/scorpio21/AOUpdate.git

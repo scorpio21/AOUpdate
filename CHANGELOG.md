@@ -1,3 +1,30 @@
+## v1.0.7 - En desarrollo
+
+### Mejoras
+
+- Migración a .NET 10 LTS (WinForms y pruebas), System.Management 10.0.0 y ProtectedData 10.0.0 en el proyecto de pruebas, workflows manuales actualizados.
+
+- Issue #35, fase 1: gestor de iconos de menús con búsqueda, filtro, catálogo integrado, vista previa, asignación individual, restauración y persistencia local. La personalización de ventanas, botones e importación queda para fases siguientes.
+
+### Correcciones
+
+- Issue #35, fase 2.1: asignación explícita del índice de imagen de cada fila y dibujo administrado del icono en modo oscuro. Pendiente de validación visual en Windows.
+
+- Issue #35, fase 2.1: dibujo explícito de las celdas en modo oscuro para conservar el contraste del texto, incluidos los elementos seleccionados; ajuste del ancho al área cliente de la lista. Pendiente de validación visual en Windows.
+
+- Issue #35, fase 2.1: corregida la excepción al ajustar columnas durante la carga de la lista; protección contra reentrada y elementos incompletos. Pendiente de comprobación en Windows.
+
+- Issue #35, fase 2.1: cabecera oscura, ajuste automático de columnas, contraste de acciones deshabilitadas, vista previa compacta y catálogo ampliado. Tema nativo oscuro solicitado para las listas (dependiente de Windows). Validación visual pendiente.
+
+- Eliminada la referencia redundante a ProtectedData del proyecto WinForms para corregir NU1510; conservada en las pruebas net10.0. Validación pendiente en Windows tras eliminar bin/obj anteriores.
+
+- Derivación PBKDF2 mediante API estática, conservando los parámetros y la compatibilidad con tokens antiguos.
+- Corregida advertencia CS8604 en preferencias de iconos.
+
+### Pruebas
+
+- 913 pruebas correctas en .NET 10 según la validación de la fase 2; pendiente repetir compilación y pruebas tras la fase 2.1.
+
 ## v1.0.6 - 2026-11-25
 
 ### Mejoras

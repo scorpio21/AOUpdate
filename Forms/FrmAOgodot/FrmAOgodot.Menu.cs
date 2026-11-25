@@ -163,7 +163,7 @@ namespace AOUpdate
 
         private void iconosModernosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            ActivarIconosModernos();
+            AbrirGestorIconos();
         }
 
         private void verCommitsRecientesToolStripMenuItem_Click(object sender, EventArgs e)

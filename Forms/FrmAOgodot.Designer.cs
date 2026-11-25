@@ -1,4 +1,4 @@
-using System.Windows.Forms;
+﻿using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -637,7 +637,7 @@ namespace AOUpdate
             // 
             iconosModernosToolStripMenuItem.Name = "iconosModernosToolStripMenuItem";
             iconosModernosToolStripMenuItem.Size = new Size(231, 22);
-            iconosModernosToolStripMenuItem.Text = "Iconos Modernos";
+            iconosModernosToolStripMenuItem.Text = "Gestor de iconos...";
             iconosModernosToolStripMenuItem.Click += iconosModernosToolStripMenuItem_Click;
             // 
             // editarColorAcentoToolStripMenuItem

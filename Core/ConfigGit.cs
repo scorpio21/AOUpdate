@@ -84,14 +84,12 @@ namespace AOUpdate
 
         private static byte[] DerivarClave(string saltBase64)
         {
-            using (var rfc2898 = new Rfc2898DeriveBytes(
+            return Rfc2898DeriveBytes.Pbkdf2(
                 password: ObtenerClaveBase(),
                 salt: Convert.FromBase64String(saltBase64),
                 iterations: 100_000,
-                hashAlgorithm: HashAlgorithmName.SHA256))
-            {
-                return rfc2898.GetBytes(32); // 256 bits
-            }
+                hashAlgorithm: HashAlgorithmName.SHA256,
+                outputLength: 32); // 256 bits
         }
 
         private static string ObtenerClaveBase()
