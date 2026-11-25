@@ -17,6 +17,9 @@
     <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
     <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />
     <Compile Include="../Core/CorreccionCodigo.cs" Link="CorreccionCodigo.cs" />
+    <Compile Include="../Core/PrimerCommitProyecto.cs" Link="PrimerCommitProyecto.cs" />
+    <Compile Include="../Core/PreparacionProyectoGit.cs" Link="PreparacionProyectoGit.cs" />
+    <Compile Include="../Core/ProyectoLocalGit.cs" Link="ProyectoLocalGit.cs" />
     <Compile Include="../Core/PreferenciasAnalizador.cs" Link="PreferenciasAnalizador.cs" />
     <Compile Include="..\Core\LinterPhpExterno.cs" Link="LinterPhpExterno.cs" />
     <Compile Include="..\Core\LinterJavaScriptExterno.cs" Link="LinterJavaScriptExterno.cs" />

@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -78,6 +78,7 @@ namespace AOUpdate
             solicitudesRevisionToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
+            publicarProyectoToolStripMenuItem = new ToolStripMenuItem();
             subirCambiosToolStripMenuItem = new ToolStripMenuItem();
             herramientasToolStripMenuItem = new ToolStripMenuItem();
             gestionarPluginsToolStripMenuItem = new ToolStripMenuItem();
@@ -413,7 +414,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -543,6 +544,9 @@ namespace AOUpdate
             crearRepoEnGitHubToolStripMenuItem.Size = new Size(297, 22);
             crearRepoEnGitHubToolStripMenuItem.Text = "Crear repo en GitHub...";
             crearRepoEnGitHubToolStripMenuItem.Click += crearRepoEnGitHubToolStripMenuItem_Click;
+            publicarProyectoToolStripMenuItem.Name = "publicarProyectoToolStripMenuItem";
+            publicarProyectoToolStripMenuItem.Text = "Publicar proyecto existente en GitHub...";
+            publicarProyectoToolStripMenuItem.Click += publicarProyectoToolStripMenuItem_Click;
             // 
             // subirCambiosToolStripMenuItem
             // 
@@ -1194,6 +1198,7 @@ namespace AOUpdate
         private ToolStripMenuItem estadisticasRepositorioToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
         private ToolStripMenuItem crearRepoEnGitHubToolStripMenuItem;
+        private ToolStripMenuItem publicarProyectoToolStripMenuItem;
         private ToolStripMenuItem herramientasToolStripMenuItem;
         private ToolStripMenuItem gestionarPluginsToolStripMenuItem;
         private ToolStripMenuItem verLogsToolStripMenuItem;

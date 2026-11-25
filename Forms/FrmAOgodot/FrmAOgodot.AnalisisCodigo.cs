@@ -6,6 +6,12 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot
     {
+        private void publicarProyectoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var ventana = new FrmPublicarProyecto(repoPath, config.ModoOscuro);
+            ReviewNavigation.Mostrar(this, ventana);
+        }
+
         private void analizarCodigoToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using var ventana = new FrmAnalizadorCodigo(

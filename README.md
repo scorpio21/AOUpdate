@@ -9,10 +9,12 @@ Versión estable: **[v1.0.5](https://github.com/scorpio21/AOUpdate/releases/tag/
 ## Funciones principales
 
 - **Git:** estado, fetch, pull, commit y push con selección de archivos; ramas, tags, stash, historial, diferencias y resolución de conflictos.
-- **GitHub y GitLab:** gestión de repositorios, consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
+- **GitHub y GitLab:** gestión de repositorios (en desarrollo: preparación, inicialización y primer commit local con selección de archivos y plantillas `.gitignore`), consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
 - **Jira Cloud:** búsqueda, creación y edición de incidencias, comentarios y adjuntos.
 - **Análisis de código:** sintaxis C#, JSON y XML; PHP y JavaScript opcionales; complejidad, duplicados, filtros, CSV y corrección segura de espacios finales en C# y JSON con vista previa y respaldo.
 - **Interfaz y seguridad:** temas claro y oscuro, auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
+
+Nota de desarrollo: prueba temporal del diseñador con selectores estándar; se conserva el control personalizado.
 
 ## Instalación y uso
 
@@ -34,7 +36,7 @@ dotnet build AOUpdate.csproj
 dotnet test
 ```
 
-Los formularios se editan desde el diseñador WinForms. Los workflows `build-and-test` y `build-and-release` son manuales.
+Los formularios se editan desde el diseñador WinForms; el dibujo personalizado del analizador se activa en ejecución. Los workflows `build-and-test` y `build-and-release` son manuales.
 
 ## Documentación y soporte
 

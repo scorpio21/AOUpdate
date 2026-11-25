@@ -2,16 +2,30 @@
 
 ### Mejoras
 
+- Publicación local: selección explícita de archivos no ignorados por Git para el primer commit, avisos de tamaño y posibles secretos, bloqueo de rutas sensibles y confirmación local. Solo repositorios sin historial e índice inicialmente vacío; no realiza push.
+
+- Publicación local: inicialización Git con rama configurable, plantillas .gitignore editables para C#, Visual Basic, PHP, Godot y genérica. Confirmaciones independientes y protección contra sobrescritura de .gitignore existente. Sin commit ni push.
+
+- Publicación de proyectos locales: ventana de preparación en el menú Git, selección de carpeta e inspección de solo lectura de raíz, rama y nombres de remotos. Distingue carpetas interiores, repositorios bare y errores de verificación. Todavía no inicializa ni publica repositorios.
+
 - README simplificado: descripción, funciones principales, instalación y desarrollo. Se conserva la guía anterior como documentación histórica.
 
 ### Correcciones
+
+- Diagnóstico temporal del diseñador: los dos selectores del analizador usan ComboBox estándar. Se conserva intacto ComboBoxTemaAnalizador.cs para restaurarlo tras la prueba. Pendiente de validar en Visual Studio.
+
+- Analizador: dibujo personalizado, selección visible y ajuste de columnas reservados a la inicialización de ejecución; propiedad de tema del selector no serializable. Ensayo de aislamiento del diseñador, pendiente de comprobar el asterisco y las notificaciones ComponentChanging en Visual Studio.
 
 - Sincronizada la versión 1.0.6 del proyecto, instalador y textos visibles de versión.
 - Cerrado el historial de v1.0.5 con la fecha de publicación y la validación final confirmada.
 
 ### Pruebas
 
-- Base estable v1.0.5: 858 pruebas superadas en Windows. Pendiente repetir la validación tras el cambio de versión.
+- 886 pruebas confirmadas en Windows, cero errores y advertencias. Pendiente validación visual del primer commit y repetición de pruebas tras el aislamiento del diseñador.
+
+- 869 pruebas confirmadas en Windows. Nueve casos nuevos para plantillas, argumentos y cancelación; total previsto: 878, pendiente de ejecutar.
+
+- Base v1.0.6 validada en Windows: 858 pruebas correctas, cero errores y advertencias. Once casos nuevos de preparación local y cancelación; total previsto: 869, pendiente de ejecución.
 
 ## v1.0.5 - 2026-11-25
 
