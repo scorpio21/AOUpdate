@@ -19,9 +19,10 @@ namespace AOUpdate.Core
         public sealed record Resumen(int ArchivosAnalizados, IReadOnlyList<Hallazgo> Hallazgos);
 
         /// <summary>Recorre hasta maxArchivos fuentes de texto de un repositorio; no sigue enlaces simbólicos.</summary>
-        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024, bool estiloJson = false, CancellationToken cancelacion = default, IProgress<int>? progreso = null)
+        public static Resumen AnalizarDirectorio(string directorio, int maxArchivos = 2000, int maxBytesPorArchivo = 1024 * 1024, bool estiloJson = false, CancellationToken cancelacion = default, IProgress<int>? progreso = null, int umbralComplejidad = 10, bool excluirDesigner = false)
         {
             if (string.IsNullOrWhiteSpace(directorio)) throw new ArgumentException("Indica una carpeta.", nameof(directorio));
+            if (umbralComplejidad < 2) throw new ArgumentOutOfRangeException(nameof(umbralComplejidad));
             if (maxArchivos < 0 || maxBytesPorArchivo <= 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
             var raiz = Path.GetFullPath(directorio);
             if (!Directory.Exists(raiz)) throw new DirectoryNotFoundException(raiz);
@@ -55,7 +56,7 @@ namespace AOUpdate.Core
                 {
                     cancelacion.ThrowIfCancellationRequested();
                     if (maxArchivos != 0 && analizados >= maxArchivos) break;
-                    if (!Extensiones.Contains(Path.GetExtension(archivo))) continue;
+                    if (!Extensiones.Contains(Path.GetExtension(archivo)) || (excluirDesigner && archivo.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))) continue;
                     try
                     {
                         var info = new FileInfo(archivo);
@@ -63,7 +64,7 @@ namespace AOUpdate.Core
                         var texto = File.ReadAllText(archivo);
                         if (texto.IndexOf('\0') >= 0) continue;
                         analizados++;
-                        hallazgos.AddRange(AnalizarTextoInterno(Path.GetRelativePath(raiz, archivo), texto, 120, estiloJson, duplicadosCSharp));
+                        hallazgos.AddRange(AnalizarTextoInterno(Path.GetRelativePath(raiz, archivo), texto, 120, estiloJson, duplicadosCSharp, umbralComplejidad));
                         progreso?.Report(analizados);
                     }
                     catch (IOException) { /* Archivo bloqueado o desaparecido */ }
@@ -87,20 +88,21 @@ namespace AOUpdate.Core
                     (valor.TrimStart().Length > 0 && "=+-@".Contains(valor.TrimStart()[0])))) valor = "'" + valor;
                 return "\"" + valor.Replace("\"", "\"\"") + "\"";
             }
-            return "Archivo;Linea;Regla;Descripcion\r\n" + string.Concat(hallazgos.Select(h =>
-                $"{Campo(h.Archivo)};{h.Linea};{Campo(h.Regla)};{Campo(h.Descripcion)}\r\n"));
+            return "Archivo;Linea;Regla;Gravedad;Descripcion\r\n" + string.Concat(hallazgos.Select(h =>
+                $"{Campo(h.Archivo)};{h.Linea};{Campo(h.Regla)};{Campo(CorreccionCodigo.Gravedad(h.Regla))};{Campo(h.Descripcion)}\r\n"));
         }
 
         /// <summary>Analiza formato y bloques consecutivos idénticos de al menos 6 líneas no vacías.</summary>
-        public static IReadOnlyList<Hallazgo> AnalizarTexto(string archivo, string texto, int longitudMaxima = 120, bool estiloJson = false)
+        public static IReadOnlyList<Hallazgo> AnalizarTexto(string archivo, string texto, int longitudMaxima = 120, bool estiloJson = false, int umbralComplejidad = 10)
         =>
-            AnalizarTextoInterno(archivo, texto, longitudMaxima, estiloJson, new LinterCSharpRoslyn.IndiceDuplicados());
+            AnalizarTextoInterno(archivo, texto, longitudMaxima, estiloJson, new LinterCSharpRoslyn.IndiceDuplicados(), umbralComplejidad);
 
         private static IReadOnlyList<Hallazgo> AnalizarTextoInterno(string archivo, string texto, int longitudMaxima, bool estiloJson,
-            LinterCSharpRoslyn.IndiceDuplicados duplicadosCSharp)
+            LinterCSharpRoslyn.IndiceDuplicados duplicadosCSharp, int umbralComplejidad)
         {
             if (archivo is null) throw new ArgumentNullException(nameof(archivo));
             if (texto is null) throw new ArgumentNullException(nameof(texto));
+            if (umbralComplejidad < 2) throw new ArgumentOutOfRangeException(nameof(umbralComplejidad));
             if (longitudMaxima <= 0) throw new ArgumentOutOfRangeException(nameof(longitudMaxima));
             if (!estiloJson && string.Equals(Path.GetExtension(archivo), ".json", StringComparison.OrdinalIgnoreCase))
                 return LinterSintaxisEstructurada.Analizar(archivo, texto);
@@ -133,7 +135,7 @@ namespace AOUpdate.Core
                 }
                 else vistos.Add(clave, i);
             }
-            resultado.AddRange(LinterCSharpRoslyn.AnalizarComplejidad(archivo, texto));
+            resultado.AddRange(LinterCSharpRoslyn.AnalizarComplejidad(archivo, texto, umbralComplejidad));
             resultado.AddRange(duplicadosCSharp.Analizar(archivo, texto));
             resultado.AddRange(LinterSintaxisEstructurada.Analizar(archivo, texto));
             return resultado;

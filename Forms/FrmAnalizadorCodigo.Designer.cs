@@ -15,7 +15,10 @@ namespace AOUpdate
         private TextBox txtCarpeta;
         private Button btnExaminar, btnAnalizar, btnCopiar, btnCerrar;
         private CheckBox chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson;
-        private ComboBoxTemaAnalizador cboRegla;
+        private ComboBoxTemaAnalizador cboRegla, cboGravedad;
+        private Label lblGravedad, lblUmbral;
+        private NumericUpDown numUmbral;
+        private CheckBox chkExcluirDesigner;
         private Label lblRegla, lblLimite;
         private NumericUpDown numLimite;
         private Button btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir, btnAbrir, btnRestaurar;
@@ -50,11 +53,16 @@ namespace AOUpdate
             cboRegla = new ComboBoxTemaAnalizador();
             btnExportar = new Button();
             btnResumen = new Button();
+            lblGravedad = new Label();
+            cboGravedad = new ComboBoxTemaAnalizador();
             panelOpciones = new FlowLayoutPanel();
             chkLinterCSharp = new CheckBox();
             chkLinterPhp = new CheckBox();
             chkLinterJs = new CheckBox();
             chkEstiloJson = new CheckBox();
+            chkExcluirDesigner = new CheckBox();
+            lblUmbral = new Label();
+            numUmbral = new NumericUpDown();
             panelProgreso = new FlowLayoutPanel();
             lblLimite = new Label();
             numLimite = new NumericUpDown();
@@ -74,6 +82,7 @@ namespace AOUpdate
             panelAcciones.SuspendLayout();
             panelFiltros.SuspendLayout();
             panelOpciones.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).BeginInit();
             panelProgreso.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).BeginInit();
             panelResultado.SuspendLayout();
@@ -134,6 +143,7 @@ namespace AOUpdate
             txtCarpeta.PlaceholderText = "Selecciona una carpeta de código";
             txtCarpeta.Size = new Size(807, 23);
             txtCarpeta.TabIndex = 1;
+            txtCarpeta.TextChanged += OpcionesAnalisis_Changed;
             // 
             // btnExaminar
             // 
@@ -219,6 +229,8 @@ namespace AOUpdate
             panelFiltros.Controls.Add(cboRegla);
             panelFiltros.Controls.Add(btnExportar);
             panelFiltros.Controls.Add(btnResumen);
+            panelFiltros.Controls.Add(lblGravedad);
+            panelFiltros.Controls.Add(cboGravedad);
             panelFiltros.Dock = DockStyle.Fill;
             panelFiltros.Location = new Point(0, 0);
             panelFiltros.Margin = new Padding(0);
@@ -279,12 +291,38 @@ namespace AOUpdate
             btnResumen.Text = "Resumen";
             btnResumen.Click += btnResumen_Click;
             // 
+            // lblGravedad
+            // 
+            lblGravedad.AutoSize = true;
+            lblGravedad.Location = new Point(618, 10);
+            lblGravedad.Margin = new Padding(7, 10, 3, 0);
+            lblGravedad.Name = "lblGravedad";
+            lblGravedad.Size = new Size(60, 15);
+            lblGravedad.TabIndex = 5;
+            lblGravedad.Text = "Gravedad:";
+            // 
+            // cboGravedad
+            // 
+            cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
+            cboGravedad.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboGravedad.FlatStyle = FlatStyle.Flat;
+            cboGravedad.Location = new Point(684, 4);
+            cboGravedad.Margin = new Padding(3, 4, 3, 0);
+            cboGravedad.Name = "cboGravedad";
+            cboGravedad.Size = new Size(125, 24);
+            cboGravedad.TabIndex = 6;
+            cboGravedad.DrawItem += cboRegla_DrawItem;
+            cboGravedad.SelectedIndexChanged += cboRegla_SelectedIndexChanged;
+            // 
             // panelOpciones
             // 
             panelOpciones.Controls.Add(chkLinterCSharp);
             panelOpciones.Controls.Add(chkLinterPhp);
             panelOpciones.Controls.Add(chkLinterJs);
             panelOpciones.Controls.Add(chkEstiloJson);
+            panelOpciones.Controls.Add(chkExcluirDesigner);
+            panelOpciones.Controls.Add(lblUmbral);
+            panelOpciones.Controls.Add(numUmbral);
             panelOpciones.Dock = DockStyle.Fill;
             panelOpciones.Location = new Point(0, 38);
             panelOpciones.Margin = new Padding(0);
@@ -302,6 +340,7 @@ namespace AOUpdate
             chkLinterCSharp.Size = new Size(87, 19);
             chkLinterCSharp.TabIndex = 0;
             chkLinterCSharp.Text = "C# (Roslyn)";
+            chkLinterCSharp.CheckedChanged += OpcionesAnalisis_Changed;
             // 
             // chkLinterPhp
             // 
@@ -312,6 +351,7 @@ namespace AOUpdate
             chkLinterPhp.Size = new Size(117, 19);
             chkLinterPhp.TabIndex = 1;
             chkLinterPhp.Text = "PHP -l (opcional)";
+            chkLinterPhp.CheckedChanged += OpcionesAnalisis_Changed;
             // 
             // chkLinterJs
             // 
@@ -322,6 +362,7 @@ namespace AOUpdate
             chkLinterJs.Size = new Size(120, 19);
             chkLinterJs.TabIndex = 2;
             chkLinterJs.Text = "JS (Node --check)";
+            chkLinterJs.CheckedChanged += OpcionesAnalisis_Changed;
             // 
             // chkEstiloJson
             // 
@@ -332,6 +373,40 @@ namespace AOUpdate
             chkEstiloJson.Size = new Size(85, 19);
             chkEstiloJson.TabIndex = 3;
             chkEstiloJson.Text = "Estilo JSON";
+            chkEstiloJson.CheckedChanged += OpcionesAnalisis_Changed;
+            // 
+            // chkExcluirDesigner
+            // 
+            chkExcluirDesigner.AutoSize = true;
+            chkExcluirDesigner.Location = new Point(468, 9);
+            chkExcluirDesigner.Margin = new Padding(7, 9, 4, 0);
+            chkExcluirDesigner.Name = "chkExcluirDesigner";
+            chkExcluirDesigner.Size = new Size(126, 19);
+            chkExcluirDesigner.TabIndex = 4;
+            chkExcluirDesigner.Text = "Excluir .Designer.cs";
+            chkExcluirDesigner.CheckedChanged += OpcionesAnalisis_Changed;
+            // 
+            // lblUmbral
+            // 
+            lblUmbral.AutoSize = true;
+            lblUmbral.Location = new Point(605, 9);
+            lblUmbral.Margin = new Padding(7, 9, 3, 0);
+            lblUmbral.Name = "lblUmbral";
+            lblUmbral.Size = new Size(78, 15);
+            lblUmbral.TabIndex = 5;
+            lblUmbral.Text = "Complejidad:";
+            // 
+            // numUmbral
+            // 
+            numUmbral.Location = new Point(689, 5);
+            numUmbral.Margin = new Padding(3, 5, 3, 0);
+            numUmbral.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
+            numUmbral.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
+            numUmbral.Name = "numUmbral";
+            numUmbral.Size = new Size(65, 23);
+            numUmbral.TabIndex = 6;
+            numUmbral.Value = new decimal(new int[] { 10, 0, 0, 0 });
+            numUmbral.ValueChanged += OpcionesAnalisis_Changed;
             // 
             // panelProgreso
             // 
@@ -366,6 +441,7 @@ namespace AOUpdate
             numLimite.Size = new Size(80, 23);
             numLimite.TabIndex = 1;
             numLimite.Value = new decimal(new int[] { 2000, 0, 0, 0 });
+            numLimite.ValueChanged += OpcionesAnalisis_Changed;
             // 
             // barraProgreso
             // 
@@ -505,7 +581,7 @@ namespace AOUpdate
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1030, 620);
             Controls.Add(layoutPrincipal);
-            MinimumSize = new Size(850, 460);
+            MinimumSize = new Size(940, 460);
             Name = "FrmAnalizadorCodigo";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Análisis básico de código — AOUpdate";
@@ -517,6 +593,7 @@ namespace AOUpdate
             panelFiltros.PerformLayout();
             panelOpciones.ResumeLayout(false);
             panelOpciones.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numUmbral).EndInit();
             panelProgreso.ResumeLayout(false);
             panelProgreso.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numLimite).EndInit();

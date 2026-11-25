@@ -137,10 +137,10 @@ namespace AOUpdate.Core
             }
         }
 
-        public static Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null) =>
-            Task.Run(() => AnalizarDirectorio(directorio, cancelacion, maxArchivos, progreso), cancelacion);
+        public static Task<Resultado> AnalizarAsync(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null, bool excluirDesigner = false) =>
+            Task.Run(() => AnalizarDirectorio(directorio, cancelacion, maxArchivos, progreso, excluirDesigner), cancelacion);
 
-        public static Resultado AnalizarDirectorio(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null)
+        public static Resultado AnalizarDirectorio(string directorio, CancellationToken cancelacion = default, int maxArchivos = MaximoArchivos, IProgress<int>? progreso = null, bool excluirDesigner = false)
         {
             if (maxArchivos < 0) throw new ArgumentOutOfRangeException(nameof(maxArchivos));
             cancelacion.ThrowIfCancellationRequested();
@@ -176,7 +176,7 @@ namespace AOUpdate.Core
                 foreach (var archivo in archivos)
                 {
                     cancelacion.ThrowIfCancellationRequested();
-                    if (!string.Equals(Path.GetExtension(archivo), ".cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(Path.GetExtension(archivo), ".cs", StringComparison.OrdinalIgnoreCase) || (excluirDesigner && archivo.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase))) continue;
                     try
                     {
                         var info = new FileInfo(archivo);

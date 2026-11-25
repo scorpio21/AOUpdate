@@ -24,24 +24,33 @@ namespace AOUpdate
         private readonly bool modoOscuroActual;
         private readonly string carpetaInicial;
         private bool interfazInicializada;
+        private readonly bool ejecutarInterfaz;
+        private bool resultadosValidos;
 
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
-        public FrmAnalizadorCodigo() : this(string.Empty, false) { }
+        public FrmAnalizadorCodigo()
+        {
+            InitializeComponent();
+            carpetaInicial = string.Empty;
+        }
 
         public FrmAnalizadorCodigo(string carpeta, bool modoOscuro)
         {
             InitializeComponent();
             modoOscuroActual = modoOscuro;
+            ejecutarInterfaz = true;
             carpetaInicial = carpeta ?? string.Empty;
         }
 
         // El diseñador usa el constructor vacío; no debe ejecutar la configuración de uso.
         protected override void OnLoad(EventArgs e)
         {
-            if (!interfazInicializada && !DesignMode && LicenseManager.UsageMode != LicenseUsageMode.Designtime)
+            if (ejecutarInterfaz && !interfazInicializada && !DesignMode && LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
-                interfazInicializada = true;
                 InicializarInterfaz();
+                interfazInicializada = true;
+                AjustarColumnaDescripcion();
+                ActualizarAcciones();
             }
             base.OnLoad(e);
         }
@@ -52,6 +61,16 @@ namespace AOUpdate
             txtCarpeta.Text = carpetaInicial;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });
             cboRegla.SelectedIndex = 0;
+            cboGravedad.Items.AddRange(new object[] { "Todas", "Error", "Advertencia", "Información" });
+            cboGravedad.SelectedIndex = 0;
+            var preferencias = PreferenciasAnalizador.Cargar(RutaPreferencias());
+            numLimite.Value = preferencias.Limite;
+            numUmbral.Value = preferencias.Umbral;
+            chkExcluirDesigner.Checked = preferencias.ExcluirDesigner;
+            chkLinterCSharp.Checked = preferencias.CSharp;
+            chkLinterPhp.Checked = preferencias.Php;
+            chkLinterJs.Checked = preferencias.Js;
+            chkEstiloJson.Checked = preferencias.EstiloJson;
             AplicarTema(modoOscuroActual);
             AjustarColumnaDescripcion();
         }
@@ -63,9 +82,10 @@ namespace AOUpdate
             var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
             BackColor = fondo; ForeColor = texto;
             cboRegla.TemaOscuro = oscuro;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, panelCorrecciones, lblLimite })
+            cboGravedad.TemaOscuro = oscuro;
+            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, panelCorrecciones, lblLimite, lblGravedad, lblUmbral, chkExcluirDesigner })
             { control.BackColor = fondo; control.ForeColor = texto; }
-            foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite })
+            foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite, cboGravedad, numUmbral })
             { control.BackColor = panel; control.ForeColor = texto; }
             foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir, btnAbrir, btnRestaurar })
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
@@ -118,13 +138,13 @@ namespace AOUpdate
 
         private void cboRegla_DrawItem(object sender, DrawItemEventArgs e)
         {
-            if (e.Index < 0) return;
+            if (sender is not ComboBox combo || e.Index < 0 || e.Index >= combo.Items.Count) return;
             bool seleccionado = (e.State & DrawItemState.Selected) != 0;
-            var fondo = seleccionado ? SystemColors.Highlight : cboRegla.BackColor;
-            var texto = seleccionado ? SystemColors.HighlightText : cboRegla.ForeColor;
+            var fondo = seleccionado ? SystemColors.Highlight : combo.BackColor;
+            var texto = seleccionado ? SystemColors.HighlightText : combo.ForeColor;
             using var brocha = new SolidBrush(fondo);
             e.Graphics.FillRectangle(brocha, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, cboRegla.GetItemText(cboRegla.Items[e.Index]), cboRegla.Font,
+            TextRenderer.DrawText(e.Graphics, combo.GetItemText(combo.Items[e.Index]), combo.Font,
                 e.Bounds, texto, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             e.DrawFocusRectangle();
         }
@@ -149,9 +169,13 @@ namespace AOUpdate
                 MessageBox.Show(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            resultadosValidos = false;
             carpetaAnalizada = Path.GetFullPath(carpeta);
             analizando = true;
             var limite = (int)numLimite.Value;
+            var umbral = (int)numUmbral.Value;
+            var excluirDesigner = chkExcluirDesigner.Checked;
+            numUmbral.Enabled = false; chkExcluirDesigner.Enabled = false;
             using var fuente = new CancellationTokenSource();
             cancelacionAnalisis = fuente;
             var token = fuente.Token;
@@ -171,13 +195,13 @@ namespace AOUpdate
             try
             {
                 var progresoBasico = Progreso("Análisis básico");
-                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, maxArchivos: limite, estiloJson: estiloJson, cancelacion: token, progreso: progresoBasico), token);
+                var resumen = await Task.Run(() => AnalizadorCodigoBasico.AnalizarDirectorio(carpeta, maxArchivos: limite, estiloJson: estiloJson, cancelacion: token, progreso: progresoBasico, umbralComplejidad: umbral, excluirDesigner: excluirDesigner), token);
                 LinterCSharpRoslyn.Resultado csharp = null;
                 if (comprobarCSharp)
                 {
                     if (IsDisposed || Disposing) return;
                     lblEstado.Text = "Comprobando sintaxis C# (Roslyn)...";
-                    csharp = await LinterCSharpRoslyn.AnalizarAsync(carpeta, token, limite, Progreso("C#"));
+                    csharp = await LinterCSharpRoslyn.AnalizarAsync(carpeta, token, limite, Progreso("C#"), excluirDesigner);
                 }
                 LinterPhpExterno.Resultado php = null;
                 if (comprobarPhp)
@@ -202,6 +226,7 @@ namespace AOUpdate
                     .Concat(js?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .Concat(csharp?.Hallazgos ?? Array.Empty<AnalizadorCodigoBasico.Hallazgo>())
                     .ToArray();
+                resultadosValidos = true;
                 MostrarResultados();
                 btnExportar.Enabled = true; btnResumen.Enabled = true;
                 lblEstado.Text = $"{resumen.ArchivosAnalizados} archivos · {hallazgos.Count} hallazgos" +
@@ -230,11 +255,22 @@ namespace AOUpdate
                 {
                     analizando = false; btnAnalizar.Enabled = true;
                     ActualizarAcciones();
-                    numLimite.Enabled = true; btnCancelar.Enabled = false;
+                    numLimite.Enabled = true; numUmbral.Enabled = true; chkExcluirDesigner.Enabled = true; btnCancelar.Enabled = false;
                     barraProgreso.Style = ProgressBarStyle.Blocks; barraProgreso.Value = 0;
                     btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true; chkLinterCSharp.Enabled = true; chkEstiloJson.Enabled = true;
                 }
             }
+        }
+
+        private void OpcionesAnalisis_Changed(object sender, EventArgs e)
+        {
+            if (!interfazInicializada || analizando || !resultadosValidos) return;
+            resultadosValidos = false;
+            hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
+            btnExportar.Enabled = false;
+            btnResumen.Enabled = false;
+            MostrarResultados();
+            lblEstado.Text = "Opciones modificadas. Pulsa Analizar para actualizar los resultados.";
         }
 
         private void MostrarResultados()
@@ -248,6 +284,8 @@ namespace AOUpdate
                 foreach (var hallazgo in hallazgos)
                 {
                     if (regla != "Todas" && regla != hallazgo.Regla) continue;
+                    var gravedad = cboGravedad.SelectedItem?.ToString();
+                    if (gravedad != null && gravedad != "Todas" && gravedad != CorreccionCodigo.Gravedad(hallazgo.Regla)) continue;
                     var item = new ListViewItem(hallazgo.Archivo);
                     item.SubItems.Add(hallazgo.Linea.ToString());
                     item.SubItems.Add(hallazgo.Regla);
@@ -324,6 +362,7 @@ namespace AOUpdate
 
         private void ReanalizarCarpeta()
         {
+            resultadosValidos = false;
             hallazgos = Array.Empty<AnalizadorCodigoBasico.Hallazgo>();
             MostrarResultados();
             btnExportar.Enabled = false; btnResumen.Enabled = false;
@@ -395,15 +434,23 @@ namespace AOUpdate
         {
             cancelacionAnalisis?.Cancel();
             base.OnFormClosing(e);
+            if (!e.Cancel && interfazInicializada)
+                PreferenciasAnalizador.Guardar(RutaPreferencias(), new PreferenciasAnalizador((int)numLimite.Value,
+                    (int)numUmbral.Value, chkExcluirDesigner.Checked, chkLinterCSharp.Checked,
+                    chkLinterPhp.Checked, chkLinterJs.Checked, chkEstiloJson.Checked));
         }
+
+        private static string RutaPreferencias() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "analizador.json");
 
         private void btnResumen_Click(object sender, EventArgs e)
         {
+            if (!resultadosValidos || analizando) return;
             MessageBox.Show(this, hallazgos.Count == 0 ? "Sin hallazgos." : AnalizadorCodigoBasico.ResumirHallazgos(hallazgos), "Resumen por regla", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnExportar_Click(object sender, EventArgs e)
         {
+            if (!resultadosValidos || analizando) return;
             using var dialogo = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "analisis-codigo.csv" };
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             try { File.WriteAllText(dialogo.FileName, AnalizadorCodigoBasico.ExportarCsv(hallazgos), new UTF8Encoding(true)); }

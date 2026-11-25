@@ -122,6 +122,16 @@ public class AnalizadorCodigoBasicoTests
     {
         var h = new AnalizadorCodigoBasico.Hallazgo("=a", 1, "R", "a;\"b");
         var csv = AnalizadorCodigoBasico.ExportarCsv(new[] { h });
-        Assert.Contains("\"'=a\";1;\"R\";\"a;\"\"b\"", csv);
+        Assert.Contains("\"'=a\";1;\"R\";\"Información\";\"a;\"\"b\"", csv);
+    }
+    [Theory]
+    [InlineData("CS_SINTAXIS", "Error")]
+    [InlineData("COMPLEJIDAD_ALTA", "Advertencia")]
+    [InlineData("ESPACIOS_FINALES", "Información")]
+    public void CsvIncluyeGravedad(string regla, string gravedad)
+    {
+        var csv = AnalizadorCodigoBasico.ExportarCsv(new[] { new AnalizadorCodigoBasico.Hallazgo("a.cs", 2, regla, "d") });
+        Assert.StartsWith("Archivo;Linea;Regla;Gravedad;Descripcion\r\n", csv);
+        Assert.Contains($"\"a.cs\";2;\"{regla}\";\"{gravedad}\";\"d\"", csv);
     }
 }

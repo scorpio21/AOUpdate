@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- Analizador: filtro combinado por regla y gravedad, umbral inclusivo de complejidad configurable (2–1000), exclusión opcional de `.Designer.cs` en análisis básico y sintaxis C#, y persistencia local de las opciones de análisis. El resumen y CSV conservan todos los hallazgos.
+
 - Analizador: apertura explícita del visor de línea, corrección múltiple de hasta 100 hallazgos del mismo archivo con vista previa y una copia, restauración de la última corrección de la sesión con comprobación de ambos archivos y reanálisis automático.
 
 - Analizador: clasificación orientativa por gravedad, recomendaciones por regla y vista previa de la corrección individual de espacios y tabuladores finales en C# y JSON UTF-8. Confirmación explícita y copia de seguridad junto al archivo; se conservan BOM y finales de línea. El visor de línea existente se mantiene.
@@ -55,6 +57,8 @@
 
 ### Correcciones
 
+- Analizador: invalida los resultados al cambiar carpeta u opciones de análisis para impedir exportaciones obsoletas; añade Gravedad al CSV. Se reorganizan las propiedades de los nuevos controles en el diseñador y se reserva la inicialización de ejecución al constructor con argumentos. Eliminados espacios reintroducidos en Apariencia. Validación del diseñador pendiente en Windows.
+
 - Analizador: se separa la configuración de ejecución del constructor y se aplaza hasta OnLoad, con protección en modo diseño y en eventos de selección/tamaño. Se conserva la estructura serializada por Visual Studio y la selección visible de hallazgos. Pendiente de verificar que el diseñador no marque cambios al abrirlo.
 
 - Corrector C#: comparación sintáctica mediante `SyntaxFactory.AreEquivalent` sin trivia, validación de ambos árboles y comprobación de espacios exteriores sin descender en trivia estructurada. Renombrado el método de representación de espacios para evitar CS0108.
@@ -85,6 +89,10 @@
 - Corrección de caracteres mal codificados en `README.md` y actualización de las referencias de versión de la aplicación a 1.0.5.
 
 ### Pruebas
+
+- 855 pruebas confirmadas en Windows. Tres casos de regresión CSV por gravedad añadidos; total previsto: 858, pendiente de ejecución.
+
+- 849 pruebas confirmadas en Windows y diseñador validado sin cambios involuntarios. Seis pruebas nuevas de preferencias, exclusión y umbral; total previsto: 855, pendiente de ejecución.
 
 - Fase de corrección múltiple: 849 pruebas superadas en Windows antes del ajuste del diseñador. Repetición de compilación, pruebas y apertura/cierre del diseñador pendiente.
 
