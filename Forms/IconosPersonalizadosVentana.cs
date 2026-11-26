@@ -22,16 +22,20 @@ namespace AOUpdate
 
         internal static void Registrar(Form formulario)
         {
-            formulario.Load += (_, _) =>
+            void CargarPreferencias(object sender, EventArgs e)
             {
                 if (LicenseManager.UsageMode != LicenseUsageMode.Designtime && !formulario.IsDisposed)
                     Aplicar(formulario, PreferenciasIconos.Cargar(Ruta));
-            };
+            }
+            formulario.Load += CargarPreferencias;
+            formulario.Shown += CargarPreferencias;
         }
 
         internal static void Aplicar(Form formulario, Dictionary<string, string> preferencias)
         {
-            if (formulario.IsDisposed || !formulario.TopLevel || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            if (formulario.IsDisposed || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            IconosBotonesSecundarios.Aplicar(formulario, preferencias);
+            if (!formulario.TopLevel) return;
             string tipo = formulario.GetType().Name;
             if (!DestinosIconos.Ventanas.Any(v => v.Tipo == tipo)) return;
             var estado = Estados.GetValue(formulario, f =>

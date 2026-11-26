@@ -42,10 +42,10 @@ namespace AOUpdate
             colFecha = new ColumnHeader();
             txtComentario = new TextBox();
             filaBotones = new FlowLayoutPanel();
-            btnActualizar = new Button();
-            btnPublicar = new Button();
-            btnCancelar = new Button();
-            btnCerrar = new Button();
+            btnActualizar = new Button(); btnActualizar.Name = "btnActualizar";
+            btnPublicar = new Button(); btnPublicar.Name = "btnPublicar";
+            btnCancelar = new Button(); btnCancelar.Name = "btnCancelar";
+            btnCerrar = new Button(); btnCerrar.Name = "btnCerrar";
             lblEstado = new Label();
             ((System.ComponentModel.ISupportInitialize)separador).BeginInit();
             separador.Panel1.SuspendLayout();

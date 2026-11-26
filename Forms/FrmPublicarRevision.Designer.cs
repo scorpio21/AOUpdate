@@ -32,8 +32,8 @@ namespace AOUpdate
             txtNuevoComentario = new TextBox();
             lblInformacion = new Label();
             filaBotones = new FlowLayoutPanel();
-            btnPublicar = new Button();
-            btnCancelar = new Button();
+            btnPublicar = new Button(); btnPublicar.Name = "btnPublicar";
+            btnCancelar = new Button(); btnCancelar.Name = "btnCancelar";
             SuspendLayout();
             layout.ColumnCount = 1;
             layout.RowCount = 6;

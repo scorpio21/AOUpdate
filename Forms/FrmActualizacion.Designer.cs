@@ -35,11 +35,11 @@ namespace AOUpdate
             txtNotas = new RichTextBox();
             barraProgreso = new ProgressBar();
             panelBotones = new FlowLayoutPanel();
-            btnBuscar = new Button();
-            btnInstalar = new Button();
-            btnVerRelease = new Button();
-            btnCancelar = new Button();
-            btnCerrar = new Button();
+            btnBuscar = new Button(); btnBuscar.Name = "btnBuscar";
+            btnInstalar = new Button(); btnInstalar.Name = "btnInstalar";
+            btnVerRelease = new Button(); btnVerRelease.Name = "btnVerRelease";
+            btnCancelar = new Button(); btnCancelar.Name = "btnCancelar";
+            btnCerrar = new Button(); btnCerrar.Name = "btnCerrar";
             layoutPrincipal.SuspendLayout();
             panelBotones.SuspendLayout();
             SuspendLayout();

@@ -2,7 +2,13 @@
 
 ### Mejoras
 
-- Issue #35, fase 3.1: personalización de iconos de ventanas y nueve botones principales mediante el catálogo integrado; claves separadas, restauración individual y persistencia. Tres pruebas nuevas de catálogo e independencia de preferencias. Validación WinForms pendiente. Botones secundarios e importación pendientes.
+- Issue #35, fase 3.2.2: 39 nuevos iconos de acciones (49 en total), con sugerencias para los 189 botones secundarios sin modificar asignaciones existentes. Dos pruebas adicionales; validación Windows pendiente.
+
+- Issue #35, fase 3.2.1: diez iconos de acciones con nombres estables, PNG originales e ICO multirresolución; catálogo integrado y muestras de botones a 16 px.
+
+- Issue #35, fase 3.2: 189 botones secundarios del diseñador (incluida la gráfica de commits), catálogo con nombre de formulario y acción, preferencias independientes y restauración. Se conservan los iconos funcionales de visibilidad de tokens y las muestras del gestor. Tres pruebas nuevas; validación WinForms pendiente.
+
+- Issue #35, fase 3.1: personalización de iconos de ventanas y nueve botones principales mediante el catálogo integrado; claves separadas, restauración individual y persistencia. Tres pruebas nuevas de catálogo e independencia de preferencias. Validada en Windows. Importación pendiente.
 
 - Issue #35: iconos ICO multirresolución para 17 formularios sin icono propio, asignados mediante recursos del diseñador e incorporados al catálogo integrado. La selección personalizada de iconos de ventanas y botones sigue pendiente.
 
@@ -14,7 +20,9 @@
 
 ### Correcciones
 
-- Issue #36: Commit + Push prepara las rutas seleccionadas mediante un archivo temporal UTF-8 delimitado por NUL, con rutas literales, sin superar el límite de argumentos de Windows. Conserva la cancelación y elimina el temporal en finally. Cuatro pruebas nuevas de regresión; validación .NET pendiente.
+- Issue #35: confirmación al cerrar el gestor con cambios pendientes y reaplicación de preferencias al mostrar formularios; pruebas de recursos y detección de cambios. Validación Windows pendiente.
+
+- Issue #36: Commit + Push prepara las rutas seleccionadas mediante un archivo temporal UTF-8 delimitado por NUL, con rutas literales, sin superar el límite de argumentos de Windows. Conserva la cancelación y elimina el temporal en finally. Cuatro pruebas nuevas de regresión; validada en Windows con subida masiva real.
 
 - Ventana principal: las bandas de pestañas oscuras utilizan el fondo de la página activa en lugar del color nativo de TabControl; se repasan sus bordes y se evita el marco 3D claro de la lista de repositorios. Validación visual pendiente.
 
@@ -36,6 +44,8 @@
 - Corregida advertencia CS8604 en preferencias de iconos.
 
 ### Pruebas
+
+- 937 pruebas correctas en Windows antes de la fase 3.2, sin errores ni advertencias. Total previsto tras esta fase: 940.
 
 - 930 pruebas correctas y compilación sin errores ni advertencias en .NET 10 antes del ajuste final de las pestañas; pendiente repetir tras dicho ajuste.
 

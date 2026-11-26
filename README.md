@@ -12,7 +12,7 @@ Versión: **v1.0.7 (en desarrollo)** · [Descargas oficiales](https://github.com
 - **GitHub y GitLab:** gestión de repositorios (asistente numerado para publicar proyectos locales en GitHub, con selección de archivos, `.gitignore`, recuperación de la última carpeta, pasos completados, indicador de actividad e iconos propios), consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
 - **Jira Cloud:** búsqueda, creación y edición de incidencias, comentarios y adjuntos.
 - **Análisis de código:** sintaxis C#, JSON y XML; PHP y JavaScript opcionales; complejidad, duplicados, filtros, CSV y corrección segura de espacios finales en C# y JSON con vista previa y respaldo.
-- **Interfaz y seguridad:** temas claro y oscuro, gestor de iconos de menús, ventanas y botones principales, auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
+- **Interfaz y seguridad:** temas claro y oscuro, gestor de iconos de menús, ventanas, botones principales y botones secundarios (49 iconos de acciones, sugerencias para botones secundarios y confirmación de guardado al cerrar), auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
 
 
 ## Instalación y uso

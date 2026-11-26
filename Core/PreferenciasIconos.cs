@@ -16,6 +16,14 @@ namespace AOUpdate.Core
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return new(); }
         }
+        internal static bool HayCambios(Dictionary<string,string> original, Dictionary<string,string> actual)
+        {
+            if (original.Count != actual.Count) return true;
+            foreach (var par in original)
+                if (!actual.TryGetValue(par.Key, out var valor) || !string.Equals(par.Value, valor, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         internal static void Guardar(string ruta, Dictionary<string,string> valores)
         {
             var directorio = Path.GetDirectoryName(Path.GetFullPath(ruta));

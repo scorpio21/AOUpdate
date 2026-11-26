@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -15,6 +15,8 @@ namespace AOUpdate
 
         private readonly List<Destino> destinos = new();
         private readonly Dictionary<string, string> opciones = new();
+        private readonly Dictionary<string, string> opcionesGuardadas = new();
+        private Bitmap muestraReducida;
         private readonly Dictionary<string, Bitmap> catalogo = new();
         private string ruta;
         private bool cargando;
@@ -49,7 +51,7 @@ namespace AOUpdate
             {
                 boton.Paint += (_, e) =>
                 {
-                    if (!temaOscuro || boton.Enabled) return;
+                    if (!temaOscuro || boton.Enabled || boton.Image != null) return;
                     var interior = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
                     using var fondo = new SolidBrush(boton.BackColor);
                     e.Graphics.FillRectangle(fondo, interior);
@@ -141,7 +143,8 @@ namespace AOUpdate
         {
             try
             {
-                if (clave == null || !clave.StartsWith("Icono", StringComparison.Ordinal) || !clave.EndsWith("Ventana", StringComparison.Ordinal))
+                if (clave == null || !(DestinosIconos.CatalogoBotones.ContainsKey(clave) ||
+                    (clave.StartsWith("Icono", StringComparison.Ordinal) && clave.EndsWith("Ventana", StringComparison.Ordinal))))
                     return null;
                 if (Properties.Resources.ResourceManager.GetObject(clave) is not byte[] datos)
                     return null;
@@ -173,7 +176,10 @@ namespace AOUpdate
             ruta = archivo;
             destinos.AddRange(elementos.OrderBy(d => d.Grupo).ThenBy(d => d.Nombre));
             foreach (var par in PreferenciasIconos.Cargar(ruta))
+            {
                 opciones[par.Key] = par.Value;
+                opcionesGuardadas[par.Key] = par.Value;
+            }
 
             Icon = IconosAplicacion.Principal;
             CargarCatalogo();
@@ -209,6 +215,14 @@ namespace AOUpdate
                 imagenesCatalogo.Images.Add(clave, imagen);
                 listaCatalogo.Items.Add(new ListViewItem(NombreIcono(clave), clave));
             }
+            foreach (var par in DestinosIconos.CatalogoBotones)
+            {
+                var imagen = ImagenRecurso(par.Key);
+                if (imagen == null) continue;
+                catalogo[par.Key] = imagen;
+                imagenesCatalogo.Images.Add(par.Key, imagen);
+                listaCatalogo.Items.Add(new ListViewItem(par.Value, par.Key));
+            }
         }
 
         private void CargarGrupos()
@@ -219,7 +233,7 @@ namespace AOUpdate
                 lstGrupos.Items.Add(grupo);
         }
 
-        private static string NombreIcono(string clave) => clave.Replace("Icono", string.Empty).Replace("Ventana", string.Empty);
+        private static string NombreIcono(string clave) => DestinosIconos.CatalogoBotones.TryGetValue(clave, out var nombre) ? nombre : clave.Replace("Icono", string.Empty).Replace("Ventana", string.Empty);
 
         private static void AplicarTema(Control control, bool oscuro)
         {
@@ -348,7 +362,14 @@ namespace AOUpdate
             foreach (ListViewItem item in listaCatalogo.Items)
                 item.Selected = false;
 
-            if (destino != null && opciones.TryGetValue(destino.Id, out var clave) && catalogo.ContainsKey(clave))
+            string clave = null;
+            if (destino != null && !opciones.TryGetValue(destino.Id, out clave))
+            {
+                var boton = DestinosIconos.BotonesSecundarios.FirstOrDefault(b => b.Id == destino.Id);
+                if (boton != null)
+                    DestinosIconos.IconosSugeridosPorAccion.TryGetValue(boton.Nombre, out clave);
+            }
+            if (clave != null && catalogo.ContainsKey(clave))
             {
                 foreach (ListViewItem item in listaCatalogo.Items)
                 {
@@ -379,8 +400,12 @@ namespace AOUpdate
 
             vista.Image = imagen;
             vistaVentana.Image = imagen;
-            muestraMenu.Image = imagen;
-            muestraBoton.Image = imagen;
+            muestraMenu.Image = null;
+            muestraBoton.Image = null;
+            muestraReducida?.Dispose();
+            muestraReducida = imagen == null ? null : new Bitmap(imagen, new Size(16, 16));
+            muestraMenu.Image = muestraReducida;
+            muestraBoton.Image = muestraReducida;
             muestraMenu.Text = destino == null ? "Elemento de menú" : destino.Nombre.Split('>').Last().Trim();
             muestraBoton.Text = destino == null ? "Botón / acción" : "Aplicar a “" + destino.Nombre.Split('>').Last().Trim() + "”";
             lblVentana.Text = destino == null ? "Ventana de ejemplo" : "Ventana: " + destino.Nombre.Split('>').Last().Trim();
@@ -429,18 +454,44 @@ namespace AOUpdate
             lblEstado.Text = "Restauración global pendiente de aplicar.";
         }
 
-        private void Aplicar(object sender, EventArgs e)
+        private bool GuardarCambios()
         {
             try
             {
                 PreferenciasIconos.Guardar(ruta, opciones);
-                DialogResult = DialogResult.OK;
-                Close();
+                opcionesGuardadas.Clear();
+                foreach (var par in opciones) opcionesGuardadas[par.Key] = par.Value;
+                return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 MessageBox.Show(this, "No se pudo guardar la configuración: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
             }
+        }
+
+        private void Aplicar(object sender, EventArgs e)
+        {
+            if (!GuardarCambios()) return;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (ruta != null && PreferenciasIconos.HayCambios(opcionesGuardadas, opciones) &&
+                e.CloseReason == CloseReason.UserClosing)
+            {
+                var respuesta = MessageBox.Show(this, "Hay cambios de iconos sin guardar. ¿Deseas guardarlos?", Text,
+                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (respuesta == DialogResult.Cancel || (respuesta == DialogResult.Yes && !GuardarCambios()))
+                {
+                    e.Cancel = true;
+                    DialogResult = DialogResult.None;
+                }
+                else if (respuesta == DialogResult.Yes) DialogResult = DialogResult.OK;
+            }
+            base.OnFormClosing(e);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -449,6 +500,7 @@ namespace AOUpdate
             vistaVentana.Image = null;
             muestraMenu.Image = null;
             muestraBoton.Image = null;
+            muestraReducida?.Dispose();
             foreach (var imagen in catalogo.Values)
                 imagen.Dispose();
             base.OnFormClosed(e);

@@ -16,7 +16,7 @@ namespace AOUpdate
             layout = new TableLayoutPanel();
             lblArchivo = new Label(); lblAntes = new Label(); lblDespues = new Label(); lblAviso = new Label();
             txtAntes = new TextBox(); txtDespues = new TextBox();
-            panelBotones = new FlowLayoutPanel(); btnAplicar = new Button(); btnCancelar = new Button();
+            panelBotones = new FlowLayoutPanel(); btnAplicar = new Button(); btnAplicar.Name = "btnAplicar"; btnCancelar = new Button(); btnCancelar.Name = "btnCancelar";
             SuspendLayout();
             layout.Dock = DockStyle.Fill;
             layout.Padding = new Padding(12);

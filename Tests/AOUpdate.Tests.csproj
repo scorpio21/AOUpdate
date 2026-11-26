@@ -20,6 +20,8 @@
   <ItemGroup>
     <Compile Include="../Core/PreferenciasIconos.cs" Link="PreferenciasIconos.cs" />
     <Compile Include="../Core/DestinosIconos.cs" Link="DestinosIconos.cs" />
+    <Compile Include="../Core/DestinosIconosSecundarios.cs" Link="DestinosIconosSecundarios.cs" />
+    <None Include="../Forms/Frm*.Designer.cs" Link="ButtonFixtures/%(Filename).txt" TargetPath="ButtonFixtures/%(Filename).txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
     <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />
     <Compile Include="../Core/CorreccionCodigo.cs" Link="CorreccionCodigo.cs" />

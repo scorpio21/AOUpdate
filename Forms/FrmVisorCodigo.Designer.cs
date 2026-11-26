@@ -26,7 +26,7 @@ namespace AOUpdate
             layoutCodigo = new TableLayoutPanel();
             panelNumerosLinea = new Panel();
             editor = new RichTextBox();
-            btnCerrar = new Button();
+            btnCerrar = new Button(); btnCerrar.Name = "btnCerrar";
             SuspendLayout();
             // layoutPrincipal
             layoutPrincipal.Dock = DockStyle.Fill;

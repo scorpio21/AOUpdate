@@ -49,8 +49,8 @@ namespace AOUpdate
             lblIncidencia = new Label();
             txtIncidencia = new TextBox();
             chkCerrarIncidencia = new CheckBox();
-            btnConsultarIssue = new Button();
-            btnListarIssues = new Button();
+            btnConsultarIssue = new Button(); btnConsultarIssue.Name = "btnConsultarIssue";
+            btnListarIssues = new Button(); btnListarIssues.Name = "btnListarIssues";
             btnDetallesIssue = new Button();
             btnAbrirIssue = new Button();
             lblEstadoIssue = new Label();

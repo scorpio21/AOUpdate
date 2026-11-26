@@ -73,13 +73,16 @@ namespace AOUpdate
                     var original = ObtenerOriginalBoton(boton);
                     destinos.Add(new(DestinosIconos.IdBoton(nameof(FrmAOgodot), boton.Name), nombre, "Botones principales", original.Imagen));
                 }
+                foreach (var destino in DestinosIconos.BotonesSecundarios)
+                    destinos.Add(new(destino.Id, destino.Formulario + " > " + destino.Nombre, "Botones secundarios", null));
                 using var gestor = new FrmGestorIconos(destinos,RutaPreferenciasIconos,config.ModoOscuro);
                 if (gestor.ShowDialog(this) == DialogResult.OK)
                 {
                     AplicarIconosPersonalizados();
                     var preferencias = PreferenciasIconos.Cargar(RutaPreferenciasIconos);
                     foreach (Form ventana in Application.OpenForms.Cast<Form>().ToArray())
-                        if (ventana != this) IconosPersonalizadosVentana.Aplicar(ventana, preferencias);
+                        if (ventana != this && ventana != graficaIntegrada) IconosPersonalizadosVentana.Aplicar(ventana, preferencias);
+                    if (graficaIntegrada != null) IconosPersonalizadosVentana.Aplicar(graficaIntegrada, preferencias);
                 }
             }
             finally { foreach (var imagen in imagenesPropias) imagen.Dispose(); }

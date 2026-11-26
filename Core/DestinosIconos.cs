@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace AOUpdate.Core
 {
-    internal static class DestinosIconos
+    internal static partial class DestinosIconos
     {
         internal sealed record Ventana(string Tipo, string Nombre, string? Recurso);
         internal sealed record Boton(string Control, string Nombre);

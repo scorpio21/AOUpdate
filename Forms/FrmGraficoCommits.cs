@@ -28,6 +28,7 @@ namespace AOUpdate
         public FrmGraficoCommits(string rutaRepositorio, bool temaOscuro, bool integrado = false)
         {
             InitializeComponent();
+            IconosPersonalizadosVentana.Registrar(this);
             repositorio = rutaRepositorio;
             oscuro = temaOscuro;
             AplicarTema();

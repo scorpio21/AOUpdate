@@ -35,7 +35,7 @@ namespace AOUpdate
             txtRepo = new TextBox(); txtUsuario = new TextBox(); cboOperacion = new ComboBox(); cboResultado = new ComboBox();
             lista = new ListView(); colFecha = new ColumnHeader(); colRepositorio = new ColumnHeader();
             colOperacion = new ColumnHeader(); colResultado = new ColumnHeader(); colUsuario = new ColumnHeader(); colCodigo = new ColumnHeader(); colCategoria = new ColumnHeader();
-            btnAplicar = new Button(); btnActualizar = new Button(); btnExportar = new Button(); btnCerrar = new Button();
+            btnAplicar = new Button(); btnAplicar.Name = "btnAplicar"; btnActualizar = new Button(); btnActualizar.Name = "btnActualizar"; btnExportar = new Button(); btnExportar.Name = "btnExportar"; btnCerrar = new Button(); btnCerrar.Name = "btnCerrar";
             SuspendLayout();
             layout.Dock = DockStyle.Fill; layout.Padding = new Padding(12); layout.RowCount = 3; layout.ColumnCount = 1;
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100F));
