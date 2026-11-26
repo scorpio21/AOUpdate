@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 using AOUpdate.Core;
 
@@ -6,7 +6,7 @@ namespace AOUpdate
 {
     public partial class FrmVistaPreviaCorreccion : Form
     {
-        public FrmVistaPreviaCorreccion() { InitializeComponent(); }
+        public FrmVistaPreviaCorreccion() { InitializeComponent(); IconosPersonalizadosVentana.Registrar(this); }
         public FrmVistaPreviaCorreccion(string archivo, int linea, CorreccionCodigo.VistaPrevia previa, bool oscuro) : this()
         {
             lblArchivo.Text = linea > 0 ? $"{archivo} · Línea {linea}" : $"{archivo} · Varias líneas";

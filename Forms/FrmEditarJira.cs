@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.ComponentModel;
 using System.Net.Http;
@@ -23,7 +23,7 @@ namespace AOUpdate
 
         public FrmEditarJira(string sitio, string clave, string correo, string token)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio; this.clave = clave; this.correo = correo; this.token = token;
             Text = "Editar incidencia Jira — " + clave;
             lblTitulo.Text = "✎  EDITAR INCIDENCIA DE JIRA  ·  " + clave;

@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -24,7 +24,7 @@ namespace AOUpdate
 
         public FrmDetalleJira(string sitio, string clave, string correo, string token, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio;
             this.clave = clave;
             this.correo = correo;

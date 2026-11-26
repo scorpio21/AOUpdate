@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.ComponentModel;
 using System.IO;
@@ -23,7 +23,7 @@ namespace AOUpdate
 
         public FrmAdjuntosJira(string sitio, string clave, string correo, string token)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio; this.clave = clave; this.correo = correo; this.token = token;
             Text = "Adjuntos Jira — " + clave;
             lblTitulo.Text = "ADJUNTOS JIRA  ·  " + clave;

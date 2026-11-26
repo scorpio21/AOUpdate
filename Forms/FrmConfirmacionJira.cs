@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 using AOUpdate.Core;
 
@@ -9,7 +9,7 @@ namespace AOUpdate
     {
         public FrmConfirmacionJira()
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             Icon = IconosAplicacion.ConfirmacionJira;
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnCancelar);

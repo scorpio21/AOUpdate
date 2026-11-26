@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -11,7 +11,7 @@ namespace AOUpdate
     public partial class FrmVisorCodigo : Form
     {
         // Constructor sin argumentos para Visual Studio Designer.
-        public FrmVisorCodigo() { InitializeComponent(); }
+        public FrmVisorCodigo() { InitializeComponent(); IconosPersonalizadosVentana.Registrar(this); }
 
         public FrmVisorCodigo(string archivo, int linea, bool modoOscuro) : this()
         {

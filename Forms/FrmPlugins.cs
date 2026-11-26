@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -18,7 +18,7 @@ namespace AOUpdate
 
         public FrmPlugins(bool modoOscuro, string repoActivo)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             oscuro = modoOscuro;
             rutaRepositorio = repoActivo ?? "";
             AplicarTema();

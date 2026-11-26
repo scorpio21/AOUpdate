@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -137,7 +137,7 @@ namespace AOUpdate
             }
         }
 
-        internal static Bitmap ImagenRecurso(string clave)
+        internal static Icon IconoRecurso(string clave)
         {
             try
             {
@@ -146,8 +146,8 @@ namespace AOUpdate
                 if (Properties.Resources.ResourceManager.GetObject(clave) is not byte[] datos)
                     return null;
                 using var ms = new MemoryStream(datos);
-                using var ico = new Icon(ms, 48, 48);
-                return ico.ToBitmap();
+                using var ico = new Icon(ms);
+                return (Icon)ico.Clone();
             }
             catch (ArgumentException)
             {
@@ -155,9 +155,17 @@ namespace AOUpdate
             }
         }
 
+        internal static Bitmap ImagenRecurso(string clave)
+        {
+            using var icono = IconoRecurso(clave);
+            if (icono == null) return null;
+            using var grande = new Icon(icono, 48, 48);
+            return grande.ToBitmap();
+        }
+
         public FrmGestorIconos()
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
         }
 
         internal FrmGestorIconos(IEnumerable<Destino> elementos, string archivo, bool oscuro) : this()
@@ -173,7 +181,7 @@ namespace AOUpdate
             AplicarTema(this, oscuro);
             ConfigurarAspecto(oscuro);
             TemaControlesOscuro.AplicarNativos(this, oscuro);
-            lblEstado.Text = "Selecciona un elemento del menú y luego un icono del catálogo.";
+            lblEstado.Text = "Selecciona una ubicación y luego un icono del catálogo.";
             if (lstGrupos.Items.Count > 0)
                 lstGrupos.SelectedIndex = 0;
             Refrescar();
@@ -206,7 +214,7 @@ namespace AOUpdate
         private void CargarGrupos()
         {
             lstGrupos.Items.Clear();
-            lstGrupos.Items.Add("Todos los menús");
+            lstGrupos.Items.Add("Todas las ubicaciones");
             foreach (string grupo in destinos.Select(d => d.Grupo).Distinct().OrderBy(g => g))
                 lstGrupos.Items.Add(grupo);
         }
@@ -301,7 +309,7 @@ namespace AOUpdate
             imagenes.Images.Clear();
 
             IEnumerable<Destino> consulta = destinos.Where(d =>
-                (string.IsNullOrWhiteSpace(GrupoSeleccionado) || GrupoSeleccionado == "Todos los menús" || d.Grupo == GrupoSeleccionado) &&
+                (string.IsNullOrWhiteSpace(GrupoSeleccionado) || GrupoSeleccionado == "Todas las ubicaciones" || d.Grupo == GrupoSeleccionado) &&
                 (string.IsNullOrWhiteSpace(txtBuscar.Text) || d.Nombre.Contains(txtBuscar.Text, StringComparison.CurrentCultureIgnoreCase) || d.Grupo.Contains(txtBuscar.Text, StringComparison.CurrentCultureIgnoreCase)));
 
             foreach (var destino in consulta)
@@ -380,7 +388,7 @@ namespace AOUpdate
             string actual = destino != null && opciones.TryGetValue(destino.Id, out var actualClave) ? NombreIcono(actualClave) : "Predeterminado";
             string candidato = clave != null ? NombreIcono(clave) : actual;
             lblEstado.Text = destino == null
-                ? "Selecciona un elemento del menú y luego un icono del catálogo."
+                ? "Selecciona una ubicación y luego un icono del catálogo."
                 : $"Actual: {actual}. Vista previa: {candidato}.";
 
             btnCambiar.Enabled = destino != null && clave != null;
@@ -412,7 +420,7 @@ namespace AOUpdate
 
         private void Restablecer(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, "¿Restaurar todos los iconos de menú?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show(this, "¿Restaurar todos los iconos de las ubicaciones disponibles?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             foreach (var destino in destinos)

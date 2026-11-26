@@ -23,7 +23,7 @@ namespace AOUpdate
 
         public FrmIssueGestion()
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
         }
 
         public FrmIssueGestion(string repo, GitHubIssueLookup.Incidencia issue, string? token, bool oscuro) : this()

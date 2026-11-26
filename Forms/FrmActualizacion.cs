@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -21,7 +21,7 @@ namespace AOUpdate
 
         public FrmActualizacion(string versionActual, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.versionActual = versionActual;
             oscuro = modoOscuro;
             lblVersion.Text = $"Versión instalada: v{versionActual}";

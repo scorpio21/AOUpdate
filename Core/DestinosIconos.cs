@@ -1,0 +1,66 @@
+#nullable enable
+using System.Collections.Generic;
+
+namespace AOUpdate.Core
+{
+    internal static class DestinosIconos
+    {
+        internal sealed record Ventana(string Tipo, string Nombre, string? Recurso);
+        internal sealed record Boton(string Control, string Nombre);
+        internal static string IdVentana(string tipo) => "ventana:" + tipo;
+        internal static string IdBoton(string tipo, string control) => "boton:" + tipo + ":" + control;
+        internal static IReadOnlyList<Ventana> Ventanas { get; } = new Ventana[]
+        {
+            new("FrmAOgodot", "Ventana principal", "IconoPrincipalVentana"),
+            new("FrmMensajeCommit", "Subir cambios", "IconoCommitPushVentana"),
+            new("FrmIssueGestion", "Gestión de incidencias GitHub", "IconoGestionIssuesVentana"),
+            new("FrmIssueComentarios", "Comentarios de incidencia GitHub", "IconoComentariosIssueVentana"),
+            new("FrmAuditoria", "Auditoría Git", "IconoAuditoriaGitVentana"),
+            new("FrmConsultaJira", "Consulta Jira", "IconoConsultaJiraVentana"),
+            new("FrmDetalleJira", "Detalle Jira", "IconoDetalleJiraVentana"),
+            new("FrmEditarJira", "Editar Jira", "IconoEditarJiraVentana"),
+            new("FrmCrearJira", "Crear Jira", "IconoCrearJiraVentana"),
+            new("FrmIncidenciasJira", "Incidencias Jira", "IconoIncidenciasJiraVentana"),
+            new("FrmGestionJira", "Gestión Jira", "IconoGestionJiraVentana"),
+            new("FrmAdjuntosJira", "Adjuntos Jira", "IconoAdjuntosJiraVentana"),
+            new("FrmComentariosJira", "Comentarios Jira", "IconoComentariosJiraVentana"),
+            new("FrmConfirmacionJira", "Confirmación Jira", "IconoConfirmacionJiraVentana"),
+            new("FrmPublicarProyecto", "Publicar proyecto", "IconoPublicarProyectoVentana"),
+            new("FrmPrimerCommitProyecto", "Primer commit", "IconoPrimerCommitProyectoVentana"),
+            new("FrmCrearRepoGitHub", "Crear repositorio GitHub", "IconoRemotoGitHubVentana"),
+            new("FrmPlugins", "Complementos", "IconoComplementosVentana"),
+            new("FrmEditorTema", "Editor de temas", "IconoEditorTemaVentana"),
+            new("FrmActualizacion", "Buscar actualizaciones", "IconoActualizacionesVentana"),
+            new("FrmDiff", "Ver diferencias", "IconoDiferenciasVentana"),
+            new("FrmStash", "Gestión de Stash", "IconoStashVentana"),
+            new("FrmTags", "Gestión de Tags", "IconoTagsVentana"),
+            new("FrmEstadisticas", "Estadísticas Git", "IconoEstadisticasVentana"),
+            new("FrmResolverConflictos", "Resolver conflictos", "IconoConflictosVentana"),
+            new("FrmGitLab", "Proyectos GitLab", "IconoGitLabVentana"),
+            new("FrmSolicitudesRevision", "Pull Requests / Merge Requests", "IconoSolicitudesRevisionVentana"),
+            new("FrmConsolaFlotante", "Consola flotante", "IconoConsolaVentana"),
+            new("FrmDetalleRevision", "Detalle de revisión", "IconoDetalleRevisionVentana"),
+            new("FrmErrorGit", "Error Git", "IconoErrorGitVentana"),
+            new("FrmPublicarRevision", "Publicar revisión", "IconoPublicarRevisionVentana"),
+            new("FrmSelectorRama", "Selector de rama", "IconoSelectorRamaVentana"),
+            new("FrmVistaPreviaCorreccion", "Vista previa de corrección", "IconoVistaPreviaCorreccionVentana"),
+            new("FrmAnalizadorCodigo", "Analizador de código", "IconoPrincipalVentana"),
+            new("FrmVisorCodigo", "Visor de código", "IconoPrincipalVentana"),
+            new("FrmGestorIconos", "Gestor de iconos", "IconoPrincipalVentana"),
+            new("FrmConfiguracion", "Configuración", null),
+            new("FrmAcercaDe", "Acerca de", "IconoPrincipalVentana"),
+        };
+        internal static IReadOnlyList<Boton> BotonesPrincipales { get; } = new Boton[]
+        {
+            new("btnActualizar", "Actualizar"),
+            new("btnComprobar", "Comprobar"),
+            new("btnSubir", "Commit + Push"),
+            new("btnAbrirCarpeta", "Abrir carpeta"),
+            new("btnCambiarRama", "Cambiar rama"),
+            new("btnDescartar", "Descartar cambios"),
+            new("btnCancelarOperacion", "Cancelar operación"),
+            new("btnAgregarRepositorio", "Añadir repositorio"),
+            new("btnQuitarRepositorio", "Quitar repositorio"),
+        };
+    }
+}

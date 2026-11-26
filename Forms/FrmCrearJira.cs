@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.ComponentModel;
 using System.Net.Http;
@@ -23,7 +23,7 @@ namespace AOUpdate
 
         public FrmCrearJira(string sitio, string correo, string token, string proyecto)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio; this.correo = correo; this.token = token;
             txtProyecto.Text = proyecto;
             Icon = IconosAplicacion.CrearJira;

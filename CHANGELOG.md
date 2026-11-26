@@ -2,6 +2,8 @@
 
 ### Mejoras
 
+- Issue #35, fase 3.1: personalización de iconos de ventanas y nueve botones principales mediante el catálogo integrado; claves separadas, restauración individual y persistencia. Tres pruebas nuevas de catálogo e independencia de preferencias. Validación WinForms pendiente. Botones secundarios e importación pendientes.
+
 - Issue #35: iconos ICO multirresolución para 17 formularios sin icono propio, asignados mediante recursos del diseñador e incorporados al catálogo integrado. La selección personalizada de iconos de ventanas y botones sigue pendiente.
 
 - Gráfica de commits integrada en la ventana principal, con actualización al seleccionar repositorio o finalizar operaciones Git. Acceso exclusivo desde la pestaña para evitar duplicidades en el menú Git.
@@ -11,6 +13,8 @@
 - Issue #35, fase 1: gestor de iconos de menús con búsqueda, filtro, catálogo integrado, vista previa, asignación individual, restauración y persistencia local. La personalización de ventanas, botones e importación queda para fases siguientes.
 
 ### Correcciones
+
+- Issue #36: Commit + Push prepara las rutas seleccionadas mediante un archivo temporal UTF-8 delimitado por NUL, con rutas literales, sin superar el límite de argumentos de Windows. Conserva la cancelación y elimina el temporal en finally. Cuatro pruebas nuevas de regresión; validación .NET pendiente.
 
 - Ventana principal: las bandas de pestañas oscuras utilizan el fondo de la página activa en lugar del color nativo de TabControl; se repasan sus bordes y se evita el marco 3D claro de la lista de repositorios. Validación visual pendiente.
 

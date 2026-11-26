@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Drawing;
@@ -17,7 +17,7 @@ namespace AOUpdate
 
         public FrmCrearRepoGitHub(ConfigGit configGit, bool modoOscuro, bool conectarExistente)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             Icon = IconosAplicacion.RemotoGitHub;
             configuracion = configGit;
             AplicarTema(modoOscuro);

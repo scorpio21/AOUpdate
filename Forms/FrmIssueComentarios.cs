@@ -24,7 +24,7 @@ namespace AOUpdate
 
         public FrmIssueComentarios()
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
         }
 
         public FrmIssueComentarios(string repo, int issue, string tokenGitHub, bool oscuro) : this()

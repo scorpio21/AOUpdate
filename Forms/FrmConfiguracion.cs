@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -35,7 +35,7 @@ namespace AOUpdate
             config.ConfirmarDestructivos = configActual.ConfirmarDestructivos;
             config.Tema = configActual.Tema;
 
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             CargarValores();
             AplicarTema(chkModoOscuro.Checked);
             chkModoOscuro.CheckedChanged += ChkModoOscuro_CheckedChanged;

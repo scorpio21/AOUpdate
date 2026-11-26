@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -23,7 +23,7 @@ namespace AOUpdate
         public FrmDetalleRevision(bool oscuro, bool gitLab, string servidor, string proyecto,
             int numero, string token, string titulo)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.oscuro = oscuro;
             this.gitLab = gitLab;
             this.servidor = servidor;

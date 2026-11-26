@@ -12,7 +12,7 @@ namespace AOUpdate
 
         public FrmSelectorRama(IEnumerable<string> ramasLocales, string ramaConfigurada, string ramaActual, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             var nombres = new[] { ramaActual, ramaConfigurada, "main", "aolibre" }
                 .Concat(ramasLocales ?? Enumerable.Empty<string>())
                 .Where(r => !string.IsNullOrWhiteSpace(r))

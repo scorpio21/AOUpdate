@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Net.Http;
@@ -17,7 +17,7 @@ namespace AOUpdate
 
         public FrmGitLab(bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             AplicarTema(modoOscuro);
             TemaControlesOscuro.Aplicar(this, modoOscuro);
         }

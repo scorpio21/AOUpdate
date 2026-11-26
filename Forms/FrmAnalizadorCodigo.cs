@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -30,13 +30,13 @@ namespace AOUpdate
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
         public FrmAnalizadorCodigo()
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             carpetaInicial = string.Empty;
         }
 
         public FrmAnalizadorCodigo(string carpeta, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             modoOscuroActual = modoOscuro;
             ejecutarInterfaz = true;
             carpetaInicial = carpeta ?? string.Empty;

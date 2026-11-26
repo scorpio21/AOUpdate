@@ -137,6 +137,67 @@ public sealed class GitIntegrationTests
         Assert.Empty(GitStashParser.Parse(sandbox.Run(repo, "stash", "list", "--format=%gd%x09%gs").Output));
     }
 
+    [Fact]
+    public async System.Threading.Tasks.Task AddSelected_LargeSelection_ExcludesUncheckedFile()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        var paths = new string[1246];
+        for (int i = 0; i < paths.Length; i++)
+        {
+            paths[i] = $"archivo con nombre largo para probar el limite de Windows {i:D4}.txt";
+            File.WriteAllText(Path.Combine(repo, paths[i]), "contenido");
+        }
+        File.WriteAllText(Path.Combine(repo, "no seleccionado.txt"), "excluir");
+        AssertSuccess(sandbox.Run(repo, "add", "no seleccionado.txt"));
+        AssertSuccess(sandbox.Run(repo, "reset", "--mixed", "-q"));
+        Assert.True(string.Join(" ", paths).Length > 32767);
+        var result = await GitProcessRunner.AddSelectedAsync(repo, System.Threading.CancellationToken.None, paths);
+        Assert.True(result.ExitCode == 0, result.Error);
+        var staged = sandbox.Run(repo, "diff", "--cached", "--name-only", "-z");
+        AssertSuccess(staged);
+        Assert.Equal(paths.OrderBy(x => x, StringComparer.Ordinal),
+            staged.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries).OrderBy(x => x, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task AddSelected_LiteralUnicodeAndDeletion()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        File.Delete(Path.Combine(repo, "inicio.txt"));
+        File.WriteAllText(Path.Combine(repo, "dato[1] español.txt"), "seleccionar");
+        File.WriteAllText(Path.Combine(repo, "dato1 español.txt"), "excluir");
+        var result = await GitProcessRunner.AddSelectedAsync(repo, System.Threading.CancellationToken.None,
+            new[] { "inicio.txt", "dato[1] español.txt" });
+        Assert.True(result.ExitCode == 0, result.Error);
+        var staged = sandbox.Run(repo, "diff", "--cached", "--name-only", "-z");
+        AssertSuccess(staged);
+        Assert.Equal(new[] { "dato[1] español.txt", "inicio.txt" }, staged.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task AddSelected_PreCanceled_DoesNotStage()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        File.WriteAllText(Path.Combine(repo, "nuevo.txt"), "contenido");
+        using var cts = new System.Threading.CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => GitProcessRunner.AddSelectedAsync(repo, cts.Token, new[] { "nuevo.txt" }));
+        Assert.Empty(sandbox.Run(repo, "diff", "--cached", "--name-only").Output.Trim());
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task AddSelected_EmptySelectionRejected()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => GitProcessRunner.AddSelectedAsync(Environment.CurrentDirectory,
+            System.Threading.CancellationToken.None, Array.Empty<string>()));
+    }
+
     private static void AssertSuccess(GitResult result) =>
         Assert.True(result.ExitCode == 0,
             $"git devolvió {result.ExitCode}. stdout: {result.Output}; stderr: {result.Error}");

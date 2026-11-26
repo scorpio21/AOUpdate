@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Net.Http;
@@ -53,7 +53,7 @@ namespace AOUpdate
             UseWaitCursor = activa;
             ActualizarAspecto();
         }
-        public FrmPublicarProyecto() { InitializeComponent(); }
+        public FrmPublicarProyecto() { InitializeComponent(); IconosPersonalizadosVentana.Registrar(this); }
         public FrmPublicarProyecto(string carpeta, bool oscuro) : this()
         {
             Icon = IconosAplicacion.PublicarProyecto;

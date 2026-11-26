@@ -27,7 +27,7 @@ namespace AOUpdate
             this.clave = JiraIssueLookup.ValidarClave(clave);
             this.correo = correo;
             this.token = token;
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             Icon = IconosAplicacion.ComentariosJira;
             Text = $"Comentarios Jira — {this.clave}";
             lblTitulo.Text = "💬  COMENTARIOS DE JIRA  ·  " + this.clave;

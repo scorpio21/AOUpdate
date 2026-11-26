@@ -839,9 +839,7 @@ namespace AOUpdate
                     AddLine("error", "No se pudo preparar la selección: " + limpiarIndice.Error);
                     return;
                 }
-                var argsAdd = new System.Collections.Generic.List<string> { "add", "-A", "--" };
-                argsAdd.AddRange(rutasSeleccionadas);
-                var add = await GitProcessRunner.RunAsync(carpeta, token, argsAdd.ToArray());
+                var add = await GitProcessRunner.AddSelectedAsync(carpeta, token, rutasSeleccionadas);
                 if (add.ExitCode != 0)
                 {
                     AddLine("error", "Error al agregar archivos: " + add.Error);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
@@ -11,10 +11,10 @@ namespace AOUpdate
 
         public FrmAcercaDe(string version, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             oscuro = modoOscuro;
             lblVersion.Text = $"Versión {version}";
-            Icon = Application.OpenForms.Count > 0 ? Application.OpenForms[0].Icon : SystemIcons.Application;
+            Icon = AOUpdate.Core.IconosAplicacion.Principal;
             picLogo.Image = Icon.ToBitmap();
             AplicarTema();
         }

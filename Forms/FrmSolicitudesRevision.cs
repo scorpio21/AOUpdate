@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -56,7 +56,7 @@ namespace AOUpdate
 
         public FrmSolicitudesRevision(bool oscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoToken();
             this.oscuro = oscuro;
             AplicarTema(oscuro);

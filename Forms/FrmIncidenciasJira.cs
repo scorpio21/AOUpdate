@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -29,7 +29,7 @@ namespace AOUpdate
 
         public FrmIncidenciasJira(string sitio, string correo, string token, string proyecto, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio; this.correo = correo; this.token = token; this.modoOscuro = modoOscuro;
             txtProyecto.Text = proyecto;
             Icon = IconosAplicacion.IncidenciasJira;

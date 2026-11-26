@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -19,7 +19,7 @@ namespace AOUpdate
 
         public FrmTags(string rutaRepositorio, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             repositorio = rutaRepositorio;
             AplicarTema(modoOscuro);
             TemaControlesOscuro.Aplicar(this, modoOscuro);

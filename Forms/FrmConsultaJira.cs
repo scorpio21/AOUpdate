@@ -1,4 +1,4 @@
-using AOUpdate.Core;
+﻿using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Diagnostics;
@@ -56,7 +56,7 @@ namespace AOUpdate
 
         public FrmConsultaJira(string clave, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoToken();
             Icon = IconosAplicacion.ConsultaJira;
             txtClave.Text = clave;

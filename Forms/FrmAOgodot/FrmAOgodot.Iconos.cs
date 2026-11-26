@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -13,7 +13,7 @@ namespace AOUpdate
         private sealed record IconoMenuOriginal(string Clave, int Indice, Image Imagen);
         private readonly Dictionary<ToolStripMenuItem,IconoMenuOriginal> originalesMenu = new();
         private readonly Dictionary<ToolStripMenuItem,Bitmap> personalizadosMenu = new();
-        private static string RutaPreferenciasIconos => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "iconos.json");
+        private static string RutaPreferenciasIconos => IconosPersonalizadosVentana.Ruta;
         private IEnumerable<(ToolStripMenuItem Item,string Ruta,string Grupo)> EnumerarMenus(ToolStripItemCollection items, string padre = "", string grupo = "")
         {
             foreach (ToolStripMenuItem item in items.OfType<ToolStripMenuItem>())
@@ -28,6 +28,8 @@ namespace AOUpdate
         private void AplicarIconosPersonalizados()
         {
             var preferencias = PreferenciasIconos.Cargar(RutaPreferenciasIconos);
+            IconosPersonalizadosVentana.Aplicar(this, preferencias);
+            AplicarIconosBotones(preferencias);
             foreach (var (item, _, _) in EnumerarMenus(menuStrip1.Items))
             {
                 if (!originalesMenu.ContainsKey(item)) originalesMenu[item] = new(item.ImageKey, item.ImageIndex, item.ImageKey.Length == 0 && item.ImageIndex < 0 ? item.Image : null);
@@ -57,8 +59,30 @@ namespace AOUpdate
                 else if (imagenes != null && original.Indice >= 0 && original.Indice < imagenes.Images.Count) imagen = imagenes.Images[original.Indice];
                 destinos.Add(new(item.Name,ruta,grupo,imagen));
             }
-            using var gestor = new FrmGestorIconos(destinos,RutaPreferenciasIconos,config.ModoOscuro);
-            if (gestor.ShowDialog(this) == DialogResult.OK) AplicarIconosPersonalizados();
+            var imagenesPropias = new List<Image>();
+            try
+            {
+                foreach (var ventana in DestinosIconos.Ventanas)
+                {
+                    var imagen = IconosPersonalizadosVentana.ImagenOriginal(ventana);
+                    if (imagen != null) imagenesPropias.Add(imagen);
+                    destinos.Add(new(DestinosIconos.IdVentana(ventana.Tipo), ventana.Nombre, "Ventanas", imagen));
+                }
+                foreach (var (boton, nombre) in EnumerarBotonesPrincipales())
+                {
+                    var original = ObtenerOriginalBoton(boton);
+                    destinos.Add(new(DestinosIconos.IdBoton(nameof(FrmAOgodot), boton.Name), nombre, "Botones principales", original.Imagen));
+                }
+                using var gestor = new FrmGestorIconos(destinos,RutaPreferenciasIconos,config.ModoOscuro);
+                if (gestor.ShowDialog(this) == DialogResult.OK)
+                {
+                    AplicarIconosPersonalizados();
+                    var preferencias = PreferenciasIconos.Cargar(RutaPreferenciasIconos);
+                    foreach (Form ventana in Application.OpenForms.Cast<Form>().ToArray())
+                        if (ventana != this) IconosPersonalizadosVentana.Aplicar(ventana, preferencias);
+                }
+            }
+            finally { foreach (var imagen in imagenesPropias) imagen.Dispose(); }
         }
     }
 }

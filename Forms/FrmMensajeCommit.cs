@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using AOUpdate.Core;
 using System.Drawing;
 using System.Diagnostics;
@@ -58,7 +58,7 @@ namespace AOUpdate
 
         public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "")
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoTokenIssue();
             Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
             this.remoteGitHub = remoteGitHub;

@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Drawing;
 using System.IO;
@@ -24,7 +24,7 @@ namespace AOUpdate
 
         public FrmResolverConflictos(string ruta, bool temaOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             repo = ruta; oscuro = temaOscuro;
             AplicarTema();
             TemaControlesOscuro.Aplicar(this, oscuro);

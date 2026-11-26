@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Drawing;
 using System.IO;
@@ -20,7 +20,7 @@ namespace AOUpdate
 
         public FrmStash(string rutaRepositorio, bool oscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             repositorio = rutaRepositorio;
             AplicarTema(oscuro);
             TemaControlesOscuro.Aplicar(this, oscuro);

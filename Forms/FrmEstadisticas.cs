@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -20,7 +20,7 @@ namespace AOUpdate
 
         public FrmEstadisticas(string rutaRepositorio, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             repositorio = rutaRepositorio;
             oscuro = modoOscuro;
             AplicarTema();

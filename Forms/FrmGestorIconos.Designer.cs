@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -134,7 +134,7 @@ namespace AOUpdate
             txtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtBuscar.Location = new Point(223, 124);
             txtBuscar.Name = "txtBuscar";
-            txtBuscar.AccessibleName = "Buscar en los menús";
+            txtBuscar.AccessibleName = "Buscar en las ubicaciones";
             txtBuscar.Size = new Size(492, 27);
             txtBuscar.TabIndex = 5;
             txtBuscar.TextChanged += Filtrar;
@@ -146,7 +146,7 @@ namespace AOUpdate
             lblElementos.Name = "lblElementos";
             lblElementos.Size = new Size(260, 23);
             lblElementos.TabIndex = 6;
-            lblElementos.Text = "Elementos del menú";
+            lblElementos.Text = "Elementos personalizables";
             // 
             // lista
             // 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Threading;
@@ -11,7 +11,7 @@ namespace AOUpdate
     {
         private readonly string carpeta = "";
         private CancellationTokenSource operacion;
-        public FrmPrimerCommitProyecto() { InitializeComponent(); }
+        public FrmPrimerCommitProyecto() { InitializeComponent(); IconosPersonalizadosVentana.Registrar(this); }
         public FrmPrimerCommitProyecto(string ruta, bool oscuro) : this()
         {
             Icon = IconosAplicacion.PrimerCommitProyecto;

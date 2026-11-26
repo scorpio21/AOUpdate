@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -18,7 +18,7 @@ namespace AOUpdate
 
         public FrmEditorTema(string acento, string fondo, string panel, string texto, string imagen, bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             oscuro = modoOscuro;
             ColorSeleccionado = ValorSeguro(acento);
             ColorFondo = ValorSeguro(fondo);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -9,7 +9,7 @@ namespace AOUpdate
     {
         public FrmConsolaFlotante(bool modoOscuro)
         {
-            InitializeComponent();
+            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             BackColor = modoOscuro ? Color.FromArgb(32, 36, 43) : SystemColors.Control;
             ForeColor = modoOscuro ? Color.WhiteSmoke : SystemColors.ControlText;
 
