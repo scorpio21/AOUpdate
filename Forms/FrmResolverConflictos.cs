@@ -27,6 +27,7 @@ namespace AOUpdate
             InitializeComponent();
             repo = ruta; oscuro = temaOscuro;
             AplicarTema();
+            TemaControlesOscuro.Aplicar(this, oscuro);
             txtResultado.TextChanged += (_, _) => { if (!cargando) cambiosEditor = true; };
             Shown += async (_, _) => await ActualizarAsync();
         }

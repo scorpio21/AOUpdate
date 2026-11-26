@@ -117,6 +117,7 @@ namespace AOUpdate
             btnCancelar.ForeColor = texto;
             btnCancelar.FlatStyle = FlatStyle.Flat;
             btnCancelar.FlatAppearance.BorderColor = borde;
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
         private void RefrescarEstadoContexto()

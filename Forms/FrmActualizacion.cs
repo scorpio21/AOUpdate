@@ -26,6 +26,7 @@ namespace AOUpdate
             oscuro = modoOscuro;
             lblVersion.Text = $"Versión instalada: v{versionActual}";
             AplicarTema();
+            TemaControlesOscuro.Aplicar(this, oscuro);
             MostrarNotas(txtNotas.Text);
         }
 

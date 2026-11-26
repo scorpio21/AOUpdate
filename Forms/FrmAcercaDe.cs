@@ -46,6 +46,7 @@ namespace AOUpdate
             }
             btnGitHub.BackColor = oscuro ? Color.FromArgb(39, 93, 152) : Color.FromArgb(36, 112, 194);
             btnGitHub.ForeColor = Color.White;
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
         private static void Abrir(string url)

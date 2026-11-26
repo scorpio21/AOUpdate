@@ -60,6 +60,7 @@ namespace AOUpdate
             ActualizarIconoToken();
             this.oscuro = oscuro;
             AplicarTema(oscuro);
+            TemaControlesOscuro.Aplicar(this, oscuro);
             cboProveedor.SelectedIndex = 0; // GitHub
             cboEstado.SelectedIndex = 0; // Abiertas
             txtServidor.Leave += (_, __) => CargarTokenDeProveedor();

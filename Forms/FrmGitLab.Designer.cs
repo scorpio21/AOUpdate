@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -24,6 +24,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmGitLab));
             layout = new TableLayoutPanel();
             lblTitulo = new Label();
             cabecera = new TableLayoutPanel();
@@ -288,6 +289,8 @@ namespace AOUpdate
             cabecera.ResumeLayout(false);
             cabecera.PerformLayout();
             acciones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

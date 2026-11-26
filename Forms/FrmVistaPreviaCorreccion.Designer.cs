@@ -12,6 +12,7 @@ namespace AOUpdate
         private Button btnAplicar, btnCancelar;
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmVistaPreviaCorreccion));
             layout = new TableLayoutPanel();
             lblArchivo = new Label(); lblAntes = new Label(); lblDespues = new Label(); lblAviso = new Label();
             txtAntes = new TextBox(); txtDespues = new TextBox();
@@ -44,6 +45,8 @@ namespace AOUpdate
             Controls.Add(layout); CancelButton = btnCancelar; AcceptButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font; ClientSize = new Size(760, 430); MinimumSize = new Size(620, 360);
             StartPosition = FormStartPosition.CenterParent; Text = "Vista previa de corrección — AOUpdate";
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

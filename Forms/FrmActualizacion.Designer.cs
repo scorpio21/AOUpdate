@@ -27,6 +27,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmActualizacion));
             layoutPrincipal = new TableLayoutPanel();
             lblTitulo = new Label();
             lblVersion = new Label();
@@ -128,6 +129,8 @@ namespace AOUpdate
             layoutPrincipal.ResumeLayout(false);
             layoutPrincipal.PerformLayout();
             panelBotones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

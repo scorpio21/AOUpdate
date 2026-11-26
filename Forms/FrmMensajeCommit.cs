@@ -460,6 +460,7 @@ namespace AOUpdate
                 boton.ForeColor = oscuro ? Color.WhiteSmoke : Color.Black;
                 boton.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(105, 105, 110) : Color.FromArgb(180, 180, 180);
             }
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
     }
 }

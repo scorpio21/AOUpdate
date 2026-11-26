@@ -22,6 +22,7 @@ namespace AOUpdate
             oscuro = modoOscuro;
             rutaRepositorio = repoActivo ?? "";
             AplicarTema();
+            TemaControlesOscuro.Aplicar(this, oscuro);
             Recargar();
         }
         private void AplicarTema()

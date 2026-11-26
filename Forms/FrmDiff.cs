@@ -18,6 +18,7 @@ namespace AOUpdate
             _repo = repo;
             _oscuro = oscuro;
             AplicarTema();
+            TemaControlesOscuro.Aplicar(this, _oscuro);
             Shown += async (_, _) => await RecargarAsync();
         }
 

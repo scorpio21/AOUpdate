@@ -22,6 +22,7 @@ namespace AOUpdate
             InitializeComponent();
             repositorio = rutaRepositorio;
             AplicarTema(modoOscuro);
+            TemaControlesOscuro.Aplicar(this, modoOscuro);
             Shown += async (_, _) => await CargarAsync();
             ActualizarAcciones();
         }

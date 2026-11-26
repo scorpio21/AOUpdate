@@ -22,6 +22,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmSelectorRama));
             tabla = new TableLayoutPanel();
             barraBotones = new FlowLayoutPanel();
             lblTitulo = new Label();
@@ -96,6 +97,8 @@ namespace AOUpdate
             tabla.ResumeLayout(false);
             tabla.PerformLayout();
             barraBotones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

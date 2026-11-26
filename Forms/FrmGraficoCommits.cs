@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -17,20 +17,46 @@ namespace AOUpdate
         private const int Margen = 28;
         private const int AnchoCarril = 24;
         private readonly string repositorio;
-        private readonly bool oscuro;
+        private bool oscuro;
+        private bool retirado;
         private CancellationTokenSource? operacion;
         private List<GitVisualCommit> commits = new List<GitVisualCommit>();
         private string? shaSeleccionado;
         private int solicitudDetalles;
         private bool cerrarPendiente;
 
-        public FrmGraficoCommits(string rutaRepositorio, bool temaOscuro)
+        public FrmGraficoCommits(string rutaRepositorio, bool temaOscuro, bool integrado = false)
         {
             InitializeComponent();
             repositorio = rutaRepositorio;
             oscuro = temaOscuro;
             AplicarTema();
-            Shown += async (_, _) => await CargarAsync();
+            if (integrado)
+            {
+                TopLevel = false;
+                FormBorderStyle = FormBorderStyle.None;
+                MinimumSize = Size.Empty;
+                Dock = DockStyle.Fill;
+                btnCerrar.Visible = false;
+                lblTitulo.Visible = false;
+                layoutPrincipal.RowStyles[0].Height = 0;
+                layoutPrincipal.Padding = new Padding(3);
+                layoutPrincipal.RowStyles[1].Height = 28;
+                splitContenido.Panel1MinSize = 100;
+                splitContenido.Panel2MinSize = 100;
+            }
+            else Shown += async (_, _) => await CargarAsync();
+        }
+
+        internal void CambiarTema(bool temaOscuro)
+        {
+            oscuro = temaOscuro;
+            AplicarTema();
+        }
+
+        internal void Retirar()
+        {
+            Dispose();
         }
 
         private void AplicarTema()
@@ -57,12 +83,13 @@ namespace AOUpdate
                 boton.ForeColor = texto;
                 boton.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(96, 96, 100) : Color.FromArgb(190, 190, 195);
             }
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
             lienzoGrafico.Invalidate();
         }
 
-        private async Task CargarAsync()
+        internal async Task CargarAsync()
         {
-            if (operacion != null) return;
+            if (operacion != null || retirado || IsDisposed) return;
             using var cts = new CancellationTokenSource();
             operacion = cts;
             btnActualizar.Enabled = false;
@@ -78,6 +105,8 @@ namespace AOUpdate
                 var resultado = await GitProcessRunner.RunAsync(repositorio, cts.Token,
                     "log", "--all", "--topo-order", "--date=short", "--max-count=200",
                     "--pretty=format:%H%x1f%P%x1f%ad%x1f%an%x1f%s%x1f%d");
+                if (retirado || IsDisposed) return;
+                cts.Token.ThrowIfCancellationRequested();
                 if (resultado.ExitCode != 0)
                     throw new InvalidOperationException(string.IsNullOrWhiteSpace(resultado.Error)
                         ? "No se ha podido leer el historial Git." : resultado.Error);
@@ -90,19 +119,23 @@ namespace AOUpdate
                 lblEstado.Text = $"{commits.Count} commits · gráfico local (sin fetch).";
                 if (commits.Count > 0) await SeleccionarAsync(commits[0]);
             }
-            catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
+            catch (OperationCanceledException) { if (!retirado && !IsDisposed) lblEstado.Text = "Consulta cancelada."; }
             catch (Exception ex)
             {
+                if (retirado || IsDisposed) return;
                 lblEstado.Text = "Error al consultar Git.";
                 MessageBox.Show(this, ex.Message, "Gráfico de commits", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
                 operacion = null;
-                btnActualizar.Enabled = true;
-                btnCancelar.Enabled = false;
-                btnCancelar.Visible = false;
-                if (cerrarPendiente) Close();
+                if (!retirado && !IsDisposed)
+                {
+                    btnActualizar.Enabled = true;
+                    btnCancelar.Enabled = false;
+                    btnCancelar.Visible = false;
+                    if (cerrarPendiente) Close();
+                }
             }
         }
 

@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Threading;
 using System.Windows.Forms;
@@ -43,6 +43,7 @@ namespace AOUpdate
             historialRepoCargado = null;
             if (tabsActividad.SelectedTab == tabHistorial)
                 _ = CargarHistorialRecienteAsync();
+            ActualizarGraficaIntegrada(true);
             ActualizarEstadoGitEnBarra();
         }
 

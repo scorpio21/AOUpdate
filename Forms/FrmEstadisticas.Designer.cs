@@ -29,6 +29,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmEstadisticas));
             layoutPrincipal = new TableLayoutPanel();
             layoutGraficos = new TableLayoutPanel();
             barraAcciones = new FlowLayoutPanel();
@@ -149,6 +150,8 @@ namespace AOUpdate
             layoutPrincipal.ResumeLayout(false);
             layoutGraficos.ResumeLayout(false);
             barraAcciones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

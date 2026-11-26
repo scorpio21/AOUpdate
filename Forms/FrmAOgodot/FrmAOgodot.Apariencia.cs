@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -144,6 +144,7 @@ namespace AOUpdate
             btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
             btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
             AplicarAcentoPersonalizado();
+            TemaControlesOscuro.AplicarNativos(this, false);
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(false));
             menuStrip1.Invalidate(true);
         }
@@ -220,6 +221,7 @@ namespace AOUpdate
                 }
             }
             AplicarAcentoPersonalizado();
+            TemaControlesOscuro.AplicarNativos(this, true);
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(true));
             menuStrip1.Invalidate(true);
         }

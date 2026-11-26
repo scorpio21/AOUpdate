@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -47,6 +47,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmEditorTema));
             layoutPrincipal = new TableLayoutPanel();
             lblTitulo = new Label();
             lblDescripcion = new Label();
@@ -467,6 +468,8 @@ namespace AOUpdate
             barraPerfiles.ResumeLayout(false);
             barraPerfiles.PerformLayout();
             barraBotones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

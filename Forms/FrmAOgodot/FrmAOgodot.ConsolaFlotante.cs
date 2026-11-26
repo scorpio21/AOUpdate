@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -78,7 +78,7 @@ namespace AOUpdate
             {
                 flotante.tabsConsolaFlotante.TabPages.Remove(tabConsola);
                 if (!tabsActividad.IsDisposed && !tabsActividad.TabPages.Contains(tabConsola))
-                    tabsActividad.TabPages.Add(tabConsola);
+                    tabsActividad.TabPages.Insert(2, tabConsola);
             }
             if (!IsDisposed && !Disposing) ActualizarEstadoActividad();
         }

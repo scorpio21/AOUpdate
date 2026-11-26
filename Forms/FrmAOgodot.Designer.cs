@@ -51,6 +51,7 @@ namespace AOUpdate
             colHistorialFecha = new ColumnHeader();
             colHistorialMensaje = new ColumnHeader();
             tabConsola = new TabPage();
+            tabGraficaCommits = new TabPage();
             txtConsola = new TextBox();
             menuActividad = new ContextMenuStrip(components);
             menuDesacoplarConsola = new ToolStripMenuItem();
@@ -71,7 +72,6 @@ namespace AOUpdate
             verDiffToolStripMenuItem = new ToolStripMenuItem();
             gestionarStashToolStripMenuItem = new ToolStripMenuItem();
             gestionarTagsToolStripMenuItem = new ToolStripMenuItem();
-            verGraficoCommitsToolStripMenuItem = new ToolStripMenuItem();
             estadisticasRepositorioToolStripMenuItem = new ToolStripMenuItem();
             resolverConflictosToolStripMenuItem = new ToolStripMenuItem();
             gestionarGitLabToolStripMenuItem = new ToolStripMenuItem();
@@ -233,8 +233,9 @@ namespace AOUpdate
             tabsActividad.Controls.Add(tabCambios);
             tabsActividad.Controls.Add(tabHistorial);
             tabsActividad.Controls.Add(tabConsola);
+            tabsActividad.Controls.Add(tabGraficaCommits);
             tabsActividad.DrawMode = TabDrawMode.OwnerDrawFixed;
-            tabsActividad.ItemSize = new Size(118, 28);
+            tabsActividad.ItemSize = new Size(150, 28);
             tabsActividad.Location = new Point(212, 205);
             tabsActividad.Name = "tabsActividad";
             tabsActividad.SelectedIndex = 0;
@@ -345,6 +346,12 @@ namespace AOUpdate
             tabConsola.TabIndex = 2;
             tabConsola.Text = "Consola Git";
             tabConsola.UseVisualStyleBackColor = true;
+            // tabGraficaCommits
+            tabGraficaCommits.Name = "tabGraficaCommits";
+            tabGraficaCommits.Text = "Gráfica de commits";
+            tabGraficaCommits.Padding = new Padding(3);
+            tabGraficaCommits.TabIndex = 3;
+            tabGraficaCommits.UseVisualStyleBackColor = false;
             // 
             // txtConsola
             // 
@@ -414,7 +421,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, verGraficoCommitsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -497,13 +504,6 @@ namespace AOUpdate
             gestionarTagsToolStripMenuItem.Size = new Size(297, 22);
             gestionarTagsToolStripMenuItem.Text = "Gestionar Tags...";
             gestionarTagsToolStripMenuItem.Click += gestionarTagsToolStripMenuItem_Click;
-            // 
-            // verGraficoCommitsToolStripMenuItem
-            // 
-            verGraficoCommitsToolStripMenuItem.Name = "verGraficoCommitsToolStripMenuItem";
-            verGraficoCommitsToolStripMenuItem.Size = new Size(297, 22);
-            verGraficoCommitsToolStripMenuItem.Text = "Gráfico de commits...";
-            verGraficoCommitsToolStripMenuItem.Click += verGraficoCommitsToolStripMenuItem_Click;
             // 
             // estadisticasRepositorioToolStripMenuItem
             // 
@@ -1151,6 +1151,7 @@ namespace AOUpdate
         private TabPage tabCambios;
         private TabPage tabHistorial;
         private TabPage tabConsola;
+        private TabPage tabGraficaCommits;
         private ListView lvHistorial;
         private ColumnHeader colHistorialSha;
         private ColumnHeader colHistorialFecha;
@@ -1191,7 +1192,6 @@ namespace AOUpdate
         private ToolStripMenuItem verDiffToolStripMenuItem;
         private ToolStripMenuItem gestionarStashToolStripMenuItem;
         private ToolStripMenuItem gestionarTagsToolStripMenuItem;
-        private ToolStripMenuItem verGraficoCommitsToolStripMenuItem;
         private ToolStripMenuItem resolverConflictosToolStripMenuItem;
         private ToolStripMenuItem gestionarGitLabToolStripMenuItem;
         private ToolStripMenuItem solicitudesRevisionToolStripMenuItem;

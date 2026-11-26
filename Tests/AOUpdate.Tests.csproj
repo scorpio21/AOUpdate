@@ -14,6 +14,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../Properties/Resources.resx" Link="IconFixtures/Resources.xml" TargetPath="IconFixtures/Resources.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Forms/Frm*.resx" Link="IconFixtures/Forms/%(Filename).xml" TargetPath="IconFixtures/Forms/%(Filename).xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="../Core/PreferenciasIconos.cs" Link="PreferenciasIconos.cs" />
     <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
     <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />

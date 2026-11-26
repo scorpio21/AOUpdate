@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -67,12 +67,15 @@ namespace AOUpdate
             ActualizarEstadoActividad();
             if (tabsActividad.SelectedTab == tabHistorial)
                 _ = CargarHistorialRecienteAsync();
+            if (tabsActividad.SelectedTab == tabGraficaCommits) ActualizarGraficaIntegrada(true);
         }
 
         private void ActualizarEstadoActividad()
         {
             if (tabsActividad.SelectedTab == tabHistorial)
                 lblActividadHelp.Text = "Doble clic para copiar el SHA";
+            else if (tabsActividad.SelectedTab == tabGraficaCommits)
+                lblActividadHelp.Text = "Historial gráfico del repositorio";
             else if (tabsActividad.SelectedTab == tabConsola)
                 lblActividadHelp.Text = "Mensajes de la sesión";
             else
@@ -207,7 +210,7 @@ namespace AOUpdate
             tabsActividad.BackColor = fondo;
             tabsActividad.Invalidate();
             tabsActividad.ForeColor = primerPlano;
-            foreach (var pagina in new[] { tabCambios, tabHistorial, tabConsola })
+            foreach (var pagina in new[] { tabCambios, tabHistorial, tabConsola, tabGraficaCommits })
             {
                 pagina.BackColor = fondo;
                 pagina.ForeColor = primerPlano;
@@ -217,6 +220,7 @@ namespace AOUpdate
             lvHistorial.ForeColor = primerPlano;
             txtConsola.BackColor = fondo;
             txtConsola.ForeColor = primerPlano;
+            graficaIntegrada?.CambiarTema(oscuro);
         }
     }
 }

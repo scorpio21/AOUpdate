@@ -19,6 +19,7 @@ namespace AOUpdate
         {
             InitializeComponent();
             AplicarTema(modoOscuro);
+            TemaControlesOscuro.Aplicar(this, modoOscuro);
         }
 
         private void AplicarTema(bool oscuro)

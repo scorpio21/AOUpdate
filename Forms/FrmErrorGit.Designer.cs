@@ -21,6 +21,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmErrorGit));
             layout = new TableLayoutPanel();
             lblAviso = new Label();
             txtDetalle = new TextBox();
@@ -74,6 +75,8 @@ namespace AOUpdate
             ShowInTaskbar = false;
             MinimizeBox = false;
             CancelButton = btnCerrar;
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

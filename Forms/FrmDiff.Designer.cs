@@ -29,6 +29,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmDiff));
             splitPrincipal = new SplitContainer();
             lstArchivos = new ListView();
             colEstado = new ColumnHeader();
@@ -199,6 +200,8 @@ namespace AOUpdate
             panelInformacion.ResumeLayout(false);
             panelInformacion.PerformLayout();
             layoutPrincipal.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

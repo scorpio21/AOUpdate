@@ -18,6 +18,7 @@ namespace AOUpdate
         }
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmPlugins));
             components = new System.ComponentModel.Container();
             layoutPrincipal = new TableLayoutPanel();
             lblTitulo = new Label(); lblEstado = new Label(); lblAyuda = new Label();
@@ -72,7 +73,9 @@ namespace AOUpdate
             Name = "FrmPlugins"; Text = "AOUpdate · Complementos";
             StartPosition = FormStartPosition.CenterParent;
             Controls.Add(layoutPrincipal);
-            barraBotones.ResumeLayout(false); layoutPrincipal.ResumeLayout(false); ResumeLayout(false);
+            barraBotones.ResumeLayout(false); layoutPrincipal.ResumeLayout(false); 
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+            ResumeLayout(false);
         }
     }
 }

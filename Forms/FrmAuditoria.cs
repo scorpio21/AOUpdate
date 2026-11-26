@@ -39,6 +39,7 @@ namespace AOUpdate
             { c.BackColor = panel; c.ForeColor = texto; }
             foreach (Button b in new[] { btnAplicar, btnActualizar, btnExportar, btnCerrar })
             { b.FlatStyle = FlatStyle.Flat; b.UseVisualStyleBackColor = false; b.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243); b.ForeColor = texto; }
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
         private void chkFechas_CheckedChanged(object sender, EventArgs e) => fechaDesde.Enabled = fechaHasta.Enabled = chkFechas.Checked;
         private void Cargar()

@@ -19,6 +19,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmConsolaFlotante));
             tabsConsolaFlotante = new TabControl();
             panelSuperior = new Panel();
             lblTitulo = new Label();
@@ -71,6 +72,8 @@ namespace AOUpdate
             Text = "AOUpdate · Consola Git";
             panelSuperior.ResumeLayout(false);
             panelSuperior.PerformLayout();
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

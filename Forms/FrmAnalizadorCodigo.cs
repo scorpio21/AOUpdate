@@ -108,6 +108,7 @@ namespace AOUpdate
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
               boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
               boton.ForeColor = texto; }
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
         private void AjustarColumnaDescripcion()

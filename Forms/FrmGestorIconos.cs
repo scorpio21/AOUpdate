@@ -172,6 +172,7 @@ namespace AOUpdate
             CargarGrupos();
             AplicarTema(this, oscuro);
             ConfigurarAspecto(oscuro);
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
             lblEstado.Text = "Selecciona un elemento del menú y luego un icono del catálogo.";
             if (lstGrupos.Items.Count > 0)
                 lstGrupos.SelectedIndex = 0;
@@ -187,7 +188,8 @@ namespace AOUpdate
             {
                 "Principal", "CommitPush", "GestionIssues", "SelectorIssues", "ComentariosIssue", "AuditoriaGit",
                 "ConsultaJira", "DetalleJira", "EditarJira", "CrearJira", "IncidenciasJira", "GestionJira",
-                "AdjuntosJira", "ComentariosJira", "ConfirmacionJira", "PublicarProyecto", "PrimerCommitProyecto", "RemotoGitHub"
+                "AdjuntosJira", "ComentariosJira", "ConfirmacionJira", "PublicarProyecto", "PrimerCommitProyecto", "RemotoGitHub",
+                "Complementos", "EditorTema", "Actualizaciones", "Diferencias", "Stash", "Tags", "Estadisticas", "Conflictos", "GitLab", "SolicitudesRevision", "Consola", "DetalleRevision", "ErrorGit", "PublicarRevision", "SelectorRama", "VistaPreviaCorreccion", "GraficoCommits"
             })
             {
                 string clave = "Icono" + nombre + "Ventana";

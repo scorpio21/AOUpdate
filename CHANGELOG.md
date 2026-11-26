@@ -1,12 +1,22 @@
-## v1.0.7 - En desarrollo
+﻿## v1.0.7 - En desarrollo
 
 ### Mejoras
+
+- Issue #35: iconos ICO multirresolución para 17 formularios sin icono propio, asignados mediante recursos del diseñador e incorporados al catálogo integrado. La selección personalizada de iconos de ventanas y botones sigue pendiente.
+
+- Gráfica de commits integrada en la ventana principal, con actualización al seleccionar repositorio o finalizar operaciones Git. Acceso exclusivo desde la pestaña para evitar duplicidades en el menú Git.
 
 - Migración a .NET 10 LTS (WinForms y pruebas), System.Management 10.0.0 y ProtectedData 10.0.0 en el proyecto de pruebas, workflows manuales actualizados.
 
 - Issue #35, fase 1: gestor de iconos de menús con búsqueda, filtro, catálogo integrado, vista previa, asignación individual, restauración y persistencia local. La personalización de ventanas, botones e importación queda para fases siguientes.
 
 ### Correcciones
+
+- Ventana principal: las bandas de pestañas oscuras utilizan el fondo de la página activa en lugar del color nativo de TabControl; se repasan sus bordes y se evita el marco 3D claro de la lista de repositorios. Validación visual pendiente.
+
+- Tema oscuro: tratamiento compartido del espacio sobrante en cabeceras de listas, bandas de pestañas, flechas de desplegables y solicitud de barras de título y desplazamiento oscuras. Aplicado también a la ventana principal y gráfica integrada, con restauración del tema nativo al cambiar a claro. Validación visual en Windows pendiente.
+
+- Tema oscuro: rutina compartida para cabeceras y filas de listas, desplegables de selección, texto de botones deshabilitados y solicitud del tema nativo para barras de desplazamiento en los diez formularios revisados. Validación visual en Windows pendiente.
 
 - Issue #35, fase 2.1: asignación explícita del índice de imagen de cada fila y dibujo administrado del icono en modo oscuro. Pendiente de validación visual en Windows.
 
@@ -22,6 +32,8 @@
 - Corregida advertencia CS8604 en preferencias de iconos.
 
 ### Pruebas
+
+- 930 pruebas correctas y compilación sin errores ni advertencias en .NET 10 antes del ajuste final de las pestañas; pendiente repetir tras dicho ajuste.
 
 - 913 pruebas correctas en .NET 10 según la validación de la fase 2; pendiente repetir compilación y pruebas tras la fase 2.1.
 

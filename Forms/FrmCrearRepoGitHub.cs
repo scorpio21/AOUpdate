@@ -59,6 +59,7 @@ namespace AOUpdate
                 control.BackColor = oscuro ? Color.FromArgb(65, 70, 80) : SystemColors.Control;
                 control.ForeColor = oscuro ? Color.White : SystemColors.ControlText;
             }
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
         private void btnAceptar_Click(object sender, EventArgs e)

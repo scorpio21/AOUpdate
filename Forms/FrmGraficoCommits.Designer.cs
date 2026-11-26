@@ -23,12 +23,19 @@ namespace AOUpdate
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) components?.Dispose();
+            if (disposing)
+            {
+                retirado = true;
+                solicitudDetalles++;
+                operacion?.Cancel();
+                components?.Dispose();
+            }
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmGraficoCommits));
             layoutPrincipal = new TableLayoutPanel();
             barraAcciones = new FlowLayoutPanel();
             splitContenido = new SplitContainer();
@@ -159,6 +166,8 @@ namespace AOUpdate
             splitContenido.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitContenido).EndInit();
             splitContenido.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

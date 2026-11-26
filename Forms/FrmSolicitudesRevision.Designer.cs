@@ -45,6 +45,7 @@ namespace AOUpdate
         }
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmSolicitudesRevision));
             layout = new TableLayoutPanel();
             lblTitulo = new Label();
             filaFiltros = new TableLayoutPanel();
@@ -410,6 +411,8 @@ namespace AOUpdate
             filaFiltros.PerformLayout();
             filaBotones.ResumeLayout(false);
             filaBotones.PerformLayout();
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

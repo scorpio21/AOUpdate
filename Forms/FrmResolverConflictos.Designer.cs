@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -20,6 +20,7 @@ namespace AOUpdate
         }
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmResolverConflictos));
             layoutPrincipal = new TableLayoutPanel();
             lblTitulo = new Label();
             lblArchivo = new Label();
@@ -336,6 +337,8 @@ namespace AOUpdate
             panelVersiones.ResumeLayout(false);
             panelVersiones.PerformLayout();
             barraAcciones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

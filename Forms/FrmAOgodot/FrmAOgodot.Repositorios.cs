@@ -1,4 +1,4 @@
-#nullable enable annotations
+﻿#nullable enable annotations
 using System;
 using System.IO;
 using System.Drawing;
@@ -49,6 +49,9 @@ namespace AOUpdate
             lblRepositorios.ForeColor = texto;
             listaRepositorios.BackColor = fondo;
             listaRepositorios.ForeColor = texto;
+            // Evita el marco 3D claro de la lista nativa en modo oscuro.
+            listaRepositorios.BorderStyle = oscuro && !SystemInformation.HighContrast
+                ? BorderStyle.None : BorderStyle.Fixed3D;
             tabsRepositorios.BackColor = fondo;
             tabsRepositorios.ForeColor = texto;
             tabsRepositorios.Invalidate();
@@ -56,6 +59,7 @@ namespace AOUpdate
             {
                 pagina.BackColor = fondo;
                 pagina.ForeColor = texto;
+                pagina.UseVisualStyleBackColor = false;
             }
             foreach (Button boton in new[] { btnAgregarRepositorio, btnQuitarRepositorio })
             {
@@ -186,6 +190,7 @@ namespace AOUpdate
             RestaurarConsola(ruta);
             LimpiarHistorialVisible();
             if (tabsActividad.SelectedTab == tabHistorial) _ = CargarHistorialRecienteAsync();
+            ActualizarGraficaIntegrada(true);
             if (guardar) config.Guardar();
             ActualizarInfoRepo();
             RefrescarRepositorios();
@@ -232,6 +237,7 @@ namespace AOUpdate
                 repositorioComprobado = null;
                 ultimaComprobacionRemota = null;
                 RestaurarActividad(repoPath);
+                ActualizarGraficaIntegrada(true);
                 ActualizarInfoRepo();
             }
             config.Guardar();

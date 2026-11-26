@@ -29,6 +29,7 @@ namespace AOUpdate
         }
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmDetalleRevision));
             layout = new TableLayoutPanel();
             lblTitulo = new Label();
             separador = new SplitContainer();
@@ -108,6 +109,8 @@ namespace AOUpdate
             separador.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)separador).EndInit();
             separador.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

@@ -23,6 +23,7 @@ namespace AOUpdate
         }
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmPublicarRevision));
             layout = new TableLayoutPanel();
             lblCabecera = new Label();
             lblAccion = new Label();
@@ -87,6 +88,8 @@ namespace AOUpdate
             Controls.Add(layout);
             StartPosition = FormStartPosition.CenterParent;
             Text = "Publicar comentario o revisión — AOUpdate";
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

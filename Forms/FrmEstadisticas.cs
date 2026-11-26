@@ -24,6 +24,7 @@ namespace AOUpdate
             repositorio = rutaRepositorio;
             oscuro = modoOscuro;
             AplicarTema();
+            TemaControlesOscuro.Aplicar(this, oscuro);
             Shown += async (_, _) => await CargarAsync();
         }
 

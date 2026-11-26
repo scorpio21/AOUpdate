@@ -55,6 +55,7 @@ namespace AOUpdate
             btnCancelar.BackColor = oscuro ? Color.FromArgb(65, 65, 68) : Color.FromArgb(235, 235, 235);
             btnCancelar.ForeColor = oscuro ? Color.WhiteSmoke : Color.Black;
             btnCancelar.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(105, 105, 110) : Color.FromArgb(180, 180, 180);
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
         private void btnAceptar_Click(object sender, EventArgs e)

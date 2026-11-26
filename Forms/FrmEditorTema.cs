@@ -26,6 +26,7 @@ namespace AOUpdate
             ColorTexto = ValorSeguro(texto);
             RutaImagen = imagen ?? "";
             AplicarTemaVentana();
+            TemaControlesOscuro.Aplicar(this, oscuro);
             ActualizarMuestra();
             RecargarPerfiles();
         }

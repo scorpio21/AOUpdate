@@ -38,6 +38,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmStash));
             layoutPrincipal = new TableLayoutPanel();
             lblTitulo = new Label();
             layoutGuardar = new TableLayoutPanel();
@@ -359,6 +360,8 @@ namespace AOUpdate
             layoutVistaPrevia.ResumeLayout(false);
             layoutVistaPrevia.PerformLayout();
             barraAcciones.ResumeLayout(false);
+            
+            this.Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
             ResumeLayout(false);
         }
     }

@@ -23,6 +23,7 @@ namespace AOUpdate
             InitializeComponent();
             repositorio = rutaRepositorio;
             AplicarTema(oscuro);
+            TemaControlesOscuro.Aplicar(this, oscuro);
             Shown += async (_, _) =>
             {
                 AjustarVistaPreviaInicial();
