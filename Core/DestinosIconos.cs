@@ -47,6 +47,7 @@ namespace AOUpdate.Core
             new("FrmAnalizadorCodigo", "Analizador de código", "IconoAnalizadorCodigoVentana"),
             new("FrmVisorCodigo", "Visor de código", "IconoVisorCodigoVentana"),
             new("FrmGestorIconos", "Gestor de iconos", "IconoGestorIconosVentana"),
+            new("FrmBitbucketConfiguracion", "Configuración Bitbucket", "IconoBitbucketVentana"),
             new("FrmConfiguracion", "Configuración", "IconoConfiguracionVentana"),
             new("FrmAcercaDe", "Acerca de", "IconoAcercaDeVentana"),
         };

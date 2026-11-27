@@ -210,6 +210,7 @@ namespace AOUpdate
                 "IconoBtnComprobar",
                 "IconoBtnImportarIcono",
                 "IconoBtnCorregirCodigo",
+                "IconoBitbucketVentana",
                 "IconoConfiguracionVentana",
                 "IconoAnalizadorCodigoVentana",
                 "IconoVisorCodigoVentana",

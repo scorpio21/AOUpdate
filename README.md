@@ -2,7 +2,7 @@
 
 **Cliente gráfico de Git para Windows**, desarrollado en C# con .NET 10 y WinForms. Permite gestionar repositorios locales y remotos, revisar cambios y trabajar con GitHub, GitLab y Jira desde una misma aplicación.
 
-Versión: **v1.0.7 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
+Versión: **v1.0.8 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -16,6 +16,10 @@ Versión: **v1.0.7 (en desarrollo)** · [Descargas oficiales](https://github.com
 
 
 En el catálogo de iconos, usa Ctrl o Mayús para seleccionar varios, o Todos/Ninguno. Importar conserva los nombres y permite renombrar u omitir coincidencias; Exportar conserva el nombre del catálogo y permite reemplazar, renombrar u omitir archivos existentes. La exportación PNG se obtiene del ICO almacenado, no del PNG original.
+
+Configuración utiliza un diseño piloto Fluent con Krypton Toolkit en los desplegables; requiere restaurar el paquete NuGet durante la compilación.
+
+Bitbucket (en desarrollo): Configuración → Configurar Bitbucket permite guardar y eliminar las credenciales locales cifradas. Cloud utiliza correo Atlassian y token API; Server / Data Center utiliza URL HTTPS y token personal. La comprobación remota y gestión de repositorios y PR llegarán en fases posteriores.
 
 ## Instalación y uso
 
@@ -47,3 +51,5 @@ Los formularios se editan desde el diseñador WinForms. Los workflows `build-and
 
 ### Iconos personalizados
 En Apariencia > Gestor de iconos, pulsa **Importar icono**, selecciona un PNG o ICO (hasta 8 MB), elige una ubicación, pulsa **Cambiar icono** y **Aplicar**. Se utiliza automáticamente el nombre original sin extensión como nombre del catálogo; no hay diálogo adicional de guardado. Los PNG se convierten a ICO multirresolución; las copias se guardan en `%LOCALAPPDATA%/AOUpdate/iconos-importados`, sin depender del archivo original. Restaurar un icono elimina su asignación, no la copia importada.
+
+Configuración: navegación por secciones; Bitbucket se encuentra en Integraciones. Las credenciales se guardan de forma independiente, sin comprobar aún la conexión.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -9,18 +9,6 @@ namespace AOUpdate
     public partial class FrmConfiguracion : Form
     {
         private Configuracion config;
-        private TextBox txtRutaRepo;
-        private ComboBox cmbRamaPorDefecto;
-        private CheckBox chkModoOscuro;
-        private CheckBox chkIconosModernos;
-        private CheckBox chkLogsEnTiempoReal;
-        private CheckBox chkAutoScroll;
-        private CheckBox chkConfirmarDestructivos;
-        private Button btnGuardar;
-        private Button btnCancelar;
-        private Button btnExaminar;
-        private Label lblRuta;
-        private Label lblRama;
 
         public FrmConfiguracion(Configuracion configActual)
         {
@@ -40,6 +28,14 @@ namespace AOUpdate
             AplicarTema(chkModoOscuro.Checked);
             chkModoOscuro.CheckedChanged += ChkModoOscuro_CheckedChanged;
             RefrescarEstadoContexto();
+            RefrescarBitbucket();
+            picBitbucket.Image = FrmGestorIconos.ImagenRecurso("IconoBitbucketVentana");
+            Disposed += (_, _) => picBitbucket.Image?.Dispose();
+            lstSecciones.SelectedIndex = 0;
+            txtRutaRepo.TextChanged += (_, _) => ActualizarCambios();
+            cmbRamaPorDefecto.TextChanged += (_, _) => ActualizarCambios();
+            foreach (var opcion in new[] { chkModoOscuro, chkIconosModernos, chkLogsEnTiempoReal, chkAutoScroll, chkConfirmarDestructivos })
+                opcion.CheckedChanged += (_, _) => ActualizarCambios();
         }
 
         // Estilos en tiempo de ejecución; todos los controles y su disposición
@@ -51,73 +47,69 @@ namespace AOUpdate
 
         private void AplicarTema(bool oscuro)
         {
-            Color fondo = oscuro ? Color.FromArgb(30, 30, 30) : Color.FromArgb(246, 248, 251);
-            Color panel = oscuro ? Color.FromArgb(40, 40, 40) : Color.White;
-            Color texto = oscuro ? Color.FromArgb(242, 245, 249) : Color.FromArgb(29, 55, 86);
-            Color secundario = oscuro ? Color.FromArgb(171, 182, 197) : Color.FromArgb(94, 105, 120);
-            Color borde = oscuro ? Color.FromArgb(85, 90, 100) : Color.FromArgb(208, 216, 226);
+            TemaConfiguracion.Aplicar(this, oscuro);
+            lstSecciones.Invalidate();
+        }
 
-            BackColor = fondo;
-            ForeColor = texto;
-            lblIntro.BackColor = fondo;
-            lblIntro.ForeColor = secundario;
+        private void SeccionChanged(object sender, EventArgs e)
+        {
+            var secciones = new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad, grpIntegraciones, grpExplorador };
+            for (int i = 0; i < secciones.Length; i++) secciones[i].Visible = i == lstSecciones.SelectedIndex;
+            if (lstSecciones.SelectedIndex >= 0) secciones[lstSecciones.SelectedIndex].BringToFront();
+        }
 
-            foreach (GroupBox grupo in new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad, grpExplorador })
+        private void DibujarSeccion(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            bool seleccionado = (e.State & DrawItemState.Selected) != 0;
+            bool oscuro = lstSecciones.BackColor.GetBrightness() < 0.5f;
+            bool altoContraste = SystemInformation.HighContrast;
+            Color acento = altoContraste ? SystemColors.Highlight : oscuro ? Color.FromArgb(96, 174, 245) : Color.FromArgb(15, 108, 189);
+            Color fondo = seleccionado ? (altoContraste ? SystemColors.Highlight : oscuro ? Color.FromArgb(44, 60, 77) : Color.FromArgb(225, 237, 250)) : lstSecciones.BackColor;
+            using var pincel = new SolidBrush(lstSecciones.BackColor);
+            e.Graphics.FillRectangle(pincel, e.Bounds);
+            var fila = Rectangle.Inflate(e.Bounds, -4, -3);
+            using var relleno = new SolidBrush(fondo);
+            e.Graphics.FillRectangle(relleno, fila);
+            if (seleccionado && !altoContraste)
             {
-                grupo.BackColor = fondo;
-                grupo.ForeColor = texto;
+                using var marca = new SolidBrush(acento);
+                e.Graphics.FillRectangle(marca, fila.X, fila.Y + 8, 3, Math.Max(1, fila.Height - 16));
             }
-
-            foreach (Label etiqueta in new[] { lblRuta, lblRama })
+            Color texto = seleccionado && altoContraste ? SystemColors.HighlightText : lstSecciones.ForeColor;
+            string[] simbolos = { "\uE8B7", "\uE790", "\uE9D9", "\uE72E", "\uE774", "\uE770" };
+            using var iconFont = new Font("Segoe Fluent Icons", 15F);
+            if (iconFont.Name != "Segoe Fluent Icons")
             {
-                etiqueta.BackColor = fondo;
-                etiqueta.ForeColor = texto;
+                using var alternativa = new Font("Segoe MDL2 Assets", 15F);
+                TextRenderer.DrawText(e.Graphics, simbolos[e.Index], alternativa, new Rectangle(fila.X + 12, fila.Y, 24, fila.Height), texto, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
             }
-            lblExplorador.BackColor = fondo;
-            lblExplorador.ForeColor = secundario;
-            foreach (Button b in new[] { btnActivarContexto, btnDesactivarContexto })
-            {
-                b.UseVisualStyleBackColor = false;
-                b.BackColor = panel;
-                b.ForeColor = texto;
-                b.FlatStyle = FlatStyle.Flat;
-                b.FlatAppearance.BorderColor = borde;
-            }
-            lblNotaSeguridad.BackColor = fondo;
-            lblNotaSeguridad.ForeColor = secundario;
+            else TextRenderer.DrawText(e.Graphics, simbolos[e.Index], iconFont, new Rectangle(fila.X + 12, fila.Y, 24, fila.Height), texto, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+            var area = new Rectangle(fila.X + 44, fila.Y, Math.Max(1, fila.Width - 48), fila.Height);
+            TextRenderer.DrawText(e.Graphics, lstSecciones.Items[e.Index].ToString(), lstSecciones.Font, area, texto, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            e.DrawFocusRectangle();
+        }
 
-            foreach (CheckBox opcion in new[] { chkModoOscuro, chkIconosModernos,
-                                                  chkLogsEnTiempoReal, chkAutoScroll,
-                                                  chkConfirmarDestructivos })
-            {
-                opcion.BackColor = fondo;
-                opcion.ForeColor = texto;
-            }
+        private void ActualizarCambios()
+        {
+            bool cambios = txtRutaRepo.Text != (config.RutaRepo ?? "") || cmbRamaPorDefecto.Text != (config.RamaPorDefecto ?? "main") ||
+                chkModoOscuro.Checked != config.ModoOscuro || chkIconosModernos.Checked != config.IconosModernos ||
+                chkLogsEnTiempoReal.Checked != config.LogsEnTiempoReal || chkAutoScroll.Checked != config.AutoScroll ||
+                chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos;
+            lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
+        }
 
-            txtRutaRepo.BackColor = panel;
-            txtRutaRepo.ForeColor = texto;
-            cmbRamaPorDefecto.BackColor = panel;
-            cmbRamaPorDefecto.ForeColor = texto;
+        private void RefrescarBitbucket()
+        {
+            try { lblBitbucketEstado.Text = new BitbucketCredentialStore().Cargar() != null ? "Estado: credenciales guardadas (sin verificar)" : "Estado: no configurado"; }
+            catch (Exception) { lblBitbucketEstado.Text = "Estado: no se pudo leer la configuración"; }
+        }
 
-            btnExaminar.UseVisualStyleBackColor = false;
-            btnExaminar.BackColor = panel;
-            btnExaminar.ForeColor = texto;
-            btnExaminar.FlatStyle = FlatStyle.Flat;
-            btnExaminar.FlatAppearance.BorderColor = borde;
-
-            panelFooter.BackColor = oscuro ? Color.FromArgb(36, 36, 36) : Color.FromArgb(237, 241, 246);
-            btnGuardar.UseVisualStyleBackColor = false;
-            btnGuardar.BackColor = oscuro ? Color.FromArgb(41, 100, 169) : Color.FromArgb(48, 116, 189);
-            btnGuardar.ForeColor = Color.White;
-            btnGuardar.FlatStyle = FlatStyle.Flat;
-            btnGuardar.FlatAppearance.BorderColor = btnGuardar.BackColor;
-
-            btnCancelar.UseVisualStyleBackColor = false;
-            btnCancelar.BackColor = panel;
-            btnCancelar.ForeColor = texto;
-            btnCancelar.FlatStyle = FlatStyle.Flat;
-            btnCancelar.FlatAppearance.BorderColor = borde;
-            TemaControlesOscuro.AplicarNativos(this, oscuro);
+        private void BtnBitbucket_Click(object sender, EventArgs e)
+        {
+            using var dialogo = new FrmBitbucketConfiguracion(chkModoOscuro.Checked);
+            dialogo.ShowDialog(this);
+            RefrescarBitbucket();
         }
 
         private void RefrescarEstadoContexto()

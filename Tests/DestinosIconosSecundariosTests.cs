@@ -24,7 +24,7 @@ public class DestinosIconosSecundariosTests
             .Append("FrmGraficoCommits");
         var excluidos = new HashSet<string>(StringComparer.Ordinal)
         {
-            "FrmConsultaJira:btnVerToken", "FrmMensajeCommit:btnVerTokenIssue", "FrmSolicitudesRevision:btnVerToken",
+            "FrmBitbucketConfiguracion:btnVerToken", "FrmConsultaJira:btnVerToken", "FrmMensajeCommit:btnVerTokenIssue", "FrmSolicitudesRevision:btnVerToken",
             "FrmGestorIconos:muestraMenu", "FrmGestorIconos:muestraBoton"
         };
         var esperados = new HashSet<string>(StringComparer.Ordinal);

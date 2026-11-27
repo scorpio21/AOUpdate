@@ -89,6 +89,8 @@ namespace AOUpdate
         // Respeta los controles existentes y restaura el tema del sistema al volver a claro.
         internal static void AplicarNativos(Control raiz, bool oscuro)
         {
+            // Krypton dibuja sus propios desplegables; no instalar otro pintor sobre el ComboBox interno.
+            if (raiz is Krypton.Toolkit.KryptonComboBox) return;
             oscuro = oscuro && !SystemInformation.HighContrast;
             if (raiz is Form or ListView or TabControl or ComboBox or TextBoxBase or ListBox or TreeView or ScrollBar or Panel)
                 Estados.GetValue(raiz, c => new EstadoNativo(c)).Cambiar(oscuro);
@@ -182,7 +184,7 @@ namespace AOUpdate
                             g.DrawRectangle(borde, r.X, r.Y, r.Width - 1, r.Height - 1);
                     }
                 }
-                else if (control is ComboBox combo && combo.DropDownStyle == ComboBoxStyle.DropDownList)
+                else if (control is ComboBox combo && (combo.DropDownStyle == ComboBoxStyle.DropDownList || combo.Name == "cmbRamaPorDefecto"))
                 {
                     var info = new ComboInfo { Size = Marshal.SizeOf<ComboInfo>() };
                     if (!GetComboBoxInfo(Handle, ref info)) return;

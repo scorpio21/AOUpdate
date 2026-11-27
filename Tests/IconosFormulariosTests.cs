@@ -25,6 +25,7 @@ public class IconosFormulariosTests
     [InlineData("VistaPreviaCorreccion", "VistaPreviaCorreccion")]
     [InlineData("GraficoCommits", "GraficoCommits")]
     [InlineData("Configuracion", "Configuracion")]
+    [InlineData("BitbucketConfiguracion", "Bitbucket")]
     [InlineData("AnalizadorCodigo", "AnalizadorCodigo")]
     [InlineData("VisorCodigo", "VisorCodigo")]
     [InlineData("GestorIconos", "GestorIconos")]

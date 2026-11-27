@@ -1,4 +1,22 @@
-## v1.0.7 - En desarrollo
+## v1.0.8 - En desarrollo
+
+- Issue #23, fase 1.2.5: mostrar y ocultar el token Bitbucket con los iconos existentes del monito, copiar al portapapeles bajo petición y mantener la confirmación de eliminación. Botón Copiar incluido en el catálogo; el monito conserva su función visual. Base validada en Windows: 969 pruebas; nueva compilación pendiente.
+
+- Issue #23, fase 1.2.4: corregidos ocho errores CS1061 al eliminar las propiedades Color2 y ColorStyle no disponibles en PaletteInputControlBackStates de Krypton. Se conserva Color1 y el resto del diseño. Las 969 pruebas pasaron en Windows en la fase 1.2.3; compilación y revisión visual de esta corrección pendientes.
+
+- Issue #23, fase 1.2.3: colores explícitos de los estados de Krypton para los desplegables de rama y Bitbucket, sin superponer el pintor nativo compartido; contorno redondeado completo en botones secundarios. Base validada: 969 pruebas. Compilación y revisión visual de esta corrección pendientes en Windows.
+
+- Issue #23, fase 1.2.2: pulido Fluent de Configuración y Bitbucket; colores del ComboBox nativo alojado en Krypton, campos con borde discreto y foco, botones redondeados e interruptores que conservan la semántica CheckBox. Base validada: 969 pruebas; nueva revisión Windows pendiente.
+
+- Issue #23, fase 1.2.1: corregida la sugerencia del botón «Examinar» de Configuración, reutilizando IconoBtnCarpeta y conservando la variante «Examinar...». Compilación del piloto confirmada en Windows; pendiente repetir las 969 pruebas tras esta corrección y validar visualmente.
+
+- Issue #23, piloto Fluent/Krypton: dependencia Krypton.Toolkit 105.26.7.201, desplegables Krypton en Configuración y Bitbucket, tarjetas de 8 px adaptadas a DPI, iconografía Segoe Fluent Icons con alternativa MDL2 y navegación lateral con indicador de selección. Se conservan los botones WinForms y su personalización. Compilación y validación visual pendientes.
+
+- Issue #23, fase 1.1: centro de configuración con navegación lateral, tarjetas, estado de cambios y sección de integraciones; configuración Bitbucket rediseñada con campos según tipo, icono propio y tema claro/oscuro. Prueba adicional de recurso ICO. Validación visual Windows pendiente.
+
+- Issue #23, fase 1: configuración local Bitbucket Cloud y Server / Data Center, validación HTTPS, credenciales cifradas con DPAPI y diálogo editable desde el diseñador. Conexión API y pruebas Windows pendientes.
+
+## v1.0.7 - 2026-11-27
 
 ### Mejoras
 
