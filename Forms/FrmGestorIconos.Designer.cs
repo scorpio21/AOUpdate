@@ -30,6 +30,10 @@ namespace AOUpdate
         private ListView listaCatalogo;
         private ImageList imagenesCatalogo;
         private Button btnCambiar;
+        private Button btnImportar;
+        private Button btnExportar;
+        private Button btnTodos;
+        private Button btnNinguno;
         private Button btnRestaurar;
         private Button btnRestablecer;
         private Button btnAplicar;
@@ -71,6 +75,10 @@ namespace AOUpdate
             listaCatalogo = new ListView();
             imagenesCatalogo = new ImageList(components);
             btnCambiar = new Button();
+            btnImportar = new Button();
+            btnExportar = new Button();
+            btnTodos = new Button();
+            btnNinguno = new Button();
             btnRestaurar = new Button();
             btnRestablecer = new Button();
             btnAplicar = new Button();
@@ -285,17 +293,52 @@ namespace AOUpdate
             lblCatalogo.Name = "lblCatalogo";
             lblCatalogo.Size = new Size(284, 23);
             lblCatalogo.TabIndex = 15;
-            lblCatalogo.Text = "Catálogo de iconos";
+            lblCatalogo.Text = "Catálogo (Ctrl / Mayús para varios)";
             // 
+            // btnImportar
+            //
+            btnImportar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnImportar.Location = new Point(735, 420);
+            btnImportar.Name = "btnImportar";
+            btnImportar.Size = new Size(70, 30);
+            btnImportar.TabIndex = 23;
+            btnImportar.Text = "Importar";
+            btnImportar.UseVisualStyleBackColor = true;
+            btnImportar.Click += ImportarIcono;
+            //
+            btnExportar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExportar.Location = new Point(807, 420);
+            btnExportar.Name = "btnExportar";
+            btnExportar.Size = new Size(68, 30);
+            btnExportar.TabIndex = 24;
+            btnExportar.Text = "Exportar";
+            btnExportar.UseVisualStyleBackColor = true;
+            btnExportar.Click += ExportarIconos;
+            btnTodos.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnTodos.Location = new Point(879, 420);
+            btnTodos.Name = "btnTodos";
+            btnTodos.Size = new Size(68, 30);
+            btnTodos.TabIndex = 25;
+            btnTodos.Text = "Todos";
+            btnTodos.UseVisualStyleBackColor = true;
+            btnTodos.Click += SeleccionarTodos;
+            btnNinguno.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnNinguno.Location = new Point(951, 420);
+            btnNinguno.Name = "btnNinguno";
+            btnNinguno.Size = new Size(68, 30);
+            btnNinguno.TabIndex = 26;
+            btnNinguno.Text = "Ninguno";
+            btnNinguno.UseVisualStyleBackColor = true;
+            btnNinguno.Click += DeseleccionarTodos;
             // listaCatalogo
             // 
             listaCatalogo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             listaCatalogo.HideSelection = false;
             listaCatalogo.LargeImageList = imagenesCatalogo;
-            listaCatalogo.Location = new Point(735, 423);
-            listaCatalogo.MultiSelect = false;
+            listaCatalogo.Location = new Point(735, 454);
+            listaCatalogo.MultiSelect = true;
             listaCatalogo.Name = "listaCatalogo";
-            listaCatalogo.Size = new Size(284, 173);
+            listaCatalogo.Size = new Size(284, 142);
             listaCatalogo.TabIndex = 16;
             listaCatalogo.UseCompatibleStateImageBehavior = false;
             listaCatalogo.View = View.Tile;
@@ -386,6 +429,10 @@ namespace AOUpdate
             Controls.Add(btnRestablecer);
             Controls.Add(btnRestaurar);
             Controls.Add(btnCambiar);
+            Controls.Add(btnImportar);
+            Controls.Add(btnExportar);
+            Controls.Add(btnTodos);
+            Controls.Add(btnNinguno);
             Controls.Add(listaCatalogo);
             Controls.Add(lblCatalogo);
             Controls.Add(panelVentana);

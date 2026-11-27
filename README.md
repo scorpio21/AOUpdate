@@ -12,8 +12,10 @@ Versión: **v1.0.7 (en desarrollo)** · [Descargas oficiales](https://github.com
 - **GitHub y GitLab:** gestión de repositorios (asistente numerado para publicar proyectos locales en GitHub, con selección de archivos, `.gitignore`, recuperación de la última carpeta, pasos completados, indicador de actividad e iconos propios), consulta y revisión de Pull Requests y Merge Requests; gestión de incidencias GitHub.
 - **Jira Cloud:** búsqueda, creación y edición de incidencias, comentarios y adjuntos.
 - **Análisis de código:** sintaxis C#, JSON y XML; PHP y JavaScript opcionales; complejidad, duplicados, filtros, CSV y corrección segura de espacios finales en C# y JSON con vista previa y respaldo.
-- **Interfaz y seguridad:** temas claro y oscuro, gestor de iconos de menús, ventanas, botones principales y botones secundarios (57 iconos de acciones, sugerencias para botones principales y secundarios y confirmación de guardado al cerrar), auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
+- **Interfaz y seguridad:** temas claro y oscuro, gestor de iconos de menús, ventanas, botones principales y botones secundarios (57 iconos de acciones, importación y exportación múltiple de PNG e ICO con nombres originales, sugerencias para botones principales y secundarios y confirmación de guardado al cerrar), auditoría Git, cancelación de operaciones compatibles y almacenamiento opcional de tokens mediante Windows DPAPI.
 
+
+En el catálogo de iconos, usa Ctrl o Mayús para seleccionar varios, o Todos/Ninguno. Importar conserva los nombres y permite renombrar u omitir coincidencias; Exportar conserva el nombre del catálogo y permite reemplazar, renombrar u omitir archivos existentes. La exportación PNG se obtiene del ICO almacenado, no del PNG original.
 
 ## Instalación y uso
 
@@ -42,3 +44,6 @@ Los formularios se editan desde el diseñador WinForms. Los workflows `build-and
 - [Historial de versiones](CHANGELOG.md)
 - [Guía detallada de v1.0.5 (archivo histórico)](docs/historico/README-v1.0.5.md)
 - [Incidencias y sugerencias](https://github.com/scorpio21/AOUpdate/issues)
+
+### Iconos personalizados
+En Apariencia > Gestor de iconos, pulsa **Importar icono**, selecciona un PNG o ICO (hasta 8 MB), elige una ubicación, pulsa **Cambiar icono** y **Aplicar**. Se utiliza automáticamente el nombre original sin extensión como nombre del catálogo; no hay diálogo adicional de guardado. Los PNG se convierten a ICO multirresolución; las copias se guardan en `%LOCALAPPDATA%/AOUpdate/iconos-importados`, sin depender del archivo original. Restaurar un icono elimina su asignación, no la copia importada.

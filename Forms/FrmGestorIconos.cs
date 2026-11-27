@@ -143,16 +143,16 @@ namespace AOUpdate
         {
             try
             {
-                if (clave == null || !(DestinosIconos.CatalogoBotones.ContainsKey(clave) ||
+                if (clave == null || !(IconosImportados.EsClave(clave) || DestinosIconos.CatalogoBotones.ContainsKey(clave) ||
                     (clave.StartsWith("Icono", StringComparison.Ordinal) && clave.EndsWith("Ventana", StringComparison.Ordinal))))
                     return null;
-                if (Properties.Resources.ResourceManager.GetObject(clave) is not byte[] datos)
-                    return null;
+                byte[] datos = IconosImportados.EsClave(clave) ? IconosImportados.Leer(IconosImportados.Carpeta, clave) : Properties.Resources.ResourceManager.GetObject(clave) as byte[];
+                if (datos == null) return null;
                 using var ms = new MemoryStream(datos);
                 using var ico = new Icon(ms);
                 return (Icon)ico.Clone();
             }
-            catch (ArgumentException)
+            catch (Exception ex) when (ex is ArgumentException or ExternalException or IOException or UnauthorizedAccessException or OutOfMemoryException)
             {
                 return null;
             }
@@ -185,6 +185,13 @@ namespace AOUpdate
             CargarGrupos();
             AplicarTema(this, oscuro);
             ConfigurarAspecto(oscuro);
+            if (!SystemInformation.HighContrast)
+            {
+                ColorearAccion(btnImportar, Color.FromArgb(24, 112, 76));
+                ColorearAccion(btnExportar, Color.FromArgb(33, 95, 173));
+                ColorearAccion(btnTodos, Color.FromArgb(105, 65, 155));
+                ColorearAccion(btnNinguno, Color.FromArgb(105, 65, 155));
+            }
             TemaControlesOscuro.AplicarNativos(this, oscuro);
             lblEstado.Text = "Selecciona una ubicación y luego un icono del catálogo.";
             if (lstGrupos.Items.Count > 0)
@@ -251,7 +258,7 @@ namespace AOUpdate
                 "IconoVistaPreviaCorreccionVentana",
                 "IconoGraficoCommitsVentana",
             }).Concat(DestinosIconos.CatalogoBotones.Keys).Distinct(StringComparer.Ordinal);
-            foreach (string clave in claves)
+            foreach (string clave in IconosImportados.Enumerar(IconosImportados.Carpeta).Concat(claves))
             {
                 var imagen = ImagenRecurso(clave);
                 if (imagen == null) continue;
@@ -269,7 +276,7 @@ namespace AOUpdate
                 lstGrupos.Items.Add(grupo);
         }
 
-        private static string NombreIcono(string clave) => DestinosIconos.CatalogoBotones.TryGetValue(clave, out var nombre) ? nombre : clave.Replace("Icono", string.Empty).Replace("Ventana", string.Empty);
+        private static string NombreIcono(string clave) => IconosImportados.EsClave(clave) ? IconosImportados.Nombre(clave) : DestinosIconos.CatalogoBotones.TryGetValue(clave, out var nombre) ? nombre : clave.Replace("Icono", string.Empty).Replace("Ventana", string.Empty);
 
         private static void AplicarTema(Control control, bool oscuro)
         {
@@ -345,7 +352,7 @@ namespace AOUpdate
 
         private Destino Seleccion => lista.SelectedItems.Count == 0 ? null : lista.SelectedItems[0].Tag as Destino;
         private string GrupoSeleccionado => lstGrupos.SelectedItem as string;
-        private string ClaveCatalogoSeleccionada => listaCatalogo.SelectedItems.Count == 0 ? null : listaCatalogo.SelectedItems[0].ImageKey;
+        private string ClaveCatalogoSeleccionada => listaCatalogo.SelectedItems.Count != 1 ? null : listaCatalogo.SelectedItems[0].ImageKey;
 
         private void Refrescar()
         {
@@ -422,7 +429,7 @@ namespace AOUpdate
 
             lblDestino.Text = destino?.Nombre ?? "Selecciona un elemento";
             btnRestaurar.Enabled = destino != null;
-            btnCambiar.Enabled = destino != null && listaCatalogo.SelectedItems.Count > 0;
+            btnCambiar.Enabled = destino != null && listaCatalogo.SelectedItems.Count == 1;
             cargando = false;
             VistaPrevia();
         }
@@ -455,6 +462,127 @@ namespace AOUpdate
                 : $"Actual: {actual}. Vista previa: {candidato}.";
 
             btnCambiar.Enabled = destino != null && clave != null;
+            if (listaCatalogo.SelectedItems.Count > 1)
+                lblEstado.Text = $"{listaCatalogo.SelectedItems.Count} iconos seleccionados para exportar. Selecciona solo uno para asignarlo.";
+        }
+
+        private static void ColorearAccion(Button boton, Color color)
+        {
+            boton.BackColor = color;
+            boton.ForeColor = Color.White;
+            boton.FlatAppearance.BorderColor = color;
+            boton.FlatAppearance.MouseOverBackColor = ControlPaint.Light(color, 0.15f);
+            boton.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(color, 0.15f);
+        }
+
+        private void SeleccionarTodos(object sender, EventArgs e) => SeleccionarCatalogo(true);
+        private void DeseleccionarTodos(object sender, EventArgs e) => SeleccionarCatalogo(false);
+        private void SeleccionarCatalogo(bool seleccion)
+        {
+            cargando = true;
+            try { foreach (ListViewItem item in listaCatalogo.Items) item.Selected = seleccion; }
+            finally { cargando = false; }
+            VistaPrevia();
+        }
+
+        private void ImportarIcono(object sender, EventArgs e)
+        {
+            using var dialogo = new OpenFileDialog { Title = "Seleccionar uno o varios iconos", Filter = "Imágenes PNG e ICO|*.png;*.ico|PNG|*.png|ICO|*.ico", CheckFileExists = true, Multiselect = true, RestoreDirectory = true };
+            if (dialogo.ShowDialog(this) != DialogResult.OK) return;
+            int nuevos = 0, omitidos = 0;
+            var errores = new List<string>();
+            var seleccion = new HashSet<string>();
+            foreach (string archivo in dialogo.FileNames)
+            {
+                try
+                {
+                    var datos = ConversionIconosImportados.Convertir(archivo);
+                    string nombre = Path.GetFileNameWithoutExtension(archivo);
+                    var coincidencias = catalogo.Keys.Where(k => string.Equals(NombreIcono(k), nombre, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    string igual = coincidencias.FirstOrDefault(k => IconosImportados.EsClave(k) && (IconosImportados.Leer(IconosImportados.Carpeta, k)?.SequenceEqual(datos) ?? false));
+                    if (igual != null) { seleccion.Add(igual); omitidos++; continue; }
+                    if (coincidencias.Length > 0)
+                    {
+                        if (MessageBox.Show(this, $"Ya existe un icono llamado {nombre}. ¿Importar con otro nombre? (No: omitir)", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { omitidos++; continue; }
+                        nombre = IconosExportacion.NombreDisponible(nombre, n => catalogo.Keys.Any(k => string.Equals(NombreIcono(k), n, StringComparison.OrdinalIgnoreCase)));
+                    }
+                    string clave = IconosImportados.Guardar(IconosImportados.Carpeta, nombre + ".ico", datos);
+                    if (!catalogo.ContainsKey(clave))
+                    {
+                        var imagen = ImagenRecurso(clave);
+                        if (imagen == null) throw new InvalidDataException("Windows no pudo abrir el icono importado.");
+                        catalogo.Add(clave, imagen);
+                        imagenesCatalogo.Images.Add(clave, imagen);
+                        listaCatalogo.Items.Insert(0, new ListViewItem(NombreIcono(clave), clave));
+                        nuevos++;
+                    }
+                    else omitidos++;
+                    seleccion.Add(clave);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or ExternalException or OutOfMemoryException or NotSupportedException)
+                { errores.Add(Path.GetFileName(archivo) + ": " + ex.Message); }
+            }
+            cargando = true;
+            try
+            {
+                foreach (ListViewItem item in listaCatalogo.Items) item.Selected = seleccion.Contains(item.ImageKey);
+                if (listaCatalogo.SelectedItems.Count > 0) listaCatalogo.SelectedItems[0].EnsureVisible();
+            }
+            finally { cargando = false; }
+            VistaPrevia();
+            ResumenLote("Importados", nuevos, omitidos, errores);
+        }
+
+        private void ExportarIconos(object sender, EventArgs e)
+        {
+            var claves = listaCatalogo.SelectedItems.Cast<ListViewItem>().Select(item => item.ImageKey).ToArray();
+            if (claves.Length == 0) { MessageBox.Show(this, "Selecciona uno o varios iconos del catálogo.", Text); return; }
+            var formato = MessageBox.Show(this, "¿Exportar como ICO multirresolución?\nSí: ICO original. No: PNG a partir del ICO. Cancelar: salir.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (formato == DialogResult.Cancel) return;
+            bool png = formato == DialogResult.No;
+            using var carpeta = new FolderBrowserDialog { Description = "Selecciona la carpeta de exportación", UseDescriptionForTitle = true };
+            if (carpeta.ShowDialog(this) != DialogResult.OK) return;
+            int exportados = 0, omitidos = 0;
+            var errores = new List<string>();
+            foreach (string clave in claves)
+            {
+                try
+                {
+                    string nombre = IconosExportacion.NombreSeguro(NombreIcono(clave));
+                    string extension = png ? ".png" : ".ico";
+                    string archivo = Path.Combine(carpeta.SelectedPath, nombre + extension);
+                    bool reemplazar = false;
+                    if (File.Exists(archivo))
+                    {
+                        var respuesta = MessageBox.Show(this, $"Ya existe {nombre + extension}.\nSí: reemplazar. No: renombrar. Cancelar: omitir este archivo.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                        if (respuesta == DialogResult.Cancel) { omitidos++; continue; }
+                        reemplazar = respuesta == DialogResult.Yes;
+                        if (!reemplazar) archivo = Path.Combine(carpeta.SelectedPath, IconosExportacion.NombreDisponible(nombre, n => File.Exists(Path.Combine(carpeta.SelectedPath, n + extension))) + extension);
+                    }
+                    byte[] datos = IconosImportados.EsClave(clave) ? IconosImportados.Leer(IconosImportados.Carpeta, clave) : Properties.Resources.ResourceManager.GetObject(clave) as byte[];
+                    if (datos == null) throw new InvalidDataException("No se encuentra el recurso original.");
+                    if (png)
+                    {
+                        using var entrada = new MemoryStream(datos);
+                        using var icono = new Icon(entrada, 256, 256);
+                        using var bitmap = icono.ToBitmap();
+                        using var salida = new MemoryStream();
+                        bitmap.Save(salida, System.Drawing.Imaging.ImageFormat.Png);
+                        datos = salida.ToArray();
+                    }
+                    IconosExportacion.Escribir(archivo, datos, reemplazar);
+                    exportados++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or ExternalException or OutOfMemoryException or NotSupportedException)
+                { errores.Add(NombreIcono(clave) + ": " + ex.Message); }
+            }
+            ResumenLote("Exportados", exportados, omitidos, errores);
+        }
+
+        private void ResumenLote(string accion, int correctos, int omitidos, List<string> errores)
+        {
+            lblEstado.Text = $"{accion}: {correctos}. Omitidos: {omitidos}. Rechazados: {errores.Count}.";
+            MessageBox.Show(this, lblEstado.Text + (errores.Count == 0 ? "" : "\n\n" + string.Join("\n", errores.Take(10)) + (errores.Count > 10 ? "\n…" : "")), Text, MessageBoxButtons.OK, errores.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
         private void Filtrar(object sender, EventArgs e) => Refrescar();

@@ -18,6 +18,8 @@
     <None Include="../Forms/Frm*.resx" Link="IconFixtures/Forms/%(Filename).xml" TargetPath="IconFixtures/Forms/%(Filename).xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Core/IconosImportados.cs" Link="IconosImportados.cs" />
+    <Compile Include="../Core/IconosExportacion.cs" Link="IconosExportacion.cs" />
     <Compile Include="../Core/PreferenciasIconos.cs" Link="PreferenciasIconos.cs" />
     <Compile Include="../Core/DestinosIconos.cs" Link="DestinosIconos.cs" />
     <Compile Include="../Core/DestinosIconosSecundarios.cs" Link="DestinosIconosSecundarios.cs" />

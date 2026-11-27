@@ -2,6 +2,12 @@
 
 ### Mejoras
 
+- Issue #35, fase 4.2: importación múltiple PNG/ICO, exportación de selección o catálogo completo a ICO original o PNG, nombres originales, gestión de colisiones y resumen por lote. Botones de colores y tres pruebas nuevas de exportación. Validación Windows pendiente.
+
+- Issue #35, fase 4.1: nombre original automático en el catálogo de iconos importados, sin sufijo ni extensión; se conservan las claves existentes. Una prueba adicional de nombres y compatibilidad. Validación Windows pendiente.
+
+- Issue #35, fase 4: importación local de PNG e ICO con validación de tamaño, formato y dimensiones; conversión PNG a ICO multirresolución, vista previa, claves estables y almacenamiento local. Nuevo botón editable en el diseñador. Cuatro pruebas de almacenamiento y validación; compilación y pruebas visuales Windows pendientes.
+
 - Issue #35: iconos de comprobar cambios, importar icono y corregir código incorporados al catálogo y recursos ICO multirresolución. Sugerencias actualizadas y tres casos de prueba adicionales. La importación sigue pendiente de la fase 4.
 
 - Issue #35: diez iconos nuevos incrustados (cinco ventanas y cinco acciones principales), con nombres estables, ICO multirresolución y sugerencias para botones principales. Cinco casos de prueba adicionales; validación Windows pendiente.
