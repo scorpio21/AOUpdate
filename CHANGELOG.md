@@ -1,5 +1,7 @@
 ## v1.0.8 - En desarrollo
 
+- Issue #23, fase 2: adaptador API Bitbucket Cloud (Basic) y Server/Data Center (Bearer), comprobación de solo lectura, HTTPS sin redirecciones, cancelación y diagnóstico sin secretos. Botón Comprobar editable y personalizable. Base validada en Windows: 969 pruebas; 11 nuevos casos previstos (980 en total). Compilación y conexión real pendientes.
+
 - Issue #23, fase 1.2.5: mostrar y ocultar el token Bitbucket con los iconos existentes del monito, copiar al portapapeles bajo petición y mantener la confirmación de eliminación. Botón Copiar incluido en el catálogo; el monito conserva su función visual. Base validada en Windows: 969 pruebas; nueva compilación pendiente.
 
 - Issue #23, fase 1.2.4: corregidos ocho errores CS1061 al eliminar las propiedades Color2 y ColorStyle no disponibles en PaletteInputControlBackStates de Krypton. Se conserva Color1 y el resto del diseño. Las 969 pruebas pasaron en Windows en la fase 1.2.3; compilación y revisión visual de esta corrección pendientes.

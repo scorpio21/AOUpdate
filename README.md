@@ -19,7 +19,7 @@ En el catálogo de iconos, usa Ctrl o Mayús para seleccionar varios, o Todos/Ni
 
 Configuración utiliza un diseño piloto Fluent con Krypton Toolkit en los desplegables; requiere restaurar el paquete NuGet durante la compilación.
 
-Bitbucket (en desarrollo): Configuración → Configurar Bitbucket permite guardar y eliminar las credenciales locales cifradas. Cloud utiliza correo Atlassian y token API; Server / Data Center utiliza URL HTTPS y token personal. La comprobación remota y gestión de repositorios y PR llegarán en fases posteriores.
+Bitbucket (en desarrollo): Configuración → Configurar Bitbucket permite guardar y eliminar las credenciales locales cifradas. Cloud utiliza correo Atlassian y token API; Server / Data Center utiliza URL HTTPS y token personal. Pulsa Comprobar para consultar la cuenta Cloud o la API de proyectos Server sin guardar credenciales ni modificar repositorios. En Server con acceso anónimo, una respuesta correcta no demuestra que el token sea válido. La gestión de repositorios y PR llegará en fases posteriores.
 
 ## Instalación y uso
 

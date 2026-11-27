@@ -7,6 +7,7 @@ namespace AOUpdate
     public partial class FrmBitbucketConfiguracion : Form
     {
         private readonly BitbucketCredentialStore almacen = new();
+        private System.Threading.CancellationTokenSource comprobacion;
         public FrmBitbucketConfiguracion() : this(false) { }
         public FrmBitbucketConfiguracion(bool oscuro)
         {
@@ -56,6 +57,49 @@ namespace AOUpdate
             {
                 lblEstado.Text = "No se pudo acceder al portapapeles. Inténtalo de nuevo.";
             }
+        }
+        private async void ComprobarClick(object sender, EventArgs e)
+        {
+            if (comprobacion != null) return;
+            var datos = new BitbucketCredentialStore.Datos(cmbTipo.SelectedIndex == 0, txtServidor.Text, txtCorreo.Text, txtToken.Text);
+            try { datos = BitbucketCredentialStore.Validar(datos); }
+            catch (ArgumentException ex) { lblEstado.Text = ex.Message; return; }
+            using var cancelacion = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20));
+            comprobacion = cancelacion;
+            btnComprobar.Enabled = btnGuardar.Enabled = btnEliminar.Enabled = false;
+            cmbTipo.Enabled = campoServidor.Enabled = campoCorreo.Enabled = campoToken.Enabled = false;
+            btnVerToken.Enabled = btnCopiarToken.Enabled = false;
+            lblEstado.Text = "Comprobando conexión con Bitbucket…";
+            try
+            {
+                using var http = BitbucketApi.CrearCliente();
+                var resultado = await BitbucketApi.ComprobarAsync(http, datos, cancelacion.Token);
+                if (!IsDisposed && !Disposing) lblEstado.Text = resultado.Mensaje;
+            }
+            catch (OperationCanceledException)
+            {
+                if (!IsDisposed && !Disposing) lblEstado.Text = "Comprobación cancelada o tiempo agotado.";
+            }
+            catch (Exception)
+            {
+                if (!IsDisposed && !Disposing) lblEstado.Text = "No se pudo comprobar la conexión.";
+            }
+            finally
+            {
+                comprobacion = null;
+                if (!IsDisposed && !Disposing)
+                {
+                    btnComprobar.Enabled = btnGuardar.Enabled = btnEliminar.Enabled = true;
+                    cmbTipo.Enabled = campoServidor.Enabled = campoCorreo.Enabled = campoToken.Enabled = true;
+                    btnVerToken.Enabled = btnCopiarToken.Enabled = true;
+                    ActualizarTipo();
+                }
+            }
+        }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            comprobacion?.Cancel();
+            base.OnFormClosing(e);
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

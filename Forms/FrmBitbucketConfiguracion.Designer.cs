@@ -39,6 +39,7 @@ namespace AOUpdate
         private Button btnEliminar;
         private Button btnCerrar;
         private Button btnGuardar;
+        private Button btnComprobar;
         private void InitializeComponent()
         {
             var resources = new ComponentResourceManager(typeof(FrmBitbucketConfiguracion));
@@ -67,6 +68,7 @@ namespace AOUpdate
             btnEliminar = new Button();
             btnCerrar = new Button();
             btnGuardar = new Button();
+            btnComprobar = new Button();
             SuspendLayout();
             picMarca.Name = "picMarca";
             picMarca.Location = new Point(24, 24);
@@ -215,6 +217,14 @@ namespace AOUpdate
             btnGuardar.UseVisualStyleBackColor = false;
             btnGuardar.Tag = "primario";
             btnGuardar.Click += GuardarClick;
+            btnComprobar.Name = "btnComprobar";
+            btnComprobar.Location = new Point(188, 16);
+            btnComprobar.Size = new Size(156, 40);
+            btnComprobar.Text = "Comprobar";
+            btnComprobar.FlatStyle = FlatStyle.Flat;
+            btnComprobar.UseVisualStyleBackColor = false;
+            btnComprobar.Tag = "normal";
+            btnComprobar.Click += ComprobarClick;
             Controls.Add(picMarca);
             Controls.Add(lblTitulo);
             Controls.Add(lblIntro);
@@ -238,6 +248,7 @@ namespace AOUpdate
             panelInfo.Controls.Add(lblProteccion);
             panelInfo.Controls.Add(lblEstado);
             panelFooter.Controls.Add(btnEliminar);
+            panelFooter.Controls.Add(btnComprobar);
             panelFooter.Controls.Add(btnCerrar);
             panelFooter.Controls.Add(btnGuardar);
             AutoScaleDimensions = new SizeF(7F, 15F);

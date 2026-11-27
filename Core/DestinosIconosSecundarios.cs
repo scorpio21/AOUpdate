@@ -235,6 +235,7 @@ namespace AOUpdate.Core
             new("FrmComentariosJira", "cancelarEdicion", "Comentarios Jira", "Cancelar edición"),
             new("FrmConfiguracion", "btnBitbucket", "Configuración", "Configurar Bitbucket"),
             new("FrmBitbucketConfiguracion", "btnCopiarToken", "Bitbucket", "Copiar"),
+            new("FrmBitbucketConfiguracion", "btnComprobar", "Bitbucket", "Comprobar"),
             new("FrmBitbucketConfiguracion", "btnGuardar", "Bitbucket", "Guardar"),
             new("FrmBitbucketConfiguracion", "btnEliminar", "Bitbucket", "Eliminar token"),
             new("FrmBitbucketConfiguracion", "btnCerrar", "Bitbucket", "Cerrar"),
