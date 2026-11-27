@@ -1,6 +1,10 @@
-﻿## v1.0.7 - En desarrollo
+## v1.0.7 - En desarrollo
 
 ### Mejoras
+
+- Issue #35: iconos de comprobar cambios, importar icono y corregir código incorporados al catálogo y recursos ICO multirresolución. Sugerencias actualizadas y tres casos de prueba adicionales. La importación sigue pendiente de la fase 4.
+
+- Issue #35: diez iconos nuevos incrustados (cinco ventanas y cinco acciones principales), con nombres estables, ICO multirresolución y sugerencias para botones principales. Cinco casos de prueba adicionales; validación Windows pendiente.
 
 - Issue #35, fase 3.2.2: 39 nuevos iconos de acciones (49 en total), con sugerencias para los 189 botones secundarios sin modificar asignaciones existentes. Dos pruebas adicionales; validación Windows pendiente.
 

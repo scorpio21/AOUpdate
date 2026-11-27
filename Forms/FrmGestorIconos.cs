@@ -181,7 +181,6 @@ namespace AOUpdate
                 opcionesGuardadas[par.Key] = par.Value;
             }
 
-            Icon = IconosAplicacion.Principal;
             CargarCatalogo();
             CargarGrupos();
             AplicarTema(this, oscuro);
@@ -198,30 +197,67 @@ namespace AOUpdate
             imagenesCatalogo.Images.Clear();
             listaCatalogo.Items.Clear();
 
-            foreach (string nombre in new[]
+            // Mostrar primero los recursos nuevos y evitar entradas duplicadas.
+            var claves = new[]
             {
-                "Principal", "CommitPush", "GestionIssues", "SelectorIssues", "ComentariosIssue", "AuditoriaGit",
-                "ConsultaJira", "DetalleJira", "EditarJira", "CrearJira", "IncidenciasJira", "GestionJira",
-                "AdjuntosJira", "ComentariosJira", "ConfirmacionJira", "PublicarProyecto", "PrimerCommitProyecto", "RemotoGitHub",
-                "Complementos", "EditorTema", "Actualizaciones", "Diferencias", "Stash", "Tags", "Estadisticas", "Conflictos", "GitLab", "SolicitudesRevision", "Consola", "DetalleRevision", "ErrorGit", "PublicarRevision", "SelectorRama", "VistaPreviaCorreccion", "GraficoCommits"
-            })
+                "IconoBtnComprobar",
+                "IconoBtnImportarIcono",
+                "IconoBtnCorregirCodigo",
+                "IconoConfiguracionVentana",
+                "IconoAnalizadorCodigoVentana",
+                "IconoVisorCodigoVentana",
+                "IconoGestorIconosVentana",
+                "IconoAcercaDeVentana",
+                "IconoBtnCambiarRama",
+                "IconoBtnCommitPush",
+                "IconoBtnAgregarRepositorio",
+                "IconoBtnQuitarRepositorio",
+                "IconoBtnDescartarCambios",
+            }.Concat(new[]
             {
-                string clave = "Icono" + nombre + "Ventana";
+                "IconoPrincipalVentana",
+                "IconoCommitPushVentana",
+                "IconoGestionIssuesVentana",
+                "IconoSelectorIssuesVentana",
+                "IconoComentariosIssueVentana",
+                "IconoAuditoriaGitVentana",
+                "IconoConsultaJiraVentana",
+                "IconoDetalleJiraVentana",
+                "IconoEditarJiraVentana",
+                "IconoCrearJiraVentana",
+                "IconoIncidenciasJiraVentana",
+                "IconoGestionJiraVentana",
+                "IconoAdjuntosJiraVentana",
+                "IconoComentariosJiraVentana",
+                "IconoConfirmacionJiraVentana",
+                "IconoPublicarProyectoVentana",
+                "IconoPrimerCommitProyectoVentana",
+                "IconoRemotoGitHubVentana",
+                "IconoComplementosVentana",
+                "IconoEditorTemaVentana",
+                "IconoActualizacionesVentana",
+                "IconoDiferenciasVentana",
+                "IconoStashVentana",
+                "IconoTagsVentana",
+                "IconoEstadisticasVentana",
+                "IconoConflictosVentana",
+                "IconoGitLabVentana",
+                "IconoSolicitudesRevisionVentana",
+                "IconoConsolaVentana",
+                "IconoDetalleRevisionVentana",
+                "IconoErrorGitVentana",
+                "IconoPublicarRevisionVentana",
+                "IconoSelectorRamaVentana",
+                "IconoVistaPreviaCorreccionVentana",
+                "IconoGraficoCommitsVentana",
+            }).Concat(DestinosIconos.CatalogoBotones.Keys).Distinct(StringComparer.Ordinal);
+            foreach (string clave in claves)
+            {
                 var imagen = ImagenRecurso(clave);
-                if (imagen == null)
-                    continue;
-
+                if (imagen == null) continue;
                 catalogo[clave] = imagen;
                 imagenesCatalogo.Images.Add(clave, imagen);
                 listaCatalogo.Items.Add(new ListViewItem(NombreIcono(clave), clave));
-            }
-            foreach (var par in DestinosIconos.CatalogoBotones)
-            {
-                var imagen = ImagenRecurso(par.Key);
-                if (imagen == null) continue;
-                catalogo[par.Key] = imagen;
-                imagenesCatalogo.Images.Add(par.Key, imagen);
-                listaCatalogo.Items.Add(new ListViewItem(par.Value, par.Key));
             }
         }
 
@@ -368,6 +404,8 @@ namespace AOUpdate
                 var boton = DestinosIconos.BotonesSecundarios.FirstOrDefault(b => b.Id == destino.Id);
                 if (boton != null)
                     DestinosIconos.IconosSugeridosPorAccion.TryGetValue(boton.Nombre, out clave);
+                else if (destino.Grupo == "Botones principales")
+                    DestinosIconos.IconosSugeridosPorAccion.TryGetValue(destino.Nombre, out clave);
             }
             if (clave != null && catalogo.ContainsKey(clave))
             {

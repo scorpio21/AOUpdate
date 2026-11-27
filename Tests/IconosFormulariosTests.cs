@@ -24,6 +24,11 @@ public class IconosFormulariosTests
     [InlineData("SelectorRama", "SelectorRama")]
     [InlineData("VistaPreviaCorreccion", "VistaPreviaCorreccion")]
     [InlineData("GraficoCommits", "GraficoCommits")]
+    [InlineData("Configuracion", "Configuracion")]
+    [InlineData("AnalizadorCodigo", "AnalizadorCodigo")]
+    [InlineData("VisorCodigo", "VisorCodigo")]
+    [InlineData("GestorIconos", "GestorIconos")]
+    [InlineData("AcercaDe", "AcercaDe")]
     public void IconoDelDisenadorCoincideConCatalogoYEsMultirresolucion(string formulario, string recurso)
     {
         var directorio = Path.Combine(AppContext.BaseDirectory, "IconFixtures");

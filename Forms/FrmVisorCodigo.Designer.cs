@@ -21,6 +21,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            var resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmVisorCodigo));
             layoutPrincipal = new TableLayoutPanel();
             lblUbicacion = new Label();
             layoutCodigo = new TableLayoutPanel();
@@ -82,6 +83,7 @@ namespace AOUpdate
             MinimumSize = new Size(660, 400);
             Controls.Add(layoutPrincipal);
             StartPosition = FormStartPosition.CenterParent;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Text = "Visor de código — AOUpdate";
             ResumeLayout(false);
         }

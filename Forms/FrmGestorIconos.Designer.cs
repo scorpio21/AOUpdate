@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -45,6 +45,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            var resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmGestorIconos));
             components = new System.ComponentModel.Container();
             lblTitulo = new Label();
             lblSubtitulo = new Label();
@@ -406,6 +407,7 @@ namespace AOUpdate
             MinimumSize = new Size(1063, 762);
             Name = "FrmGestorIconos";
             StartPosition = FormStartPosition.CenterParent;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Text = "AOUpdate — Gestor de iconos";
             ((System.ComponentModel.ISupportInitialize)vista).EndInit();
             panelVentana.ResumeLayout(false);

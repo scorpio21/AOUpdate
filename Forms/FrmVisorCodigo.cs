@@ -1,4 +1,4 @@
-﻿using AOUpdate.Core;
+using AOUpdate.Core;
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -15,7 +15,7 @@ namespace AOUpdate
 
         public FrmVisorCodigo(string archivo, int linea, bool modoOscuro) : this()
         {
-            Icon = IconosAplicacion.Principal;
+
             var texto = File.ReadAllText(archivo);
             if (texto.IndexOf('\0') >= 0) throw new InvalidOperationException("No se pueden mostrar archivos binarios.");
             Text = $"{Path.GetFileName(archivo)} — AOUpdate";

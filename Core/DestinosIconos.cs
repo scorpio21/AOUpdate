@@ -44,11 +44,11 @@ namespace AOUpdate.Core
             new("FrmPublicarRevision", "Publicar revisión", "IconoPublicarRevisionVentana"),
             new("FrmSelectorRama", "Selector de rama", "IconoSelectorRamaVentana"),
             new("FrmVistaPreviaCorreccion", "Vista previa de corrección", "IconoVistaPreviaCorreccionVentana"),
-            new("FrmAnalizadorCodigo", "Analizador de código", "IconoPrincipalVentana"),
-            new("FrmVisorCodigo", "Visor de código", "IconoPrincipalVentana"),
-            new("FrmGestorIconos", "Gestor de iconos", "IconoPrincipalVentana"),
-            new("FrmConfiguracion", "Configuración", null),
-            new("FrmAcercaDe", "Acerca de", "IconoPrincipalVentana"),
+            new("FrmAnalizadorCodigo", "Analizador de código", "IconoAnalizadorCodigoVentana"),
+            new("FrmVisorCodigo", "Visor de código", "IconoVisorCodigoVentana"),
+            new("FrmGestorIconos", "Gestor de iconos", "IconoGestorIconosVentana"),
+            new("FrmConfiguracion", "Configuración", "IconoConfiguracionVentana"),
+            new("FrmAcercaDe", "Acerca de", "IconoAcercaDeVentana"),
         };
         internal static IReadOnlyList<Boton> BotonesPrincipales { get; } = new Boton[]
         {

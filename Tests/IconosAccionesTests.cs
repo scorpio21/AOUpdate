@@ -30,7 +30,7 @@ public class IconosAccionesTests
     public void CatalogoTieneRecursosMultirresolucion()
     {
         var recursos = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "IconFixtures", "Resources.xml"));
-        Assert.Equal(49, DestinosIconos.CatalogoBotones.Count);
+        Assert.Equal(57, DestinosIconos.CatalogoBotones.Count);
         foreach (var par in DestinosIconos.CatalogoBotones)
         {
             var recurso = recursos.Root!.Elements("data").Single(x => (string?)x.Attribute("name") == par.Key);
@@ -40,6 +40,16 @@ public class IconosAccionesTests
             var medidas = Enumerable.Range(0, total).Select(i => datos[6 + i * 16] == 0 ? 256 : (int)datos[6 + i * 16]).ToArray();
             foreach (int medida in new[] { 16, 24, 32, 48, 64, 256 }) Assert.Contains(medida, medidas);
         }
+    }
+
+    [Theory]
+    [InlineData("Comprobar", "IconoBtnComprobar")]
+    [InlineData("Importar icono", "IconoBtnImportarIcono")]
+    [InlineData("Vista previa / corregir", "IconoBtnCorregirCodigo")]
+    public void SugiereNuevosIconosDeAccion(string accion, string clave)
+    {
+        Assert.Equal(clave, DestinosIconos.IconosSugeridosPorAccion[accion]);
+        Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
     }
 
     [Fact]

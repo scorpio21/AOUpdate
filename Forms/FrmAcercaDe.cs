@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
@@ -14,7 +14,7 @@ namespace AOUpdate
             InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             oscuro = modoOscuro;
             lblVersion.Text = $"Versión {version}";
-            Icon = AOUpdate.Core.IconosAplicacion.Principal;
+
             picLogo.Image = Icon.ToBitmap();
             AplicarTema();
         }

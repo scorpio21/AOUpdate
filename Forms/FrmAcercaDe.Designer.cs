@@ -32,6 +32,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            var resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmAcercaDe));
             layoutPrincipal = new TableLayoutPanel();
             cabecera = new TableLayoutPanel();
             picLogo = new PictureBox();
@@ -180,6 +181,7 @@ namespace AOUpdate
             ShowIcon = true;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Text = "Acerca de AOUpdate";
             Name = "FrmAcercaDe";
             AcceptButton = btnCerrar;

@@ -1,4 +1,4 @@
-﻿using AOUpdate.Core;
+using AOUpdate.Core;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -74,7 +74,7 @@ namespace AOUpdate
             listaHallazgos.OwnerDraw = true;
             cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
             cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
-            Icon = IconosAplicacion.Principal;
+
             txtCarpeta.Text = carpetaInicial;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });
             cboRegla.SelectedIndex = 0;

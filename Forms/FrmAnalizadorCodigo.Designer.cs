@@ -35,6 +35,7 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            var resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmAnalizadorCodigo));
             layoutPrincipal = new TableLayoutPanel();
             panelCarpeta = new TableLayoutPanel();
             lblCarpeta = new Label();
@@ -569,6 +570,7 @@ namespace AOUpdate
             MinimumSize = new Size(940, 460);
             Name = "FrmAnalizadorCodigo";
             StartPosition = FormStartPosition.CenterParent;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Text = "Análisis básico de código — AOUpdate";
             layoutPrincipal.ResumeLayout(false);
             panelCarpeta.ResumeLayout(false);
