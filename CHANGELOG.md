@@ -1,5 +1,11 @@
 ## v1.0.8 - En desarrollo
 
+- Issue #23, fase 3.2: selector de proyectos Cloud con clave editable, envío explícito del proyecto al crear repositorios, diagnóstico JSON de errores sin token y tres pruebas nuevas (992 previstas). Base validada: 989 pruebas; pendiente compilación y prueba real.
+
+- Issue #23, fase 3.1: migración de la consulta Cloud a GET /2.0/user/workspaces tras la retirada de /2.0/workspaces. Lectura del objeto workspace anidado, nombre alternativo mediante slug y pruebas de paginación ajustadas al contrato actual. Diagnóstico HTTP con método y ruta sin credenciales. Base: 989 pruebas correctas; pendiente validación real de la corrección.
+
+- Issue #23, fase 3: gestión de repositorios Bitbucket desde menú Git, espacios Cloud y proyectos Server paginados, filtro local, creación con confirmación y visibilidad privada por defecto, copia de URL HTTPS sin credenciales, apertura web y cancelación. Nuevo formulario con Krypton y botones personalizables. Base validada: 980 pruebas; nueve casos nuevos previstos (989). Pendiente compilación y validación real; Server puede aplicar restricciones propias de visibilidad.
+
 - Issue #23, fase 2: adaptador API Bitbucket Cloud (Basic) y Server/Data Center (Bearer), comprobación de solo lectura, HTTPS sin redirecciones, cancelación y diagnóstico sin secretos. Botón Comprobar editable y personalizable. Base validada en Windows: 969 pruebas; 11 nuevos casos previstos (980 en total). Compilación y conexión real pendientes.
 
 - Issue #23, fase 1.2.5: mostrar y ocultar el token Bitbucket con los iconos existentes del monito, copiar al portapapeles bajo petición y mantener la confirmación de eliminación. Botón Copiar incluido en el catálogo; el monito conserva su función visual. Base validada en Windows: 969 pruebas; nueva compilación pendiente.

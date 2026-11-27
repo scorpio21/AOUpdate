@@ -1,0 +1,149 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace AOUpdate.Core;
+
+public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Datos datos)
+{
+    private readonly BitbucketCredentialStore.Datos cuenta = BitbucketCredentialStore.Validar(datos);
+    public sealed record Grupo(string Id, string Nombre) { public override string ToString() => Nombre + " (" + Id + ")"; }
+    public sealed record Repo(string Nombre, string Ruta, string Visibilidad, string Git, string Web);
+    private static string Texto(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+    private static string Segmento(string s) => !string.IsNullOrWhiteSpace(s) && s != "." && s != ".." && !s.Contains('/') && !s.Contains('\\') ? Uri.EscapeDataString(s) : throw new ArgumentException("Identificador no válido.");
+    private async Task<JsonElement> Solicitar(Uri uri, HttpMethod metodo, object? cuerpo, CancellationToken ct)
+    {
+        var raiz = BitbucketApi.ApiBase(cuenta);
+        if (!raiz.IsBaseOf(uri) || uri.UserInfo.Length != 0 || uri.Fragment.Length != 0) throw new InvalidOperationException("URL de API no permitida.");
+        using var req = new HttpRequestMessage(metodo, uri);
+        req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        req.Headers.Authorization = cuenta.Cloud ? new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(cuenta.Correo + ":" + cuenta.Token))) : new("Bearer", cuenta.Token);
+        if (cuerpo != null) req.Content = new StringContent(JsonSerializer.Serialize(cuerpo), Encoding.UTF8, "application/json");
+        using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+        if (!res.IsSuccessStatusCode)
+        {
+            var detalle = DetalleError(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+            throw new InvalidOperationException($"Bitbucket HTTP {(int)res.StatusCode} ({metodo} {uri.AbsolutePath}). {detalle}");
+        }
+        using var json = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+        return json.RootElement.Clone();
+    }
+    private string DetalleError(string contenido)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(contenido);
+            var raiz = doc.RootElement;
+            string mensaje = "";
+            if (raiz.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
+                mensaje = Texto(error, "message");
+            else if (raiz.TryGetProperty("errors", out var errores) && errores.ValueKind == JsonValueKind.Array && errores.GetArrayLength() > 0)
+                mensaje = Texto(errores[0], "message");
+            if (mensaje.Length > 0)
+            {
+                mensaje = mensaje.Replace(cuenta.Token, "[oculto]", StringComparison.Ordinal);
+                mensaje = mensaje.Replace(Convert.ToBase64String(Encoding.UTF8.GetBytes(cuenta.Correo + ":" + cuenta.Token)), "[oculto]", StringComparison.Ordinal);
+                if (cuenta.Correo.Length > 0) mensaje = mensaje.Replace(cuenta.Correo, "[oculto]", StringComparison.OrdinalIgnoreCase);
+                mensaje = System.Text.RegularExpressions.Regex.Replace(mensaje, @"[\p{Cc}\p{Cf}]+", " ");
+                return mensaje.Length > 350 ? mensaje.Substring(0, 350) + "…" : mensaje;
+            }
+        }
+        catch (JsonException) { }
+        catch (InvalidOperationException) { }
+        return "Comprueba permisos y configuración.";
+    }
+    public async Task<List<Grupo>> ProyectosAsync(string workspace, CancellationToken ct)
+    {
+        if (!cuenta.Cloud) throw new InvalidOperationException("Los proyectos Server se consultan como grupos.");
+        var resultado = new List<Grupo>();
+        foreach (var e in await Paginas("workspaces/" + Segmento(workspace) + "/projects", ct).ConfigureAwait(false))
+        {
+            var id = Texto(e, "key"); var nombre = Texto(e, "name");
+            if (id.Length > 0) resultado.Add(new(id, nombre.Length > 0 ? nombre : id));
+        }
+        return resultado;
+    }
+    private async Task<List<JsonElement>> Paginas(string ruta, CancellationToken ct)
+    {
+        var baseApi = BitbucketApi.ApiBase(cuenta);
+        var inicial = new Uri(baseApi, ruta + (cuenta.Cloud ? "?pagelen=100" : "?limit=100"));
+        Uri? siguiente = inicial;
+        var vistos = new HashSet<string>();
+        var lista = new List<JsonElement>();
+        while (siguiente != null)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (vistos.Count >= 200 || !vistos.Add(siguiente.AbsoluteUri)) throw new InvalidOperationException("Paginación excesiva o repetida.");
+            var pag = await Solicitar(siguiente, HttpMethod.Get, null, ct).ConfigureAwait(false);
+            foreach (var item in pag.GetProperty("values").EnumerateArray()) lista.Add(item.Clone());
+            siguiente = null;
+            if (cuenta.Cloud)
+            {
+                var next = Texto(pag, "next");
+                if (next.Length > 0) siguiente = new Uri(baseApi, next);
+            }
+            else if (pag.TryGetProperty("isLastPage", out var fin) && fin.ValueKind == JsonValueKind.False)
+            {
+                int start = pag.GetProperty("nextPageStart").GetInt32();
+                siguiente = new Uri(baseApi, ruta + "?limit=100&start=" + start.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+        return lista;
+    }
+    public async Task<List<Grupo>> GruposAsync(CancellationToken ct)
+    {
+        var resultado = new List<Grupo>();
+        foreach (var e in await Paginas(cuenta.Cloud ? "user/workspaces" : "projects", ct).ConfigureAwait(false))
+        {
+            var grupo = e;
+            if (cuenta.Cloud && (!e.TryGetProperty("workspace", out grupo) || grupo.ValueKind != JsonValueKind.Object)) continue;
+            var id = Texto(grupo, cuenta.Cloud ? "slug" : "key");
+            var nombre = Texto(grupo, "name");
+            if (id.Length > 0) resultado.Add(new(id, nombre.Length > 0 ? nombre : id));
+        }
+        return resultado;
+    }
+    private string RutaRepos(string grupo) => cuenta.Cloud ? "repositories/" + Segmento(grupo) : "projects/" + Segmento(grupo) + "/repos";
+    private Repo Leer(JsonElement e, string grupo)
+    {
+        string git = "", web = "";
+        if (e.TryGetProperty("links", out var links))
+        {
+            if (links.TryGetProperty("clone", out var clones) && clones.ValueKind == JsonValueKind.Array)
+                foreach (var c in clones.EnumerateArray()) if (Texto(c, "name") is "https" or "http") { git = UrlSegura(Texto(c, "href")); if (git.Length > 0) break; }
+            if (cuenta.Cloud && links.TryGetProperty("html", out var html)) web = UrlSegura(Texto(html,"href"));
+            if (!cuenta.Cloud && links.TryGetProperty("self", out var self) && self.ValueKind == JsonValueKind.Array && self.GetArrayLength()>0) web = UrlSegura(Texto(self[0],"href"));
+        }
+        string clave = cuenta.Cloud ? "is_private" : "public";
+        string vis = e.TryGetProperty(clave, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? (v.GetBoolean() == cuenta.Cloud ? "Privado" : "Público") : "Desconocida";
+        return new(Texto(e,"name"), grupo + "/" + Texto(e,"slug"), vis, git, web);
+    }
+    internal static string UrlSegura(string s)
+    {
+        if (!Uri.TryCreate(s, UriKind.Absolute, out var u) || u.Scheme != Uri.UriSchemeHttps || u.Query.Length != 0 || u.Fragment.Length != 0) return "";
+        return new UriBuilder(u) { UserName = "", Password = "" }.Uri.AbsoluteUri;
+    }
+    public async Task<List<Repo>> ListarAsync(string grupo, CancellationToken ct)
+    {
+        var resultado = new List<Repo>();
+        foreach (var e in await Paginas(RutaRepos(grupo), ct).ConfigureAwait(false)) resultado.Add(Leer(e, grupo));
+        return resultado;
+    }
+    public async Task<Repo> CrearAsync(string grupo, string nombre, bool privado, CancellationToken ct, string? proyecto = null)
+    {
+        nombre = nombre.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(nombre, @"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}\z")) throw new ArgumentException("Nombre: 1–100 letras ASCII, números, puntos, guiones o guiones bajos.");
+        var ruta = RutaRepos(grupo);
+        object cuerpo = cuenta.Cloud
+            ? new { name = nombre, scm = "git", is_private = privado, project = new { key = string.IsNullOrWhiteSpace(proyecto) ? throw new ArgumentException("Indica la clave del proyecto.") : proyecto.Trim() } }
+            : new { name = nombre, scmId = "git", @public = !privado };
+        if (cuenta.Cloud) ruta += "/" + Segmento(nombre.ToLowerInvariant());
+        return Leer(await Solicitar(new Uri(BitbucketApi.ApiBase(cuenta), ruta), HttpMethod.Post, cuerpo, ct).ConfigureAwait(false), grupo);
+    }
+}
