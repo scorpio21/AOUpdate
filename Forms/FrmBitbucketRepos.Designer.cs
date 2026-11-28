@@ -23,6 +23,7 @@ partial class FrmBitbucketRepos
     private Button btnAbrir;
     private Button btnCancelar;
     private Button btnCerrar;
+    private Button btnPullRequests;
     private void InitializeComponent()
     {
         SuspendLayout();
@@ -145,6 +146,14 @@ partial class FrmBitbucketRepos
         btnCancelar.FlatStyle = FlatStyle.Flat;
         btnCancelar.Click += btnCancelar_Click;
         Controls.Add(btnCancelar);
+        btnPullRequests = new Button();
+        btnPullRequests.Name = "btnPullRequests";
+        btnPullRequests.Location = new Point(529, 726);
+        btnPullRequests.Size = new Size(185, 36);
+        btnPullRequests.Text = "Pull Requests";
+        btnPullRequests.FlatStyle = FlatStyle.Flat;
+        btnPullRequests.Click += btnPullRequests_Click;
+        Controls.Add(btnPullRequests);
         btnCerrar = new Button();
         btnCerrar.Name = "btnCerrar";
         btnCerrar.Location = new Point(724, 726);

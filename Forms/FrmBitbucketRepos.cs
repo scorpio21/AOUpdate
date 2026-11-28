@@ -43,6 +43,7 @@ public partial class FrmBitbucketRepos : Form
         btnCopiar.Enabled = libre && !string.IsNullOrEmpty(Seleccion?.Git);
         btnAbrir.Enabled = libre && !string.IsNullOrEmpty(Seleccion?.Web);
         btnCancelar.Enabled = !libre;
+        btnPullRequests.Enabled = libre && Seleccion != null && api != null && Grupo != null;
     }
     private async Task Ejecutar(Func<CancellationToken, Task> tarea)
     {
@@ -112,6 +113,14 @@ public partial class FrmBitbucketRepos : Form
     }
     private void btnCopiar_Click(object sender, EventArgs e) { if (!string.IsNullOrEmpty(Seleccion?.Git)) try { Clipboard.SetText(Seleccion.Git); lblEstado.Text = "URL Git copiada."; } catch { lblEstado.Text = "No se pudo copiar la URL."; } }
     private void btnAbrir_Click(object sender, EventArgs e) { if (!string.IsNullOrEmpty(Seleccion?.Web)) try { Process.Start(new ProcessStartInfo(Seleccion.Web) { UseShellExecute = true }); } catch { lblEstado.Text = "No se pudo abrir el navegador."; } }
+    private void btnPullRequests_Click(object sender, EventArgs e)
+    {
+        if (Seleccion == null || Grupo == null || api == null || operacion != null) return;
+        string prefijo = Grupo.Id + "/";
+        if (!Seleccion.Ruta.StartsWith(prefijo, StringComparison.Ordinal)) return;
+        using var frm = new FrmBitbucketPullRequests(api, Grupo.Id, Seleccion.Ruta.Substring(prefijo.Length), oscuro);
+        ReviewNavigation.Mostrar(this, frm);
+    }
     private void btnCancelar_Click(object sender, EventArgs e) => operacion?.Cancel();
     private void btnCerrar_Click(object sender, EventArgs e) => Close();
     protected override void OnFormClosing(FormClosingEventArgs e) { if (operacion != null) { operacion.Cancel(); e.Cancel = true; } base.OnFormClosing(e); }

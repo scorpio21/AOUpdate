@@ -69,10 +69,10 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
         }
         return resultado;
     }
-    private async Task<List<JsonElement>> Paginas(string ruta, CancellationToken ct)
+    private async Task<List<JsonElement>> Paginas(string ruta, CancellationToken ct, string filtro = "", int longitudCloud = 100)
     {
         var baseApi = BitbucketApi.ApiBase(cuenta);
-        var inicial = new Uri(baseApi, ruta + (cuenta.Cloud ? "?pagelen=100" : "?limit=100"));
+        var inicial = new Uri(baseApi, ruta + (cuenta.Cloud ? "?pagelen=" + longitudCloud.ToString(System.Globalization.CultureInfo.InvariantCulture) : "?limit=100") + filtro);
         Uri? siguiente = inicial;
         var vistos = new HashSet<string>();
         var lista = new List<JsonElement>();
@@ -91,7 +91,7 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
             else if (pag.TryGetProperty("isLastPage", out var fin) && fin.ValueKind == JsonValueKind.False)
             {
                 int start = pag.GetProperty("nextPageStart").GetInt32();
-                siguiente = new Uri(baseApi, ruta + "?limit=100&start=" + start.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                siguiente = new Uri(baseApi, ruta + "?limit=100" + filtro + "&start=" + start.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
         }
         return lista;
@@ -133,6 +133,25 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
     {
         var resultado = new List<Repo>();
         foreach (var e in await Paginas(RutaRepos(grupo), ct).ConfigureAwait(false)) resultado.Add(Leer(e, grupo));
+        return resultado;
+    }
+    public sealed record PullRequest(int Id, string Titulo, string Estado, string Origen, string Destino, string Autor, string Descripcion);
+    private static JsonElement Objeto(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Object ? v : default;
+    private static string Campo(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object ? Texto(e, k) : "";
+    public async Task<List<PullRequest>> PullRequestsAsync(string grupo, string repo, string estado, CancellationToken ct)
+    {
+        if (estado is not ("OPEN" or "MERGED" or "DECLINED")) throw new ArgumentException("Estado no válido.");
+        var ruta = RutaRepos(grupo) + "/" + Segmento(repo) + (cuenta.Cloud ? "/pullrequests" : "/pull-requests");
+        var resultado = new List<PullRequest>();
+        foreach (var e in await Paginas(ruta, ct, "&state=" + estado, longitudCloud: 50).ConfigureAwait(false))
+        {
+            if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.Number || !id.TryGetInt32(out int numero) || numero <= 0) continue;
+            var autor = Objeto(e, "author");
+            string origen = cuenta.Cloud ? Campo(Objeto(Objeto(e,"source"),"branch"),"name") : Campo(Objeto(e,"fromRef"),"displayId");
+            string destino = cuenta.Cloud ? Campo(Objeto(Objeto(e,"destination"),"branch"),"name") : Campo(Objeto(e,"toRef"),"displayId");
+            resultado.Add(new(numero, Texto(e,"title"), Texto(e,"state"), origen, destino,
+                cuenta.Cloud ? Campo(autor,"display_name") : Campo(Objeto(autor,"user"),"displayName"), Texto(e,"description")));
+        }
         return resultado;
     }
     public async Task<Repo> CrearAsync(string grupo, string nombre, bool privado, CancellationToken ct, string? proyecto = null)

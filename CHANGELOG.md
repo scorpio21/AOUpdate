@@ -1,6 +1,12 @@
 ## v1.0.8 - En desarrollo
 
-- Issue #23, fase 3.2: selector de proyectos Cloud con clave editable, envío explícito del proyecto al crear repositorios, diagnóstico JSON de errores sin token y tres pruebas nuevas (992 previstas). Base validada: 989 pruebas; pendiente compilación y prueba real.
+- Issue #23, fase 4.1.2: corregida la consulta Cloud de Pull Requests (pagelen=50 en lugar de 100), manteniendo la paginación y los límites de los demás endpoints. Navegación con ReviewNavigation: oculta Repositorios mientras se consulta PR y lo restaura al cerrar. Base validada: 1000 pruebas; tres casos de regresión nuevos (1003 previstas). Pendiente validación Windows y API real.
+
+- Issue #23, fase 4.1.1: corregida la sugerencia de icono del botón Pull Requests con IconoBtnResumen. Compilación de fase 4.1 correcta en Windows; 999 de 1000 pruebas superadas antes de esta corrección. Pendiente repetir las 1000 pruebas y validar la consulta real.
+
+- Issue #23, fase 4.1: consulta de Pull Requests Cloud y Server/Data Center desde el repositorio seleccionado, filtros por estado, ramas, autor y descripción, paginación y cancelación. Nuevo formulario editable y personalizable. Base validada en Windows: 992 pruebas; ocho nuevas previstas (1000). Pendiente compilación y prueba real. Creación y acciones de escritura pendientes.
+
+- Issue #23, fase 3.2: selector de proyectos Cloud con clave editable, envío explícito del proyecto al crear repositorios, diagnóstico JSON de errores sin token y tres pruebas nuevas (992 previstas). Validada en Windows: 992 pruebas y creación privada Cloud correcta.
 
 - Issue #23, fase 3.1: migración de la consulta Cloud a GET /2.0/user/workspaces tras la retirada de /2.0/workspaces. Lectura del objeto workspace anidado, nombre alternativo mediante slug y pruebas de paginación ajustadas al contrato actual. Diagnóstico HTTP con método y ruta sin credenciales. Base: 989 pruebas correctas; pendiente validación real de la corrección.
 
