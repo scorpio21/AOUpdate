@@ -31,14 +31,9 @@ namespace AOUpdate
                     continue;
                 Bitmap nueva = null;
                 if (preferencias.TryGetValue(destino.Id, out var clave))
-                {
-                    using var icono = FrmGestorIconos.IconoRecurso(clave);
-                    if (icono != null)
-                    {
-                        using var pequeno = new Icon(icono, 16, 16);
-                        nueva = pequeno.ToBitmap();
-                    }
-                }
+                    nueva = CargarImagen(clave);
+                if (nueva == null && destino.IconoPredeterminado != null)
+                    nueva = CargarImagen(destino.IconoPredeterminado);
                 if (nueva == null && !Estados.TryGetValue(boton, out _)) continue;
                 var estado = Estados.GetValue(boton, b =>
                 {
@@ -72,6 +67,14 @@ namespace AOUpdate
                 anterior?.Dispose();
                 boton.Invalidate();
             }
+        }
+
+        private static Bitmap CargarImagen(string clave)
+        {
+            using var icono = FrmGestorIconos.IconoRecurso(clave);
+            if (icono == null) return null;
+            using var pequeno = new Icon(icono, 16, 16);
+            return pequeno.ToBitmap();
         }
 
         private static void DibujarDeshabilitado(object sender, PaintEventArgs e)

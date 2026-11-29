@@ -29,6 +29,7 @@ namespace AOUpdate
             chkModoOscuro.CheckedChanged += ChkModoOscuro_CheckedChanged;
             RefrescarEstadoContexto();
             RefrescarBitbucket();
+            RefrescarMantenimiento();
             picBitbucket.Image = FrmGestorIconos.ImagenRecurso("IconoBitbucketVentana");
             Disposed += (_, _) => picBitbucket.Image?.Dispose();
             lstSecciones.SelectedIndex = 0;
@@ -97,6 +98,41 @@ namespace AOUpdate
                 chkLogsEnTiempoReal.Checked != config.LogsEnTiempoReal || chkAutoScroll.Checked != config.AutoScroll ||
                 chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos;
             lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
+        }
+
+        private readonly GitHubMaintenanceCredentialStore mantenimiento = new();
+
+        private void RefrescarMantenimiento()
+        {
+            try { lblMantenimientoEstado.Text = mantenimiento.Cargar() != null ? "Token separado guardado (sin verificar)." : "Sin token separado: se utilizará el habitual para mantenimiento."; }
+            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo leer el token separado. Sustitúyelo o quítalo expresamente."; }
+        }
+        private void GuardarMantenimiento_Click(object sender, EventArgs e)
+        {
+            try { mantenimiento.Guardar(txtMantenimiento.Text); txtMantenimiento.Clear(); RefrescarMantenimiento(); }
+            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo guardar el token. Comprueba el formato y los permisos de escritura."; }
+        }
+        private void QuitarMantenimiento_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show(this, "¿Quitar el token separado local? No se revoca en GitHub.", "Mantenimiento GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try { mantenimiento.Eliminar(); txtMantenimiento.Clear(); RefrescarMantenimiento(); }
+            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo quitar el token."; }
+        }
+        private async void ComprobarMantenimiento_Click(object sender, EventArgs e)
+        {
+            btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = false;
+            try
+            {
+                var cfg = ConfigGit.Cargar();
+                var token = string.IsNullOrWhiteSpace(txtMantenimiento.Text) ? mantenimiento.Resolver(cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null) : txtMantenimiento.Text;
+                if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "No hay token disponible para comprobar."; return; }
+                using var handler = new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false };
+                using var cliente = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+                var resultado = await GitHubMaintenanceCredentialStore.ComprobarAsync(cliente, token);
+                if (!IsDisposed) lblMantenimientoEstado.Text = resultado;
+            }
+            catch (Exception) { if (!IsDisposed) lblMantenimientoEstado.Text = "No se pudo comprobar la credencial. Revisa el token y la conexión."; }
+            finally { if (!IsDisposed) btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = true; }
         }
 
         private void RefrescarBitbucket()

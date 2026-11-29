@@ -14,8 +14,7 @@ namespace AOUpdate.Core
         public static string Formatear(HttpStatusCode estado, bool gitLab, string contenido, string token = "")
         {
             var proveedor = gitLab ? "GitLab" : "GitHub";
-            var detalle = ObtenerDetalle(contenido);
-            if (!string.IsNullOrWhiteSpace(token)) detalle = detalle.Replace(token.Trim(), "[token oculto]", StringComparison.Ordinal);
+            var detalle = ObtenerDetalle(contenido, token);
             if (detalle.Length == 0)
                 return $"Error HTTP {(int)estado} en {proveedor}. Comprueba permisos y estado de la solicitud.";
             return $"Error HTTP {(int)estado} en {proveedor}: {detalle}";
@@ -35,7 +34,7 @@ namespace AOUpdate.Core
             return Formatear(respuesta.StatusCode, gitLab, contenido, token);
         }
 
-        private static string ObtenerDetalle(string contenido)
+        private static string ObtenerDetalle(string contenido, string token)
         {
             if (string.IsNullOrWhiteSpace(contenido) || contenido.Length > 16384) return "";
             try
@@ -53,7 +52,10 @@ namespace AOUpdate.Core
                         if (texto.Length > 0) break;
                     }
                 }
-                // Sin saltos de línea, caracteres de control ni URLs o campos arbitrarios.
+                // Ocultar antes de recortar: un token que cruza el límite no debe quedar parcialmente visible.
+                if (!string.IsNullOrWhiteSpace(token))
+                    texto = texto.Replace(token.Trim(), "[token oculto]", StringComparison.Ordinal);
+                // Sin saltos de línea ni caracteres de control.
                 var seguro = new StringBuilder();
                 foreach (var c in texto)
                 {

@@ -2,7 +2,7 @@
 
 **Cliente gráfico de Git para Windows**, desarrollado en C# con .NET 10 y WinForms. Permite gestionar repositorios locales y remotos, revisar cambios y trabajar con GitHub, GitLab y Jira desde una misma aplicación.
 
-Versión: **v1.0.8 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
+Versión: **v1.0.9 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -16,6 +16,8 @@ Versión: **v1.0.8 (en desarrollo)** · [Descargas oficiales](https://github.com
 
 
 En el catálogo de iconos, usa Ctrl o Mayús para seleccionar varios, o Todos/Ninguno. Importar conserva los nombres y permite renombrar u omitir coincidencias; Exportar conserva el nombre del catálogo y permite reemplazar, renombrar u omitir archivos existentes. La exportación PNG se obtiene del ICO almacenado, no del PNG original.
+
+Mantenimiento GitHub (#42): en Configuración → Seguridad puedes introducir un token separado opcional, guardarlo cifrado con DPAPI, comprobarlo mediante una consulta de solo lectura o quitarlo localmente (no se revoca en GitHub). Los tres botones muestran de forma predeterminada los iconos de guardar, comprobar y eliminar y admiten personalización; al restaurar se recupera el icono predeterminado. Estas acciones guardan inmediatamente, de forma independiente del botón Guardar general. Si no hay token separado se podrá usar el habitual; si existe y no se puede leer, debe sustituirse o quitarse explícitamente. Comprobar la credencial no verifica los permisos por repositorio. Las operaciones destructivas aún no están habilitadas. Fase 1.2.3: corrección del analizador xUnit en la prueba de iconos, sin cambios funcionales.
 
 Configuración utiliza un diseño piloto Fluent con Krypton Toolkit en los desplegables; requiere restaurar el paquete NuGet durante la compilación.
 
@@ -34,6 +36,10 @@ Requisitos: Windows 10/11 x64. Las distribuciones autónomas incluyen .NET 10. P
 ### Configuración portable
 
 Al iniciar, AOUpdate crea `Configuracion` junto a `AOUpdate.exe` (en depuración, bajo `bin/Debug/net10.0-windows`). Migra una sola vez los datos conocidos de `%LOCALAPPDATA%/AOUpdate` y los dos JSON históricos, sin sobrescribir datos portables ni borrar el origen. Incluye credenciales cifradas, preferencias, repositorios, temas, iconos, plugins, caché y auditoría. El marcador `.migracion-v1` evita recuperar datos eliminados posteriormente. Si no puede crear la carpeta junto al ejecutable (por ejemplo, Program Files), avisa y mantiene AppData; si una carpeta portable existente no admite escritura o falla la migración, detiene el arranque. No ejecutar como administrador para evitar estas restricciones. Copia la carpeta con el ejecutable al actualizar una distribución portable; no la publiques ni la subas a Git. DPAPI conserva el ámbito del usuario Windows: en otro equipo o usuario puede ser necesario volver a introducir credenciales. Los archivos que referencian rutas externas pueden requerir ajustar esas rutas al mover el programa. No borres la copia antigua hasta verificar la migración; contiene datos privados históricos.
+
+### Mantenimiento GitHub (issue #42)
+
+Fase 1.1: base de permisos mínimos para tokens fine-grained: Actions Read para consultar, Actions Write para borrar ejecuciones o logs; Contents Read para consultar releases y tags, Contents Write para eliminarlos. GitHub determina el acceso efectivo según repositorio, políticas y permisos. HTTP 403 no prueba caducidad; HTTP 404 puede ocultar recursos privados. No se habilitan todavía operaciones destructivas ni credencial separada. La base de diagnóstico usa solo el estado HTTP y la revisión de PR oculta el token conocido antes de truncar el mensaje.
 
 ## Desarrollo
 

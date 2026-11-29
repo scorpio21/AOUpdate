@@ -1,6 +1,18 @@
+## v1.0.9 - En desarrollo
+
+- Issue #42, fase 1.2.3: corregida la advertencia xUnit2031 usando Assert.Single con predicado directo, sin cambiar las comprobaciones ni el número de pruebas. Fase 1.2.2: 1083 pruebas superadas, cero errores y una advertencia; token guardado, aceptado y persistente, iconos visibles en modo oscuro. Pendiente validar compilación sin advertencias y modo claro.
+
+- Issue #42, fase 1.2.2: los tres botones de mantenimiento muestran sus iconos predeterminados sin preferencias guardadas; se mantienen las personalizaciones y se recupera el icono predeterminado al restaurar o si el recurso personalizado no está disponible. Base validada en Windows: 1080 pruebas, cero errores y advertencias. Tres casos adicionales (1083 previstos); pendiente compilación y comprobación visual.
+
+- Issue #42, fase 1.2.1: sugerencias de iconos para guardar, comprobar y quitar el token de mantenimiento, reutilizando recursos existentes. Fase 1.2 compilada sin advertencias; 1076/1077 pruebas superadas antes de la corrección. Tres casos específicos añadidos (1080 previstos); pendiente repetir pruebas en Windows.
+
+- Issue #42, fase 1.2: credencial opcional de mantenimiento GitHub en Configuración → Seguridad, cifrada con DPAPI en `github_maintenance.dat`; guardar y quitar localmente con acciones independientes, comprobar mediante GET /user sin escritura. La aceptación de la credencial no acredita permisos de repositorio. Si falta el token separado se permite usar el habitual; si existe pero no se puede descifrar, no se recurre al habitual. Diez casos nuevos (1077 previstos); compilación y revisión visual pendientes. Sin operaciones destructivas habilitadas.
+
+- Issue #42, fase 1.1: base de permisos mínimos para mantenimiento GitHub y clasificación de errores HTTP sin cuerpo ni credenciales. Corrección de ocultación del token antes del truncado en ReviewHttpError. 16 casos nuevos (1067 superados en Windows sin errores ni advertencias). Sin operaciones destructivas habilitadas ni cambios de almacenamiento de tokens.
+
 ## v1.0.8 - En desarrollo
 
-- Configuración portable: rutas centralizadas en `Configuracion` junto al ejecutable, migración única sin sobrescritura desde AppData y JSON histórico, preservación de DPAPI, protección de datos en Git y exclusión del instalador. Aviso y alternativa AppData si no puede crearse la carpeta; fallo explícito ante errores de migración. Siete nuevas pruebas previstas (1051 acumuladas), pendientes de compilación y validación Windows.
+- Configuración portable: rutas centralizadas en `Configuracion` junto al ejecutable, migración única sin sobrescritura desde AppData y JSON histórico, preservación de DPAPI, protección de datos en Git y exclusión del instalador. Aviso y alternativa AppData si no puede crearse la carpeta; fallo explícito ante errores de migración. Siete nuevas pruebas (1051 acumuladas), compilación y validación portable confirmadas en Windows por el usuario.
 
 - Cierre documental de la issue #23: compilación Windows .NET 10 sin errores ni advertencias; 1044 pruebas correctas, ninguna omitida. Bitbucket Cloud validado con operaciones reales de creación, fusión, rechazo, filtros y conflicto; Server/Data Center implementado y cubierto por pruebas automatizadas, sin validación contra un servidor real. No se ha instalado un servidor para esta validación. La compatibilidad real Server/Data Center queda sin confirmar.
 

@@ -18,6 +18,8 @@
     <None Include="../Forms/Frm*.resx" Link="IconFixtures/Forms/%(Filename).xml" TargetPath="IconFixtures/Forms/%(Filename).xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Core/GitHubMaintenanceCredentialStore.cs" Link="GitHubMaintenanceCredentialStore.cs" />
+    <Compile Include="../Core/GitHubMaintenancePolicy.cs" Link="GitHubMaintenancePolicy.cs" />
     <Compile Include="../Core/RutasConfiguracion.cs" Link="RutasConfiguracion.cs" />
     <Compile Include="../Core/BitbucketProjectPreferences.cs" Link="BitbucketProjectPreferences.cs" />
     <Compile Include="../Core/BitbucketRepos.cs" Link="BitbucketRepos.cs" />

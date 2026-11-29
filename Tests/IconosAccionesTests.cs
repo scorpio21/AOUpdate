@@ -44,11 +44,25 @@ public class IconosAccionesTests
 
     [Theory]
     [InlineData("Comprobar", "IconoBtnComprobar")]
+    [InlineData("Guardar token de mantenimiento", "IconoBtnGuardar")]
+    [InlineData("Comprobar token de mantenimiento", "IconoBtnComprobar")]
+    [InlineData("Quitar token de mantenimiento", "IconoBtnEliminar")]
     [InlineData("Importar icono", "IconoBtnImportarIcono")]
     [InlineData("Vista previa / corregir", "IconoBtnCorregirCodigo")]
     public void SugiereNuevosIconosDeAccion(string accion, string clave)
     {
         Assert.Equal(clave, DestinosIconos.IconosSugeridosPorAccion[accion]);
+        Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
+    }
+
+    [Theory]
+    [InlineData("btnGuardarMantenimiento", "IconoBtnGuardar")]
+    [InlineData("btnComprobarMantenimiento", "IconoBtnComprobar")]
+    [InlineData("btnQuitarMantenimiento", "IconoBtnEliminar")]
+    public void BotonesMantenimientoTienenIconoPredeterminado(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmConfiguracion" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
         Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
     }
 

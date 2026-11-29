@@ -5,7 +5,7 @@ namespace AOUpdate.Core
 {
     internal static partial class DestinosIconos
     {
-        internal sealed record BotonSecundario(string Tipo, string Control, string Formulario, string Nombre)
+        internal sealed record BotonSecundario(string Tipo, string Control, string Formulario, string Nombre, string? IconoPredeterminado = null)
         {
             internal string Id => IdBoton(Tipo, Control);
         }
@@ -92,6 +92,9 @@ namespace AOUpdate.Core
             ["Activar"] = "IconoBtnAceptar",
             ["Configurar Bitbucket"] = "IconoBtnEditar",
             ["Eliminar token"] = "IconoBtnEliminar",
+            ["Guardar token de mantenimiento"] = "IconoBtnGuardar",
+            ["Comprobar token de mantenimiento"] = "IconoBtnComprobar",
+            ["Quitar token de mantenimiento"] = "IconoBtnEliminar",
             ["Activar en Windows"] = "IconoBtnAceptar",
             ["Actualizar"] = "IconoBtnActualizar",
             ["Cambiar rama"] = "IconoBtnCambiarRama",
@@ -238,6 +241,9 @@ namespace AOUpdate.Core
             new("FrmComentariosJira", "eliminar", "Comentarios Jira", "Eliminar"),
             new("FrmComentariosJira", "cancelarEdicion", "Comentarios Jira", "Cancelar edición"),
             new("FrmConfiguracion", "btnBitbucket", "Configuración", "Configurar Bitbucket"),
+            new("FrmConfiguracion", "btnGuardarMantenimiento", "Configuración", "Guardar token de mantenimiento", "IconoBtnGuardar"),
+            new("FrmConfiguracion", "btnComprobarMantenimiento", "Configuración", "Comprobar token de mantenimiento", "IconoBtnComprobar"),
+            new("FrmConfiguracion", "btnQuitarMantenimiento", "Configuración", "Quitar token de mantenimiento", "IconoBtnEliminar"),
             new("FrmBitbucketRepos", "btnPullRequests", "Repositorios Bitbucket", "Pull Requests"),
             new("FrmBitbucketPullRequests", "btnCrear", "Pull Requests Bitbucket", "Crear PR"),
             new("FrmBitbucketPullRequests", "btnFusionar", "Pull Requests Bitbucket", "Fusionar"),
