@@ -15,8 +15,7 @@ namespace AOUpdate.Core
 
         public JiraCredentialStore(string? rutaArchivo = null)
         {
-            ruta = rutaArchivo ?? Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "jira_credentials.dat");
+            ruta = rutaArchivo ?? AOUpdate.Core.RutasConfiguracion.Archivo("jira_credentials.dat");
         }
 
         public static Datos Validar(Datos datos)

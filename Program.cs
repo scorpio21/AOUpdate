@@ -16,6 +16,18 @@ namespace AOUpdate
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            try
+            {
+                if (!AOUpdate.Core.RutasConfiguracion.Inicializar())
+                    MessageBox.Show("No se puede escribir junto al ejecutable. Se conservará la configuración en AppData local.",
+                        "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show("No se pudo preparar la configuración. No se iniciará AOUpdate para evitar perder datos.\n" + ex.Message,
+                    "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             Application.Run(new FrmAOgodot(args.Length > 0 ? args[0] : null));
         }
     }

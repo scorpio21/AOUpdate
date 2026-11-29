@@ -36,7 +36,7 @@ Name: "desktopicon"; Description: "Crear icono en el escritorio"; GroupDescripti
 
 [Files]
 ; Archivos de la aplicación (single-file publish)
-Source: "{#PublishDir}\\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "{#PublishDir}\\*"; DestDir: "{app}"; Excludes: "Configuracion\*"; Flags: recursesubdirs ignoreversion
 
 ; Carpeta img con todas sus subcarpetas y archivos
 Source: "img\\*"; DestDir: "{app}\\img"; Flags: recursesubdirs createallsubdirs ignoreversion

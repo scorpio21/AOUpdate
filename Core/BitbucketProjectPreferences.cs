@@ -10,8 +10,7 @@ namespace AOUpdate.Core;
 public sealed class BitbucketProjectPreferences
 {
     private readonly string ruta;
-    public BitbucketProjectPreferences(string? rutaArchivo = null) => ruta = rutaArchivo ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "bitbucket_projects.json");
+    public BitbucketProjectPreferences(string? rutaArchivo = null) => ruta = rutaArchivo ?? AOUpdate.Core.RutasConfiguracion.Archivo("bitbucket_projects.json");
 
     private static string Id(string cuenta, string grupo) => JsonSerializer.Serialize(new[] { cuenta.Trim().ToUpperInvariant(), grupo.Trim().ToUpperInvariant() });
     private Dictionary<string, string> Leer()

@@ -133,8 +133,7 @@ namespace AOUpdate
             string imagenElegida = editor.RutaImagen;
             if (!string.IsNullOrEmpty(imagenElegida) && File.Exists(imagenElegida))
             {
-                string carpetaTemas = Path.Combine(Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "temas");
+                string carpetaTemas = AOUpdate.Core.RutasConfiguracion.Archivo("temas");
                 string carpetaPerfiles = Path.Combine(carpetaTemas, "imagenes") + Path.DirectorySeparatorChar;
                 if (Path.GetFullPath(imagenElegida).StartsWith(carpetaPerfiles, StringComparison.OrdinalIgnoreCase))
                 {

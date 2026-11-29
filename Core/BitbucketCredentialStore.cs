@@ -16,8 +16,7 @@ namespace AOUpdate.Core
 
         public BitbucketCredentialStore(string? rutaArchivo = null)
         {
-            ruta = rutaArchivo ?? Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "bitbucket_credentials.dat");
+            ruta = rutaArchivo ?? AOUpdate.Core.RutasConfiguracion.Archivo("bitbucket_credentials.dat");
         }
 
         public static Datos Validar(Datos datos)

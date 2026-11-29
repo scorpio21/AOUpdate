@@ -12,7 +12,7 @@ namespace AOUpdate.Core
     internal static class IconosImportados
     {
         internal const int Limite = 8 * 1024 * 1024;
-        internal static string Carpeta => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "iconos-importados");
+        internal static string Carpeta => AOUpdate.Core.RutasConfiguracion.Archivo("iconos-importados");
         internal static bool EsClave(string clave) => clave != null && Regex.IsMatch(clave, @"\AImportado_[a-f0-9]{64}_[a-zA-Z0-9_-]{1,48}\z");
         internal static string Nombre(string clave) => Nombre(Carpeta, clave);
         internal static string Nombre(string carpeta, string clave)

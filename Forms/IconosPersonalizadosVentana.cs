@@ -12,7 +12,7 @@ namespace AOUpdate
 {
     internal static class IconosPersonalizadosVentana
     {
-        internal static string Ruta => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "iconos.json");
+        internal static string Ruta => AOUpdate.Core.RutasConfiguracion.Archivo("iconos.json");
         private sealed class Estado
         {
             internal Icon Original;

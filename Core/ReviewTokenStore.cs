@@ -14,8 +14,7 @@ namespace AOUpdate.Core
         private readonly string ruta;
         public ReviewTokenStore(string? rutaArchivo = null)
         {
-            ruta = rutaArchivo ?? Path.Combine(Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "review_tokens.json");
+            ruta = rutaArchivo ?? AOUpdate.Core.RutasConfiguracion.Archivo("review_tokens.json");
         }
 
         public static string Clave(bool gitLab, string? servidor)

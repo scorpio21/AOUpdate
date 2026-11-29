@@ -458,7 +458,7 @@ namespace AOUpdate
                     chkLinterPhp.Checked, chkLinterJs.Checked, chkEstiloJson.Checked));
         }
 
-        private static string RutaPreferencias() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "analizador.json");
+        private static string RutaPreferencias() => AOUpdate.Core.RutasConfiguracion.Archivo("analizador.json");
 
         private void btnResumen_Click(object sender, EventArgs e)
         {

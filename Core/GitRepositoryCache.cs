@@ -30,7 +30,7 @@ namespace AOUpdate.Core
         private readonly Func<DateTimeOffset> clock;
 
         public static GitRepositoryCache Shared { get; } = new GitRepositoryCache(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "cache"));
+            AOUpdate.Core.RutasConfiguracion.Archivo("cache"));
 
         public GitRepositoryCache(string directory, Func<DateTimeOffset>? clock = null)
         {

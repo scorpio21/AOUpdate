@@ -13,22 +13,12 @@ namespace AOUpdate
         public bool RecordarToken { get; set; }
         public string Salt { get; set; }
 
-        private static readonly string RutaConfigGit = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "configGIT.json");
-        private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "configGIT.json");
-        private static void MigrarConfig()
-        {
-            if (!File.Exists(RutaConfigGit) && File.Exists(RutaLegacy))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(RutaConfigGit)!);
-                File.Copy(RutaLegacy, RutaConfigGit, overwrite: false);
-            }
-        }
+        private static string RutaConfigGit => AOUpdate.Core.RutasConfiguracion.Archivo("configGIT.json");
 
         public static ConfigGit Cargar()
         {
             try
             {
-                MigrarConfig();
                 var directorioJson = Path.GetDirectoryName(RutaConfigGit);
                 if (!Directory.Exists(directorioJson))
                 {

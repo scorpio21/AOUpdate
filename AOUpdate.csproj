@@ -4,6 +4,7 @@
 		<TargetFramework>net10.0-windows</TargetFramework>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>
+        <DefaultItemExcludes>$(DefaultItemExcludes);Configuracion/**</DefaultItemExcludes>
 		<Nullable>disable</Nullable>
 		<GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
 		<ApplicationIcon>img\img_frm\aoupdate.ico</ApplicationIcon>

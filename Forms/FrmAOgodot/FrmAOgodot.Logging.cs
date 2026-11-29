@@ -6,7 +6,7 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
-        private static readonly string RutaLogs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "logs.txt");
+        private static string RutaLogs => AOUpdate.Core.RutasConfiguracion.Archivo("logs.txt");
 
         private void Log(string mensaje)
         {

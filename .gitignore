@@ -41,3 +41,6 @@ config.json
 # Copias de seguridad y temporales del corrector AOUpdate.
 *.aoupdate-*.bak
 *.aoupdate-*.tmp
+
+# Datos privados portables (nunca versionar)
+Configuracion/

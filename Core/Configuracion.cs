@@ -37,22 +37,12 @@ namespace AOUpdate
         public bool VentanaPrincipalMaximizada { get; set; }
 
 
-        private static readonly string RutaConfigJson = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "config.json");
-        private static readonly string RutaLegacy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Json", "config.json");
-        private static void MigrarConfig()
-        {
-            if (!File.Exists(RutaConfigJson) && File.Exists(RutaLegacy))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(RutaConfigJson)!);
-                File.Copy(RutaLegacy, RutaConfigJson, overwrite: false);
-            }
-        }
+        private static string RutaConfigJson => AOUpdate.Core.RutasConfiguracion.Archivo("config.json");
 
         public static Configuracion Cargar()
         {
             try
             {
-                MigrarConfig();
                 var directorioJson = Path.GetDirectoryName(RutaConfigJson);
                 if (!Directory.Exists(directorioJson))
                 {

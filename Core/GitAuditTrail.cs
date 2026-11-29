@@ -1,4 +1,4 @@
-﻿#nullable enable annotations
+#nullable enable annotations
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,8 +12,7 @@ namespace AOUpdate.Core
     public static class GitAuditTrail
     {
         private static readonly object Sync = new();
-        public static string DefaultFile => Path.Combine(Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "auditoria-git.jsonl");
+        public static string DefaultFile => AOUpdate.Core.RutasConfiguracion.Archivo("auditoria-git.jsonl");
 
         public sealed record Entry(DateTimeOffset FechaUtc, string Repositorio, string Operacion, string Resultado, string Usuario = "", int? CodigoSalida = null, string? Categoria = null);
 

@@ -1,6 +1,10 @@
 ## v1.0.8 - En desarrollo
 
-- Issue #23, fase 4.3.1: operaciones PR Server/Data Center (creación, fusión y rechazo), consulta paginada de ramas y control de versión de PR para escrituras. HTTP 409 con diagnóstico y sin reintentos. Base Cloud 4.2.4 validada: 1037 pruebas. Ocho casos sustituyen un caso obsoleto de solo lectura (1044 previstas). Compilación Windows y servidor real pendientes.
+- Configuración portable: rutas centralizadas en `Configuracion` junto al ejecutable, migración única sin sobrescritura desde AppData y JSON histórico, preservación de DPAPI, protección de datos en Git y exclusión del instalador. Aviso y alternativa AppData si no puede crearse la carpeta; fallo explícito ante errores de migración. Siete nuevas pruebas previstas (1051 acumuladas), pendientes de compilación y validación Windows.
+
+- Cierre documental de la issue #23: compilación Windows .NET 10 sin errores ni advertencias; 1044 pruebas correctas, ninguna omitida. Bitbucket Cloud validado con operaciones reales de creación, fusión, rechazo, filtros y conflicto; Server/Data Center implementado y cubierto por pruebas automatizadas, sin validación contra un servidor real. No se ha instalado un servidor para esta validación. La compatibilidad real Server/Data Center queda sin confirmar.
+
+- Issue #23, fase 4.3.1: operaciones PR Server/Data Center (creación, fusión y rechazo), consulta paginada de ramas y control de versión de PR para escrituras. HTTP 409 con diagnóstico y sin reintentos. Base Cloud 4.2.4 validada: 1037 pruebas. Ocho casos sustituyen un caso obsoleto de solo lectura (1044 superadas en Windows, sin errores ni advertencias). Validación contra servidor real no realizada.
 
 - Issue #23, fase 4.2.4: destino main por defecto si existe, conservando elecciones válidas; las escrituras PR Cloud reconocen respuestas HTTP 2xx sin depender del cuerpo y distinguen aceptación de actualización fallida; mensajes de cancelación y conexión sin reintento automático. Base 4.2.3 validada en Windows: 1026 pruebas y ambos temas. Once casos nuevos (1037 previstos); pendiente compilación y validación real.
 

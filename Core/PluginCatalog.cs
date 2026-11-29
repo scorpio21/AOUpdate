@@ -22,10 +22,8 @@ namespace AOUpdate.Core
     public static class PluginCatalog
     {
         public const int MaxArchivoBytes = 16 * 1024;
-        public static string Carpeta => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "plugins");
-        public static string Configuracion => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "plugins-enabled.json");
+        public static string Carpeta => AOUpdate.Core.RutasConfiguracion.Archivo("plugins");
+        public static string Configuracion => AOUpdate.Core.RutasConfiguracion.Archivo("plugins-enabled.json");
 
         public static PluginManifest Leer(string json)
         {

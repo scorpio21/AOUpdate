@@ -69,7 +69,7 @@ namespace AOUpdate.Core
             await GitAsync(plan.Carpeta, ct, "config", "branch." + plan.Rama + ".remote", "origin").ConfigureAwait(false);
             await GitAsync(plan.Carpeta, ct, "config", "branch." + plan.Rama + ".merge", "refs/heads/" + plan.Rama).ConfigureAwait(false);
         }
-        public static string RutaPreferencia => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "publicacion-carpeta.txt");
+        public static string RutaPreferencia => AOUpdate.Core.RutasConfiguracion.Archivo("publicacion-carpeta.txt");
         public static string RecuperarCarpeta(string alternativa)
         {
             try { var ruta = File.ReadAllText(RutaPreferencia); if (Directory.Exists(ruta)) return ruta; } catch (IOException) { } catch (UnauthorizedAccessException) { }

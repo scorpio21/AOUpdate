@@ -29,8 +29,7 @@ namespace AOUpdate.Core
             if (string.IsNullOrWhiteSpace(carpetaBase)) throw new ArgumentException("Carpeta inválida.");
             carpeta = Path.GetFullPath(carpetaBase);
         }
-        public static ThemeProfileStore UsuarioActual() => new ThemeProfileStore(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AOUpdate", "temas"));
+        public static ThemeProfileStore UsuarioActual() => new ThemeProfileStore(AOUpdate.Core.RutasConfiguracion.Archivo("temas"));
 
         public IReadOnlyList<ThemeProfile> Listar()
         {
