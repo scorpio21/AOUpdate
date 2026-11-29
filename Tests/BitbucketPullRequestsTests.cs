@@ -148,13 +148,85 @@ public class BitbucketPullRequestsTests
         await Assert.ThrowsAsync<ArgumentException>(()=>new BitbucketRepos(http,Cloud).CambiarPullRequestAsync("aoupdate","demo",0,true,default));
     }
     [Fact]
-    public async Task ServerMantieneSoloLectura()
+    public async Task ServerCreaPullRequest()
+    {
+        using var http = new HttpClient(new Handler(async (req,ct) => {
+            Assert.Equal(HttpMethod.Post, req.Method);
+            Assert.Equal("Bearer", req.Headers.Authorization!.Scheme);
+            Assert.Equal("/bb/rest/api/1.0/projects/PROJ/repos/demo/pull-requests", req.RequestUri!.AbsolutePath);
+            using var json = System.Text.Json.JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+            var root = json.RootElement;
+            Assert.Equal("Cambio", root.GetProperty("title").GetString());
+            foreach (var (campo, rama) in new[] { ("fromRef", "feature/test"), ("toRef", "main") }) {
+                var referencia = root.GetProperty(campo);
+                Assert.Equal("refs/heads/" + rama, referencia.GetProperty("id").GetString());
+                Assert.Equal("demo", referencia.GetProperty("repository").GetProperty("slug").GetString());
+                Assert.Equal("PROJ", referencia.GetProperty("repository").GetProperty("project").GetProperty("key").GetString());
+            }
+            return Json("", HttpStatusCode.Created);
+        }));
+        var api = new BitbucketRepos(http,Server);
+        Assert.True(api.PermiteEscrituraPullRequests);
+        await api.CrearPullRequestAsync("PROJ","demo","Cambio","feature/test","main",default);
+    }
+    [Theory]
+    [InlineData(true,"merge")]
+    [InlineData(false,"decline")]
+    public async Task ServerCambiaPullRequestConVersion(bool fusionar, string accion)
+    {
+        using var http = new HttpClient(new Handler(async (req,ct) => {
+            Assert.Equal(HttpMethod.Post, req.Method);
+            Assert.Equal("/bb/rest/api/1.0/projects/PROJ/repos/demo/pull-requests/7/" + accion, req.RequestUri!.AbsolutePath);
+            Assert.Equal("?version=0", req.RequestUri.Query);
+            using var json = System.Text.Json.JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+            Assert.Equal(0, json.RootElement.GetProperty("version").GetInt32());
+            return Json("", HttpStatusCode.NoContent);
+        }));
+        await new BitbucketRepos(http,Server).CambiarPullRequestAsync("PROJ","demo",7,fusionar,default,0);
+    }
+    [Theory]
+    [InlineData(null)]
+    [InlineData(-1)]
+    public async Task ServerBloqueaVersionInvalida(int? version)
     {
         using var http = new HttpClient(new Handler((_,_)=>throw new Exception("No debe enviar")));
+        await Assert.ThrowsAsync<ArgumentException>(()=>new BitbucketRepos(http,Server).CambiarPullRequestAsync("PROJ","demo",7,true,default,version));
+    }
+    [Fact]
+    public async Task ServerRamasPaginadas()
+    {
+        int llamadas = 0;
+        using var http = new HttpClient(new Handler((req,ct) => {
+            Assert.Equal("/bb/rest/api/1.0/projects/PROJ/repos/demo/branches",req.RequestUri!.AbsolutePath);
+            llamadas++;
+            if (llamadas == 2) Assert.Contains("start=12",req.RequestUri.Query);
+            return Task.FromResult(Json(llamadas == 1 ? """{"values":[{"displayId":"main"}],"isLastPage":false,"nextPageStart":12}""" : """{"values":[{"displayId":"main"},{"displayId":"feature/test"}],"isLastPage":true}"""));
+        }));
+        Assert.Equal(new[]{"feature/test","main"},await new BitbucketRepos(http,Server).RamasAsync("PROJ","demo",default));
+        Assert.Equal(2,llamadas);
+    }
+    [Fact]
+    public async Task ServerLeeVersionYBloqueaAccionesSinElla()
+    {
+        using var http = new HttpClient(new Handler((_,_)=>Task.FromResult(Json("""{"values":[{"id":1,"state":"OPEN","version":0},{"id":2,"state":"OPEN"},{"id":3,"state":"MERGED","version":4}],"isLastPage":true}"""))));
         var api = new BitbucketRepos(http,Server);
-        Assert.False(api.PermiteEscrituraPullRequests);
-        await Assert.ThrowsAsync<NotSupportedException>(()=>api.CrearPullRequestAsync("PROJ","demo","Cambio","feature","main",default));
-        await Assert.ThrowsAsync<NotSupportedException>(()=>api.CambiarPullRequestAsync("PROJ","demo",1,true,default));
+        var prs = await api.PullRequestsAsync("PROJ","demo","OPEN",default);
+        Assert.Equal(0,prs[0].Version);
+        Assert.True(api.PuedeCambiarPullRequest(prs[0]));
+        Assert.False(api.PuedeCambiarPullRequest(prs[1]));
+        Assert.False(api.PuedeCambiarPullRequest(prs[2]));
+    }
+    [Fact]
+    public async Task ServerConflictoNoReintenta()
+    {
+        int llamadas = 0;
+        using var http = new HttpClient(new Handler((_,_)=> {
+            llamadas++;
+            return Task.FromResult(Json("""{"errors":[{"message":"Version mismatch"}]}""",HttpStatusCode.Conflict));
+        }));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(()=>new BitbucketRepos(http,Server).CambiarPullRequestAsync("PROJ","demo",7,true,default,1));
+        Assert.Contains("versión desactualizada",BitbucketRepos.ErrorPullRequest(ex.Message));
+        Assert.Equal(1,llamadas);
     }
     [Fact]
     public async Task CloudRamasPaginadasOrdenadasSinDuplicados()

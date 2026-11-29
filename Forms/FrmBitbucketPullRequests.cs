@@ -79,7 +79,7 @@ public partial class FrmBitbucketPullRequests : Form
             {
                 try
                 {
-                    var ramas = await api.RamasCloudAsync(grupo, repo, cts.Token);
+                    var ramas = await api.RamasAsync(grupo, repo, cts.Token);
                     ActualizarRamas(txtOrigen, ramas);
                     ActualizarRamas(txtDestino, ramas, destino: true);
                     ramasCargadas = true;
@@ -108,7 +108,7 @@ public partial class FrmBitbucketPullRequests : Form
     {
         bool libre = api?.PermiteEscrituraPullRequests == true && operacion == null;
         btnCrear.Enabled = txtTituloPR.Enabled = txtOrigen.Enabled = txtDestino.Enabled = libre && ramasCargadas && !estadoIncierto;
-        btnFusionar.Enabled = btnRechazar.Enabled = libre && !estadoIncierto && filtroCargado == cmbEstado.SelectedIndex && Seleccion?.Estado == "OPEN";
+        btnFusionar.Enabled = btnRechazar.Enabled = libre && !estadoIncierto && filtroCargado == cmbEstado.SelectedIndex && api.PuedeCambiarPullRequest(Seleccion);
     }
     private async void CrearClick(object sender, EventArgs e)
     {
@@ -123,10 +123,10 @@ public partial class FrmBitbucketPullRequests : Form
     private async Task Cambiar(bool fusionar)
     {
         var pr = Seleccion;
-        if (pr?.Estado != "OPEN") return;
+        if (!api.PuedeCambiarPullRequest(pr)) return;
         string accion = fusionar ? "Fusionar" : "Rechazar";
         if (MessageBox.Show(this, $"{accion} PR #{pr.Id} — {pr.Titulo} ({pr.Origen} → {pr.Destino})?", "Confirmar operación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-        await Escribir(ct => api.CambiarPullRequestAsync(grupo, repo, pr.Id, fusionar, ct), fusionar ? 1 : 2);
+        await Escribir(ct => api.CambiarPullRequestAsync(grupo, repo, pr.Id, fusionar, ct, pr.Version), fusionar ? 1 : 2);
     }
     private async Task Escribir(Func<CancellationToken, Task> accion, int filtro)
     {

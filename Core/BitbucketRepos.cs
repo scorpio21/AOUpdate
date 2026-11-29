@@ -26,7 +26,7 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
         req.Headers.Authorization = cuenta.Cloud ? new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(cuenta.Correo + ":" + cuenta.Token))) : new("Bearer", cuenta.Token);
         if (cuerpo != null) req.Content = new StringContent(JsonSerializer.Serialize(cuerpo), Encoding.UTF8, "application/json");
         // Para escrituras PR basta el estado HTTP; no dependemos del cuerpo de éxito.
-        bool escrituraPr = metodo == HttpMethod.Post && uri.AbsolutePath.Contains("/pullrequests", StringComparison.Ordinal);
+        bool escrituraPr = metodo == HttpMethod.Post && (uri.AbsolutePath.Contains("/pullrequests", StringComparison.Ordinal) || uri.AbsolutePath.Contains("/pull-requests", StringComparison.Ordinal));
         using var res = await http.SendAsync(req, escrituraPr ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
         if (!res.IsSuccessStatusCode)
         {
@@ -141,16 +141,20 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
         foreach (var e in await Paginas(RutaRepos(grupo), ct).ConfigureAwait(false)) resultado.Add(Leer(e, grupo));
         return resultado;
     }
-    public sealed record PullRequest(int Id, string Titulo, string Estado, string Origen, string Destino, string Autor, string Descripcion);
+    public sealed record PullRequest(int Id, string Titulo, string Estado, string Origen, string Destino, string Autor, string Descripcion) { public int? Version { get; init; } }
     private static JsonElement Objeto(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Object ? v : default;
     private static string Campo(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object ? Texto(e, k) : "";
     public async Task<List<string>> RamasCloudAsync(string grupo, string repo, CancellationToken ct)
     {
         if (!cuenta.Cloud) throw new NotSupportedException("Consulta de ramas disponible en Cloud.");
+        return await RamasAsync(grupo, repo, ct).ConfigureAwait(false);
+    }
+    public async Task<List<string>> RamasAsync(string grupo, string repo, CancellationToken ct)
+    {
         var resultado = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var e in await Paginas(RutaRepos(grupo) + "/" + Segmento(repo) + "/refs/branches", ct, longitudCloud: 50).ConfigureAwait(false))
+        foreach (var e in await Paginas(RutaRepos(grupo) + "/" + Segmento(repo) + (cuenta.Cloud ? "/refs/branches" : "/branches"), ct, longitudCloud: 50).ConfigureAwait(false))
         {
-            string nombre = Campo(e, "name");
+            string nombre = Campo(e, cuenta.Cloud ? "name" : "displayId");
             if (!string.IsNullOrWhiteSpace(nombre)) resultado.Add(nombre);
         }
         return new List<string>(resultado);
@@ -171,6 +175,7 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
         if (mensaje.StartsWith("Bitbucket HTTP 401 ", StringComparison.Ordinal)) return "Bitbucket HTTP 401: comprueba las credenciales.";
         if (mensaje.StartsWith("Bitbucket HTTP 403 ", StringComparison.Ordinal)) return "Bitbucket HTTP 403: comprueba los permisos del token y del repositorio.";
         if (mensaje.StartsWith("Bitbucket HTTP 404 ", StringComparison.Ordinal)) return "Bitbucket HTTP 404: recurso no encontrado o sin acceso.";
+        if (mensaje.StartsWith("Bitbucket HTTP 409 ", StringComparison.Ordinal)) return "Bitbucket HTTP 409: conflicto o versión desactualizada. Consulta el estado. Detalle: " + mensaje;
         if (mensaje.StartsWith("Bitbucket HTTP 429 ", StringComparison.Ordinal)) return "Bitbucket HTTP 429: límite de solicitudes alcanzado.";
         return mensaje.StartsWith("Bitbucket HTTP ", StringComparison.Ordinal) ? "Error de Bitbucket. Consulta el estado antes de repetir. Detalle: " + mensaje : "Respuesta no válida. Consulta el estado antes de repetir.";
     }
@@ -186,32 +191,35 @@ public sealed class BitbucketRepos(HttpClient http, BitbucketCredentialStore.Dat
             string origen = cuenta.Cloud ? Campo(Objeto(Objeto(e,"source"),"branch"),"name") : Campo(Objeto(e,"fromRef"),"displayId");
             string destino = cuenta.Cloud ? Campo(Objeto(Objeto(e,"destination"),"branch"),"name") : Campo(Objeto(e,"toRef"),"displayId");
             resultado.Add(new(numero, Texto(e,"title"), Texto(e,"state"), origen, destino,
-                cuenta.Cloud ? Campo(autor,"display_name") : Campo(Objeto(autor,"user"),"displayName"), Texto(e,"description")));
+                cuenta.Cloud ? Campo(autor,"display_name") : Campo(Objeto(autor,"user"),"displayName"), Texto(e,"description")) { Version = !cuenta.Cloud && e.TryGetProperty("version", out var version) && version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out int v) && v >= 0 ? v : null });
         }
         return resultado;
     }
-    public bool PermiteEscrituraPullRequests => cuenta.Cloud;
-    private string RutaPullRequestsCloud(string grupo, string repo)
+    public bool PermiteEscrituraPullRequests => true;
+    public bool PuedeCambiarPullRequest(PullRequest? pr) => pr is { Estado: "OPEN" } && (cuenta.Cloud || pr.Version is >= 0);
+    private string RutaPullRequests(string grupo, string repo)
     {
-        if (!cuenta.Cloud) throw new NotSupportedException("Escritura de Pull Requests Server pendiente.");
-        return RutaRepos(grupo) + "/" + Segmento(repo) + "/pullrequests";
+        return RutaRepos(grupo) + "/" + Segmento(repo) + (cuenta.Cloud ? "/pullrequests" : "/pull-requests");
     }
     public async Task CrearPullRequestAsync(string grupo, string repo, string titulo, string origen, string destino, CancellationToken ct)
     {
         titulo = titulo.Trim(); origen = origen.Trim(); destino = destino.Trim();
         if (titulo.Length == 0 || origen.Length == 0 || destino.Length == 0 || origen == destino)
             throw new ArgumentException("Indica título y dos ramas diferentes.");
-        var ruta = RutaPullRequestsCloud(grupo, repo);
-        await Solicitar(new Uri(BitbucketApi.ApiBase(cuenta), ruta), HttpMethod.Post, new {
+        var ruta = RutaPullRequests(grupo, repo);
+        object cuerpo = cuenta.Cloud ? new {
             title = titulo, source = new { branch = new { name = origen } },
             destination = new { branch = new { name = destino } }, close_source_branch = false
-        }, ct).ConfigureAwait(false);
+        } : new { title = titulo, fromRef = new { id = "refs/heads/" + origen, repository = new { slug = repo, project = new { key = grupo } } }, toRef = new { id = "refs/heads/" + destino, repository = new { slug = repo, project = new { key = grupo } } } };
+        await Solicitar(new Uri(BitbucketApi.ApiBase(cuenta), ruta), HttpMethod.Post, cuerpo, ct).ConfigureAwait(false);
     }
-    public async Task CambiarPullRequestAsync(string grupo, string repo, int id, bool fusionar, CancellationToken ct)
+    public async Task CambiarPullRequestAsync(string grupo, string repo, int id, bool fusionar, CancellationToken ct, int? version = null)
     {
         if (id <= 0) throw new ArgumentException("ID no válido.");
-        var ruta = RutaPullRequestsCloud(grupo, repo) + "/" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + (fusionar ? "/merge" : "/decline");
-        object? cuerpo = fusionar ? new { close_source_branch = false } : null;
+        var ruta = RutaPullRequests(grupo, repo) + "/" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + (fusionar ? "/merge" : "/decline");
+        if (!cuenta.Cloud && version is not >= 0) throw new ArgumentException("Consulta la versión de la Pull Request antes de operar.");
+        if (!cuenta.Cloud) ruta += "?version=" + version!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        object? cuerpo = cuenta.Cloud ? (fusionar ? new { close_source_branch = false } : null) : new { version = version!.Value };
         await Solicitar(new Uri(BitbucketApi.ApiBase(cuenta), ruta), HttpMethod.Post, cuerpo, ct).ConfigureAwait(false);
     }
     public async Task<Repo> CrearAsync(string grupo, string nombre, bool privado, CancellationToken ct, string? proyecto = null)
