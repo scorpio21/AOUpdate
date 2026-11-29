@@ -71,6 +71,7 @@ partial class FrmBitbucketRepos
         cmbProyecto.Size = new Size(485, 32);
         cmbProyecto.DropDownStyle = ComboBoxStyle.DropDown;
         cmbProyecto.TextChanged += ProyectoChanged;
+        cmbProyecto.SelectedIndexChanged += ProyectoChanged;
         Controls.Add(cmbProyecto);
         lblFiltro = new Label();
         lblFiltro.Name = "lblFiltro";

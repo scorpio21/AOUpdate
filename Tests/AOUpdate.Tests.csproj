@@ -18,6 +18,7 @@
     <None Include="../Forms/Frm*.resx" Link="IconFixtures/Forms/%(Filename).xml" TargetPath="IconFixtures/Forms/%(Filename).xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Core/BitbucketProjectPreferences.cs" Link="BitbucketProjectPreferences.cs" />
     <Compile Include="../Core/BitbucketRepos.cs" Link="BitbucketRepos.cs" />
     <Compile Include="../Core/BitbucketApi.cs" Link="BitbucketApi.cs" />
     <Compile Include="../Core/BitbucketCredentialStore.cs" Link="BitbucketCredentialStore.cs" />

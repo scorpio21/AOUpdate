@@ -164,7 +164,7 @@ namespace AOUpdate
 
         private void CambiarRepositorio(string ruta, bool guardar = true)
         {
-            if (cambiandoRepositorio || string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase)) return;
+            if (cambiandoRepositorio) return;
             if (operacionGitCts != null)
             {
                 MessageBox.Show(this, "No se puede cambiar de repositorio durante una operación Git.", "Git en curso");
@@ -173,11 +173,20 @@ namespace AOUpdate
             }
             if (!GitRepositoryCatalog.EsRepositorioLocal(ruta))
             {
-                MessageBox.Show(this, "El repositorio ya no existe o no contiene .git: " + ruta,
-                    "Repositorio no disponible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (GitRepositoryCatalog.CarpetaAusenteEnUnidadDisponible(ruta))
+                {
+                    QuitarRepositorio(ruta);
+                    MessageBox.Show(this, "El repositorio ya no existe y se ha quitado de la lista: " + ruta,
+                        "Repositorio no disponible", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                if (MessageBox.Show(this, "El repositorio no está disponible o no contiene .git. ¿Quitar de la lista?\n" + ruta,
+                    "Repositorio no disponible", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+                    == DialogResult.Yes) QuitarRepositorio(ruta);
                 RefrescarRepositorios();
                 return;
             }
+            if (string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase)) return;
             GuardarActividadActual();
             GuardarConsolaActual();
             CancelarConsultaHistorial();
@@ -226,17 +235,25 @@ namespace AOUpdate
             string ruta = config.Repositorios[listaRepositorios.SelectedIndex];
             if (MessageBox.Show(this, "¿Quitar de la lista el repositorio " + ruta + "?\nNo se eliminarán sus archivos.",
                     "Quitar repositorio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            QuitarRepositorio(ruta);
+        }
+
+        private void QuitarRepositorio(string ruta)
+        {
             bool quitandoActual = string.Equals(repoPath, ruta, StringComparison.OrdinalIgnoreCase);
-            config.Repositorios.RemoveAt(listaRepositorios.SelectedIndex);
+            config.Repositorios.RemoveAll(r => string.Equals(r, ruta, StringComparison.OrdinalIgnoreCase));
             historialActividad.Quitar(ruta);
             if (quitandoActual)
             {
+                CancelarConsultaHistorial();
                 estadoGitCts?.Cancel();
                 repoPath = config.Repositorios.FirstOrDefault(GitRepositoryCatalog.EsRepositorioLocal) ?? string.Empty;
                 config.RutaRepo = repoPath;
                 repositorioComprobado = null;
                 ultimaComprobacionRemota = null;
                 RestaurarActividad(repoPath);
+                RestaurarConsola(repoPath);
+                LimpiarHistorialVisible();
                 ActualizarGraficaIntegrada(true);
                 ActualizarInfoRepo();
             }

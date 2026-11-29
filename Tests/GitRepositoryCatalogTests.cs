@@ -40,6 +40,18 @@ namespace AOUpdate.Tests
             try { Assert.True(GitRepositoryCatalog.EsRepositorioLocal(ruta)); }
             finally { Directory.Delete(ruta, true); }
         }
+        [Fact] public void CarpetaAusente_DetectaRutaBorrada()
+        {
+            Assert.True(GitRepositoryCatalog.CarpetaAusenteEnUnidadDisponible(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))));
+        }
+        [Fact] public void CarpetaAusente_NoEliminaCarpetaExistente()
+        {
+            Assert.False(GitRepositoryCatalog.CarpetaAusenteEnUnidadDisponible(Path.GetTempPath()));
+        }
+        [Fact] public void CarpetaAusente_NoAceptaRutaVacia()
+        {
+            Assert.False(GitRepositoryCatalog.CarpetaAusenteEnUnidadDisponible(""));
+        }
         [Fact] public void Nombre_DevuelveUltimoDirectorio()
         {
             Assert.Equal("proyecto", GitRepositoryCatalog.Nombre(Path.Combine(Path.GetTempPath(), "proyecto")));

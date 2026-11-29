@@ -1,5 +1,9 @@
 ## v1.0.8 - En desarrollo
 
+- Corrección adicional: al seleccionar un repositorio local cuya carpeta ha desaparecido de una unidad accesible, se retira su registro y pestaña, se guarda la configuración y se conserva el resto de repositorios. Para rutas no disponibles o sin .git se ofrece retirada manual. Tres pruebas nuevas previstas (1011 acumuladas); pendiente validación Windows.
+
+- Issue #23, fase 4.1.3: persistencia local de la clave del proyecto Cloud por cuenta y espacio de trabajo, incluso sin permiso de listado de proyectos. Guardado al consultar, cambiar de espacio, crear, abrir Pull Requests o cerrar; recuperación por clave o texto manual. Base comunicada: 1003 pruebas correctas; cinco nuevas previstas (1008). Pendiente compilación y validación Windows.
+
 - Issue #23, fase 4.1.2: corregida la consulta Cloud de Pull Requests (pagelen=50 en lugar de 100), manteniendo la paginación y los límites de los demás endpoints. Navegación con ReviewNavigation: oculta Repositorios mientras se consulta PR y lo restaura al cerrar. Base validada: 1000 pruebas; tres casos de regresión nuevos (1003 previstas). Pendiente validación Windows y API real.
 
 - Issue #23, fase 4.1.1: corregida la sugerencia de icono del botón Pull Requests con IconoBtnResumen. Compilación de fase 4.1 correcta en Windows; 999 de 1000 pruebas superadas antes de esta corrección. Pendiente repetir las 1000 pruebas y validar la consulta real.

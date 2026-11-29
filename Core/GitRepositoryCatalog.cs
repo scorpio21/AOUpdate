@@ -36,6 +36,23 @@ namespace AOUpdate.Core
             return Directory.Exists(git) || File.Exists(git);
         }
 
+        // No confundir una unidad desconectada o un acceso denegado con una carpeta borrada.
+        public static bool CarpetaAusenteEnUnidadDisponible(string ruta)
+        {
+            if (string.IsNullOrWhiteSpace(ruta)) return false;
+            try
+            {
+                string completa = Path.GetFullPath(ruta);
+                string? raiz = Path.GetPathRoot(completa);
+                if (string.IsNullOrEmpty(raiz) || !Directory.Exists(raiz)) return false;
+                try { File.GetAttributes(completa); return false; }
+                catch (FileNotFoundException) { return true; }
+                catch (DirectoryNotFoundException) { return true; }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
+            { return false; }
+        }
+
         public static string Nombre(string ruta)
         {
             if (string.IsNullOrWhiteSpace(ruta)) return "Sin repositorio";
