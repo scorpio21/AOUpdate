@@ -49,6 +49,8 @@ namespace AOUpdate
         private InterruptorConfiguracion chkConfirmarDestructivos;
         private Label lblNotaSeguridad;
         private Label lblMantenimiento;
+        private Label lblRepositorioMantenimiento;
+        private TextBox txtRepositorioMantenimiento;
         private TextBox txtMantenimiento;
         private Label lblMantenimientoEstado;
         private Button btnGuardarMantenimiento;
@@ -109,6 +111,8 @@ namespace AOUpdate
             chkConfirmarDestructivos = new InterruptorConfiguracion();
             lblNotaSeguridad = new Label();
             lblMantenimiento = new Label();
+            lblRepositorioMantenimiento = new Label();
+            txtRepositorioMantenimiento = new TextBox();
             txtMantenimiento = new TextBox();
             lblMantenimientoEstado = new Label();
             btnGuardarMantenimiento = new Button();
@@ -308,7 +312,16 @@ namespace AOUpdate
             chkConfirmarDestructivos.UseVisualStyleBackColor = false;
             lblNotaSeguridad.Name = "lblNotaSeguridad";
             lblNotaSeguridad.Location = new Point(72, 154);
-            lblNotaSeguridad.Size = new Size(502, 64);
+            lblNotaSeguridad.Size = new Size(502, 30);
+            lblRepositorioMantenimiento.Name = "lblRepositorioMantenimiento";
+            lblRepositorioMantenimiento.Location = new Point(22, 185);
+            lblRepositorioMantenimiento.Size = new Size(205, 26);
+            lblRepositorioMantenimiento.Text = "Repositorio (opcional):";
+            txtRepositorioMantenimiento.Name = "txtRepositorioMantenimiento";
+            txtRepositorioMantenimiento.Location = new Point(230, 183);
+            txtRepositorioMantenimiento.Size = new Size(342, 27);
+            txtRepositorioMantenimiento.MaxLength = 140;
+            txtRepositorioMantenimiento.PlaceholderText = "propietario/repositorio";
             lblNotaSeguridad.Text = "Solicitar confirmación antes de eliminar archivos o descartar cambios.";
             lblNotaSeguridad.Tag = "ayuda";
             lblMantenimiento.Location = new Point(22, 215);
@@ -472,6 +485,8 @@ namespace AOUpdate
             grpSeguridad.Controls.Add(grpSeguridadIntro);
             grpSeguridad.Controls.Add(chkConfirmarDestructivos);
             grpSeguridad.Controls.Add(lblNotaSeguridad);
+            grpSeguridad.Controls.Add(lblRepositorioMantenimiento);
+            grpSeguridad.Controls.Add(txtRepositorioMantenimiento);
             grpSeguridad.Controls.Add(lblMantenimiento);
             grpSeguridad.Controls.Add(txtMantenimiento);
             grpSeguridad.Controls.Add(lblMantenimientoEstado);

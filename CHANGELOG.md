@@ -1,5 +1,9 @@
 ## v1.0.9 - En desarrollo
 
+- Issue #42, fase 1.4: infraestructura de vista previa, confirmación obligatoria y auditoría de mantenimiento en `auditoria-mantenimiento.jsonl`. Se exige registrar el inicio antes de ejecutar; no hay reintentos automáticos y los resultados inciertos se distinguen de los rechazos. Identificadores de repositorio y objetivo registrados como huellas SHA-256, sin cuerpos ni excepciones libres. Sin endpoints de borrado ni integración visual todavía. 16 casos nuevos (1107 previstos); fase 1.3 validada por el usuario con 1091 pruebas, sin errores ni advertencias y lectura real de Actions, Releases y Tags. Pendiente compilación de fase 1.4.
+
+- Issue #42, fase 1.3: diagnóstico opcional por propietario/repositorio desde Seguridad, consultas GET de Actions, Releases y Tags, sin redirecciones ni escrituras, errores HTTP sin cuerpo y permisos de escritura expresamente no verificados. Ocho casos nuevos (1091 previstos). Base 1.2.3 validada: 1083 pruebas, cero errores y advertencias. Pendiente compilación y comprobación real de fase 1.3.
+
 - Issue #42, fase 1.2.3: corregida la advertencia xUnit2031 usando Assert.Single con predicado directo, sin cambiar las comprobaciones ni el número de pruebas. Fase 1.2.2: 1083 pruebas superadas, cero errores y una advertencia; token guardado, aceptado y persistente, iconos visibles en modo oscuro. Pendiente validar compilación sin advertencias y modo claro.
 
 - Issue #42, fase 1.2.2: los tres botones de mantenimiento muestran sus iconos predeterminados sin preferencias guardadas; se mantienen las personalizaciones y se recupera el icono predeterminado al restaurar o si el recurso personalizado no está disponible. Base validada en Windows: 1080 pruebas, cero errores y advertencias. Tres casos adicionales (1083 previstos); pendiente compilación y comprobación visual.

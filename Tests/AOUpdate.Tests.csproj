@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsTestProject>true</IsTestProject>
@@ -19,7 +19,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Core/GitHubMaintenanceCredentialStore.cs" Link="GitHubMaintenanceCredentialStore.cs" />
+    <Compile Include="../Core/GitHubMaintenanceRepositoryCheck.cs" Link="GitHubMaintenanceRepositoryCheck.cs" />
     <Compile Include="../Core/GitHubMaintenancePolicy.cs" Link="GitHubMaintenancePolicy.cs" />
+    <Compile Include="../Core/GitHubMaintenanceGuard.cs" Link="GitHubMaintenanceGuard.cs" />
     <Compile Include="../Core/RutasConfiguracion.cs" Link="RutasConfiguracion.cs" />
     <Compile Include="../Core/BitbucketProjectPreferences.cs" Link="BitbucketProjectPreferences.cs" />
     <Compile Include="../Core/BitbucketRepos.cs" Link="BitbucketRepos.cs" />

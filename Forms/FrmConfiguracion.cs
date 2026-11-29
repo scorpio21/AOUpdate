@@ -121,6 +121,7 @@ namespace AOUpdate
         private async void ComprobarMantenimiento_Click(object sender, EventArgs e)
         {
             btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = false;
+            txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = false;
             try
             {
                 var cfg = ConfigGit.Cargar();
@@ -128,11 +129,26 @@ namespace AOUpdate
                 if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "No hay token disponible para comprobar."; return; }
                 using var handler = new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false };
                 using var cliente = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+                string repositorio = txtRepositorioMantenimiento.Text.Trim();
+                if (repositorio.Length > 0)
+                {
+                    try { repositorio = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repositorio); }
+                    catch (ArgumentException) { lblMantenimientoEstado.Text = "Introduce propietario/repositorio de GitHub."; return; }
+                }
                 var resultado = await GitHubMaintenanceCredentialStore.ComprobarAsync(cliente, token);
-                if (!IsDisposed) lblMantenimientoEstado.Text = resultado;
+                if (IsDisposed) return;
+                lblMantenimientoEstado.Text = resultado;
+                if (repositorio.Length > 0 && resultado.StartsWith("Credencial aceptada", StringComparison.Ordinal))
+                {
+                    var permisos = await GitHubMaintenanceRepositoryCheck.ConsultarAsync(cliente, token, repositorio);
+                    if (IsDisposed) return;
+                    lblMantenimientoEstado.Text = "Consulta del repositorio completada. Permisos de escritura no verificados.";
+                    MessageBox.Show(this, string.Join("\n\n", permisos.Select(p => p.Area + ": " + p.Diagnostico + "\nEscritura: " + p.PermisoEscritura)),
+                        "Permisos de mantenimiento (solo lectura)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
             catch (Exception) { if (!IsDisposed) lblMantenimientoEstado.Text = "No se pudo comprobar la credencial. Revisa el token y la conexión."; }
-            finally { if (!IsDisposed) btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = true; }
+            finally { if (!IsDisposed) { btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = true; txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = true; } }
         }
 
         private void RefrescarBitbucket()
