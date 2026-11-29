@@ -1,5 +1,13 @@
 ## v1.0.8 - En desarrollo
 
+- Issue #23, fase 4.2.4: destino main por defecto si existe, conservando elecciones válidas; las escrituras PR Cloud reconocen respuestas HTTP 2xx sin depender del cuerpo y distinguen aceptación de actualización fallida; mensajes de cancelación y conexión sin reintento automático. Base 4.2.3 validada en Windows: 1026 pruebas y ambos temas. Once casos nuevos (1037 previstos); pendiente compilación y validación real.
+
+- Issue #23, fase 4.2.3: contraste visual de botones deshabilitados en Pull Requests Bitbucket para ambos temas, restaurando sus colores originales al habilitarse y respetando alto contraste. Base validada: 1026 pruebas; comprobación visual y compilación pendientes.
+
+- Issue #23, fase 4.2.2: selectores de ramas Cloud paginados, conservación de lista y selección tras errores, bloqueo de escritura hasta actualizar el estado, mensajes habituales en español y acciones de fusión/rechazo solo sobre PR abiertas. Base validada en Windows y Bitbucket Cloud: 1017 pruebas y operaciones reales de creación, fusión y rechazo. Nueve casos nuevos (1026 previstas); pendiente compilación y revisión visual Windows.
+
+- Issue #23, fase 4.2.1: creación de Pull Requests Cloud entre ramas del mismo repositorio, fusión y rechazo con confirmación, actualización de filtros y botones personalizables. No solicita borrar la rama origen. Server/Data Center conserva lectura. Base validada: 1011 pruebas; seis casos nuevos (1017 previstas). Compilación y API real pendientes.
+
 - Corrección adicional: al seleccionar un repositorio local cuya carpeta ha desaparecido de una unidad accesible, se retira su registro y pestaña, se guarda la configuración y se conserva el resto de repositorios. Para rutas no disponibles o sin .git se ofrece retirada manual. Tres pruebas nuevas previstas (1011 acumuladas); pendiente validación Windows.
 
 - Issue #23, fase 4.1.3: persistencia local de la clave del proyecto Cloud por cuenta y espacio de trabajo, incluso sin permiso de listado de proyectos. Guardado al consultar, cambiar de espacio, crear, abrir Pull Requests o cerrar; recuperación por clave o texto manual. Base comunicada: 1003 pruebas correctas; cinco nuevas previstas (1008). Pendiente compilación y validación Windows.

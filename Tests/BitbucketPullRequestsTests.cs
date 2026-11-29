@@ -103,4 +103,138 @@ public class BitbucketPullRequestsTests
         var ex=await Assert.ThrowsAsync<InvalidOperationException>(()=>new BitbucketRepos(http,Cloud).PullRequestsAsync("aoupdate","demo","OPEN",default));
         Assert.Contains("403",ex.Message); Assert.DoesNotContain("token-prueba",ex.Message);
     }
+    [Fact]
+    public async Task CloudCreaPullRequestEnRamasIndicadas()
+    {
+        using var http = new HttpClient(new Handler(async (req,ct) => {
+            Assert.Equal(HttpMethod.Post, req.Method);
+            Assert.Equal("/2.0/repositories/aoupdate/demo/pullrequests", req.RequestUri!.AbsolutePath);
+            using var json = System.Text.Json.JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+            var root = json.RootElement;
+            Assert.Equal("Cambio", root.GetProperty("title").GetString());
+            Assert.Equal("feature/test", root.GetProperty("source").GetProperty("branch").GetProperty("name").GetString());
+            Assert.Equal("main", root.GetProperty("destination").GetProperty("branch").GetProperty("name").GetString());
+            Assert.False(root.GetProperty("close_source_branch").GetBoolean());
+            return Json("{}", HttpStatusCode.Created);
+        }));
+        await new BitbucketRepos(http,Cloud).CrearPullRequestAsync("aoupdate","demo","Cambio","feature/test","main",default);
+    }
+    [Theory]
+    [InlineData(true,"merge")]
+    [InlineData(false,"decline")]
+    public async Task CloudCambiaPullRequest(bool fusionar,string ruta)
+    {
+        using var http = new HttpClient(new Handler(async (req,ct) => {
+            Assert.Equal(HttpMethod.Post,req.Method);
+            Assert.Equal("/2.0/repositories/aoupdate/demo/pullrequests/7/"+ruta,req.RequestUri!.AbsolutePath);
+            if (fusionar) {
+                using var json = System.Text.Json.JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+                Assert.False(json.RootElement.GetProperty("close_source_branch").GetBoolean());
+            }
+            return Json("{}");
+        }));
+        await new BitbucketRepos(http,Cloud).CambiarPullRequestAsync("aoupdate","demo",7,fusionar,default);
+    }
+    [Fact]
+    public async Task CloudRechazaRamasIguales()
+    {
+        using var http = new HttpClient(new Handler((_,_)=>throw new Exception("No debe enviar")));
+        await Assert.ThrowsAsync<ArgumentException>(()=>new BitbucketRepos(http,Cloud).CrearPullRequestAsync("aoupdate","demo","Cambio","main","main",default));
+    }
+    [Fact]
+    public async Task CloudRechazaIdInvalido()
+    {
+        using var http = new HttpClient(new Handler((_,_)=>throw new Exception("No debe enviar")));
+        await Assert.ThrowsAsync<ArgumentException>(()=>new BitbucketRepos(http,Cloud).CambiarPullRequestAsync("aoupdate","demo",0,true,default));
+    }
+    [Fact]
+    public async Task ServerMantieneSoloLectura()
+    {
+        using var http = new HttpClient(new Handler((_,_)=>throw new Exception("No debe enviar")));
+        var api = new BitbucketRepos(http,Server);
+        Assert.False(api.PermiteEscrituraPullRequests);
+        await Assert.ThrowsAsync<NotSupportedException>(()=>api.CrearPullRequestAsync("PROJ","demo","Cambio","feature","main",default));
+        await Assert.ThrowsAsync<NotSupportedException>(()=>api.CambiarPullRequestAsync("PROJ","demo",1,true,default));
+    }
+    [Fact]
+    public async Task CloudRamasPaginadasOrdenadasSinDuplicados()
+    {
+        int llamadas = 0;
+        using var http = new HttpClient(new Handler((req,ct) => {
+            Assert.Equal(HttpMethod.Get, req.Method);
+            Assert.Equal("/2.0/repositories/aoupdate/demo/refs/branches", req.RequestUri!.AbsolutePath);
+            llamadas++;
+            if (llamadas == 1) Assert.Equal("?pagelen=50", req.RequestUri.Query);
+            return Task.FromResult(Json(llamadas == 1 ? """{"values":[{"name":"main"},{"name":"feature/test"}],"next":"https://api.bitbucket.org/2.0/repositories/aoupdate/demo/refs/branches?page=2"}""" : """{"values":[{"name":"main"},{"name":"dev"},{}]}"""));
+        }));
+        Assert.Equal(new[]{"dev","feature/test","main"}, await new BitbucketRepos(http,Cloud).RamasCloudAsync("aoupdate","demo",default));
+        Assert.Equal(2,llamadas);
+    }
+    [Fact]
+    public async Task CloudRamasRechazaPaginaExterna()
+    {
+        int llamadas = 0;
+        using var http = new HttpClient(new Handler((_,_) => { llamadas++; return Task.FromResult(Json("""{"values":[],"next":"https://otro.example/branches"}""")); }));
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>new BitbucketRepos(http,Cloud).RamasCloudAsync("aoupdate","demo",default));
+        Assert.Equal(1,llamadas);
+    }
+    [Fact]
+    public async Task ServerNoConsultaRamasCloud()
+    {
+        using var http = new HttpClient(new Handler((_,_)=>throw new Exception("No debe enviar")));
+        await Assert.ThrowsAsync<NotSupportedException>(()=>new BitbucketRepos(http,Server).RamasCloudAsync("PROJ","demo",default));
+    }
+    [Theory]
+    [InlineData("Bitbucket HTTP 400 (POST /merge). You can't merge until you resolve all merge conflicts.", "conflictos")]
+    [InlineData("Bitbucket HTTP 401 (GET /).", "credenciales")]
+    [InlineData("Bitbucket HTTP 403 (GET /).", "permisos")]
+    [InlineData("Bitbucket HTTP 404 (GET /).", "no encontrado")]
+    [InlineData("Bitbucket HTTP 429 (GET /).", "límite")]
+    [InlineData("Bitbucket HTTP 500 (GET /).", "HTTP 500")]
+    public void ErrorPullRequestExplicaEnEspanol(string entrada, string esperado)
+    {
+        Assert.Contains(esperado, BitbucketRepos.ErrorPullRequest(entrada));
+    }
+    [Theory]
+    [InlineData(201, "respuesta no JSON")]
+    [InlineData(202, "")]
+    [InlineData(204, "")]
+    public async Task CloudCreacionAceptadaNoDependeDelCuerpo(int estado, string cuerpo)
+    {
+        int llamadas = 0;
+        using var http = new HttpClient(new Handler((_, _) => {
+            llamadas++;
+            return Task.FromResult(Json(cuerpo, (HttpStatusCode)estado));
+        }));
+        await new BitbucketRepos(http, Cloud).CrearPullRequestAsync("aoupdate", "demo", "Cambio", "feature", "main", default);
+        Assert.Equal(1, llamadas);
+    }
+    [Fact]
+    public async Task CloudFusionAceptadaNoDependeDelCuerpo()
+    {
+        using var http = new HttpClient(new Handler((_, _) => Task.FromResult(Json("respuesta no JSON", HttpStatusCode.Accepted))));
+        await new BitbucketRepos(http, Cloud).CambiarPullRequestAsync("aoupdate", "demo", 1, true, default);
+    }
+    [Fact]
+    public async Task CloudEscrituraMantieneErrorHttp()
+    {
+        using var http = new HttpClient(new Handler((_, _) => Task.FromResult(Json("""{"error":{"message":"resolve all merge conflicts"}}""", HttpStatusCode.BadRequest))));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => new BitbucketRepos(http, Cloud).CambiarPullRequestAsync("aoupdate", "demo", 1, true, default));
+        Assert.Contains("conflictos", BitbucketRepos.ErrorPullRequest(ex.Message));
+    }
+    [Theory]
+    [InlineData("", true, "main")]
+    [InlineData("feature", true, "feature")]
+    [InlineData("borrada", true, "main")]
+    [InlineData("", false, "")]
+    [InlineData("feature", false, "feature")]
+    public void SeleccionRamaRespetaEleccionYDestinoMain(string anterior, bool destino, string esperado)
+    {
+        Assert.Equal(esperado, BitbucketRepos.RamaSeleccionada(new[] { "feature", "main" }, anterior, destino));
+    }
+    [Fact]
+    public void SinMainNoEligeDestinoArbitrario()
+    {
+        Assert.Equal("", BitbucketRepos.RamaSeleccionada(new[] { "master", "feature" }, "", true));
+    }
 }
