@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.Xml.Linq;
 using AOUpdate.Core;
 using Xunit;
@@ -64,6 +64,33 @@ public class IconosAccionesTests
         var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmConfiguracion" && b.Control == control);
         Assert.Equal(clave, destino.IconoPredeterminado);
         Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
+    }
+
+    [Theory]
+    [InlineData("btnConsultar", "IconoBtnBuscar")]
+    [InlineData("btnCancelar", "IconoBtnCancelar")]
+    [InlineData("btnCargarRepos", "IconoBtnActualizar")]
+    [InlineData("btnWorkflowAnterior", "IconoBtnAnterior")]
+    [InlineData("btnWorkflowSiguiente", "IconoBtnContinuar")]
+    [InlineData("btnFiltrar", "IconoBtnFiltrar")]
+    [InlineData("btnAnterior", "IconoBtnAnterior")]
+    [InlineData("btnSiguiente", "IconoBtnContinuar")]
+    [InlineData("btnCerrar", "IconoBtnCerrar")]
+    [InlineData("btnVistaPrevia", "IconoBtnBuscar")]
+    [InlineData("btnBorrarEjecuciones", "IconoBtnEliminar")]
+    [InlineData("btnBorrarLogs", "IconoBtnEliminar")]
+    public void BotonesActionsTienenIconoPredeterminado(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmGitHubActions" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
+    }
+
+    [Fact]
+    public void VistaPreviaActionsTieneIconoDeCerrar()
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmGitHubActionsPreview" && b.Control == "btnCerrar");
+        Assert.Equal("IconoBtnCerrar", destino.IconoPredeterminado);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -97,6 +97,7 @@ namespace AOUpdate.Core
             ["Quitar token de mantenimiento"] = "IconoBtnEliminar",
             ["Activar en Windows"] = "IconoBtnAceptar",
             ["Actualizar"] = "IconoBtnActualizar",
+            ["Cargar repositorios"] = "IconoBtnActualizar",
             ["Cambiar rama"] = "IconoBtnCambiarRama",
             ["Commit + Push"] = "IconoBtnCommitPush",
             ["Añadir repositorio"] = "IconoBtnAgregarRepositorio",
@@ -134,6 +135,8 @@ namespace AOUpdate.Core
             ["Crear PR"] = "IconoBtnCrear",
             ["Fusionar"] = "IconoBtnAceptar",
             ["Rechazar"] = "IconoBtnCancelar",
+            ["Anterior"] = "IconoBtnAnterior",
+            ["Siguiente"] = "IconoBtnContinuar",
             ["Consultar"] = "IconoBtnBuscar",
             ["Consultar Jira"] = "IconoBtnBuscar",
             ["Continuar"] = "IconoBtnContinuar",
@@ -195,6 +198,9 @@ namespace AOUpdate.Core
             ["Ver en GitHub"] = "IconoBtnVerEnGitHub",
             ["Ver tag (checkout)"] = "IconoBtnTag",
             ["Versiones"] = "IconoBtnVersiones",
+            ["Borrar ejecuciones"] = "IconoBtnEliminar",
+            ["Borrar logs"] = "IconoBtnEliminar",
+            ["Vista previa de limpieza"] = "IconoBtnBuscar",
             ["Vista previa / corregir"] = "IconoBtnCorregirCodigo",
             ["Corregir código"] = "IconoBtnCorregirCodigo",
             ["↺  Limpiar"] = "IconoBtnLimpiar",
@@ -330,6 +336,19 @@ namespace AOUpdate.Core
             new("FrmGestorIconos", "btnRestablecer", "Gestor de iconos", "Restablecer todo"),
             new("FrmGestorIconos", "btnAplicar", "Gestor de iconos", "Aplicar"),
             new("FrmGestorIconos", "btnCerrar", "Gestor de iconos", "Cerrar"),
+            new("FrmGitHubActions", "btnCargarRepos", "GitHub Actions", "Cargar repositorios", "IconoBtnActualizar"),
+            new("FrmGitHubActions", "btnConsultar", "GitHub Actions", "Consultar", "IconoBtnBuscar"),
+            new("FrmGitHubActions", "btnCancelar", "GitHub Actions", "Cancelar", "IconoBtnCancelar"),
+            new("FrmGitHubActions", "btnWorkflowAnterior", "GitHub Actions", "Anterior", "IconoBtnAnterior"),
+            new("FrmGitHubActions", "btnWorkflowSiguiente", "GitHub Actions", "Siguiente", "IconoBtnContinuar"),
+            new("FrmGitHubActions", "btnFiltrar", "GitHub Actions", "Filtrar", "IconoBtnFiltrar"),
+            new("FrmGitHubActions", "btnAnterior", "GitHub Actions", "Anterior", "IconoBtnAnterior"),
+            new("FrmGitHubActions", "btnSiguiente", "GitHub Actions", "Siguiente", "IconoBtnContinuar"),
+            new("FrmGitHubActions", "btnBorrarEjecuciones", "GitHub Actions", "Borrar ejecuciones", "IconoBtnEliminar"),
+            new("FrmGitHubActions", "btnBorrarLogs", "GitHub Actions", "Borrar logs", "IconoBtnEliminar"),
+            new("FrmGitHubActions", "btnVistaPrevia", "GitHub Actions", "Vista previa de limpieza", "IconoBtnBuscar"),
+            new("FrmGitHubActionsPreview", "btnCerrar", "Vista previa de limpieza", "Cerrar", "IconoBtnCerrar"),
+            new("FrmGitHubActions", "btnCerrar", "GitHub Actions", "Cerrar", "IconoBtnCerrar"),
             new("FrmGitLab", "btnListar", "Proyectos GitLab", "Consultar"),
             new("FrmGitLab", "btnCrear", "Proyectos GitLab", "Crear proyecto"),
             new("FrmGitLab", "btnCopiarUrl", "Proyectos GitLab", "Copiar URL Git"),

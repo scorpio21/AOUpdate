@@ -17,14 +17,18 @@ namespace AOUpdate
         private CancellationTokenSource cancelacion;
         private bool ocupado;
         private string proyectoTipos = "";
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string ClaveCreada { get; private set; }
 
         public FrmCrearJira() : this("", "", "", "") { }
 
         public FrmCrearJira(string sitio, string correo, string token, string proyecto)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
             this.sitio = sitio; this.correo = correo; this.token = token;
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            IconosPersonalizadosVentana.Registrar(this);
             txtProyecto.Text = proyecto;
             Icon = IconosAplicacion.CrearJira;
             JiraModernUI.Aplicar(this);

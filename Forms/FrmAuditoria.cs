@@ -13,9 +13,13 @@ namespace AOUpdate
         private IReadOnlyList<GitAuditTrail.Entry> entradas = Array.Empty<GitAuditTrail.Entry>();
         private IReadOnlyList<GitAuditTrail.Entry> visibles = Array.Empty<GitAuditTrail.Entry>();
 
+        public FrmAuditoria() : this(false) { }
+
         public FrmAuditoria(bool oscuro)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
+            IconosPersonalizadosVentana.Registrar(this);
             Icon = AOUpdate.Core.IconosAplicacion.AuditoriaGit;
             cboOperacion.Items.Add("Todas");
             foreach (var op in new[] { "fetch", "pull", "push", "commit", "checkout", "switch", "merge", "rebase", "reset", "clean", "stash", "branch", "tag", "add", "rm", "mv", "init", "cherry-pick", "revert" })

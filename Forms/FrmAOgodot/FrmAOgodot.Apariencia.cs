@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -47,8 +47,7 @@ namespace AOUpdate
             limpiarLogsToolStripMenuItem.ImageKey = "error";
             comfiguraciònAvanzadaToolStripMenuItem.ImageKey = "size";
 
-            modoClaroToolStripMenuItem.ImageKey = "success";
-            modoOscuroToolStripMenuItem.ImageKey = "success";
+            // La marca Checked identifica exclusivamente el tema activo.
             iconosModernosToolStripMenuItem.ImageKey = "info";
 
             acercaDeToolStripMenuItem.ImageKey = "info";
@@ -94,8 +93,17 @@ namespace AOUpdate
             AplicarIconosPersonalizados();
         }
 
+        private void ActualizarIndicadorTema(bool oscuro)
+        {
+
+
+            cambiarTemaRapidoToolStripMenuItem.Text = oscuro ? "☀ Modo claro" : "☾ Modo oscuro";
+            cambiarTemaRapidoToolStripMenuItem.ToolTipText = "Cambiar tema con un clic";
+        }
+
         private void SetModoClaro()
         {
+            ActualizarIndicadorTema(false);
             this.BackColor = Color.FromArgb(246, 248, 251);
             this.ForeColor = Color.FromArgb(29, 55, 86);
             lblAppName.ForeColor = Color.FromArgb(29, 55, 86);
@@ -151,6 +159,7 @@ namespace AOUpdate
 
         private void SetModoOscuro()
         {
+            ActualizarIndicadorTema(true);
             var bgOscuro = Color.FromArgb(30, 30, 30);
             var bgSecundario = Color.FromArgb(40, 40, 40);
             var textoClaro = Color.White;

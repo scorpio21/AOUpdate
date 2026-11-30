@@ -15,7 +15,7 @@ public partial class FrmBitbucketRepos : Form
     private readonly System.Net.Http.HttpClient http = BitbucketApi.CrearCliente();
     private BitbucketRepos api;
     private bool cloud;
-    private readonly BitbucketProjectPreferences preferenciasProyecto = new();
+    private readonly BitbucketProjectPreferences preferenciasProyecto;
     private string cuentaCloud = "";
     private string grupoProyecto = "";
     private bool proyectoModificado;
@@ -39,6 +39,8 @@ public partial class FrmBitbucketRepos : Form
     {
         oscuro = modoOscuro;
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
+        preferenciasProyecto = new BitbucketProjectPreferences();
         IconosPersonalizadosVentana.Registrar(this);
         TemaControlesOscuro.Aplicar(this, oscuro);
         TemaConfiguracion.Aplicar(this, oscuro);

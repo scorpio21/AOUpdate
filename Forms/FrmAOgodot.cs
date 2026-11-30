@@ -18,9 +18,12 @@ namespace AOUpdate
             string.IsNullOrWhiteSpace(Application.ProductVersion)
                 ? "1.0.0"
                 : Application.ProductVersion.Split('+')[0];
-        public FrmAOgodot(string rutaInicio = null)
+        public FrmAOgodot() : this(null) { }
+
+        public FrmAOgodot(string rutaInicio)
         {
             InitializeComponent();
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
             Icon = AOUpdate.Core.IconosAplicacion.Principal;
             FormClosing += GuardarVentanaPrincipal_FormClosing;
             this.Text += $" - v{Version}";
@@ -66,7 +69,7 @@ namespace AOUpdate
                 toolStripStatusLabelRepo.ToolTipText = repoPath;
                 lblRepoActual.Text = nombreRepo;
             }
-            ActualizarEstadoGitEnBarra();
+            if (config != null) ActualizarEstadoGitEnBarra();
         }
 
         // Mantiene visible todo el texto del ListView al cambiar el tamaño de la ventana.

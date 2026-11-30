@@ -13,15 +13,17 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="../Properties/Resources.resx" Link="IconFixtures/Resources.xml" TargetPath="IconFixtures/Resources.xml" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../Forms/Frm*.resx" Link="IconFixtures/Forms/%(Filename).xml" TargetPath="IconFixtures/Forms/%(Filename).xml" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+
   <ItemGroup>
     <Compile Include="../Core/GitHubMaintenanceCredentialStore.cs" Link="GitHubMaintenanceCredentialStore.cs" />
     <Compile Include="../Core/GitHubMaintenanceRepositoryCheck.cs" Link="GitHubMaintenanceRepositoryCheck.cs" />
     <Compile Include="../Core/GitHubMaintenancePolicy.cs" Link="GitHubMaintenancePolicy.cs" />
     <Compile Include="../Core/GitHubMaintenanceGuard.cs" Link="GitHubMaintenanceGuard.cs" />
+    <Compile Include="../Core/GitHubActionsCleanupPreview.cs" Link="GitHubActionsCleanupPreview.cs" />
+    <Compile Include="../Core/GitHubActionsCleanup.cs" Link="GitHubActionsCleanup.cs" />
+    <Compile Include="../Core/GitHubRepositoryCatalog.cs" Link="GitHubRepositoryCatalog.cs" />
+    <Compile Include="../Core/GitHubActionsRetention.cs" Link="GitHubActionsRetention.cs" />
+    <Compile Include="../Core/GitHubActionsReader.cs" Link="GitHubActionsReader.cs" />
     <Compile Include="../Core/RutasConfiguracion.cs" Link="RutasConfiguracion.cs" />
     <Compile Include="../Core/BitbucketProjectPreferences.cs" Link="BitbucketProjectPreferences.cs" />
     <Compile Include="../Core/BitbucketRepos.cs" Link="BitbucketRepos.cs" />
@@ -32,7 +34,7 @@
     <Compile Include="../Core/PreferenciasIconos.cs" Link="PreferenciasIconos.cs" />
     <Compile Include="../Core/DestinosIconos.cs" Link="DestinosIconos.cs" />
     <Compile Include="../Core/DestinosIconosSecundarios.cs" Link="DestinosIconosSecundarios.cs" />
-    <None Include="../Forms/Frm*.Designer.cs" Link="ButtonFixtures/%(Filename).txt" TargetPath="ButtonFixtures/%(Filename).txt" CopyToOutputDirectory="PreserveNewest" />
+
     <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
     <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />
     <Compile Include="../Core/CorreccionCodigo.cs" Link="CorreccionCodigo.cs" />
@@ -103,4 +105,28 @@
     <Compile Include="..\Core\TokenExpiryReminder.cs" Link="TokenExpiryReminder.cs" />
     <Compile Include="..\Core\ReviewHttpError.cs" Link="ReviewHttpError.cs" />
   </ItemGroup>
+
+  <!-- Fixtures copied only at build time: do not expose the same WinForms
+       resources and designer source as linked project items in the IDE. -->
+  <Target Name="CopiarFixturesDisenador" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_FixtureRecursosFormulario Include="$(MSBuildProjectDirectory)/../Forms/Frm*.resx" />
+      <_FixtureCodigoDisenador Include="$(MSBuildProjectDirectory)/../Forms/Frm*.Designer.cs" />
+    </ItemGroup>
+    <MakeDir Directories="$(TargetDir)IconFixtures;$(TargetDir)IconFixtures/Forms;$(TargetDir)ButtonFixtures" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../Properties/Resources.resx"
+          DestinationFiles="$(TargetDir)IconFixtures/Resources.xml" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_FixtureRecursosFormulario)"
+          DestinationFiles="@(_FixtureRecursosFormulario->'$(TargetDir)IconFixtures/Forms/%(Filename).xml')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_FixtureCodigoDisenador)"
+          DestinationFiles="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="$(TargetDir)IconFixtures/Resources.xml" />
+      <FileWrites Include="@(_FixtureRecursosFormulario->'$(TargetDir)IconFixtures/Forms/%(Filename).xml')" />
+      <FileWrites Include="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />
+    </ItemGroup>
+  </Target>
 </Project>

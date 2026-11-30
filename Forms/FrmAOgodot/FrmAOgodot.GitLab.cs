@@ -1,10 +1,26 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
+using AOUpdate.Core;
 
 namespace AOUpdate
 {
     public partial class FrmAOgodot
     {
+        private void gestionarActionsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (operacionGitCts != null) { MessageBox.Show(this, "Termina antes la operación Git activa.", "GitHub Actions"); return; }
+            using var form = new FrmGitHubActions(config.ModoOscuro);
+            if (!string.IsNullOrWhiteSpace(repoPath))
+            {
+                try
+                {
+                    var remoto = EjecutarGit(repoPath, "remote", "get-url", "origin");
+                    if (remoto.ExitCode == 0) form.RepositorioInicial = GitHubIssueLookup.ObtenerRepositorio(remoto.Output);
+                }
+                catch (Exception) { /* El selector sigue disponible sin origen GitHub. */ }
+            }
+            ReviewNavigation.Mostrar(this, form);
+        }
         private void gestionarBitbucketToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (operacionGitCts != null) { MessageBox.Show(this, "Termina antes la operación Git activa.", "Bitbucket"); return; }

@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace AOUpdate
 {
@@ -76,6 +76,7 @@ namespace AOUpdate
             resolverConflictosToolStripMenuItem = new ToolStripMenuItem();
             gestionarGitLabToolStripMenuItem = new ToolStripMenuItem();
             gestionarBitbucketToolStripMenuItem = new ToolStripMenuItem();
+            gestionarActionsToolStripMenuItem = new ToolStripMenuItem();
             solicitudesRevisionToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
@@ -90,11 +91,12 @@ namespace AOUpdate
             toolStripSeparator2 = new ToolStripSeparator();
             comfiguraciònAvanzadaToolStripMenuItem = new ToolStripMenuItem();
             aparienciaToolStripMenuItem = new ToolStripMenuItem();
-            modoClaroToolStripMenuItem = new ToolStripMenuItem();
-            modoOscuroToolStripMenuItem = new ToolStripMenuItem();
+
+
             iconosModernosToolStripMenuItem = new ToolStripMenuItem();
             editarColorAcentoToolStripMenuItem = new ToolStripMenuItem();
             ayudaToolStripMenuItem = new ToolStripMenuItem();
+            cambiarTemaRapidoToolStripMenuItem = new ToolStripMenuItem();
             buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
             abrirGitHubDelProyectoToolStripMenuItem = new ToolStripMenuItem();
@@ -383,7 +385,7 @@ namespace AOUpdate
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem, cambiarTemaRapidoToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Padding = new Padding(5, 1, 0, 1);
@@ -422,7 +424,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, gestionarBitbucketToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, gestionarBitbucketToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, gestionarActionsToolStripMenuItem, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -542,6 +544,9 @@ namespace AOUpdate
             toolStripSeparatorGitHub.Name = "toolStripSeparatorGitHub";
             toolStripSeparatorGitHub.Size = new Size(294, 6);
             // 
+            gestionarActionsToolStripMenuItem.Name = "gestionarActionsToolStripMenuItem";
+            gestionarActionsToolStripMenuItem.Text = "GitHub — Actions...";
+            gestionarActionsToolStripMenuItem.Click += gestionarActionsToolStripMenuItem_Click;
             // crearRepoEnGitHubToolStripMenuItem
             // 
             crearRepoEnGitHubToolStripMenuItem.Name = "crearRepoEnGitHubToolStripMenuItem";
@@ -618,24 +623,17 @@ namespace AOUpdate
             // 
             // aparienciaToolStripMenuItem
             // 
-            aparienciaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { modoClaroToolStripMenuItem, modoOscuroToolStripMenuItem, iconosModernosToolStripMenuItem, editarColorAcentoToolStripMenuItem });
+            aparienciaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iconosModernosToolStripMenuItem, editarColorAcentoToolStripMenuItem });
             aparienciaToolStripMenuItem.Name = "aparienciaToolStripMenuItem";
             aparienciaToolStripMenuItem.Size = new Size(75, 22);
             aparienciaToolStripMenuItem.Text = "Apariencia";
             // 
-            // modoClaroToolStripMenuItem
+            // cambiarTemaRapidoToolStripMenuItem
             // 
-            modoClaroToolStripMenuItem.Name = "modoClaroToolStripMenuItem";
-            modoClaroToolStripMenuItem.Size = new Size(231, 22);
-            modoClaroToolStripMenuItem.Text = "Modo Claro";
-            modoClaroToolStripMenuItem.Click += modoClaroToolStripMenuItem_Click;
-            // 
-            // modoOscuroToolStripMenuItem
-            // 
-            modoOscuroToolStripMenuItem.Name = "modoOscuroToolStripMenuItem";
-            modoOscuroToolStripMenuItem.Size = new Size(231, 22);
-            modoOscuroToolStripMenuItem.Text = "Modo Oscuro";
-            modoOscuroToolStripMenuItem.Click += modoOscuroToolStripMenuItem_Click;
+            cambiarTemaRapidoToolStripMenuItem.Name = "cambiarTemaRapidoToolStripMenuItem";
+            cambiarTemaRapidoToolStripMenuItem.Alignment = ToolStripItemAlignment.Right;
+            cambiarTemaRapidoToolStripMenuItem.Text = "Cambiar tema";
+            cambiarTemaRapidoToolStripMenuItem.Click += cambiarTemaRapidoToolStripMenuItem_Click;
             // 
             // iconosModernosToolStripMenuItem
             // 
@@ -1199,6 +1197,7 @@ namespace AOUpdate
         private ToolStripMenuItem resolverConflictosToolStripMenuItem;
         private ToolStripMenuItem gestionarGitLabToolStripMenuItem;
         private ToolStripMenuItem gestionarBitbucketToolStripMenuItem;
+        private ToolStripMenuItem gestionarActionsToolStripMenuItem;
         private ToolStripMenuItem solicitudesRevisionToolStripMenuItem;
         private ToolStripMenuItem estadisticasRepositorioToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;
@@ -1213,11 +1212,10 @@ namespace AOUpdate
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem comfiguraciònAvanzadaToolStripMenuItem;
         private ToolStripMenuItem aparienciaToolStripMenuItem;
-        private ToolStripMenuItem modoClaroToolStripMenuItem;
-        private ToolStripMenuItem modoOscuroToolStripMenuItem;
         private ToolStripMenuItem iconosModernosToolStripMenuItem;
         private ToolStripMenuItem editarColorAcentoToolStripMenuItem;
         private ToolStripMenuItem ayudaToolStripMenuItem;
+        private ToolStripMenuItem cambiarTemaRapidoToolStripMenuItem;
         private ToolStripMenuItem buscarActualizacionesToolStripMenuItem;
         private ToolStripMenuItem acercaDeToolStripMenuItem;
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;

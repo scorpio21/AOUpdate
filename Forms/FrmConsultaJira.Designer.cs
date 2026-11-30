@@ -43,8 +43,8 @@ namespace AOUpdate
             lblCorreo = new Label();
             txtCorreo = new TextBox();
             lblToken = new Label();
-            txtToken = new TextBox();
             panelTokenSeguro = new TableLayoutPanel();
+            txtToken = new TextBox();
             btnVerToken = new Button();
             btnCopiarToken = new Button();
             lblClave = new Label();
@@ -61,6 +61,7 @@ namespace AOUpdate
             cabecera = new Panel();
             lblTitulo = new Label();
             tabla.SuspendLayout();
+            panelTokenSeguro.SuspendLayout();
             acciones.SuspendLayout();
             cabecera.SuspendLayout();
             SuspendLayout();
@@ -144,8 +145,8 @@ namespace AOUpdate
             lblToken.Text = "Token temporal:";
             lblToken.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // panelTokenSeguro - controles editables desde Visual Studio
-            //
+            // panelTokenSeguro
+            // 
             panelTokenSeguro.ColumnCount = 3;
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 44F));
@@ -154,42 +155,44 @@ namespace AOUpdate
             panelTokenSeguro.Controls.Add(btnVerToken, 1, 0);
             panelTokenSeguro.Controls.Add(btnCopiarToken, 2, 0);
             panelTokenSeguro.Dock = DockStyle.Fill;
-            panelTokenSeguro.Margin = new Padding(3);
+            panelTokenSeguro.Location = new Point(147, 87);
             panelTokenSeguro.Name = "panelTokenSeguro";
             panelTokenSeguro.RowCount = 1;
             panelTokenSeguro.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            panelTokenSeguro.Size = new Size(558, 30);
             panelTokenSeguro.TabIndex = 7;
-            //
-            // btnVerToken
-            //
-            btnVerToken.Dock = DockStyle.Fill;
-            btnVerToken.Margin = new Padding(2, 3, 2, 3);
-            btnVerToken.Name = "btnVerToken";
-            btnVerToken.Text = "";
-            btnVerToken.ImageAlign = ContentAlignment.MiddleCenter;
-            btnVerToken.TextImageRelation = TextImageRelation.Overlay;
-            btnVerToken.TabIndex = 8;
-            btnVerToken.AccessibleName = "Mostrar token";
-            btnVerToken.Click += btnVerToken_Click;
-            //
-            // btnCopiarToken
-            //
-            btnCopiarToken.Dock = DockStyle.Fill;
-            btnCopiarToken.Margin = new Padding(2, 0, 0, 0);
-            btnCopiarToken.Name = "btnCopiarToken";
-            btnCopiarToken.Text = "Copiar";
-            btnCopiarToken.TabIndex = 9;
-            btnCopiarToken.Click += btnCopiarToken_Click;
-            //
+            // 
             // txtToken
             // 
             txtToken.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            txtToken.Location = new Point(147, 87);
+            txtToken.Location = new Point(0, 3);
+            txtToken.Margin = new Padding(0, 0, 2, 0);
             txtToken.Name = "txtToken";
-            txtToken.Size = new Size(558, 23);
+            txtToken.Size = new Size(444, 23);
             txtToken.TabIndex = 5;
             txtToken.UseSystemPasswordChar = true;
-            txtToken.Margin = new Padding(0, 0, 2, 0);
+            // 
+            // btnVerToken
+            // 
+            btnVerToken.AccessibleName = "Mostrar token";
+            btnVerToken.Dock = DockStyle.Fill;
+            btnVerToken.Location = new Point(448, 3);
+            btnVerToken.Margin = new Padding(2, 3, 2, 3);
+            btnVerToken.Name = "btnVerToken";
+            btnVerToken.Size = new Size(40, 24);
+            btnVerToken.TabIndex = 8;
+            btnVerToken.Click += btnVerToken_Click;
+            // 
+            // btnCopiarToken
+            // 
+            btnCopiarToken.Dock = DockStyle.Fill;
+            btnCopiarToken.Location = new Point(492, 0);
+            btnCopiarToken.Margin = new Padding(2, 0, 0, 0);
+            btnCopiarToken.Name = "btnCopiarToken";
+            btnCopiarToken.Size = new Size(66, 30);
+            btnCopiarToken.TabIndex = 9;
+            btnCopiarToken.Text = "Copiar";
+            btnCopiarToken.Click += btnCopiarToken_Click;
             // 
             // lblClave
             // 
@@ -335,6 +338,8 @@ namespace AOUpdate
             Text = "Consultar incidencia Jira";
             tabla.ResumeLayout(false);
             tabla.PerformLayout();
+            panelTokenSeguro.ResumeLayout(false);
+            panelTokenSeguro.PerformLayout();
             acciones.ResumeLayout(false);
             cabecera.ResumeLayout(false);
             ResumeLayout(false);

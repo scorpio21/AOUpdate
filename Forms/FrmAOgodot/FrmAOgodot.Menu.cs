@@ -105,18 +105,13 @@ namespace AOUpdate
             }
         }
 
-        private void modoClaroToolStripMenuItem_Click(object sender, EventArgs e)
+        private void cambiarTemaRapidoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            config.ModoOscuro = false;
+            if (config == null) return;
+            config.ModoOscuro = !config.ModoOscuro;
             config.Guardar();
-            SetModoClaro();
-        }
-
-        private void modoOscuroToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            config.ModoOscuro = true;
-            config.Guardar();
-            SetModoOscuro();
+            if (config.ModoOscuro) SetModoOscuro();
+            else SetModoClaro();
         }
 
         private void editarColorAcentoToolStripMenuItem_Click(object sender, EventArgs e)

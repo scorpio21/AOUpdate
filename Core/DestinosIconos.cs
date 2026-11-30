@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -36,6 +36,8 @@ namespace AOUpdate.Core
             new("FrmTags", "Gestión de Tags", "IconoTagsVentana"),
             new("FrmEstadisticas", "Estadísticas Git", "IconoEstadisticasVentana"),
             new("FrmResolverConflictos", "Resolver conflictos", "IconoConflictosVentana"),
+            new("FrmGitHubActionsPreview", "Vista previa de limpieza", "IconoRemotoGitHubVentana"),
+            new("FrmGitHubActions", "GitHub Actions", "IconoRemotoGitHubVentana"),
             new("FrmGitLab", "Proyectos GitLab", "IconoGitLabVentana"),
             new("FrmSolicitudesRevision", "Pull Requests / Merge Requests", "IconoSolicitudesRevisionVentana"),
             new("FrmConsolaFlotante", "Consola flotante", "IconoConsolaVentana"),
