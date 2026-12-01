@@ -20,6 +20,7 @@
     <Compile Include="../Core/GitHubMaintenancePolicy.cs" Link="GitHubMaintenancePolicy.cs" />
     <Compile Include="../Core/GitHubMaintenanceGuard.cs" Link="GitHubMaintenanceGuard.cs" />
     <Compile Include="../Core/GitHubActionsCleanupPreview.cs" Link="GitHubActionsCleanupPreview.cs" />
+    <Compile Include="../Core/GitHubActionsVerification.cs" Link="GitHubActionsVerification.cs" />
     <Compile Include="../Core/GitHubActionsCleanup.cs" Link="GitHubActionsCleanup.cs" />
     <Compile Include="../Core/GitHubRepositoryCatalog.cs" Link="GitHubRepositoryCatalog.cs" />
     <Compile Include="../Core/GitHubActionsRetention.cs" Link="GitHubActionsRetention.cs" />
@@ -123,7 +124,10 @@
     <Copy SourceFiles="@(_FixtureCodigoDisenador)"
           DestinationFiles="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')"
           SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../docs/Manual.txt"
+          DestinationFiles="$(TargetDir)Manual.txt" SkipUnchangedFiles="true" />
     <ItemGroup>
+      <FileWrites Include="$(TargetDir)Manual.txt" />
       <FileWrites Include="$(TargetDir)IconFixtures/Resources.xml" />
       <FileWrites Include="@(_FixtureRecursosFormulario->'$(TargetDir)IconFixtures/Forms/%(Filename).xml')" />
       <FileWrites Include="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />

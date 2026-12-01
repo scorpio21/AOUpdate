@@ -5,6 +5,7 @@ partial class FrmGitHubActionsPreview
 {
     private TextBox txtPlan;
     private Button btnCerrar;
+    private Button btnConfirmar;
     private void InitializeComponent()
     {
         SuspendLayout();
@@ -25,6 +26,14 @@ partial class FrmGitHubActionsPreview
         btnCerrar.Size = new Size(130, 34);
         btnCerrar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
         Controls.Add(btnCerrar);
+        btnConfirmar = new Button();
+        btnConfirmar.Name = "btnConfirmar";
+        btnConfirmar.Text = "Borrar";
+        btnConfirmar.Location = new Point(414, 350);
+        btnConfirmar.Size = new Size(190, 34);
+        btnConfirmar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnConfirmar.Visible = false;
+        Controls.Add(btnConfirmar);
         ClientSize = new Size(762, 400);
         MinimumSize = new Size(500, 280);
         AutoScaleMode = AutoScaleMode.Font;

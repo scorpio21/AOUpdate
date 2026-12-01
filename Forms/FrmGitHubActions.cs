@@ -52,15 +52,32 @@ public partial class FrmGitHubActions : Form
         }
         if (oscuro && !SystemInformation.HighContrast)
         {
-            foreach (var casilla in new[] { chkWorkflow, chkLimpiezaAuto })
+            foreach (var casilla in new[] { chkWorkflow })
             {
                 casilla.Paint += DibujarCasillaInactiva;
                 casilla.EnabledChanged += (_, _) => casilla.Invalidate();
             }
         }
         foreach (var boton in new[] { btnConsultar, btnCancelar, btnWorkflowAnterior, btnWorkflowSiguiente,
-            btnFiltrar, btnAnterior, btnSiguiente, btnCerrar, btnVistaPrevia, btnBorrarEjecuciones, btnBorrarLogs, btnCargarRepos })
+            btnFiltrar, btnAnterior, btnSiguiente, btnCerrar, btnVistaPrevia, btnBorrarEjecuciones, btnBorrarLogs, btnCargarRepos, btnHistorial })
             ConfigurarAspectoDeshabilitado(boton, oscuro);
+        var ayuda = new AyudaEmergente(oscuro);
+        Disposed += (_, _) => ayuda.Dispose();
+        ayuda.SetToolTip(btnConsultar, "Consulta workflows y ejecuciones del repositorio seleccionado.");
+        ayuda.SetToolTip(btnCancelar, "Cancela la consulta o carga de contadores en curso.");
+        ayuda.SetToolTip(btnCargarRepos, "Recarga los repositorios accesibles y sus contadores.");
+        ayuda.SetToolTip(btnWorkflowAnterior, "Muestra la página anterior de workflows.", "Workflows anteriores");
+        ayuda.SetToolTip(btnWorkflowSiguiente, "Muestra la página siguiente de workflows.", "Workflows siguientes");
+        ayuda.SetToolTip(btnAnterior, "Muestra la página anterior de ejecuciones.", "Ejecuciones anteriores");
+        ayuda.SetToolTip(btnSiguiente, "Muestra la página siguiente de ejecuciones.", "Ejecuciones siguientes");
+        ayuda.SetToolTip(btnFiltrar, "Aplica los filtros de consulta, no los de borrado global.");
+        ayuda.SetToolTip(btnVistaPrevia, "Simula la limpieza global sin borrar nada.");
+        ayuda.SetToolTip(btnBorrarEjecuciones, "Previsualiza y elimina ejecuciones antiguas del repositorio, protegiendo las recientes y activas.");
+        ayuda.SetToolTip(btnBorrarLogs, "Previsualiza y elimina solo los logs antiguos; conserva las ejecuciones.");
+        ayuda.SetToolTip(btnCerrar, "Cierra el mantenimiento de GitHub Actions.");
+        ayuda.SetToolTip(btnHistorial, "Consulta los informes locales de mantenimiento anteriores.");
+        ayuda.SetToolTip(numConservar, "Número mínimo de ejecuciones recientes protegidas (al menos cinco).", "Conservar ejecuciones");
+        btnHistorial.Click += (_, _) => MostrarHistorial();
         cmbAntiguedad.SelectedIndexChanged += (_, _) => { if (ultimaPagina != null && RepoVigente && operacion == null) MostrarRuns(ultimaPagina); };
         lstEjecuciones.SelectedIndexChanged += (_, _) => ActualizarAcciones();
         btnBorrarEjecuciones.Click += async (_, _) => await Borrar(GitHubMaintenancePolicy.Operacion.BorrarEjecucion);
@@ -69,7 +86,6 @@ public partial class FrmGitHubActions : Form
         btnCargarRepos.Click += async (_, _) => await CargarCatalogo();
         Shown += async (_, _) => await CargarCatalogo();
         txtRepo.DrawItem += DibujarRepo;
-        chkLimpiezaAuto.CheckedChanged += (_, _) => ActualizarAcciones();
         numConservar.ValueChanged += (_, _) => ActualizarAcciones();
         btnConsultar.Click += async (_, _) => await Ejecutar(async (api, token, ct) =>
         {
@@ -81,7 +97,19 @@ public partial class FrmGitHubActions : Form
             filtroWorkflow = null; filtroEstado = filtroRama = null;
             MostrarWorkflows(workflows); MostrarRuns(runs);
             var ficha = catalogo.FirstOrDefault(r => string.Equals(r.Nombre, repo, StringComparison.OrdinalIgnoreCase));
-            if (ficha != null) { ficha.Workflows = workflows.Total; ficha.Ejecuciones = runs.Total; txtRepo.Invalidate(); }
+            if (ficha != null)
+            {
+                ficha.Workflows = workflows.Total; ficha.Ejecuciones = runs.Total;
+                txtRepo.Invalidate(); ActualizarColorRepo();
+                if (!ficha.Releases.HasValue && cargaContadores == null)
+                {
+                    try { ficha.Releases = await new GitHubRepositoryCatalog(cliente).ReleasesAsync(repo, token, ct); }
+                    catch (InvalidOperationException) { }
+                    catch (HttpRequestException) { }
+                    catch (System.Text.Json.JsonException) { }
+                    txtRepo.Invalidate(); ActualizarColorRepo();
+                }
+            }
         });
         btnWorkflowAnterior.Click += async (_, _) => await CargarWorkflows(paginaWorkflow - 1);
         btnWorkflowSiguiente.Click += async (_, _) => await CargarWorkflows(paginaWorkflow + 1);
@@ -103,6 +131,7 @@ public partial class FrmGitHubActions : Form
         FormClosing += (_, e) => { cargaContadores?.Cancel(); if (operacion != null) { e.Cancel = true; operacion.Cancel(); } };
         Disposed += (_, _) => { cargaContadores?.Cancel(); cliente.Dispose(); };
         txtRepo.TextChanged += (_, _) => { ActualizarColorRepo(); ActualizarAcciones(); };
+        txtRepo.SelectedIndexChanged += (_, _) => { ActualizarColorRepo(); ActualizarAcciones(); };
         ActualizarAcciones();
     }
     private static void DibujarCasillaInactiva(object sender, PaintEventArgs e)
@@ -123,6 +152,7 @@ public partial class FrmGitHubActions : Form
     private void ActualizarAcciones()
     {
         bool libre = operacion == null, vigente = libre && RepoVigente && !requiereConsulta;
+        btnHistorial.Enabled = libre;
         btnConsultar.Enabled = txtRepo.Enabled = btnCargarRepos.Enabled = libre;
         btnCancelar.Enabled = !libre || cargaContadores != null;
         btnFiltrar.Enabled = chkWorkflow.Enabled = txtRama.Enabled = cmbEstado.Enabled = vigente;
@@ -134,9 +164,8 @@ public partial class FrmGitHubActions : Form
         // hace que el control nativo pinte el fondo claro de Windows.
         // Las acciones y las consultas siguen protegidas por vigente.
         cmbAntiguedad.Enabled = vigente;
-        chkLimpiezaAuto.Enabled = numConservar.Enabled = vigente;
-        btnVistaPrevia.Enabled = vigente && (chkLimpiezaAuto.Checked || lstEjecuciones.SelectedItems.Count > 0);
-        btnBorrarEjecuciones.Enabled = btnBorrarLogs.Enabled = vigente && (chkLimpiezaAuto.Checked || SeleccionElegible().Count > 0);
+        numConservar.Enabled = vigente;
+        btnVistaPrevia.Enabled = btnBorrarEjecuciones.Enabled = btnBorrarLogs.Enabled = vigente;
     }
     private async Task Ejecutar(Func<GitHubActionsReader,string,CancellationToken,Task> accion, bool mantenimiento = false)
     {
@@ -185,9 +214,6 @@ public partial class FrmGitHubActions : Form
         lblEjecuciones.Text = "Ejecuciones";
         lblPagina.Text = $"Página {datos.Numero} · Visibles {lstEjecuciones.Items.Count} de {datos.Elementos.Count} · Total API {datos.Total} · Antigüedad: {cmbAntiguedad.Text}";
     }
-    private System.Collections.Generic.IReadOnlyList<GitHubActionsReader.Ejecucion> SeleccionElegible() =>
-        GitHubActionsCleanupPreview.Preparar(lstEjecuciones.SelectedItems.Cast<ListViewItem>()
-            .Select(i => i.Tag).OfType<GitHubActionsReader.Ejecucion>(), Dias, DateTimeOffset.UtcNow);
     private async Task CargarCatalogo()
     {
         if (operacion != null) return;
@@ -227,19 +253,65 @@ public partial class FrmGitHubActions : Form
         var api = new GitHubActionsReader(cliente);
         var servicio = new GitHubRepositoryCatalog(cliente);
         int hechos = 0;
+        bool limite = false;
+        // Las continuaciones vuelven al hilo UI: la cola y los controles no se tocan desde otros hilos.
+        var pendientes = repos.ToList();
+        async Task<int?> Leer(Func<Task<int>> consulta)
+        {
+            cts.Token.ThrowIfCancellationRequested();
+            try { return await consulta(); }
+            catch (InvalidOperationException ex)
+            {
+                // Ante un posible límite o una credencial rechazada, no bombardear la API.
+                if (ex.Message.StartsWith("HTTP 429", StringComparison.Ordinal) ||
+                    ex.Message.StartsWith("HTTP 403", StringComparison.Ordinal) ||
+                    ex.Message.StartsWith("HTTP 401", StringComparison.Ordinal))
+                { limite = true; cts.Cancel(); }
+                return null;
+            }
+            catch (HttpRequestException) { return null; }
+            catch (System.Text.Json.JsonException) { return null; }
+            catch (OperationCanceledException) when (!cts.IsCancellationRequested) { return null; }
+        }
+        void Refrescar()
+        {
+            if (!cts.IsCancellationRequested && !IsDisposed && !Disposing && cargaContadores == cts)
+            { txtRepo.Invalidate(); ActualizarColorRepo(); }
+        }
+        async Task Trabajador()
+        {
+            while (pendientes.Count > 0 && !cts.IsCancellationRequested)
+            {
+                int indice = pendientes.FindIndex(r => string.Equals(r.Nombre, txtRepo.Text.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (indice < 0) indice = 0;
+                var r = pendientes[indice]; pendientes.RemoveAt(indice);
+                if (!r.Workflows.HasValue)
+                {
+                    var valor = await Leer(() => api.TotalWorkflowsAsync(r.Nombre, token, cts.Token));
+                    if (!cts.IsCancellationRequested) r.Workflows ??= valor;
+                    Refrescar();
+                }
+                if (!r.Ejecuciones.HasValue)
+                {
+                    var valor = await Leer(() => api.TotalEjecucionesAsync(r.Nombre, token, cts.Token));
+                    if (!cts.IsCancellationRequested) r.Ejecuciones ??= valor;
+                    Refrescar();
+                }
+                if (!r.Releases.HasValue)
+                {
+                    var valor = await Leer(() => servicio.ReleasesAsync(r.Nombre, token, cts.Token));
+                    if (!cts.IsCancellationRequested) r.Releases ??= valor;
+                    Refrescar();
+                }
+                if (cts.IsCancellationRequested || IsDisposed || Disposing || cargaContadores != cts) return;
+                hechos++;
+                lblCatalogo.Text = $"{repos.Count} repos · contadores {hechos}/{repos.Count}";
+                txtRepo.Invalidate(); ActualizarColorRepo();
+            }
+        }
         try
         {
-            foreach (var r in repos.OrderByDescending(r => string.Equals(r.Nombre, txtRepo.Text, StringComparison.OrdinalIgnoreCase)))
-            {
-                cts.Token.ThrowIfCancellationRequested();
-                try { r.Workflows ??= (await api.WorkflowsAsync(r.Nombre, token, 1, cts.Token)).Total; } catch (InvalidOperationException) { }
-                try { r.Ejecuciones ??= (await api.EjecucionesAsync(r.Nombre, token, 1, ct: cts.Token)).Total; } catch (InvalidOperationException) { }
-                try { r.Releases ??= await servicio.ReleasesAsync(r.Nombre, token, cts.Token); } catch (InvalidOperationException) { }
-                hechos++;
-                if (IsDisposed || Disposing || cargaContadores != cts) return;
-                lblCatalogo.Text = $"{repos.Count} repos · contadores {hechos}/{repos.Count}";
-                txtRepo.Invalidate();
-            }
+            await Task.WhenAll(Enumerable.Range(0, Math.Min(5, repos.Count)).Select(_ => Trabajador()));
         }
         catch (OperationCanceledException) { }
         catch (Exception) { /* Los contadores no confirmados quedan como desconocidos. */ }
@@ -250,7 +322,9 @@ public partial class FrmGitHubActions : Form
                 cargaContadores = null;
                 if (!IsDisposed && !Disposing)
                 {
-                    lblCatalogo.Text = hechos == repos.Count ? $"{repos.Count} repositorios cargados" : $"{repos.Count} repos · {hechos} comprobados";
+                    lblCatalogo.Text = $"{repos.Count} repos · {repos.Count(r => r.Releases.HasValue && r.Workflows.HasValue && r.Ejecuciones.HasValue)} verificados";
+                    if (limite && operacion == null) lblEstado.Text = "Contadores pausados: GitHub rechazó solicitudes o indicó un límite. Revisa permisos o vuelve a cargar más tarde.";
+                    ActualizarColorRepo();
                     ActualizarAcciones();
                 }
             }
@@ -262,6 +336,9 @@ public partial class FrmGitHubActions : Form
     {
         var r = catalogo.FirstOrDefault(x => string.Equals(x.Nombre, txtRepo.Text, StringComparison.OrdinalIgnoreCase));
         txtRepo.ForeColor = r == null ? colorTextoRepo : ColorRepo(r.Privado);
+        lblReleases.Text = $"● R: {r?.Releases?.ToString() ?? "?"} releases";
+        lblContadorWorkflows.Text = $"● W: {r?.Workflows?.ToString() ?? "?"} workflows";
+        lblContadorEjecuciones.Text = $"● E: {r?.Ejecuciones?.ToString() ?? "?"} ejecuciones";
     }
     private void DibujarRepo(object sender, DrawItemEventArgs e)
     {
@@ -296,64 +373,149 @@ public partial class FrmGitHubActions : Form
         e.DrawFocusRectangle();
     }
     private async Task<System.Collections.Generic.IReadOnlyList<GitHubActionsReader.Ejecucion>> PrepararPlan(
-        GitHubActionsReader api, string token, string repo, int conservar, int dias, bool automatico,
-        System.Collections.Generic.IReadOnlyList<GitHubActionsReader.Ejecucion> seleccion, CancellationToken ct)
+        GitHubActionsReader api, string token, string repo, int conservar, int dias, CancellationToken ct)
     {
         var inventario = await GitHubActionsRetention.InventarioAsync(api, repo, token, ct);
-        var plan = GitHubActionsRetention.Plan(inventario, conservar, dias, DateTimeOffset.UtcNow);
-        if (automatico) return plan;
-        var ids = seleccion.Select(r => r.Id).ToHashSet();
-        return plan.Where(r => ids.Contains(r.Id)).ToArray();
+        return GitHubActionsRetention.Plan(inventario, conservar, dias, DateTimeOffset.UtcNow);
+    }
+    private DialogResult MostrarDialogoMantenimiento(Form dialogo)
+    {
+        double opacidadAnterior = Opacity;
+        dialogo.StartPosition = FormStartPosition.Manual;
+        var area = Screen.FromControl(this).WorkingArea;
+        dialogo.Location = new Point(Math.Max(area.Left, Math.Min(area.Right - dialogo.Width, Left + (Width - dialogo.Width) / 2)),
+            Math.Max(area.Top, Math.Min(area.Bottom - dialogo.Height, Top + (Height - dialogo.Height) / 2)));
+        // No ocultar con Hide(): esta ventana también se abre de forma modal.
+        // La opacidad conserva su bucle modal y el estado mientras la hija recibe el foco.
+        Opacity = 0;
+        try { return dialogo.ShowDialog(this); }
+        finally { if (!IsDisposed && !Disposing) { Opacity = opacidadAnterior; Activate(); } }
     }
     private async Task Borrar(GitHubMaintenancePolicy.Operacion op)
     {
         if (!RepoVigente || operacion != null || requiereConsulta) return;
         string repo = repoCargado;
         int dias = Dias, conservar = Conservar;
-        bool automatico = chkLimpiezaAuto.Checked;
-        var seleccion = SeleccionElegible();
         await Ejecutar(async (api, token, ct) =>
         {
-            var plan = await PrepararPlan(api, token, repo, conservar, dias, automatico, seleccion, ct);
+            var plan = await PrepararPlan(api, token, repo, conservar, dias, ct);
             if (plan.Count == 0) { lblEstado.Text = $"No hay candidatas: se conservan al menos {conservar} ejecuciones recientes y todas las activas."; return; }
             string consecuencia = GitHubMaintenanceGuard.Preparar(repo, op, plan[0].Id.ToString()).Consecuencia;
-            string detalle = $"Repositorio: {repo}\n{consecuencia}\nAcción irreversible. Elegibles: {plan.Count}. Conservar al menos {conservar}.\n" +
+            string detalle = $"Repositorio: {repo}\n{consecuencia}\nAcción irreversible. Elegibles: {plan.Count}. Conservar al menos {conservar} recientes y todas las activas. Antigüedad: {dias} días.\nTodo el repositorio, sin filtros de rama/workflow/estado.\n" +
                 string.Join("\n", plan.Select(r => $"#{r.Id} | {r.Nombre} | {Fecha(r.Creada)}"));
-            using (var vista = new FrmGitHubActionsPreview(detalle, temaOscuro)) vista.ShowDialog(this);
-            if (MessageBox.Show(this, $"{repo}\n{consecuencia}\n¿Confirmas el borrado irreversible de {plan.Count} elementos mostrados?", "Confirmar mantenimiento", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
-            { lblEstado.Text = "Borrado cancelado. No se envió ninguna eliminación."; return; }
+            string accion = op == GitHubMaintenancePolicy.Operacion.BorrarLogs ? "Borrar logs" : "Borrar ejecuciones";
+            using (var vista = new FrmGitHubActionsPreview(detalle, temaOscuro, accion))
+            {
+                if (MostrarDialogoMantenimiento(vista) != DialogResult.Yes)
+                { lblEstado.Text = "Borrado cancelado. No se envió ninguna eliminación."; return; }
+            }
             ct.ThrowIfCancellationRequested();
-            var fresco = await PrepararPlan(api, token, repo, conservar, dias, automatico, seleccion, ct);
+            var fresco = await PrepararPlan(api, token, repo, conservar, dias, ct);
             var ids = plan.Select(r => r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToHashSet();
             if (!ids.SetEquals(fresco.Select(r => r.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))))
             { requiereConsulta = true; lblEstado.Text = "El inventario cambió. No se borró nada. Consulta de nuevo."; return; }
             requiereConsulta = true;
             cargaContadores?.Cancel();
             var ficha = catalogo.FirstOrDefault(r => string.Equals(r.Nombre, repo, StringComparison.OrdinalIgnoreCase));
-            if (ficha != null) { ficha.Ejecuciones = null; txtRepo.Invalidate(); }
-            var resultados = await new GitHubActionsCleanup(cliente, new GitHubMaintenanceGuard()).EjecutarAsync(repo, token, op, plan, dias,
-                p => p.Repositorio == repo && p.Operacion == op && ids.Contains(p.Objetivo), ct,
-                (run, cancelacion) => GitHubActionsRetention.VerificarNuevasAsync(api, repo, token, run, conservar, cancelacion));
-            string resumen = string.Join("\n", resultados.Select(r => $"#{r.Id}: {r.Estado}" + (r.AuditoriaCompleta ? "" : " · Auditoría incompleta")));
-            resumen += $"\nSin procesar: {plan.Count - resultados.Count}. Consulta de nuevo antes de otra operación.";
-            lblEstado.Text = "Mantenimiento terminado. Pulsa Consultar para actualizar el estado.";
+            if (ficha != null) { ficha.Ejecuciones = null; txtRepo.Invalidate(); ActualizarColorRepo(); }
+            using var progreso = new FrmGitHubActionsProgress(repo, op, plan.Count, temaOscuro);
+            System.Collections.Generic.IReadOnlyList<GitHubActionsCleanup.Item> resultados = Array.Empty<GitHubActionsCleanup.Item>();
+            Exception errorLote = null;
+            progreso.Shown += async (_, _) =>
+            {
+                try
+                {
+                    resultados = await new GitHubActionsCleanup(cliente, new GitHubMaintenanceGuard()).EjecutarAsync(repo, token, op, plan, dias,
+                        p => p.Repositorio == repo && p.Operacion == op && ids.Contains(p.Objetivo), ct,
+                        (run, cancelacion) => GitHubActionsRetention.VerificarNuevasAsync(api, repo, token, run, conservar, cancelacion),
+                        progreso.Informar, () => progreso.DetenerSolicitado);
+                }
+                catch (Exception ex) { errorLote = ex; }
+                finally { progreso.Terminar(); }
+            };
+            MostrarDialogoMantenimiento(progreso);
+            string resumen = $"Fecha: {DateTimeOffset.Now:g}\nRepositorio: {repo}\nOperación: {accion} | Conservar: {conservar} | Antigüedad: {dias} días\nObjetivos autorizados: {plan.Count}\n" + string.Join("\n", resultados.Select(r => $"#{r.Id}: {r.Estado}" + (r.AuditoriaCompleta ? "" : " · Auditoría incompleta")));
+            int aceptadas = resultados.Count(r => r.Estado == "Aceptada");
+            resumen += $"\nAceptadas: {aceptadas} | Otras: {resultados.Count - aceptadas} | Sin procesar: {plan.Count - resultados.Count}.";
+            if (progreso.DetenerSolicitado) resumen += "\nCancelación solicitada; no se iniciaron más elementos después de atenderla.";
+            if (errorLote != null) resumen += "\nEl lote terminó con un error inesperado; consulta la auditoría y GitHub antes de repetir.";
+            bool verificacionPendiente = errorLote != null || resultados.Count != plan.Count || resultados.Any(r => r.Estado != "Aceptada" || !r.AuditoriaCompleta);
+            if (op == GitHubMaintenancePolicy.Operacion.BorrarEjecucion && aceptadas > 0)
+            {
+                lblEstado.Text = "Verificando las eliminaciones aceptadas (solo lectura)…";
+                try
+                {
+                    var verificacion = await GitHubActionsVerification.VerificarAsync(
+                        resultados.Where(r => r.Estado == "Aceptada").Select(r => r.Id),
+                        cancelacion => GitHubActionsRetention.InventarioAsync(api, repo, token, cancelacion), ct);
+                    resumen += $"\nAusentes del inventario: {verificacion.Confirmadas} | Sin confirmar: {verificacion.Pendientes} | Consultas: {verificacion.Consultas}.";
+                    if (!verificacion.InventarioVerificado) resumen += " Inventario no verificable tras agotar las consultas. No se repitió ningún borrado.";
+                    else if (verificacion.Pendientes == 0) resumen += " Todas las eliminaciones aceptadas están confirmadas por el inventario completo.";
+                    else resumen += " Algunas eliminaciones aceptadas todavía aparecen en GitHub. No se repitió ningún borrado.";
+                    verificacionPendiente |= !verificacion.InventarioVerificado || verificacion.Pendientes > 0;
+                }
+                catch (Exception) { verificacionPendiente = true; resumen += "\nVerificación posterior interrumpida o no disponible."; }
+            }
+            else if (op == GitHubMaintenancePolicy.Operacion.BorrarLogs)
+                resumen += "\nLa aceptación HTTP no verifica independientemente la ausencia de logs.";
+            lblEstado.Text = "Mantenimiento terminado. Actualizando listado…";
+            try
+            {
+                var datos = await api.EjecucionesAsync(repo, token, paginaRuns, filtroWorkflow, filtroEstado, filtroRama, ct);
+                ct.ThrowIfCancellationRequested();
+                if (datos.Elementos.Count == 0 && paginaRuns > 1)
+                    datos = await api.EjecucionesAsync(repo, token, 1, filtroWorkflow, filtroEstado, filtroRama, ct);
+                MostrarRuns(datos);
+                if (ficha != null)
+                {
+                    if (filtroWorkflow == null && string.IsNullOrEmpty(filtroEstado) && string.IsNullOrEmpty(filtroRama)) ficha.Ejecuciones = datos.Total;
+                    else
+                    {
+                        try { ficha.Ejecuciones = await api.TotalEjecucionesAsync(repo, token, ct); }
+                        catch (Exception) { ficha.Ejecuciones = null; }
+                    }
+                    txtRepo.Invalidate(); ActualizarColorRepo();
+                }
+                lblEstado.Text = "Mantenimiento terminado. Listado actualizado.";
+                if (verificacionPendiente)
+                { requiereConsulta = true; lblEstado.Text = "Lote parcial o verificación pendiente. Consulta de nuevo antes de borrar."; }
+            }
+            catch (Exception) { requiereConsulta = true; lblEstado.Text = "Mantenimiento terminado. No se pudo actualizar; pulsa Consultar."; }
+            resumen += "\n" + lblEstado.Text;
+            try
+            {
+                string ruta = RutasConfiguracion.Archivo("historial-actions.txt");
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ruta));
+                System.IO.File.AppendAllText(ruta, resumen + "\n" + new string('-', 60) + "\n");
+            }
+            catch (Exception) { resumen += "\nNo se pudo guardar el historial local; copia este informe antes de cerrarlo."; }
             using var vistaResultado = new FrmGitHubActionsPreview(resumen, temaOscuro) { Text = "Resultado de mantenimiento" };
-            vistaResultado.ShowDialog(this);
+            MostrarDialogoMantenimiento(vistaResultado);
         }, mantenimiento: true);
+    }
+    private void MostrarHistorial()
+    {
+        string detalle;
+        try
+        {
+            string ruta = RutasConfiguracion.Archivo("historial-actions.txt");
+            detalle = System.IO.File.Exists(ruta) ? System.IO.File.ReadAllText(ruta) : "Todavía no hay informes de mantenimiento guardados.";
+        }
+        catch (Exception) { detalle = "No se pudo leer el historial local."; }
+        using var vista = new FrmGitHubActionsPreview(detalle, temaOscuro) { Text = "Historial de mantenimiento" };
+        MostrarDialogoMantenimiento(vista);
     }
     private async Task MostrarVistaPrevia()
     {
         if (!RepoVigente || operacion != null || requiereConsulta) return;
         string repo = repoCargado;
         int dias = Dias, conservar = Conservar;
-        bool automatico = chkLimpiezaAuto.Checked;
-        var seleccion = SeleccionElegible();
         await Ejecutar(async (api, token, ct) =>
         {
-            var plan = await PrepararPlan(api, token, repo, conservar, dias, automatico, seleccion, ct);
-            var detalle = $"Repositorio: {repo}\nModo: {(automatico ? "Automático (todas las páginas, sin filtros de rama/workflow/estado)" : "Selección manual protegida")}\nConservar al menos {conservar} recientes y todas las activas. Antigüedad: {dias} días.\nElegibles: {plan.Count}\nSolo simulación. No se ejecutará ningún borrado.\n" + string.Join("\n", plan.Select(r => $"#{r.Id} | {r.Nombre} | {r.Rama} | {Fecha(r.Creada)} | {r.Resultado}"));
+            var plan = await PrepararPlan(api, token, repo, conservar, dias, ct);
+            var detalle = $"Repositorio: {repo}\nModo: Automático (todas las páginas, sin filtros de rama/workflow/estado)\nConservar al menos {conservar} recientes y todas las activas. Antigüedad: {dias} días.\nElegibles: {plan.Count}\nSolo simulación. No se ejecutará ningún borrado.\n" + string.Join("\n", plan.Select(r => $"#{r.Id} | {r.Nombre} | {r.Rama} | {Fecha(r.Creada)} | {r.Resultado}"));
             using var dialogo = new FrmGitHubActionsPreview(detalle, temaOscuro);
-            dialogo.ShowDialog(this);
+            MostrarDialogoMantenimiento(dialogo);
             lblEstado.Text = $"Vista previa: {plan.Count} candidatas. No se borró nada.";
         }, mantenimiento: true);
     }

@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -128,6 +128,8 @@ namespace AOUpdate.Core
             ["Cargar tipos"] = "IconoBtnCargar",
             ["Carpeta plugins"] = "IconoBtnCarpeta",
             ["Cerrar"] = "IconoBtnCerrar",
+            ["Cerrar / cancelar"] = "IconoBtnCerrar",
+            ["Confirmar borrado"] = "IconoBtnEliminar",
             ["Cerrar o reabrir incidencia"] = "IconoBtnEstado",
             ["Comentarios"] = "IconoBtnComentarios",
             ["Comparar con marcas"] = "IconoBtnComparar",
@@ -155,6 +157,7 @@ namespace AOUpdate.Core
             ["Descargar e instalar"] = "IconoBtnDescargar",
             ["Deseleccionar"] = "IconoBtnQuitar",
             ["Deshacer corrección"] = "IconoBtnDeshacer",
+            ["Historial de mantenimiento"] = "IconoBtnResumen",
             ["Detalles"] = "IconoBtnResumen",
             ["Editar"] = "IconoBtnEditar",
             ["Eliminar"] = "IconoBtnEliminar",
@@ -215,6 +218,7 @@ namespace AOUpdate.Core
             new("FrmAcercaDe", "btnGitHub", "Acerca de", "Ver en GitHub"),
             new("FrmAcercaDe", "btnReleases", "Acerca de", "Versiones"),
             new("FrmAcercaDe", "btnCerrar", "Acerca de", "Cerrar"),
+            new("FrmManual", "btnCerrar", "Manual de usuario", "Cerrar", "IconoBtnCerrar"),
             new("FrmActualizacion", "btnBuscar", "Buscar actualizaciones", "Buscar"),
             new("FrmActualizacion", "btnInstalar", "Buscar actualizaciones", "Descargar e instalar"),
             new("FrmActualizacion", "btnVerRelease", "Buscar actualizaciones", "Ver en GitHub"),
@@ -347,7 +351,10 @@ namespace AOUpdate.Core
             new("FrmGitHubActions", "btnBorrarEjecuciones", "GitHub Actions", "Borrar ejecuciones", "IconoBtnEliminar"),
             new("FrmGitHubActions", "btnBorrarLogs", "GitHub Actions", "Borrar logs", "IconoBtnEliminar"),
             new("FrmGitHubActions", "btnVistaPrevia", "GitHub Actions", "Vista previa de limpieza", "IconoBtnBuscar"),
-            new("FrmGitHubActionsPreview", "btnCerrar", "Vista previa de limpieza", "Cerrar", "IconoBtnCerrar"),
+            new("FrmGitHubActionsProgress", "btnCancelar", "Progreso de mantenimiento", "Cancelar", "IconoBtnCancelar"),
+            new("FrmGitHubActionsPreview", "btnCerrar", "Vista previa de limpieza", "Cerrar / cancelar", "IconoBtnCerrar"),
+            new("FrmGitHubActionsPreview", "btnConfirmar", "Vista previa de limpieza", "Confirmar borrado", "IconoBtnEliminar"),
+            new("FrmGitHubActions", "btnHistorial", "GitHub Actions", "Historial de mantenimiento", "IconoBtnResumen"),
             new("FrmGitHubActions", "btnCerrar", "GitHub Actions", "Cerrar", "IconoBtnCerrar"),
             new("FrmGitLab", "btnListar", "Proyectos GitLab", "Consultar"),
             new("FrmGitLab", "btnCrear", "Proyectos GitLab", "Crear proyecto"),

@@ -30,9 +30,13 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Remove="Tests\**\*.cs" />
+        <EmbeddedResource Include="docs/Manual.txt" LogicalName="AOUpdate.Manual.txt" />
 	</ItemGroup>
 	<ItemGroup>
 		<!-- Asociaciones explícitas para el diseñador WinForms. -->
+        <Compile Update="Forms\FrmManual.cs"><SubType>Form</SubType></Compile>
+        <Compile Update="Forms\FrmManual.Designer.cs"><DependentUpon>FrmManual.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmManual.resx"><DependentUpon>FrmManual.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmAOgodot.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmAOgodot.Designer.cs"><DependentUpon>FrmAOgodot.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmAOgodot.resx"><DependentUpon>FrmAOgodot.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
@@ -112,6 +116,9 @@
 		<Compile Update="Forms\FrmGitHubActions.Designer.cs"><DependentUpon>FrmGitHubActions.cs</DependentUpon></Compile>
 		<Compile Update="Forms\FrmGitHubActionsPreview.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGitHubActionsPreview.Designer.cs"><DependentUpon>FrmGitHubActionsPreview.cs</DependentUpon></Compile>
+		<Compile Update="Forms\FrmGitHubActionsProgress.cs"><SubType>Form</SubType></Compile>
+		<Compile Update="Forms\FrmGitHubActionsProgress.Designer.cs"><DependentUpon>FrmGitHubActionsProgress.cs</DependentUpon></Compile>
+		<EmbeddedResource Update="Forms\FrmGitHubActionsProgress.resx"><DependentUpon>FrmGitHubActionsProgress.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmGitLab.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGitLab.Designer.cs"><DependentUpon>FrmGitLab.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmGitLab.resx"><DependentUpon>FrmGitLab.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>

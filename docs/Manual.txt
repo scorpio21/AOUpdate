@@ -1,0 +1,59 @@
+AOUpdate · Manual de usuario
+Guía rápida | Versión 1.0.9
+
+# 1. Primeros pasos
+AOUpdate permite trabajar con Git desde Windows sin memorizar comandos. Instala Git para Windows y asegúrate de que esté disponible en PATH. La distribución autónoma incluye .NET 10. Las operaciones locales no requieren un token; las integraciones remotas necesitan acceso al servicio correspondiente.
+Abre Archivo > Elegir ruta del repo o pulsa Añadir en la lista de repositorios. Selecciona la carpeta de un repositorio Git local. Cambia de proyecto desde esa lista; la cabecera indica el repositorio y la rama activos. Quitar un registro no borra los archivos del disco. Abrir carpeta del repo muestra su contenido en el Explorador.
+
+# 2. Trabajo diario con Git
+• Comprobar Cambios: consulta el remoto (fetch) y muestra el estado. No integra cambios remotos en tus archivos.
+• Actualizar Cambios: descarga e integra cambios del remoto (pull). Revisa antes tus modificaciones locales.
+• Refrescar estado local (F5): consulta únicamente el estado local.
+• Commit + Push / Subir Cambios: selecciona los archivos que quieres incluir, escribe un mensaje y pulsa Subir. Git guarda el commit y después intenta enviarlo al remoto. Si falla el push, el commit puede seguir existiendo localmente. Revisa la consola antes de repetir. En esta versión, pega el mensaje multilínea completo en vez de pulsar Enter dentro del campo (incidencia #43 pendiente).
+• Descartar Cambios Locales: elimina modificaciones locales; revisa bien lo que vas a perder antes de confirmar.
+La pestaña Cambios muestra archivos modificados; Historial permite consultar commits, y Consola Git recoge la actividad. La gráfica de commits representa ramas e historial. Puedes consultar los commits nuevos o recientes desde Git y copiar identificadores SHA. Cancelar detiene las operaciones compatibles; comprueba el estado después, ya que las acciones completadas no se deshacen.
+
+# 3. Ramas, diferencias y versiones
+En Git > Cambiar Rama puedes seleccionar o crear una rama. Ver diferencias (diff) permite revisar cambios antes de subirlos. Resolver conflictos ayuda a gestionar archivos en conflicto: revisa el contenido y completa la operación Git correspondiente.
+Gestionar Stash guarda temporalmente tus modificaciones, con opción de incluir archivos nuevos. Aplicar recupera el contenido manteniendo el stash; Recuperar (Pop) intenta aplicarlo y retirarlo; Eliminar descarta el guardado. Revisa la vista previa antes de actuar.
+Gestionar Tags permite crear etiquetas de versión, publicarlas en origin, consultar su commit o eliminarlas localmente y, si lo indicas, en el remoto. Una etiqueta no es una release. Ver un tag puede dejarte fuera de una rama: vuelve a tu rama antes de continuar trabajando.
+Estadísticas del repositorio ofrece un resumen de actividad del proyecto.
+
+# 4. Repositorios remotos y publicación
+Git > Crear repo en GitHub permite crear un repositorio público o privado y publicar el contenido local con los permisos adecuados. Publicar proyecto existente en GitHub guía paso a paso la preparación de una carpeta, selección de archivos, .gitignore, primer commit y conexión/publicación remota. Revisa siempre los archivos y evita incluir secretos, credenciales o datos privados.
+Git > GitLab — Proyectos permite consultar y crear proyectos y copiar su URL Git, sin cambiar origin ni publicar automáticamente. Introduce el servidor y token cuando corresponda.
+Git > Bitbucket — Repositorios permite consultar espacios o proyectos, crear repositorios, copiar su URL HTTPS y abrirlos en la web. Configura primero Bitbucket en Herramientas > Configuración avanzada > Integraciones. Cloud admite consulta, creación, fusión y rechazo de Pull Requests desde el repositorio seleccionado. Hay soporte de Server / Data Center, pero su funcionamiento en un servidor real aún no se ha validado.
+
+# 5. Revisiones e incidencias
+Git > Pull Requests / Merge Requests permite consultar revisiones de GitHub o GitLab, abrirlas en la web, leer comentarios y publicar comentarios o revisiones según los permisos disponibles. En Bitbucket utiliza el botón Pull Requests de su gestor de repositorios.
+En Subir Cambios puedes indicar una issue de GitHub, consultar las abiertas, ver detalles, comentarios y gestionar etiquetas o asignados según tus permisos. Solicitar cierre al hacer push añade la referencia de cierre: GitHub cierra la issue cuando el commit se integra en la rama predeterminada.
+Desde Consultar Jira, en el diálogo de commit, introduce el sitio Jira Cloud, correo Atlassian, token y clave (por ejemplo PROY-123). Puedes consultar, buscar, crear y editar incidencias, gestionar estado, prioridad y asignación, comentarios y adjuntos según los permisos. Vincula la clave al commit cuando corresponda.
+
+# 6. GitHub Actions: mantenimiento seguro
+Abre Git > GitHub — Actions, elige el repositorio y pulsa Consultar. R indica releases; W, workflows; E, ejecuciones; ? significa que aún no se ha confirmado el contador. Verde identifica repositorios públicos y rojo los privados. Los contadores se cargan en segundo plano; Cargar repositorios actualiza el catálogo.
+Usa los filtros por workflow, rama, estado y antigüedad para consultar las ejecuciones, y Anterior/Siguiente para navegar por las páginas. El mantenimiento, en cambio, abarca todo el repositorio sin filtros de workflow, rama ni estado; respeta la antigüedad seleccionada y el mínimo de conservación.
+• Conservar: elige cuántas ejecuciones recientes proteger (mínimo 5). También quedan protegidas las activas.
+• Vista previa de limpieza: simula los objetivos sin borrar nada.
+• Borrar logs: elimina los registros de las ejecuciones antiguas elegibles, pero conserva las ejecuciones.
+• Borrar ejecuciones: elimina las ejecuciones completas elegibles y su historial asociado.
+No hace falta seleccionar filas. Antes de confirmar, comprueba el repositorio, la cantidad y los identificadores. Ambas acciones son irreversibles. La barra de progreso muestra el avance y Cancelar detiene los siguientes borrados; los ya realizados no se recuperan.
+Ejemplo: con 35 ejecuciones finalizadas, antigüedad Todas y Conservar = 5, hay 30 candidatas. Borrar logs mantiene 35 ejecuciones; Borrar ejecuciones deja 5 si el lote termina correctamente. Los resultados distinguen peticiones aceptadas y borrados de ejecuciones verificados. Una aceptación de logs no demuestra por sí sola su ausencia. Consulta nuevamente si quedan pendientes; no repitas el borrado a ciegas. Historial permite revisar informes anteriores. Los contadores R y W son informativos: no son botones para borrar releases o workflows.
+
+# 7. Analizador de código
+En Herramientas > Analizar código selecciona una carpeta, marca los analizadores deseados y pulsa Analizar. Comprueba sintaxis C# (Roslyn), JSON y XML; PHP y JavaScript son opcionales y necesitan sus herramientas instaladas. También detecta problemas de estilo, complejidad y duplicados según las opciones.
+Filtra por regla o gravedad, abre la línea, consulta recomendaciones, copia hallazgos o exporta a CSV. Resumen ofrece una visión general. Vista previa / corregir aplica solo correcciones compatibles (por ejemplo, espacios finales en C# o JSON), con respaldo. Deshacer corrección permite recuperar el respaldo cuando corresponde. Revisa el diff y ejecuta tus pruebas antes de subir código corregido.
+
+# 8. Herramientas, aspecto y complementos
+Herramientas > Ver Logs muestra el registro de actividad; Limpiar Logs lo vacía. Auditoría Git permite consultar el historial de operaciones Git. No confundas esos registros locales con los logs remotos de Actions.
+Gestionar complementos muestra los complementos disponibles: se pueden activar o desactivar y utilizar sus acciones permitidas (abrir HTTPS, copiar texto o ruta Git). No ejecuta scripts ni DLL.
+El botón de tema de la barra superior alterna claro y oscuro. Apariencia > Personalizar color de acento permite ajustar el aspecto y perfiles. Gestor de iconos permite asignar iconos a menús, ventanas y botones, importar o exportar PNG/ICO, seleccionar varios y restaurar valores predeterminados. Pulsa Aplicar para guardar las asignaciones. Los ToolTips de GitHub Actions explican la función de sus botones al situar el ratón encima.
+
+# 9. Configuración y seguridad
+Herramientas > Configuración avanzada reúne repositorio y rama por defecto, apariencia, registro, seguridad, integraciones y menú contextual del Explorador de Windows. Guarda los cambios cuando termines. Mantén activas las confirmaciones de operaciones destructivas.
+En Seguridad puedes guardar, comprobar o quitar un token GitHub de mantenimiento separado. Comprobar realiza lecturas, no acredita permisos de borrado. Utiliza Actions Read para consultar y Actions Write para borrar con tokens de permisos específicos; limita el acceso a los repositorios necesarios. Quitar un token local no lo revoca en el servidor. No compartas tokens ni los incluyas en commits.
+La carpeta Configuracion junto al ejecutable conserva preferencias, repositorios, iconos, temas, credenciales e historial. Si la instalación no permite escritura, AOUpdate puede utilizar AppData. Las credenciales guardadas están cifradas mediante DPAPI; al mover el programa a otro equipo o usuario Windows puede ser necesario introducirlas de nuevo. Haz una copia privada de la configuración antes de actualizar la versión portable.
+
+# 10. Ayuda y resolución de problemas
+Ayuda > Manual abre esta guía sin conexión. Buscar actualizaciones consulta las versiones publicadas de AOUpdate; Acerca de muestra la versión instalada y Abrir GitHub del proyecto permite visitar el repositorio oficial.
+Si Git no responde, verifica Git en PATH y la carpeta seleccionada. Si falla una operación remota, comprueba la conexión, credenciales, permisos y el repositorio. Revisa el estado, la consola, la auditoría o el historial de mantenimiento antes de repetir. No compartas capturas con tokens visibles.
+Flujo recomendado: seleccionar repo → comprobar cambios → revisar diferencias → actualizar si procede → editar y probar → Commit + Push → verificar resultado.

@@ -97,6 +97,7 @@ namespace AOUpdate
             editarColorAcentoToolStripMenuItem = new ToolStripMenuItem();
             ayudaToolStripMenuItem = new ToolStripMenuItem();
             cambiarTemaRapidoToolStripMenuItem = new ToolStripMenuItem();
+            manualToolStripMenuItem = new ToolStripMenuItem();
             buscarActualizacionesToolStripMenuItem = new ToolStripMenuItem();
             acercaDeToolStripMenuItem = new ToolStripMenuItem();
             abrirGitHubDelProyectoToolStripMenuItem = new ToolStripMenuItem();
@@ -651,11 +652,18 @@ namespace AOUpdate
             // 
             // ayudaToolStripMenuItem
             // 
-            ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
+            ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualToolStripMenuItem, buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
             ayudaToolStripMenuItem.Name = "ayudaToolStripMenuItem";
             ayudaToolStripMenuItem.Size = new Size(53, 22);
             ayudaToolStripMenuItem.Text = "Ayuda";
             // 
+            // manualToolStripMenuItem
+            //
+            manualToolStripMenuItem.Name = "manualToolStripMenuItem";
+            manualToolStripMenuItem.Size = new Size(210, 22);
+            manualToolStripMenuItem.Text = "Manual";
+            manualToolStripMenuItem.Click += manualToolStripMenuItem_Click;
+            //
             // buscarActualizacionesToolStripMenuItem
             // 
             buscarActualizacionesToolStripMenuItem.Name = "buscarActualizacionesToolStripMenuItem";
@@ -1216,6 +1224,7 @@ namespace AOUpdate
         private ToolStripMenuItem editarColorAcentoToolStripMenuItem;
         private ToolStripMenuItem ayudaToolStripMenuItem;
         private ToolStripMenuItem cambiarTemaRapidoToolStripMenuItem;
+        private ToolStripMenuItem manualToolStripMenuItem;
         private ToolStripMenuItem buscarActualizacionesToolStripMenuItem;
         private ToolStripMenuItem acercaDeToolStripMenuItem;
         private ToolStripMenuItem abrirGitHubDelProyectoToolStripMenuItem;

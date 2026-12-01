@@ -28,6 +28,12 @@ namespace AOUpdate
             AddLine("success", "Logs limpiados.");
         }
 
+        private void manualToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using var ventana = new FrmManual(config.ModoOscuro);
+            ReviewNavigation.Mostrar(this, ventana);
+        }
+
         private void MostrarAcercaDe()
         {
             using var ventana = new FrmAcercaDe(Version, config.ModoOscuro);

@@ -50,6 +50,7 @@ namespace AOUpdate
             // La marca Checked identifica exclusivamente el tema activo.
             iconosModernosToolStripMenuItem.ImageKey = "info";
 
+            manualToolStripMenuItem.ImageKey = "info";
             acercaDeToolStripMenuItem.ImageKey = "info";
             abrirGitHubDelProyectoToolStripMenuItem.ImageKey = "info";
         }

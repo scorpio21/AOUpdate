@@ -67,6 +67,37 @@ public sealed class GitHubActionsCleanupTests : IDisposable
         var r = Assert.Single(await new GitHubActionsCleanup(c,new GitHubMaintenanceGuard(Path.Combine(ruta,"audit.jsonl"))).EjecutarAsync("owner/repo","token",Op.BorrarLogs,new[]{Ejecucion()},0,_=>true));
         Assert.False(r.AuditoriaCompleta); Assert.Single(h.Peticiones);
     }
+    [Fact]
+    public async Task ProgresoRealDistingueInicioYResultado()
+    {
+        using var h = new Handler(); using var c = new HttpClient(h);
+        var avances = new List<GitHubActionsCleanup.Progreso>();
+        var r = await new GitHubActionsCleanup(c,Guard()).EjecutarAsync("owner/repo","token",Op.BorrarLogs,new[]{Ejecucion()},0,_=>true, progreso: avances.Add);
+        Assert.Single(r);
+        Assert.Collection(avances,
+            a => { Assert.Equal(1,a.Total); Assert.Equal(0,a.Procesadas); Assert.Equal(7L,a.Id); Assert.Null(a.Resultado); },
+            a => { Assert.Equal(1,a.Procesadas); Assert.Equal("Aceptada",a.Resultado!.Estado); });
+    }
+    [Fact]
+    public async Task DetencionEntreOperacionesNoIniciaSiguientePeticion()
+    {
+        using var h = new Handler(); using var c = new HttpClient(h);
+        bool detener = false;
+        var avances = new List<GitHubActionsCleanup.Progreso>();
+        var r = await new GitHubActionsCleanup(c,Guard()).EjecutarAsync("owner/repo","token",Op.BorrarEjecucion,new[]{Ejecucion(),Ejecucion(8)},0,_=>true,
+            progreso: a => { avances.Add(a); if (a.Resultado != null) detener = true; }, detenerEntreOperaciones: () => detener);
+        Assert.Single(r); Assert.Equal(2,h.Peticiones.Count); Assert.Equal(2,avances.Count);
+        Assert.Equal(2,avances[1].Total); Assert.Equal(1,avances[1].Procesadas);
+    }
+    [Fact]
+    public async Task ProgresoNotificaFalloSinContarloComoAceptado()
+    {
+        using var h = new Handler { Status = HttpStatusCode.Forbidden }; using var c = new HttpClient(h);
+        var avances = new List<GitHubActionsCleanup.Progreso>();
+        var r = await new GitHubActionsCleanup(c,Guard()).EjecutarAsync("owner/repo","token",Op.BorrarLogs,new[]{Ejecucion(),Ejecucion(8)},0,_=>true, progreso: avances.Add);
+        Assert.Single(r); Assert.Equal(2,avances.Count); Assert.Equal(1,avances[1].Procesadas);
+        Assert.StartsWith("Rechazada",avances[1].Resultado!.Estado); Assert.Equal(2,h.Peticiones.Count);
+    }
     public void Dispose() { if (Directory.Exists(carpeta)) Directory.Delete(carpeta,true); }
     private sealed class Handler : HttpMessageHandler
     {

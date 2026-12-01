@@ -35,14 +35,21 @@ namespace AOUpdate.Core
                 e.GetProperty("id").GetInt64(), Texto(e,"name"), Texto(e,"head_branch"), Texto(e,"status"), Texto(e,"conclusion"), Fecha(e,"created_at"), Fecha(e,"updated_at")), ct);
         }
 
+        // Solo contadores: total_count no requiere descargar cien ejecuciones por repositorio.
+        public async Task<int> TotalWorkflowsAsync(string repo, string token, CancellationToken ct = default) =>
+            (await LeerAsync(repo, token, "actions/workflows", "workflows", 1, "", _ => 0, ct, 1).ConfigureAwait(false)).Total;
+
+        public async Task<int> TotalEjecucionesAsync(string repo, string token, CancellationToken ct = default) =>
+            (await LeerAsync(repo, token, "actions/runs", "workflow_runs", 1, "", _ => 0, ct, 1).ConfigureAwait(false)).Total;
+
         private async Task<Pagina<T>> LeerAsync<T>(string repo, string token, string ruta, string campo, int pagina,
-            string filtro, Func<JsonElement,T> convertir, CancellationToken ct)
+            string filtro, Func<JsonElement,T> convertir, CancellationToken ct, int porPagina = 100)
         {
             if (pagina <= 0) throw new ArgumentOutOfRangeException(nameof(pagina));
             repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repo);
             token = GitHubMaintenanceCredentialStore.Validar(token);
             ct.ThrowIfCancellationRequested();
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{repo}/{ruta}?per_page=100&page={pagina.ToString(CultureInfo.InvariantCulture)}{filtro}");
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{repo}/{ruta}?per_page={porPagina}&page={pagina.ToString(CultureInfo.InvariantCulture)}{filtro}");
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");

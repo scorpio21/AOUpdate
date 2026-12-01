@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -36,6 +36,7 @@ namespace AOUpdate.Core
             new("FrmTags", "Gestión de Tags", "IconoTagsVentana"),
             new("FrmEstadisticas", "Estadísticas Git", "IconoEstadisticasVentana"),
             new("FrmResolverConflictos", "Resolver conflictos", "IconoConflictosVentana"),
+            new("FrmGitHubActionsProgress", "Progreso de mantenimiento", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActionsPreview", "Vista previa de limpieza", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActions", "GitHub Actions", "IconoRemotoGitHubVentana"),
             new("FrmGitLab", "Proyectos GitLab", "IconoGitLabVentana"),
@@ -53,6 +54,7 @@ namespace AOUpdate.Core
             new("FrmBitbucketRepos", "Repositorios Bitbucket", "IconoBitbucketVentana"),
             new("FrmBitbucketConfiguracion", "Configuración Bitbucket", "IconoBitbucketVentana"),
             new("FrmConfiguracion", "Configuración", "IconoConfiguracionVentana"),
+            new("FrmManual", "Manual de usuario", "IconoAcercaDeVentana"),
             new("FrmAcercaDe", "Acerca de", "IconoAcercaDeVentana"),
         };
         internal static IReadOnlyList<Boton> BotonesPrincipales { get; } = new Boton[]

@@ -94,6 +94,13 @@ public class IconosAccionesTests
     }
 
     [Fact]
+    public void ConfirmacionActionsTieneIconoDeEliminar()
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmGitHubActionsPreview" && b.Control == "btnConfirmar");
+        Assert.Equal("IconoBtnEliminar", destino.IconoPredeterminado);
+    }
+
+    [Fact]
     public void DetectaCambiosPendientesYRestauracion()
     {
         var id = DestinosIconos.IdBoton("FrmAcercaDe", "btnCerrar");

@@ -15,6 +15,8 @@ public class GitHubActionsRetentionTests
     [InlineData(6, 5, 1)]
     [InlineData(15, 5, 10)]
     [InlineData(15, 10, 5)]
+    [InlineData(35, 5, 30)]
+    [InlineData(35, 10, 25)]
     public void ConservaLasMasRecientes(int total, int conservar, int borrar)
     {
         var plan = GitHubActionsRetention.Plan(Enumerable.Range(1, total).Reverse().Select(i => Crear(i)), conservar, 0, Ahora);

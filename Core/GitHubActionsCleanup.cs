@@ -16,10 +16,12 @@ namespace AOUpdate.Core;
 public sealed class GitHubActionsCleanup(HttpClient cliente, GitHubMaintenanceGuard guard)
 {
     public sealed record Item(long Id, string Estado, bool AuditoriaCompleta);
+    public sealed record Progreso(int Total, int Procesadas, long Id, Item? Resultado);
     // El lote se confirma completo antes de llamar al servicio. Se interrumpe al primer fallo.
     public async Task<IReadOnlyList<Item>> EjecutarAsync(string repo, string token, Op op,
         IReadOnlyList<Run> seleccion, int dias, Func<GitHubMaintenanceGuard.VistaPrevia,bool> confirmar,
-        CancellationToken ct = default, Func<Run,CancellationToken,Task<bool>>? verificarRetencion = null)
+        CancellationToken ct = default, Func<Run,CancellationToken,Task<bool>>? verificarRetencion = null,
+        Action<Progreso>? progreso = null, Func<bool>? detenerEntreOperaciones = null)
     {
         if (op is not (Op.BorrarEjecucion or Op.BorrarLogs)) throw new ArgumentException("Operación no válida.");
         repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repo);
@@ -28,7 +30,8 @@ public sealed class GitHubActionsCleanup(HttpClient cliente, GitHubMaintenanceGu
         var resultados = new List<Item>();
         foreach (var run in plan)
         {
-            if (ct.IsCancellationRequested) break;
+            if (ct.IsCancellationRequested || detenerEntreOperaciones?.Invoke() == true) break;
+            progreso?.Invoke(new(plan.Count, resultados.Count, run.Id, null));
             string id = run.Id.ToString(CultureInfo.InvariantCulture);
             string ruta = $"https://api.github.com/repos/{repo}/actions/runs/{id}";
             try
@@ -62,6 +65,11 @@ public sealed class GitHubActionsCleanup(HttpClient cliente, GitHubMaintenanceGu
             }
             catch (OperationCanceledException) { resultados.Add(new(run.Id, "Consulta previa cancelada o agotada; no se envió el borrado.", true)); break; }
             catch (Exception) { resultados.Add(new(run.Id, "No se pudo verificar la ejecución; no se envió el borrado.", true)); break; }
+            finally
+            {
+                if (resultados.Count > 0 && resultados[^1].Id == run.Id)
+                    progreso?.Invoke(new(plan.Count, resultados.Count, run.Id, resultados[^1]));
+            }
         }
         return resultados.AsReadOnly();
     }

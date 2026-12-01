@@ -32,6 +32,18 @@ public class GitHubActionsReaderTests
         Assert.False(p.HaySiguiente);
         Assert.Equal("/repos/owner/repo/actions/workflows/42/runs?per_page=100&page=1&status=queued&branch=feature%2Fx",h.Ruta);
     }
+    [Theory]
+    [InlineData(true, "workflows", "workflows")]
+    [InlineData(false, "runs", "workflow_runs")]
+    public async Task ContadorUsaPaginaMinimaYTotalApi(bool workflows, string ruta, string campo)
+    {
+        using var h = new Handler("{\"total_count\":2242,\"" + campo + "\":[{}]}") { Next = true };
+        using var c = new HttpClient(h);
+        var api = new GitHubActionsReader(c);
+        var total = workflows ? await api.TotalWorkflowsAsync("owner/repo", "token") : await api.TotalEjecucionesAsync("owner/repo", "token");
+        Assert.Equal(2242, total);
+        Assert.Equal($"/repos/owner/repo/actions/{ruta}?per_page=1&page=1", h.Ruta);
+    }
     [Fact]
     public async Task ErrorNoExponeCuerpo()
     {
