@@ -9,7 +9,9 @@ namespace AOUpdate
     {
         public FrmConfirmacionJira()
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             Icon = IconosAplicacion.ConfirmacionJira;
             JiraModernUI.Aplicar(this);
             JiraModernUI.EstilizarBoton(btnCancelar);
@@ -18,6 +20,7 @@ namespace AOUpdate
 
         public FrmConfirmacionJira(string titulo, string pregunta, bool peligro) : this()
         {
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
             Text = titulo;
             lblPregunta.Text = pregunta;
             // Mostrar las listas de archivos completas antes de una acción irreversible.

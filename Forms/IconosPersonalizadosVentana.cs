@@ -20,11 +20,20 @@ namespace AOUpdate
         }
         private static readonly ConditionalWeakTable<Form, Estado> Estados = new();
 
+        internal static bool EnDisenador(Control control)
+        {
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return true;
+            for (Control actual = control; actual != null; actual = actual.Parent)
+                if (actual.Site?.DesignMode == true) return true;
+            return false;
+        }
+
         internal static void Registrar(Form formulario)
         {
+            if (EnDisenador(formulario)) return;
             void CargarPreferencias(object sender, EventArgs e)
             {
-                if (LicenseManager.UsageMode != LicenseUsageMode.Designtime && !formulario.IsDisposed)
+                if (!EnDisenador(formulario) && !formulario.IsDisposed)
                     Aplicar(formulario, PreferenciasIconos.Cargar(Ruta));
             }
             formulario.Load += CargarPreferencias;
@@ -33,7 +42,7 @@ namespace AOUpdate
 
         internal static void Aplicar(Form formulario, Dictionary<string, string> preferencias)
         {
-            if (formulario.IsDisposed || LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            if (formulario.IsDisposed || EnDisenador(formulario)) return;
             IconosBotonesSecundarios.Aplicar(formulario, preferencias);
             if (!formulario.TopLevel) return;
             string tipo = formulario.GetType().Name;

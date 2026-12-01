@@ -24,7 +24,9 @@ namespace AOUpdate
 
         public FrmDetalleJira(string sitio, string clave, string correo, string token, bool modoOscuro)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio;
             this.clave = clave;
             this.correo = correo;

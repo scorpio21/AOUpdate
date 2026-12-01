@@ -196,7 +196,7 @@ namespace AOUpdate
             // 
             // cboTransiciones
             // 
-            cboTransiciones.Dock = DockStyle.Fill;
+            cboTransiciones.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboTransiciones.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTransiciones.Location = new Point(3, 3);
             cboTransiciones.Name = "cboTransiciones";
@@ -235,7 +235,9 @@ namespace AOUpdate
             //
             lblPrioridadTitulo.Dock = DockStyle.Fill;
             lblPrioridadTitulo.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            lblPrioridadTitulo.Location = new Point(18, 6);
             lblPrioridadTitulo.Name = "lblPrioridadTitulo";
+            lblPrioridadTitulo.Size = new Size(718, 30);
             lblPrioridadTitulo.TabIndex = 0;
             lblPrioridadTitulo.Text = "PRIORIDAD ACTUAL";
             lblPrioridadTitulo.TextAlign = ContentAlignment.MiddleLeft;
@@ -248,21 +250,28 @@ namespace AOUpdate
             prioridadLinea.Controls.Add(cboPrioridades, 0, 0);
             prioridadLinea.Controls.Add(btnPrioridad, 1, 0);
             prioridadLinea.Dock = DockStyle.Fill;
+            prioridadLinea.Location = new Point(18, 39);
             prioridadLinea.Name = "prioridadLinea";
+            prioridadLinea.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            prioridadLinea.Size = new Size(718, 44);
             prioridadLinea.TabIndex = 1;
             //
             // cboPrioridades
             //
-            cboPrioridades.Dock = DockStyle.Fill;
+            cboPrioridades.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboPrioridades.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPrioridades.Location = new Point(3, 3);
             cboPrioridades.Name = "cboPrioridades";
+            cboPrioridades.Size = new Size(549, 23);
             cboPrioridades.TabIndex = 0;
             //
             // btnPrioridad
             //
             btnPrioridad.Dock = DockStyle.Fill;
             btnPrioridad.Enabled = false;
+            btnPrioridad.Location = new Point(558, 3);
             btnPrioridad.Name = "btnPrioridad";
+            btnPrioridad.Size = new Size(157, 38);
             btnPrioridad.TabIndex = 1;
             btnPrioridad.Text = "✓  Cambiar prioridad";
             //
@@ -315,7 +324,7 @@ namespace AOUpdate
             // 
             // txtBuscar
             // 
-            txtBuscar.Dock = DockStyle.Fill;
+            txtBuscar.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtBuscar.Location = new Point(3, 3);
             txtBuscar.Name = "txtBuscar";
             txtBuscar.PlaceholderText = "Nombre o correo Atlassian";
@@ -335,7 +344,6 @@ namespace AOUpdate
             // 
             lstUsuarios.DisplayMember = "Nombre";
             lstUsuarios.Dock = DockStyle.Fill;
-            lstUsuarios.ItemHeight = 15;
             lstUsuarios.Location = new Point(18, 83);
             lstUsuarios.Name = "lstUsuarios";
             lstUsuarios.Size = new Size(718, 194);
@@ -416,7 +424,7 @@ namespace AOUpdate
             // 
             // txtEtiquetas
             // 
-            txtEtiquetas.Dock = DockStyle.Fill;
+            txtEtiquetas.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtEtiquetas.Location = new Point(3, 3);
             txtEtiquetas.Name = "txtEtiquetas";
             txtEtiquetas.PlaceholderText = "etiqueta1, etiqueta2";

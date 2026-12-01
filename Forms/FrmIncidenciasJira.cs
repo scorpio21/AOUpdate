@@ -29,7 +29,9 @@ namespace AOUpdate
 
         public FrmIncidenciasJira(string sitio, string correo, string token, string proyecto, bool modoOscuro)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             this.sitio = sitio; this.correo = correo; this.token = token; this.modoOscuro = modoOscuro;
             txtProyecto.Text = proyecto;
             Icon = IconosAplicacion.IncidenciasJira;

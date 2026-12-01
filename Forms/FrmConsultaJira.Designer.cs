@@ -109,7 +109,7 @@ namespace AOUpdate
             // 
             // txtSitio
             // 
-            txtSitio.Dock = DockStyle.Fill;
+            txtSitio.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtSitio.Location = new Point(147, 15);
             txtSitio.Name = "txtSitio";
             txtSitio.PlaceholderText = "https://empresa.atlassian.net";
@@ -128,7 +128,7 @@ namespace AOUpdate
             // 
             // txtCorreo
             // 
-            txtCorreo.Dock = DockStyle.Fill;
+            txtCorreo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtCorreo.Location = new Point(147, 51);
             txtCorreo.Name = "txtCorreo";
             txtCorreo.PlaceholderText = "correo@empresa.com";
@@ -206,7 +206,7 @@ namespace AOUpdate
             // 
             // txtClave
             // 
-            txtClave.Dock = DockStyle.Fill;
+            txtClave.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtClave.Location = new Point(147, 123);
             txtClave.Name = "txtClave";
             txtClave.Size = new Size(558, 23);

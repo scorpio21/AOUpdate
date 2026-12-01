@@ -25,7 +25,9 @@ namespace AOUpdate
         {
             this.sitio = sitio; this.clave = clave; this.correo = correo; this.token = token;
             tokenCierre = cierre.Token;
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             Icon = IconosAplicacion.GestionJira;
             Text = "Gestionar Jira — " + clave;
             lblTitulo.Text = "⚙  GESTIONAR JIRA  ·  " + clave;

@@ -44,6 +44,7 @@
 		<EmbeddedResource Update="Forms\FrmActualizacion.resx"><DependentUpon>FrmActualizacion.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmAdjuntosJira.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmAdjuntosJira.Designer.cs"><DependentUpon>FrmAdjuntosJira.cs</DependentUpon></Compile>
+		<EmbeddedResource Update="Forms\FrmAdjuntosJira.resx"><DependentUpon>FrmAdjuntosJira.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmAnalizadorCodigo.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmAnalizadorCodigo.Designer.cs"><DependentUpon>FrmAnalizadorCodigo.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmAnalizadorCodigo.resx"><DependentUpon>FrmAnalizadorCodigo.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>

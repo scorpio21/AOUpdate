@@ -124,7 +124,7 @@ namespace AOUpdate
             // 
             // txtResumen
             // 
-            txtResumen.Dock = DockStyle.Fill;
+            txtResumen.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtResumen.Location = new Point(3, 37);
             txtResumen.MaxLength = 255;
             txtResumen.Name = "txtResumen";

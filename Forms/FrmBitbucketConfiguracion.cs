@@ -6,12 +6,14 @@ namespace AOUpdate
 {
     public partial class FrmBitbucketConfiguracion : Form
     {
-        private readonly BitbucketCredentialStore almacen = new();
+        private readonly BitbucketCredentialStore almacen;
         private System.Threading.CancellationTokenSource comprobacion;
         public FrmBitbucketConfiguracion() : this(false) { }
         public FrmBitbucketConfiguracion(bool oscuro)
         {
             InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            almacen = new();
             IconosPersonalizadosVentana.Registrar(this);
             TemaConfiguracion.Aplicar(this, oscuro);
             picMarca.Image = FrmGestorIconos.ImagenRecurso("IconoBitbucketVentana");

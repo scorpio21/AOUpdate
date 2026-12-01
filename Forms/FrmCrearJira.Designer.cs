@@ -139,7 +139,7 @@ namespace AOUpdate
             // 
             // txtProyecto
             // 
-            txtProyecto.Dock = DockStyle.Fill;
+            txtProyecto.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtProyecto.Location = new Point(153, 3);
             txtProyecto.Name = "txtProyecto";
             txtProyecto.PlaceholderText = "AO";
@@ -158,7 +158,7 @@ namespace AOUpdate
             // 
             // cmbTipo
             // 
-            cmbTipo.Dock = DockStyle.Fill;
+            cmbTipo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cmbTipo.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTipo.Location = new Point(153, 51);
             cmbTipo.Name = "cmbTipo";
@@ -187,7 +187,7 @@ namespace AOUpdate
             // txtResumen
             // 
             contenido.SetColumnSpan(txtResumen, 2);
-            txtResumen.Dock = DockStyle.Fill;
+            txtResumen.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtResumen.Location = new Point(153, 99);
             txtResumen.MaxLength = 255;
             txtResumen.Name = "txtResumen";

@@ -168,7 +168,7 @@ namespace AOUpdate
             // 
             // txtProyecto
             // 
-            txtProyecto.Dock = DockStyle.Fill;
+            txtProyecto.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtProyecto.Location = new Point(3, 25);
             txtProyecto.Margin = new Padding(3, 2, 7, 4);
             txtProyecto.Name = "txtProyecto";
@@ -188,7 +188,7 @@ namespace AOUpdate
             // 
             // txtEstado
             // 
-            txtEstado.Dock = DockStyle.Fill;
+            txtEstado.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtEstado.Location = new Point(176, 25);
             txtEstado.Margin = new Padding(3, 2, 7, 4);
             txtEstado.Name = "txtEstado";
@@ -208,7 +208,7 @@ namespace AOUpdate
             // 
             // cmbAsignado
             // 
-            cmbAsignado.Dock = DockStyle.Fill;
+            cmbAsignado.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cmbAsignado.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbAsignado.Items.AddRange(new object[] { "Todos", "Yo", "Sin asignar" });
             cmbAsignado.Location = new Point(349, 25);
@@ -229,7 +229,7 @@ namespace AOUpdate
             // 
             // txtEtiqueta
             // 
-            txtEtiqueta.Dock = DockStyle.Fill;
+            txtEtiqueta.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtEtiqueta.Location = new Point(522, 25);
             txtEtiqueta.Margin = new Padding(3, 2, 7, 4);
             txtEtiqueta.Name = "txtEtiqueta";
@@ -249,7 +249,7 @@ namespace AOUpdate
             // 
             // txtTexto
             // 
-            txtTexto.Dock = DockStyle.Fill;
+            txtTexto.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtTexto.Location = new Point(695, 25);
             txtTexto.Margin = new Padding(3, 2, 7, 4);
             txtTexto.Name = "txtTexto";

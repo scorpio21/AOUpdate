@@ -46,7 +46,7 @@ namespace AOUpdate
             }
         }
 
-        private readonly JiraCredentialStore credenciales = new();
+        private readonly JiraCredentialStore credenciales;
         private string urlConsultada;
         private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
         private CancellationTokenSource consultaCts;
@@ -56,7 +56,10 @@ namespace AOUpdate
 
         public FrmConsultaJira(string clave, bool modoOscuro)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            credenciales = new();
+            IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoToken();
             Icon = IconosAplicacion.ConsultaJira;
             txtClave.Text = clave;
@@ -129,6 +132,7 @@ namespace AOUpdate
         public FrmConsultaJira(string clave, bool modoOscuro, string sitio, string correo, string token)
             : this(clave, modoOscuro)
         {
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
             txtSitio.Text = sitio;
             txtCorreo.Text = correo;
             txtToken.Text = token;
