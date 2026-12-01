@@ -393,13 +393,29 @@ namespace AOUpdate
             public override string ToString() => $"#{Issue.Numero} — {Issue.Titulo}";
         }
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.Enter) && txtMensaje.Focused)
+            {
+                btnSubir.PerformClick();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void ValidarAntesDeSubir(object sender, EventArgs e)
         {
             try
             {
                 _ = Mensaje;
-                if (ArchivosSeleccionados.Length == 0)
+                int cantidad = ArchivosSeleccionados.Length;
+                if (cantidad == 0)
                     throw new ArgumentException("Selecciona al menos un archivo para el commit.");
+                if (MessageBox.Show(this,
+                    $"Se creará un commit con {cantidad} archivo(s) seleccionado(s) y se intentará subir al remoto.\n\n¿Continuar?",
+                    "Confirmar commit y push", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    DialogResult = DialogResult.OK;
             }
             catch (ArgumentException ex)
             {

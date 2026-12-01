@@ -11,10 +11,15 @@ namespace AOUpdate.Core
         private static readonly Regex Numero = new(@"^#?([1-9][0-9]{0,8})$", RegexOptions.CultureInvariant);
         private static readonly Regex Referencia = new(@"(?<![\w/])#(?<numero>[1-9][0-9]*)(?!\d)", RegexOptions.CultureInvariant);
 
+        // Git usa LF; el TextBox nativo de Windows necesita CRLF para mostrar líneas.
+        public static string NormalizarSaltos(string mensaje) => mensaje.Replace("\r\n", "\n").Replace('\r', '\n');
+
+        public static string ParaEditorWindows(string mensaje) => NormalizarSaltos(mensaje).Replace("\n", "\r\n");
+
         public static string Crear(string mensaje, string? incidencia, bool solicitarCierre)
         {
             if (string.IsNullOrWhiteSpace(mensaje)) throw new ArgumentException("Escribe un mensaje de commit.", nameof(mensaje));
-            string resultado = mensaje.Trim();
+            string resultado = NormalizarSaltos(mensaje).Trim();
             if (string.IsNullOrWhiteSpace(incidencia))
             {
                 if (solicitarCierre) throw new ArgumentException("Indica el número de incidencia para solicitar su cierre.", nameof(incidencia));

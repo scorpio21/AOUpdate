@@ -1,5 +1,7 @@
 # AOUpdate
 
+- Issue #43, fase 1: mensaje de commit multilínea con Enter, normalización CRLF al pegar y LF al enviar a Git; Ctrl+Enter o Subir solicitan confirmación explícita (No por defecto). Se mantiene la selección de archivos y las referencias GitHub/Jira. Manual actualizado. Base validada: 1175 pruebas; seis casos nuevos (1181 previstos). Compilación, pegado, diseñador y commit real pendientes de validar en Windows. La cancelación de mantenimiento de #38 fue validada por el usuario.
+
 - Fase 1.6.8: acceso directo de configuración mediante engranaje personalizable en la barra superior derecha; orden visual engranaje, selector de tema, separador y Ayuda. Se mantiene Apariencia y el atajo Ctrl+, así como el identificador de icono y el evento existentes. Se elimina el acceso duplicado de Herramientas, se añade ayuda emergente profesional para el engranaje y se actualiza el manual. Base validada: 1173 pruebas; dos pruebas nuevas acumuladas desde 1.6.7 (1175 previstas). Compilación y comportamiento visual pendientes en Windows; cancelación de mantenimiento pendiente.
 
 - Fase 1.6.7: GitHub Actions pasa de Git a Herramientas; se conserva el evento y el identificador del menú. Manual actualizado. Historial persistente validado con 122 eliminaciones confirmadas; cancelación manual pendiente. Base: 1173 pruebas correctas; una prueba nueva prevista (1174). Validación de esta fase pendiente en Windows.

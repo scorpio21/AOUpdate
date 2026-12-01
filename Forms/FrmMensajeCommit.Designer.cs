@@ -7,7 +7,7 @@ namespace AOUpdate
     {
         private System.ComponentModel.IContainer components = null;
         private Label lblMensaje;
-        private TextBox txtMensaje;
+        private TextBoxMensajeCommit txtMensaje;
         private Label lblArchivos;
         private CheckedListBox listaArchivos;
         private Label lblIncidencia;
@@ -43,7 +43,7 @@ namespace AOUpdate
         private void InitializeComponent()
         {
             lblMensaje = new Label();
-            txtMensaje = new TextBox();
+            txtMensaje = new TextBoxMensajeCommit();
             lblArchivos = new Label();
             listaArchivos = new CheckedListBox();
             lblIncidencia = new Label();
@@ -76,12 +76,13 @@ namespace AOUpdate
             // lblMensaje
             //
             lblMensaje.AutoSize = true;
-            lblMensaje.Text = "Mensaje del commit:";
+            lblMensaje.Text = "Mensaje del commit (Enter: nueva línea; Ctrl+Enter: confirmar subida):";
             lblMensaje.Anchor = AnchorStyles.Left;
             //
             // txtMensaje
             //
             txtMensaje.Multiline = true;
+            txtMensaje.AcceptsReturn = true;
             txtMensaje.ScrollBars = ScrollBars.Vertical;
             txtMensaje.Dock = DockStyle.Fill;
             txtMensaje.Name = "txtMensaje";
@@ -191,7 +192,7 @@ namespace AOUpdate
             //
             btnSubir.Text = "Subir";
             btnSubir.Name = "btnSubir";
-            btnSubir.DialogResult = DialogResult.OK;
+            btnSubir.DialogResult = DialogResult.None;
             btnSubir.Size = new Size(88, 31);
             //
             // btnCancelar
@@ -239,7 +240,6 @@ namespace AOUpdate
             //
             // FrmMensajeCommit
             //
-            AcceptButton = btnSubir;
             CancelButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(745, 596);
