@@ -7,6 +7,35 @@ namespace AOUpdate.Tests;
 public class ManualUsuarioTests
 {
     [Fact]
+    public void GitHubActionsEstaSoloEnHerramientasYManualActualizado()
+    {
+        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
+        string git = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("gitToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
+        string herramientas = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("herramientasToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
+        Assert.DoesNotContain("gestionarActionsToolStripMenuItem", git);
+        Assert.Contains("gestionarActionsToolStripMenuItem", herramientas);
+        Assert.Contains("gestionarActionsToolStripMenuItem.Click += gestionarActionsToolStripMenuItem_Click;", fuente);
+        Assert.Contains("Herramientas > GitHub — Actions", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt")));
+    }
+
+    [Fact]
+    public void ConfiguracionYTemaYAyudaEnBarraDerechaSinDuplicado()
+    {
+        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
+        const string configuracion = "comfiguraciònAvanzadaToolStripMenuItem";
+        string barra = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("menuStrip1.Items.AddRange(", StringComparison.Ordinal));
+        string herramientas = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("herramientasToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
+        Assert.DoesNotContain(configuracion, herramientas);
+        // En ToolStrip, los elementos alineados a la derecha se colocan en orden inverso.
+        Assert.Contains("ayudaToolStripMenuItem, toolStripSeparator2, cambiarTemaRapidoToolStripMenuItem, " + configuracion, barra);
+        foreach (string item in new[] { configuracion, "cambiarTemaRapidoToolStripMenuItem", "ayudaToolStripMenuItem", "toolStripSeparator2" })
+            Assert.Contains(item + ".Alignment = ToolStripItemAlignment.Right;", fuente);
+        Assert.Contains(configuracion + ".Click += configuracionAvanzadaToolStripMenuItem_Click;", fuente);
+        Assert.Contains(configuracion + ".ShortcutKeys = Keys.Control | Keys.Oemcomma;", fuente);
+        Assert.Contains("engranaje Configurar AOUpdate", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt")));
+    }
+
+    [Fact]
     public void ManualContieneLasSeccionesDeUsoYSobreSeguridad()
     {
         string texto = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt"));

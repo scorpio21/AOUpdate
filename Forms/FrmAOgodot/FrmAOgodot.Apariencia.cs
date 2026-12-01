@@ -5,6 +5,8 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
+        private AyudaEmergente ayudaConfiguracion;
+
         private void InicializarIconos()
         {
             iconosModernos = new ImageList();
@@ -25,6 +27,7 @@ namespace AOUpdate
             lvCambios.SmallImageList = iconosModernos;
 
             AsignarIconosMenu();
+            PrepararAccesoConfiguracion();
         }
 
         private void AsignarIconosMenu()
@@ -45,7 +48,7 @@ namespace AOUpdate
 
             verLogsToolStripMenuItem.ImageKey = "file";
             limpiarLogsToolStripMenuItem.ImageKey = "error";
-            comfiguraciònAvanzadaToolStripMenuItem.ImageKey = "size";
+
 
             // La marca Checked identifica exclusivamente el tema activo.
             iconosModernosToolStripMenuItem.ImageKey = "info";
@@ -53,6 +56,22 @@ namespace AOUpdate
             manualToolStripMenuItem.ImageKey = "info";
             acercaDeToolStripMenuItem.ImageKey = "info";
             abrirGitHubDelProyectoToolStripMenuItem.ImageKey = "info";
+        }
+
+        private void PrepararAccesoConfiguracion()
+        {
+            // El nombre del elemento se conserva para no perder sus iconos personalizados.
+            var acceso = comfiguraciònAvanzadaToolStripMenuItem;
+            var imagen = FrmGestorIconos.ImagenRecurso("IconoConfiguracionVentana");
+            if (imagen != null)
+            {
+                acceso.Image = imagen;
+                acceso.DisplayStyle = ToolStripItemDisplayStyle.Image;
+                acceso.Text = "Configurar AOUpdate";
+            }
+            ayudaConfiguracion = new AyudaEmergente(config.ModoOscuro);
+            ayudaConfiguracion.SetToolTip(acceso, "Abre la configuración de repositorios, apariencia, seguridad e integraciones.", "Configurar AOUpdate");
+            Disposed += (_, _) => { ayudaConfiguracion.Dispose(); imagen?.Dispose(); };
         }
 
         private Bitmap CrearIcono(Color color)
@@ -98,6 +117,7 @@ namespace AOUpdate
         {
 
 
+            if (ayudaConfiguracion != null) ayudaConfiguracion.ModoOscuro = oscuro;
             cambiarTemaRapidoToolStripMenuItem.Text = oscuro ? "☀ Modo claro" : "☾ Modo oscuro";
             cambiarTemaRapidoToolStripMenuItem.ToolTipText = "Cambiar tema con un clic";
         }

@@ -386,7 +386,7 @@ namespace AOUpdate
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem, cambiarTemaRapidoToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem, toolStripSeparator2, cambiarTemaRapidoToolStripMenuItem, comfiguraciònAvanzadaToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Padding = new Padding(5, 1, 0, 1);
@@ -425,7 +425,7 @@ namespace AOUpdate
             // 
             // gitToolStripMenuItem
             // 
-            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, gestionarBitbucketToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, gestionarActionsToolStripMenuItem, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
+            gitToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { comprobarCambiosToolStripMenuItem, actualizarAOToolStripMenuItem, refrescarEstadoToolStripMenuItem, descartarCambiosLocalesToolStripMenuItem, toolStripSeparator1, cambiarRamaToolStripMenuItem, verCommitsNuevosToolStripMenuItem, verCommitsRecientesToolStripMenuItem, verDiffToolStripMenuItem, gestionarStashToolStripMenuItem, gestionarTagsToolStripMenuItem, estadisticasRepositorioToolStripMenuItem, resolverConflictosToolStripMenuItem, gestionarGitLabToolStripMenuItem, gestionarBitbucketToolStripMenuItem, solicitudesRevisionToolStripMenuItem, toolStripSeparatorGitHub, crearRepoEnGitHubToolStripMenuItem, publicarProyectoToolStripMenuItem, subirCambiosToolStripMenuItem });
             gitToolStripMenuItem.Name = "gitToolStripMenuItem";
             gitToolStripMenuItem.Size = new Size(34, 22);
             gitToolStripMenuItem.Text = "Git";
@@ -568,7 +568,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, toolStripSeparator2, comfiguraciònAvanzadaToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarActionsToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -612,14 +612,19 @@ namespace AOUpdate
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(309, 6);
+            toolStripSeparator2.Alignment = ToolStripItemAlignment.Right;
+            toolStripSeparator2.Size = new Size(6, 22);
             // 
             // comfiguraciònAvanzadaToolStripMenuItem
             // 
             comfiguraciònAvanzadaToolStripMenuItem.Name = "comfiguraciònAvanzadaToolStripMenuItem";
             comfiguraciònAvanzadaToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Oemcomma;
-            comfiguraciònAvanzadaToolStripMenuItem.Size = new Size(312, 22);
-            comfiguraciònAvanzadaToolStripMenuItem.Text = "Configuración avanzada...";
+            comfiguraciònAvanzadaToolStripMenuItem.Alignment = ToolStripItemAlignment.Right;
+            comfiguraciònAvanzadaToolStripMenuItem.Size = new Size(140, 22);
+            comfiguraciònAvanzadaToolStripMenuItem.Text = "⚙ Configurar AOUpdate";
+            comfiguraciònAvanzadaToolStripMenuItem.AccessibleName = "Configurar AOUpdate";
+            comfiguraciònAvanzadaToolStripMenuItem.AutoToolTip = false;
+            comfiguraciònAvanzadaToolStripMenuItem.ToolTipText = "Configurar AOUpdate";
             comfiguraciònAvanzadaToolStripMenuItem.Click += configuracionAvanzadaToolStripMenuItem_Click;
             // 
             // aparienciaToolStripMenuItem
@@ -654,6 +659,7 @@ namespace AOUpdate
             // 
             ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualToolStripMenuItem, buscarActualizacionesToolStripMenuItem, acercaDeToolStripMenuItem, abrirGitHubDelProyectoToolStripMenuItem });
             ayudaToolStripMenuItem.Name = "ayudaToolStripMenuItem";
+            ayudaToolStripMenuItem.Alignment = ToolStripItemAlignment.Right;
             ayudaToolStripMenuItem.Size = new Size(53, 22);
             ayudaToolStripMenuItem.Text = "Ayuda";
             // 
