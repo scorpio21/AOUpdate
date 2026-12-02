@@ -76,7 +76,7 @@ namespace AOUpdate
             // 
             // txtEtiquetas
             // 
-            txtEtiquetas.Dock = DockStyle.Fill;
+            txtEtiquetas.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtEtiquetas.Location = new Point(15, 43);
             txtEtiquetas.Name = "txtEtiquetas";
             txtEtiquetas.Size = new Size(690, 23);
@@ -93,7 +93,7 @@ namespace AOUpdate
             // 
             // txtAsignados
             // 
-            txtAsignados.Dock = DockStyle.Fill;
+            txtAsignados.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtAsignados.Location = new Point(15, 103);
             txtAsignados.Name = "txtAsignados";
             txtAsignados.Size = new Size(690, 23);

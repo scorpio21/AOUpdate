@@ -1,7 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net10.0-windows</TargetFramework>
+		<DefaultItemExcludes>$(DefaultItemExcludes);Forms/FrmAOgodot/**/*.resx</DefaultItemExcludes>
 		<UseWindowsForms>true</UseWindowsForms>
 		<ImplicitUsings>enable</ImplicitUsings>
         <DefaultItemExcludes>$(DefaultItemExcludes);Configuracion/**</DefaultItemExcludes>
@@ -30,7 +31,11 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Remove="Tests\**\*.cs" />
+        <!-- Las clases parciales del formulario principal son solo código;
+             un .resx accidental en esa carpeta no debe compilarse. -->
+        <EmbeddedResource Remove="Forms\FrmAOgodot\**\*.resx" />
         <EmbeddedResource Include="docs/Manual.txt" LogicalName="AOUpdate.Manual.txt" />
+        
 	</ItemGroup>
 	<ItemGroup>
 		<!-- Asociaciones explícitas para el diseñador WinForms. -->
@@ -112,10 +117,15 @@
 		<Compile Update="Forms\FrmGestorIconos.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGestorIconos.Designer.cs"><DependentUpon>FrmGestorIconos.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmGestorIconos.resx"><DependentUpon>FrmGestorIconos.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
-		<Compile Update="Forms\FrmGitHubActions.cs"><SubType>Form</SubType></Compile>
+		<Compile Update="Forms\FrmGitHubReleasesTags.cs"><SubType>Form</SubType></Compile>
+        <Compile Update="Forms\FrmGitHubReleasesTags.Designer.cs"><DependentUpon>FrmGitHubReleasesTags.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmGitHubReleasesTags.resx"><DependentUpon>FrmGitHubReleasesTags.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
+        <Compile Update="Forms\FrmGitHubActions.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGitHubActions.Designer.cs"><DependentUpon>FrmGitHubActions.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmGitHubActions.resx"><DependentUpon>FrmGitHubActions.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmGitHubActionsPreview.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGitHubActionsPreview.Designer.cs"><DependentUpon>FrmGitHubActionsPreview.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmGitHubActionsPreview.resx"><DependentUpon>FrmGitHubActionsPreview.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmGitHubActionsProgress.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmGitHubActionsProgress.Designer.cs"><DependentUpon>FrmGitHubActionsProgress.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmGitHubActionsProgress.resx"><DependentUpon>FrmGitHubActionsProgress.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
@@ -142,8 +152,10 @@
 		<EmbeddedResource Update="Forms\FrmPlugins.resx"><DependentUpon>FrmPlugins.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmPrimerCommitProyecto.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmPrimerCommitProyecto.Designer.cs"><DependentUpon>FrmPrimerCommitProyecto.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmPrimerCommitProyecto.resx"><DependentUpon>FrmPrimerCommitProyecto.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmPublicarProyecto.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmPublicarProyecto.Designer.cs"><DependentUpon>FrmPublicarProyecto.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmPublicarProyecto.resx"><DependentUpon>FrmPublicarProyecto.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmPublicarRevision.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmPublicarRevision.Designer.cs"><DependentUpon>FrmPublicarRevision.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmPublicarRevision.resx"><DependentUpon>FrmPublicarRevision.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>

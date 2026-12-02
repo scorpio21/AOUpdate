@@ -132,7 +132,7 @@ namespace AOUpdate
             // 
             // txtNombre
             // 
-            txtNombre.Dock = DockStyle.Fill;
+            txtNombre.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtNombre.Location = new Point(103, 4);
             txtNombre.Margin = new Padding(3, 4, 3, 4);
             txtNombre.Name = "txtNombre";
@@ -163,7 +163,7 @@ namespace AOUpdate
             // 
             // txtMensaje
             // 
-            txtMensaje.Dock = DockStyle.Fill;
+            txtMensaje.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtMensaje.Location = new Point(103, 39);
             txtMensaje.Margin = new Padding(3, 4, 3, 4);
             txtMensaje.Name = "txtMensaje";

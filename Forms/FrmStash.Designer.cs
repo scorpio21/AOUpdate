@@ -129,6 +129,7 @@ namespace AOUpdate
             // 
             lblMensaje.Dock = DockStyle.Fill;
             lblMensaje.Location = new Point(13, 4);
+            lblMensaje.Margin = new Padding(3, 0, 3, 0);
             lblMensaje.Name = "lblMensaje";
             lblMensaje.Size = new Size(72, 34);
             lblMensaje.TabIndex = 0;
@@ -137,9 +138,9 @@ namespace AOUpdate
             // 
             // txtMensaje
             // 
-            txtMensaje.Dock = DockStyle.Fill;
-            txtMensaje.Location = new Point(92, 12);
-            txtMensaje.Margin = new Padding(4, 8, 5, 8);
+            txtMensaje.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtMensaje.Location = new Point(92, 9);
+            txtMensaje.Margin = new Padding(4, 0, 5, 0);
             txtMensaje.Name = "txtMensaje";
             txtMensaje.PlaceholderText = "Descripción opcional del guardado";
             txtMensaje.Size = new Size(662, 23);

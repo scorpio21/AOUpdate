@@ -97,7 +97,7 @@ namespace AOUpdate
             // 
             // cmbArchivos
             // 
-            cmbArchivos.Dock = DockStyle.Fill;
+            cmbArchivos.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cmbArchivos.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbArchivos.Location = new Point(135, 56);
             cmbArchivos.Margin = new Padding(3, 4, 3, 4);

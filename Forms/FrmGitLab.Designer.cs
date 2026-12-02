@@ -119,7 +119,7 @@ namespace AOUpdate
             // 
             // txtServidor
             // 
-            txtServidor.Dock = DockStyle.Fill;
+            txtServidor.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtServidor.Location = new Point(98, 7);
             txtServidor.Margin = new Padding(3, 7, 5, 4);
             txtServidor.Name = "txtServidor";
@@ -139,7 +139,7 @@ namespace AOUpdate
             // 
             // txtToken
             // 
-            txtToken.Dock = DockStyle.Fill;
+            txtToken.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtToken.Location = new Point(98, 47);
             txtToken.Margin = new Padding(3, 7, 5, 4);
             txtToken.Name = "txtToken";
@@ -159,7 +159,7 @@ namespace AOUpdate
             // 
             // txtNombre
             // 
-            txtNombre.Dock = DockStyle.Fill;
+            txtNombre.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtNombre.Location = new Point(98, 87);
             txtNombre.Margin = new Padding(3, 7, 5, 4);
             txtNombre.Name = "txtNombre";

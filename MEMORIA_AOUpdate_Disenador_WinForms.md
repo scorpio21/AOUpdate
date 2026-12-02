@@ -34,3 +34,16 @@ Paquete: AOUpdate_v1.0.9_Issue38_Fase1.5.7_AnclajesJira.zip.
 - Issue #34: https://github.com/scorpio21/AOUpdate/issues/34#issuecomment-7171542204
 - Commit de solución: https://github.com/scorpio21/AOUpdate/commit/6438d0608c207f0c04db8e690d0a13885fbb3871
 - Issue #38: https://github.com/scorpio21/AOUpdate/issues/38
+
+## MSB3577: recursos duplicados de FrmAOgodot (issue #39, fase 1.2)
+
+Visual Studio creó `Forms/FrmAOgodot/FrmAOgodot.Estadisticas.resx`, sin entradas `data` ni `metadata`. Al asociarlo a la misma clase parcial que el recurso principal, MSBuild generó dos salidas `AOUpdate.FrmAOgodot.resources`. El archivo accidental no estaba versionado. Su eliminación manual restauró la compilación, con 1189 pruebas correctas y cero errores y advertencias (2 de diciembre de 2026).
+
+Protección preventiva: en AOUpdate.csproj se aplica `<EmbeddedResource Remove="Forms\FrmAOgodot\**\*.resx" />`. La carpeta contiene exclusivamente clases parciales del formulario principal y no recursos legítimos. Se conserva la asociación `SubType=Code` de esas clases y el recurso auténtico `Forms/FrmAOgodot.resx`. Si alguna vez se necesita un recurso legítimo en esa carpeta, habrá que revisar expresamente la exclusión. No eliminar otros .resx ni ignorarlos globalmente.
+
+Para reproducir la protección, con Visual Studio cerrado, copiar temporalmente el recurso vacío de FrmGitHubReleasesTags al nombre accidental anterior (solo si no existe), compilar y retirar la copia de prueba. Abrir únicamente el archivo principal FrmAOgodot.cs como diseñador, no sus clases parciales. Comprobar los nueve formularios de fase 1.1, y ejecutar las 1191 pruebas previstas. Las dos pruebas nuevas verifican la estructura del proyecto y los recursos de formularios reales; la compilación con un recurso accidental y la validación visual requieren Windows.
+
+
+## FrmStash (fase 1.2.1)
+
+Issue #39, fase 1.2.1: FrmStash conserva el anclaje horizontal de txtMensaje y corrige su margen vertical (la celda de 34 px dejaba 18 px para un TextBox de 23 px). Se ajusta la posición inicial, se explicita el margen de lblMensaje y se evita inicializar temas y eventos de ejecución en el diseñador. Hipótesis pendiente de validar en Visual Studio; sin cambios en operaciones Git ni pruebas.

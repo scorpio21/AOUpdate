@@ -24,6 +24,7 @@
     <Compile Include="../Core/GitHubActionsCleanup.cs" Link="GitHubActionsCleanup.cs" />
     <Compile Include="../Core/GitHubRepositoryCatalog.cs" Link="GitHubRepositoryCatalog.cs" />
     <Compile Include="../Core/GitHubActionsRetention.cs" Link="GitHubActionsRetention.cs" />
+    <Compile Include="../Core/GitHubReleasesTagsReader.cs" Link="GitHubReleasesTagsReader.cs" />
     <Compile Include="../Core/GitHubActionsReader.cs" Link="GitHubActionsReader.cs" />
     <Compile Include="../Core/RutasConfiguracion.cs" Link="RutasConfiguracion.cs" />
     <Compile Include="../Core/BitbucketProjectPreferences.cs" Link="BitbucketProjectPreferences.cs" />
@@ -124,10 +125,13 @@
     <Copy SourceFiles="@(_FixtureCodigoDisenador)"
           DestinationFiles="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')"
           SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../AOUpdate.csproj"
+          DestinationFiles="$(TargetDir)AOUpdate.ProjectFixture.xml" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../docs/Manual.txt"
           DestinationFiles="$(TargetDir)Manual.txt" SkipUnchangedFiles="true" />
     <ItemGroup>
       <FileWrites Include="$(TargetDir)Manual.txt" />
+      <FileWrites Include="$(TargetDir)AOUpdate.ProjectFixture.xml" />
       <FileWrites Include="$(TargetDir)IconFixtures/Resources.xml" />
       <FileWrites Include="@(_FixtureRecursosFormulario->'$(TargetDir)IconFixtures/Forms/%(Filename).xml')" />
       <FileWrites Include="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />

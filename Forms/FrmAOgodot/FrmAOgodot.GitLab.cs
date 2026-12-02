@@ -6,6 +6,22 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot
     {
+        private void gestionarReleasesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (operacionGitCts != null) { MessageBox.Show(this, "Termina antes la operación Git activa.", "GitHub — Releases y tags"); return; }
+            string repo = "";
+            if (!string.IsNullOrWhiteSpace(repoPath))
+            {
+                try
+                {
+                    var remoto = EjecutarGit(repoPath, "remote", "get-url", "origin");
+                    if (remoto.ExitCode == 0) repo = GitHubIssueLookup.ObtenerRepositorio(remoto.Output);
+                }
+                catch (Exception) { /* El selector permite elegir otro repositorio. */ }
+            }
+            using var form = new FrmGitHubReleasesTags(config.ModoOscuro, repo);
+            ReviewNavigation.Mostrar(this, form);
+        }
         private void gestionarActionsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (operacionGitCts != null) { MessageBox.Show(this, "Termina antes la operación Git activa.", "GitHub Actions"); return; }

@@ -26,7 +26,7 @@ namespace AOUpdate
             colRuta.Text = "Archivo"; colRuta.Width = 360; colBytes.Text = "Bytes"; colBytes.Width = 90; colAviso.Text = "Aviso"; colAviso.Width = 320;
             lista.Columns.AddRange(new ColumnHeader[] { colRuta, colBytes, colAviso }); lista.ItemCheck += lista_ItemCheck;
             lblMensaje.Name = "lblMensaje"; lblMensaje.Text = "Mensaje del primer commit:"; lblMensaje.Dock = DockStyle.Fill;
-            txtMensaje.Name = "txtMensaje"; txtMensaje.Text = "Initial commit"; txtMensaje.Dock = DockStyle.Fill;
+            txtMensaje.Name = "txtMensaje"; txtMensaje.Text = "Initial commit"; txtMensaje.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             lblEstado.Name = "lblEstado"; lblEstado.Text = "Pulsa Cargar archivos. Los archivos ignorados por Git no se muestran."; lblEstado.Dock = DockStyle.Fill;
             botones.Name = "botones"; botones.Dock = DockStyle.Fill; botones.WrapContents = false;
             btnCargar.Name = "btnCargar"; btnCargar.Text = "Cargar archivos"; btnCargar.Size = new Size(130,34); btnCargar.Click += btnCargar_Click;

@@ -259,7 +259,7 @@ namespace AOUpdate
             // 
             // txtImagen
             // 
-            txtImagen.Dock = DockStyle.Fill;
+            txtImagen.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtImagen.Location = new Point(112, 143);
             txtImagen.Margin = new Padding(0, 7, 4, 6);
             txtImagen.Name = "txtImagen";
@@ -345,7 +345,7 @@ namespace AOUpdate
             // 
             // txtNombrePerfil
             // 
-            txtNombrePerfil.Dock = DockStyle.Fill;
+            txtNombrePerfil.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtNombrePerfil.Location = new Point(3, 26);
             txtNombrePerfil.MaxLength = 48;
             txtNombrePerfil.Name = "txtNombrePerfil";
@@ -355,7 +355,7 @@ namespace AOUpdate
             // 
             // cboPerfiles
             // 
-            cboPerfiles.Dock = DockStyle.Fill;
+            cboPerfiles.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboPerfiles.DropDownStyle = ComboBoxStyle.DropDownList;
             cboPerfiles.Location = new Point(285, 26);
             cboPerfiles.Name = "cboPerfiles";

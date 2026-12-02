@@ -20,8 +20,10 @@ namespace AOUpdate
 
         public FrmStash(string rutaRepositorio, bool oscuro)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
             repositorio = rutaRepositorio;
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             AplicarTema(oscuro);
             TemaControlesOscuro.Aplicar(this, oscuro);
             Shown += async (_, _) =>

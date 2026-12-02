@@ -77,6 +77,7 @@ namespace AOUpdate
             gestionarGitLabToolStripMenuItem = new ToolStripMenuItem();
             gestionarBitbucketToolStripMenuItem = new ToolStripMenuItem();
             gestionarActionsToolStripMenuItem = new ToolStripMenuItem();
+            gestionarReleasesToolStripMenuItem = new ToolStripMenuItem();
             solicitudesRevisionToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
@@ -548,6 +549,9 @@ namespace AOUpdate
             gestionarActionsToolStripMenuItem.Name = "gestionarActionsToolStripMenuItem";
             gestionarActionsToolStripMenuItem.Text = "GitHub — Actions...";
             gestionarActionsToolStripMenuItem.Click += gestionarActionsToolStripMenuItem_Click;
+            gestionarReleasesToolStripMenuItem.Name = "gestionarReleasesToolStripMenuItem";
+            gestionarReleasesToolStripMenuItem.Text = "GitHub — Releases y tags...";
+            gestionarReleasesToolStripMenuItem.Click += gestionarReleasesToolStripMenuItem_Click;
             // crearRepoEnGitHubToolStripMenuItem
             // 
             crearRepoEnGitHubToolStripMenuItem.Name = "crearRepoEnGitHubToolStripMenuItem";
@@ -568,7 +572,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarActionsToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarActionsToolStripMenuItem, gestionarReleasesToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -1212,6 +1216,7 @@ namespace AOUpdate
         private ToolStripMenuItem gestionarGitLabToolStripMenuItem;
         private ToolStripMenuItem gestionarBitbucketToolStripMenuItem;
         private ToolStripMenuItem gestionarActionsToolStripMenuItem;
+        private ToolStripMenuItem gestionarReleasesToolStripMenuItem;
         private ToolStripMenuItem solicitudesRevisionToolStripMenuItem;
         private ToolStripMenuItem estadisticasRepositorioToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;

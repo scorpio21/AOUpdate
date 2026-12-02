@@ -57,7 +57,7 @@ namespace AOUpdate
             lblCabecera.TextAlign = ContentAlignment.MiddleLeft;
             lblAccion.Text = "Acción";
             lblAccion.Dock = DockStyle.Fill;
-            cboAccion.Dock = DockStyle.Fill;
+            cboAccion.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboAccion.DropDownStyle = ComboBoxStyle.DropDownList;
             cboAccion.SelectedIndexChanged += cboAccion_SelectedIndexChanged;
             lblComentario.Text = "Comentario (hasta 10.000 caracteres)";

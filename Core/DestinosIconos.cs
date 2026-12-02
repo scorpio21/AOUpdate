@@ -38,6 +38,7 @@ namespace AOUpdate.Core
             new("FrmResolverConflictos", "Resolver conflictos", "IconoConflictosVentana"),
             new("FrmGitHubActionsProgress", "Progreso de mantenimiento", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActionsPreview", "Vista previa de limpieza", "IconoRemotoGitHubVentana"),
+            new("FrmGitHubReleasesTags", "GitHub — Releases y tags", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActions", "GitHub Actions", "IconoRemotoGitHubVentana"),
             new("FrmGitLab", "Proyectos GitLab", "IconoGitLabVentana"),
             new("FrmSolicitudesRevision", "Pull Requests / Merge Requests", "IconoSolicitudesRevisionVentana"),

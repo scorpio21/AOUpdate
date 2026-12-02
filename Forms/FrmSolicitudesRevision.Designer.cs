@@ -152,7 +152,7 @@ namespace AOUpdate
             // 
             // cboProveedor
             // 
-            cboProveedor.Dock = DockStyle.Fill;
+            cboProveedor.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboProveedor.DropDownStyle = ComboBoxStyle.DropDownList;
             cboProveedor.Items.AddRange(new object[] { "GitHub", "GitLab" });
             cboProveedor.Location = new Point(123, 3);
@@ -173,7 +173,7 @@ namespace AOUpdate
             // 
             // txtProyecto
             // 
-            txtProyecto.Dock = DockStyle.Fill;
+            txtProyecto.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtProyecto.Location = new Point(576, 3);
             txtProyecto.Name = "txtProyecto";
             txtProyecto.PlaceholderText = "usuario/repositorio";
@@ -192,7 +192,7 @@ namespace AOUpdate
             // 
             // txtServidor
             // 
-            txtServidor.Dock = DockStyle.Fill;
+            txtServidor.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtServidor.Location = new Point(123, 50);
             txtServidor.Name = "txtServidor";
             txtServidor.Size = new Size(337, 23);
