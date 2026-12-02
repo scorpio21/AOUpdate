@@ -25,6 +25,7 @@
     <Compile Include="../Core/GitHubRepositoryCatalog.cs" Link="GitHubRepositoryCatalog.cs" />
     <Compile Include="../Core/GitHubActionsRetention.cs" Link="GitHubActionsRetention.cs" />
     <Compile Include="../Core/GitHubReleaseDeletion.cs" Link="GitHubReleaseDeletion.cs" />
+    <Compile Include="../Core/GitHubTagDeletion.cs" Link="GitHubTagDeletion.cs" />
     <Compile Include="../Core/GitHubReleasesTagsReader.cs" Link="GitHubReleasesTagsReader.cs" />
     <Compile Include="../Core/GitHubActionsReader.cs" Link="GitHubActionsReader.cs" />
     <Compile Include="../Core/RutasConfiguracion.cs" Link="RutasConfiguracion.cs" />

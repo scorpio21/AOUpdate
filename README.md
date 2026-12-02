@@ -1,5 +1,8 @@
 # AOUpdate
 
+- Issue #39, fase 2.2.1: borrado individual de tags remotos sin release asociada, inventarios completos y revalidación de nombre/SHA tras confirmación, auditoría de inicio y resultado y verificación independiente de ausencia. Nunca se borran releases ni tags locales. Se reutiliza el botón de borrado según el inventario y el historial existente. No hay atomicidad entre la revalidación y DELETE. Fase 2.1.5 validada con 1206 pruebas, navegación, temas, catálogo e historial legible. Doce casos nuevos previstos (1218); compilación y validación real pendientes en Windows.
+
+
 - Issue #39, fase 2.1.5: el historial de releases y tags utiliza ReviewNavigation.Mostrar para ocultar el formulario anterior y restaurarlo al cerrar, conservando su estado. Sin cambios en consultas, auditoría, diseñador ni operaciones remotas. Fase 2.1.4 validada en Windows con 1206 pruebas correctas y visualización de dos operaciones históricas HTTP 204. Pendiente validar navegación, selector y nuevos informes en Windows.
 
 - Issue #39, fase 2.1.4: carga automática del selector al abrir, autocompletado, combinación paginada de repositorios accesibles con las credenciales de mantenimiento y habitual (solo GET; sin cambiar el token de borrado), aviso de catálogo parcial y botón Historial con informes legibles nuevos y lectura de la auditoría histórica por huellas. Se mantiene la protección del tema durante consultas. Fase 2.1.3 validada con 1201 pruebas y borrados reales de v0.0.1 y v0.0.3-beta en scorpio21/pruebas, conservando los tres tags y v0.0.2 protegida. Cinco pruebas nuevas previstas (1206); pendiente de compilación y validación Windows. Los nombres de objetivos históricos no son recuperables de sus huellas.
