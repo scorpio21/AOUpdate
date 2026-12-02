@@ -46,4 +46,34 @@ Para reproducir la protección, con Visual Studio cerrado, copiar temporalmente 
 
 ## FrmStash (fase 1.2.1)
 
-Issue #39, fase 1.2.1: FrmStash conserva el anclaje horizontal de txtMensaje y corrige su margen vertical (la celda de 34 px dejaba 18 px para un TextBox de 23 px). Se ajusta la posición inicial, se explicita el margen de lblMensaje y se evita inicializar temas y eventos de ejecución en el diseñador. Hipótesis pendiente de validar en Visual Studio; sin cambios en operaciones Git ni pruebas.
+Issue #39, fase 1.2.1: FrmStash conserva el anclaje horizontal de txtMensaje y corrige su margen vertical (la celda de 34 px dejaba 18 px para un TextBox de 23 px). Se ajusta la posición inicial, se explicita el margen de lblMensaje y se evita inicializar temas y eventos de ejecución en el diseñador. Validado por el usuario en Visual Studio: ya no aparece el asterisco. Compilación correcta y 1191/1191 pruebas superadas, sin errores ni advertencias. Sin cambios en operaciones Git ni pruebas.
+
+
+## MSB3577: reincidencia y diagnóstico confirmado (2 de diciembre de 2026)
+
+Tras la fase 1.2.1, Visual Studio generó otro recurso vacío: `Forms/FrmAOgodot/FrmAOgodot.GitLab.resx`. La exclusión `EmbeddedResource Remove` no bastó. Se añadió además, en el primer PropertyGroup, la siguiente propiedad, conservando las exclusiones existentes:
+
+```xml
+<DefaultItemExcludes>$(DefaultItemExcludes);Forms/FrmAOgodot/**/*.resx</DefaultItemExcludes>
+```
+
+El error persistió porque Visual Studio había añadido una inclusión explícita posterior en AOUpdate.csproj:
+
+```xml
+<EmbeddedResource Include="Forms\FrmAOgodot\FrmAOgodot.GitLab.resx" />
+```
+
+### Diagnóstico y reparación verificados
+
+1. Cerrar Visual Studio y listar los recursos con `Get-ChildItem Forms -Recurse -Filter "FrmAOgodot*.resx"`.
+2. Ejecutar `dotnet msbuild AOUpdate.csproj -getItem:EmbeddedResource > recursos.txt` y `dotnet msbuild AOUpdate.csproj -getProperty:DefaultItemExcludes`. El JSON confirmó que el recurso principal procedía del SDK y el accidental del propio AOUpdate.csproj (`DefiningProjectFullPath`).
+3. Retirar únicamente la inclusión explícita accidental del .csproj. Mantener ambas exclusiones y el recurso auténtico `Forms/FrmAOgodot.resx`. Conservar también `docs/Manual.txt`.
+4. Compilar manteniendo temporalmente el archivo accidental en disco: compilación correcta y 1191/1191 pruebas.
+5. Tras la comprobación posterior del diseñador, la compilación volvió a ser correcta y `Select-String -Path AOUpdate.csproj -Pattern 'EmbeddedResource Include'` mostró únicamente la inclusión legítima del manual.
+6. Confirmar que el .resx accidental carece de entradas reales `data` y `metadata`; eliminar únicamente ese archivo. Ejecutar clean, build y test: compilación correcta, 1191/1191 pruebas, cero errores y advertencias. Revisar git diff y retirar recursos.txt del árbol de trabajo antes del commit.
+
+### Limitación pendiente
+
+Las exclusiones protegen frente a recursos incorporados automáticamente, pero no garantizan impedir una inclusión explícita posterior creada por Visual Studio. No se ha demostrado que el diseñador no vuelva a generar el problema. No abrir las clases parciales como formularios; utilizar el diseñador del archivo principal. Si reaparece MSB3577, repetir el diagnóstico anterior antes de modificar o eliminar archivos. No confundir las pruebas independientes correctas con una compilación correcta de AOUpdate.csproj.
+
+Estado: reparación comprobada; issue #39 permanece abierta para la fase 2 (borrado seguro de releases y tags).

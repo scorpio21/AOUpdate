@@ -7,7 +7,7 @@ namespace AOUpdate.Core;
 /// <summary>Inventario de solo lectura, independiente de la comprobación de actualizaciones de AOUpdate.</summary>
 public sealed class GitHubReleasesTagsReader(HttpClient cliente)
 {
-    public sealed record Release(long Id, string Tag, string Nombre, bool Borrador, bool Previa, DateTimeOffset? Publicada, int Archivos)
+    public sealed record Release(long Id, string Tag, string Nombre, bool Borrador, bool Previa, DateTimeOffset? Publicada, int Archivos, bool Inmutable = false)
     {
         public string Estado => Borrador ? "Borrador" : Previa ? "Prerelease" : "Estable";
     }
@@ -18,7 +18,7 @@ public sealed class GitHubReleasesTagsReader(HttpClient cliente)
         LeerAsync(repo, token, "releases", pagina, e => new Release(e.GetProperty("id").GetInt64(),
             Texto(e,"tag_name"), Texto(e,"name"), e.GetProperty("draft").GetBoolean(), e.GetProperty("prerelease").GetBoolean(),
             e.TryGetProperty("published_at", out var fecha) && fecha.ValueKind == JsonValueKind.String ? fecha.GetDateTimeOffset() : null,
-            e.GetProperty("assets").GetArrayLength()), ct);
+            e.GetProperty("assets").GetArrayLength(), e.TryGetProperty("immutable", out var inmutable) && inmutable.GetBoolean()), ct);
 
     public Task<Pagina<Tag>> TagsAsync(string repo, string token, int pagina = 1, CancellationToken ct = default) =>
         LeerAsync(repo, token, "tags", pagina, e => new Tag(Texto(e,"name"), Texto(e.GetProperty("commit"),"sha")), ct);

@@ -6,7 +6,7 @@ partial class FrmGitHubReleasesTags
     private Label lblRepo, lblTipo, lblEstado;
     private ComboBox txtRepo, cmbTipo;
     private ListView lista;
-    private Button btnConsultar, btnCargarRepos, btnAnterior, btnSiguiente, btnCancelar, btnCerrar;
+    private Button btnConsultar, btnCargarRepos, btnAnterior, btnSiguiente, btnCancelar, btnCerrar, btnBorrarRelease, btnHistorial;
     private void InitializeComponent()
     {
         SuspendLayout();
@@ -75,6 +75,7 @@ partial class FrmGitHubReleasesTags
         lista.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         lista.View = View.Details;
         lista.FullRowSelect = true;
+        lista.MultiSelect = false;
         lista.HideSelection = false;
         lista.UseCompatibleStateImageBehavior = false;
         lista.TabIndex = 7;
@@ -97,6 +98,23 @@ partial class FrmGitHubReleasesTags
         btnSiguiente.Enabled = false;
         btnSiguiente.TabIndex = 9;
         Controls.Add(btnSiguiente);
+        btnBorrarRelease = new Button();
+        btnBorrarRelease.Name = "btnBorrarRelease";
+        btnBorrarRelease.Location = new Point(264, 458);
+        btnBorrarRelease.Size = new Size(164, 32);
+        btnBorrarRelease.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnBorrarRelease.Text = "Borrar release...";
+        btnBorrarRelease.Enabled = false;
+        btnBorrarRelease.TabIndex = 12;
+        Controls.Add(btnBorrarRelease);
+        btnHistorial = new Button();
+        btnHistorial.Name = "btnHistorial";
+        btnHistorial.Location = new Point(440, 458);
+        btnHistorial.Size = new Size(140, 32);
+        btnHistorial.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        btnHistorial.Text = "Historial";
+        btnHistorial.TabIndex = 13;
+        Controls.Add(btnHistorial);
         btnCerrar = new Button();
         btnCerrar.Name = "btnCerrar";
         btnCerrar.Location = new Point(654, 458);

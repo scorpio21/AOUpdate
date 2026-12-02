@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -203,6 +203,7 @@ namespace AOUpdate.Core
             ["Versiones"] = "IconoBtnVersiones",
             ["Borrar ejecuciones"] = "IconoBtnEliminar",
             ["Borrar logs"] = "IconoBtnEliminar",
+            ["Borrar release"] = "IconoBtnEliminar",
             ["Vista previa de limpieza"] = "IconoBtnBuscar",
             ["Vista previa / corregir"] = "IconoBtnCorregirCodigo",
             ["Corregir código"] = "IconoBtnCorregirCodigo",
@@ -345,6 +346,8 @@ namespace AOUpdate.Core
             new("FrmGitHubReleasesTags", "btnCancelar", "GitHub — Releases y tags", "Cancelar", "IconoBtnCancelar"),
             new("FrmGitHubReleasesTags", "btnAnterior", "GitHub — Releases y tags", "Anterior", "IconoBtnAnterior"),
             new("FrmGitHubReleasesTags", "btnSiguiente", "GitHub — Releases y tags", "Siguiente", "IconoBtnContinuar"),
+            new("FrmGitHubReleasesTags", "btnBorrarRelease", "GitHub — Releases y tags", "Borrar release", "IconoBtnEliminar"),
+            new("FrmGitHubReleasesTags", "btnHistorial", "GitHub — Releases y tags", "Historial de mantenimiento", "IconoBtnResumen"),
             new("FrmGitHubReleasesTags", "btnCerrar", "GitHub — Releases y tags", "Cerrar", "IconoBtnCerrar"),
             new("FrmGitHubActions", "btnCargarRepos", "GitHub Actions", "Cargar repositorios", "IconoBtnActualizar"),
             new("FrmGitHubActions", "btnConsultar", "GitHub Actions", "Consultar", "IconoBtnBuscar"),

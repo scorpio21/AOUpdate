@@ -27,6 +27,47 @@ public class GitHubRepositoryCatalogTests
         using var c = new HttpClient(new Handler(HttpStatusCode.Forbidden));
         await Assert.ThrowsAsync<InvalidOperationException>(() => new GitHubRepositoryCatalog(c).ReleasesAsync("owner/a", "token"));
     }
+    [Fact]
+    public async Task CombinaCredencialesSinDuplicarRepositorios()
+    {
+        using var c = new HttpClient(new CatalogoHandler());
+        var r = await new GitHubRepositoryCatalog(c).ReposCombinadosAsync("limitado", "habitual");
+        Assert.Equal(new[] { "owner/a", "owner/b", "owner/c" }, r.Repositorios.Select(x => x.Nombre));
+        Assert.False(r.Parcial);
+    }
+    [Fact]
+    public async Task AvisaCuandoUnaCredencialNoPermiteListar()
+    {
+        using var c = new HttpClient(new CatalogoHandler());
+        var r = await new GitHubRepositoryCatalog(c).ReposCombinadosAsync("denegado", "habitual");
+        Assert.Equal(2, r.Repositorios.Count);
+        Assert.True(r.Parcial);
+    }
+    [Fact]
+    public async Task NoConsultaDosVecesLaMismaCredencial()
+    {
+        var handler = new CatalogoHandler();
+        using var c = new HttpClient(handler);
+        await new GitHubRepositoryCatalog(c).ReposCombinadosAsync("habitual", "habitual");
+        Assert.Equal(1, handler.Llamadas);
+    }
+    private sealed class CatalogoHandler : HttpMessageHandler
+    {
+        public int Llamadas { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            Llamadas++;
+            Assert.Equal(HttpMethod.Get, req.Method);
+            Assert.Equal("/user/repos", req.RequestUri!.AbsolutePath);
+            string? token = req.Headers.Authorization?.Parameter;
+            return Task.FromResult(new HttpResponseMessage(token == "denegado" ? HttpStatusCode.Forbidden : HttpStatusCode.OK)
+            {
+                Content = new StringContent(token == "limitado"
+                    ? "[{\"full_name\":\"owner/a\",\"private\":true},{\"full_name\":\"owner/b\",\"private\":false}]"
+                    : "[{\"full_name\":\"owner/b\",\"private\":false},{\"full_name\":\"owner/c\",\"private\":false}]")
+            });
+        }
+    }
     private sealed class Handler(HttpStatusCode estado = HttpStatusCode.OK) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)

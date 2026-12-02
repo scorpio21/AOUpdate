@@ -91,6 +91,34 @@ public sealed class GitHubMaintenanceGuardTests : IDisposable
     }
 
     [Fact]
+    public async Task HistorialAgrupaOperacionesYResuelveRepositorioConocido()
+    {
+        await Guard.EjecutarAsync("owner/repo", Op.BorrarRelease, "42", _ => true,
+            (_, _) => Task.FromResult(HttpStatusCode.NoContent));
+        await Guard.EjecutarAsync("owner/repo", Op.BorrarLogs, "43", _ => true,
+            (_, _) => Task.FromResult(HttpStatusCode.NoContent));
+        string historial = Guard.HistorialReleases(new[] { "owner/repo" });
+        Assert.Contains("owner/repo", historial);
+        Assert.Contains("BorrarRelease", historial);
+        Assert.Contains("Aceptada", historial);
+        Assert.Contains("204", historial);
+        Assert.DoesNotContain("Iniciada", historial);
+        Assert.DoesNotContain("BorrarLogs", historial);
+        Assert.DoesNotContain("owner/repo", File.ReadAllText(Ruta));
+    }
+    [Fact]
+    public async Task HistorialConservaRegistrosValidosSiHayUnaLineaDanada()
+    {
+        await Guard.EjecutarAsync("owner/repo", Op.BorrarRelease, "42", _ => false,
+            (_, _) => throw new InvalidOperationException());
+        File.AppendAllText(Ruta, "{incompleto\n");
+        string historial = Guard.HistorialReleases(Array.Empty<string>());
+        Assert.Contains("Cancelada", historial);
+        Assert.Contains("SHA-256", historial);
+        Assert.Contains("1 registros ilegibles", historial);
+    }
+
+    [Fact]
     public async Task CancelacionPreviaNoEjecuta()
     {
         using var cts = new CancellationTokenSource();

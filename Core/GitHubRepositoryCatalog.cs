@@ -41,6 +41,29 @@ public sealed class GitHubRepositoryCatalog(HttpClient cliente)
         }
         return repos.DistinctBy(r => r.Nombre, StringComparer.OrdinalIgnoreCase).OrderBy(r => r.Nombre, StringComparer.OrdinalIgnoreCase).ToArray();
     }
+    public sealed record Catalogo(IReadOnlyList<Repo> Repositorios, bool Parcial);
+
+    // Solo GET de descubrimiento; no modifica la credencial utilizada para escribir.
+    public async Task<Catalogo> ReposCombinadosAsync(string token, string? habitual, CancellationToken ct = default)
+    {
+        var repos = new List<Repo>();
+        bool parcial = false, alguna = false;
+        foreach (var credencial in new[] { token, habitual }.Where(t => !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.Ordinal))
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                repos.AddRange(await ReposAsync(credencial!, ct).ConfigureAwait(false));
+                alguna = true;
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested && (ex is InvalidOperationException or HttpRequestException or JsonException or ArgumentException or OperationCanceledException))
+            { parcial = true; }
+        }
+        ct.ThrowIfCancellationRequested();
+        if (!alguna) throw new InvalidOperationException("No se pudo cargar el catálogo. Comprueba los permisos y las credenciales de GitHub.");
+        return new(repos.DistinctBy(r => r.Nombre, StringComparer.OrdinalIgnoreCase).OrderBy(r => r.Nombre, StringComparer.OrdinalIgnoreCase).ToArray(), parcial);
+    }
+
     public async Task<int> ReleasesAsync(string repo, string token, CancellationToken ct = default)
     {
         repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repo);

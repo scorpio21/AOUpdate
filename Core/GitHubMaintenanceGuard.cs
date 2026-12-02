@@ -1,6 +1,8 @@
 #nullable enable
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -80,6 +82,45 @@ namespace AOUpdate.Core
                 }
             }
             return new Resultado(estado, Registrar(id, plan, estado, http), http);
+        }
+
+        // Lectura del registro original: conserva las huellas y no intenta reconstruir objetivos eliminados.
+        public string HistorialReleases(IEnumerable<string> repositorios)
+        {
+            var nombres = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string repo in repositorios)
+            {
+                try { var normal = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repo); nombres[Huella(normal.ToLowerInvariant())] = normal; }
+                catch (ArgumentException) { }
+            }
+            var registros = new Dictionary<Guid, Registro>();
+            int ilegibles = 0;
+            lock (Sync)
+            {
+                if (!File.Exists(ruta)) return "No hay registros de auditoría local.";
+                foreach (string linea in File.ReadLines(ruta))
+                {
+                    if (string.IsNullOrWhiteSpace(linea)) continue;
+                    try
+                    {
+                        var r = JsonSerializer.Deserialize<Registro>(linea);
+                        if (r == null || r.Id == Guid.Empty || r.RepositorioHash == null || r.ObjetivoHash == null) { ilegibles++; continue; }
+                        if (r.Operacion is Op.BorrarRelease or Op.BorrarTag) registros[r.Id] = r;
+                    }
+                    catch (JsonException) { ilegibles++; }
+                }
+            }
+            var texto = new StringBuilder();
+            foreach (var r in registros.Values.OrderByDescending(r => r.FechaUtc))
+            {
+                string repo = nombres.TryGetValue(r.RepositorioHash, out var nombre) ? nombre : "SHA-256 " + r.RepositorioHash;
+                texto.AppendLine($"{r.FechaUtc.ToLocalTime():g} | {r.Operacion} | {repo} | {r.EstadoOperacion} | HTTP {r.Http?.ToString() ?? "—"}");
+                texto.AppendLine("Objetivo SHA-256: " + r.ObjetivoHash);
+                if (r.EstadoOperacion == Estado.Iniciada) texto.AppendLine("Sin resultado final registrado; no repetir sin consultar.");
+            }
+            if (registros.Count == 0) texto.AppendLine("No hay operaciones de releases o tags registradas.");
+            if (ilegibles > 0) texto.AppendLine($"Aviso: {ilegibles} registros ilegibles.");
+            return texto.ToString();
         }
 
         private static string Huella(string valor) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(valor)));
