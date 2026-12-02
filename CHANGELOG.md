@@ -1,5 +1,9 @@
 ## v1.0.9 - En desarrollo
 
+- Validación final del mantenimiento de releases y tags: consultas con credencial de solo lectura correctas, borrados rechazados con HTTP 403, recursos conservados y auditoría verificada en un repositorio de pruebas. 1218 pruebas automatizadas correctas en la última ejecución de Windows. Detalles en `mejoras_issues.md`.
+
+- Documentación: README simplificado y registro técnico trasladado a `mejoras_issues.md`. Sin cambios de código ni de pruebas.
+
 - Issue #39, fase 2.2.1: borrado individual de tags remotos sin release asociada, inventarios completos y revalidación de nombre/SHA tras confirmación, auditoría de inicio y resultado y verificación independiente de ausencia. Nunca se borran releases ni tags locales. Se reutiliza el botón de borrado según el inventario y el historial existente. No hay atomicidad entre la revalidación y DELETE. Fase 2.1.5 validada con 1206 pruebas, navegación, temas, catálogo e historial legible. Doce casos nuevos previstos (1218); compilación y validación real pendientes en Windows.
 
 
