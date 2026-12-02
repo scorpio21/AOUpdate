@@ -77,7 +77,7 @@ public sealed class GitHubActionsCleanup(HttpClient cliente, GitHubMaintenanceGu
     {
         var req = new HttpRequestMessage(metodo, ruta);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         return req;
     }

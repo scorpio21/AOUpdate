@@ -176,7 +176,7 @@ public partial class FrmGitHubActions : Form
         {
             var cfg = ConfigGit.Cargar();
             var almacen = new GitHubMaintenanceCredentialStore();
-            var token = almacen.Existe ? almacen.Cargar() : cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null;
+            var token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
             if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Configura un token en Configuración → Seguridad."; return; }
             await accion(new GitHubActionsReader(cliente), token, cts.Token);
             if (!mantenimiento) lblEstado.Text = $"Consulta completada · {repoCargado}.";

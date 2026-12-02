@@ -74,7 +74,7 @@ public sealed class GitHubTagDeletion(HttpClient cliente, GitHubMaintenanceGuard
             cancelacion.ThrowIfCancellationRequested();
             using var req = new HttpRequestMessage(HttpMethod.Delete, $"https://api.github.com/repos/{plan.Repositorio}/{Ruta(seleccion)}");
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+            req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var resp = await cliente.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None).ConfigureAwait(false);
             return resp.StatusCode;

@@ -45,14 +45,24 @@ namespace AOUpdate.Core
         }
         public string? Cargar()
         {
-            if (!Existe) return null;
+            // File.Exists devuelve false también ante ciertos errores de acceso.
+            // Solo la ausencia real permite recurrir a la credencial habitual.
+            byte[] cifrado;
+            try { cifrado = File.ReadAllBytes(ruta); }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-            byte[] claro = ProtectedData.Unprotect(File.ReadAllBytes(ruta), null, DataProtectionScope.CurrentUser);
+            byte[] claro = ProtectedData.Unprotect(cifrado, null, DataProtectionScope.CurrentUser);
             try { return Validar(Encoding.UTF8.GetString(claro)); }
             finally { CryptographicOperations.ZeroMemory(claro); }
         }
         // Si la credencial separada existe pero falla la lectura, no recurrir silenciosamente al token habitual.
-        public string? Resolver(string? habitual) => Cargar() ?? habitual;
+        public string? Resolver(string? habitual) => ResolverConAlternativa(() => habitual);
+        public string? ResolverConAlternativa(Func<string?> habitual)
+        {
+            ArgumentNullException.ThrowIfNull(habitual);
+            return Cargar() ?? habitual();
+        }
         public void Eliminar() => File.Delete(ruta);
         public static async Task<string> ComprobarAsync(HttpClient cliente, string token, CancellationToken cancelacion = default)
         {

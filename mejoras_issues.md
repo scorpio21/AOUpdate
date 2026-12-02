@@ -2,6 +2,14 @@
 
 Registro técnico histórico de cambios, fases y validaciones. Las notas de cada fase reflejan su estado en el momento de preparación; consultar la validación posterior para el estado actual.
 
+## v1.0.10 — Issue #42, fase 1.1: selección segura de credenciales
+
+- Base: ZIP Fase 0, compilación Windows y 1218/1218 pruebas confirmadas; commit y push comunicados por el usuario.
+- `File.Exists` puede devolver false ante errores de acceso. La lectura DPAPI ahora solo permite alternativa ante FileNotFoundException o DirectoryNotFoundException; errores de acceso, formato o cifrado bloquean la operación. La alternativa habitual se evalúa de forma diferida, únicamente si falta el archivo separado. Se aplica a Actions, releases/tags y diagnóstico de Configuración; no modifica la elección explícita de un token escrito para comprobar ni la combinación de catálogos de solo lectura.
+- Tres pruebas de regresión adicionales: ruta ocupada por directorio, ausencia real y token separado válido/corrupto en Windows. Total esperado: 1221; no ejecutado en el entorno de preparación. User-Agent de los clientes de mantenimiento actualizado a 1.0.10.
+- Sin cambios en Designer.cs, resx, temas, iconos, ToolTips, confirmaciones, endpoints de borrado o auditoría. Pendiente compilación y comprobación en Windows, revisión de sanitización de mensajes y resultados de red, y validación real de permisos. Issue #42 sigue abierta.
+- Hito obligatorio al terminar las siete issues: instalación anterior en otra ruta, actualización a última versión publicada, conservación de configuración y credenciales, funcionamiento posterior. No se considera cumplido.
+
 ## v1.0.10 — Fase 0: revisión y planificación (2 de diciembre de 2026)
 
 **Base exclusiva:** `AOUpdate(20261202-193449).zip`. Última validación comunicada por el usuario: 1218 pruebas correctas, cero errores y advertencias en Windows (v1.0.9). **Este paquete aún no se ha compilado ni probado en Windows.** Issue #39 confirmada fuera de la lista de abiertas de GitHub. Abiertas: #42, #41, #40, #37, #45, #44 y #24 (7); #37 es agrupadora, por lo que no representa necesariamente una implementación independiente.

@@ -81,3 +81,7 @@ Estado: reparación comprobada; issue #39 permanece abierta para la fase 2 (borr
 ## Regla de continuidad — v1.0.10
 
 Conservar el protocolo de anclajes y recursos descrito arriba al trabajar en las siete issues abiertas. La fase 0 solo modifica metadatos de versión y documentación, además del User-Agent de comprobación del token; no altera archivos Designer.cs o resx. Es obligatoria la comprobación real del diseñador en Windows antes de validar la fase. Tras terminar las siete issues, realizar las cuatro pruebas de instalación y actualización enumeradas en `mejoras_issues.md`, aunque el número de versión sea distinto.
+
+## Continuidad — Issue #42, fase 1.1
+
+Fase 0: 1218 pruebas correctas y commit/push confirmados por el usuario. La fase 1.1 cambia únicamente lógica de credenciales, User-Agent, pruebas y documentación; ningún Designer.cs ni resx. Mantener el protocolo de comprobación visual y las cuatro pruebas finales de instalación y actualización.

@@ -21,7 +21,7 @@ public sealed class GitHubRepositoryCatalog(HttpClient cliente)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/" + ruta);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", GitHubMaintenanceCredentialStore.Validar(token));
-        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var resp = await cliente.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode) throw new InvalidOperationException(GitHubMaintenancePolicy.Diagnosticar(resp.StatusCode));

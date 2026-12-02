@@ -125,7 +125,7 @@ namespace AOUpdate
             try
             {
                 var cfg = ConfigGit.Cargar();
-                var token = string.IsNullOrWhiteSpace(txtMantenimiento.Text) ? mantenimiento.Resolver(cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null) : txtMantenimiento.Text;
+                var token = string.IsNullOrWhiteSpace(txtMantenimiento.Text) ? mantenimiento.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null) : txtMantenimiento.Text;
                 if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "No hay token disponible para comprobar."; return; }
                 using var handler = new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false };
                 using var cliente = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };

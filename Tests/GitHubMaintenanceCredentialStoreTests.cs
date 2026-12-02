@@ -38,6 +38,48 @@ public class GitHubMaintenanceCredentialStoreTests
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
+    [Fact]
+    public void RutaOcupadaPorDirectorioNoUsaHabitual()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var store = new GitHubMaintenanceCredentialStore(dir);
+            bool alternativa = false;
+            var error = Record.Exception(() => store.ResolverConAlternativa(() => { alternativa = true; return "habitual"; }));
+            Assert.NotNull(error);
+            Assert.False(alternativa);
+        }
+        finally { Directory.Delete(dir); }
+    }
+    [Fact]
+    public void AusenciaRealEvaluaAlternativaUnaVez()
+    {
+        var store = new GitHubMaintenanceCredentialStore(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "cred.dat"));
+        int llamadas = 0;
+        Assert.Equal("habitual", store.ResolverConAlternativa(() => { llamadas++; return "habitual"; }));
+        Assert.Equal(1, llamadas);
+    }
+    [Fact]
+    public void TokenSeparadoValidoOCorruptoNoEvaluaAlternativaEnWindows()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var ruta = Path.Combine(dir, "cred.dat");
+        try
+        {
+            var store = new GitHubMaintenanceCredentialStore(ruta);
+            store.Guardar("separado");
+            int llamadas = 0;
+            string Alternativa() { llamadas++; return "habitual"; }
+            Assert.Equal("separado", store.ResolverConAlternativa(Alternativa));
+            File.WriteAllBytes(ruta, new byte[] { 1, 2, 3 });
+            Assert.ThrowsAny<System.Security.Cryptography.CryptographicException>(() => store.ResolverConAlternativa(Alternativa));
+            Assert.Equal(0, llamadas);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
     [Theory]
     [InlineData(HttpStatusCode.OK, "Credencial aceptada")]
     [InlineData(HttpStatusCode.Unauthorized, "HTTP 401")]

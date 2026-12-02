@@ -31,7 +31,7 @@ public sealed class GitHubReleasesTagsReader(HttpClient cliente)
         ct.ThrowIfCancellationRequested();
         using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{repo}/{ruta}?per_page=100&page={pagina.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+        req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         try
         {

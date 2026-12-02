@@ -35,7 +35,7 @@ namespace AOUpdate.Core
                 cancelacion.ThrowIfCancellationRequested();
                 using var solicitud = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{ruta}/{endpoint}?per_page=1");
                 solicitud.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credencial);
-                solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+                solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
                 solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
                 var requisito = GitHubMaintenancePolicy.Obtener(operacion);
                 using var respuesta = await cliente.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
