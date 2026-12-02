@@ -31,6 +31,16 @@ namespace AOUpdate.Core
             return t;
         }
 
+        // El token conocido puede ser un valor sin prefijo reconocido (p. ej. credencial de prueba).
+        // Primero ocultarlo íntegramente; después aplicar los patrones existentes.
+        public static string OcultarCredenciales(string texto, string token)
+        {
+            var seguro = texto ?? "";
+            if (!string.IsNullOrWhiteSpace(token))
+                seguro = seguro.Replace(token.Trim(), "[token oculto]", StringComparison.Ordinal);
+            return OcultarCredenciales(seguro);
+        }
+
         public static string Formatear(int codigo, string salida, string error)
         {
             var detalle = (string.IsNullOrWhiteSpace(error) ? "" : "Salida de error:\r\n" + error + "\r\n")

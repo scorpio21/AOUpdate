@@ -172,18 +172,19 @@ public partial class FrmGitHubActions : Form
         if (operacion != null) return;
         using var cts = new CancellationTokenSource(); operacion = cts; ActualizarAcciones();
         lblEstado.Text = "Consultando GitHub…";
+        string token = null;
         try
         {
             var cfg = ConfigGit.Cargar();
             var almacen = new GitHubMaintenanceCredentialStore();
-            var token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
+            token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
             if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Configura un token en Configuración → Seguridad."; return; }
             await accion(new GitHubActionsReader(cliente), token, cts.Token);
             if (!mantenimiento) lblEstado.Text = $"Consulta completada · {repoCargado}.";
         }
         catch (OperationCanceledException) { lblEstado.Text = cts.IsCancellationRequested ? "Consulta cancelada." : "Tiempo de consulta agotado."; }
         catch (ArgumentException) { lblEstado.Text = "Comprueba el repositorio (propietario/repositorio), filtros y credencial."; }
-        catch (InvalidOperationException ex) { lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message); }
+        catch (InvalidOperationException ex) { lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message, token); }
         catch (Exception) { lblEstado.Text = "No se pudo completar la consulta. Revisa credenciales, conexión y permisos."; }
         finally { operacion = null; if (!IsDisposed) ActualizarAcciones(); }
     }
@@ -482,6 +483,7 @@ public partial class FrmGitHubActions : Form
             }
             catch (Exception) { requiereConsulta = true; lblEstado.Text = "Mantenimiento terminado. No se pudo actualizar; pulsa Consultar."; }
             resumen += "\n" + lblEstado.Text;
+            resumen = GitErrorDiagnostic.OcultarCredenciales(resumen, token);
             try
             {
                 string ruta = RutasConfiguracion.Archivo("historial-actions.txt");

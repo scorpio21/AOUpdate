@@ -140,17 +140,18 @@ public partial class FrmGitHubReleasesTags : Form
         if (operacion != null) return;
         using var cts = new CancellationTokenSource(); operacion = cts; Actualizar();
         lblEstado.Text = "Procesando solicitud de GitHub…";
+        string token = null;
         try
         {
             var cfg = ConfigGit.Cargar();
             var almacen = new GitHubMaintenanceCredentialStore();
-            var token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
+            token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
             if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Configura un token en Configuración → Seguridad."; return; }
             await tarea(token, cts.Token);
         }
         catch (OperationCanceledException) { lblEstado.Text = cts.IsCancellationRequested ? "Operación cancelada." : "Tiempo de consulta agotado."; }
         catch (ArgumentException) { lblEstado.Text = "Comprueba el repositorio y la credencial."; }
-        catch (InvalidOperationException ex) { lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message); }
+        catch (InvalidOperationException ex) { lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message, token); }
         catch (Exception) { lblEstado.Text = "No se pudo consultar GitHub. Revisa conexión y permisos."; }
         finally { operacion = null; if (!IsDisposed) Actualizar(); }
     }
@@ -207,13 +208,13 @@ public partial class FrmGitHubReleasesTags : Form
             try
             {
                 string ruta = RutasConfiguracion.Archivo("historial-releases.txt");
-                string tag = GitErrorDiagnostic.OcultarCredenciales(release.Tag.Replace(token, "[token oculto]").ReplaceLineEndings(" "));
-                string repoSeguro = GitErrorDiagnostic.OcultarCredenciales(repo.Replace(token, "[token oculto]"));
+                string tag = GitErrorDiagnostic.OcultarCredenciales(release.Tag, token).ReplaceLineEndings(" ");
+                string repoSeguro = GitErrorDiagnostic.OcultarCredenciales(repo, token);
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ruta));
                 System.IO.File.AppendAllText(ruta, $"{DateTimeOffset.Now:g} | {repoSeguro} | Borrar release | ID {release.Id} | Tag {tag} | {resultado.Auditoria.EstadoOperacion} | HTTP {resultado.Auditoria.Http?.ToString() ?? "—"} | Ausencia confirmada: {(resultado.AusenciaConfirmada ? "Sí" : "No")} | Auditoría completa: {(resultado.Auditoria.AuditoriaCompleta ? "Sí" : "No")}\n");
             }
             catch (Exception) { informeGuardado = false; }
-            lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : resultado.Detalle;
+            lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : GitErrorDiagnostic.OcultarCredenciales(resultado.Detalle, token);
             if (!resultado.Auditoria.AuditoriaCompleta) lblEstado.Text += " Auditoría incompleta.";
             if (!informeGuardado) lblEstado.Text += " No se pudo guardar el informe legible.";
             MessageBox.Show(this, lblEstado.Text + "\n\nPulsa Consultar para actualizar el inventario.", "Resultado del borrado", MessageBoxButtons.OK, resultado.AusenciaConfirmada ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
@@ -236,13 +237,13 @@ public partial class FrmGitHubReleasesTags : Form
             try
             {
                 string ruta = RutasConfiguracion.Archivo("historial-releases.txt");
-                string nombre = GitErrorDiagnostic.OcultarCredenciales(tag.Nombre.Replace(token, "[token oculto]").ReplaceLineEndings(" "));
-                string repoSeguro = GitErrorDiagnostic.OcultarCredenciales(repo.Replace(token, "[token oculto]"));
+                string nombre = GitErrorDiagnostic.OcultarCredenciales(tag.Nombre, token).ReplaceLineEndings(" ");
+                string repoSeguro = GitErrorDiagnostic.OcultarCredenciales(repo, token);
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ruta));
                 System.IO.File.AppendAllText(ruta, $"{DateTimeOffset.Now:g} | {repoSeguro} | Borrar tag | Tag {nombre} | {resultado.Auditoria.EstadoOperacion} | HTTP {resultado.Auditoria.Http?.ToString() ?? "—"} | Ausencia confirmada: {(resultado.AusenciaConfirmada ? "Sí" : "No")} | Auditoría completa: {(resultado.Auditoria.AuditoriaCompleta ? "Sí" : "No")}\n");
             }
             catch (Exception) { informeGuardado = false; }
-            lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : resultado.Detalle;
+            lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : GitErrorDiagnostic.OcultarCredenciales(resultado.Detalle, token);
             if (!resultado.Auditoria.AuditoriaCompleta) lblEstado.Text += " Auditoría incompleta.";
             if (!informeGuardado) lblEstado.Text += " No se pudo guardar el informe legible.";
             MessageBox.Show(this, lblEstado.Text + "\n\nPulsa Consultar para actualizar el inventario.", "Resultado del borrado", MessageBoxButtons.OK, resultado.AusenciaConfirmada ? MessageBoxIcon.Information : MessageBoxIcon.Warning);

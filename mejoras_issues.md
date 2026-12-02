@@ -2,6 +2,14 @@
 
 Registro técnico histórico de cambios, fases y validaciones. Las notas de cada fase reflejan su estado en el momento de preparación; consultar la validación posterior para el estado actual.
 
+## v1.0.10 — Issue #42, fase 1.2: permisos y filtrado de credenciales
+
+- Base exclusiva: ZIP fase 1.1, 1221/1221 pruebas correctas en Windows, cero errores y advertencias comunicados; commit/push confirmado.
+- Se centraliza el ocultamiento literal del token activo y de patrones conocidos en mensajes de excepción de Actions/releases/tags, detalles de borrado e informes de mantenimiento. No garantiza detectar secretos desconocidos o transformados ni sanea historiales antiguos.
+- Configuración muestra requisitos orientativos fine-grained de lectura (Actions Read / Contents Read) y escritura (Actions Write / Contents Write). Las consultas públicas pueden ser accesibles sin esos permisos; GET no demuestra escritura. Sin nuevos endpoints ni cambios de autorización.
+- Cuatro pruebas nuevas, 1225 previstas. Compilación, suite y comprobación visual/remota pendientes. No se modifican Designer.cs ni resx. Issue #42 abierta; siguiente revisión: fallos de auditoría, resultados inciertos y validación real de permisos.
+- Se mantienen las cuatro pruebas obligatorias de instalación y actualización tras las siete issues.
+
 ## v1.0.10 — Issue #42, fase 1.1: selección segura de credenciales
 
 - Base: ZIP Fase 0, compilación Windows y 1218/1218 pruebas confirmadas; commit y push comunicados por el usuario.

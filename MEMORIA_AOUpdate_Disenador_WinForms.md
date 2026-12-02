@@ -85,3 +85,7 @@ Conservar el protocolo de anclajes y recursos descrito arriba al trabajar en las
 ## Continuidad — Issue #42, fase 1.1
 
 Fase 0: 1218 pruebas correctas y commit/push confirmados por el usuario. La fase 1.1 cambia únicamente lógica de credenciales, User-Agent, pruebas y documentación; ningún Designer.cs ni resx. Mantener el protocolo de comprobación visual y las cuatro pruebas finales de instalación y actualización.
+
+## Continuidad — Issue #42, fase 1.2
+
+Fase 1.1 validada: 1221 pruebas, commit/push confirmado. Fase 1.2 solo cambia lógica de presentación de permisos, ocultamiento de credenciales, pruebas y documentación. Sin modificaciones de Designer.cs ni resx. Validación Windows pendiente (1225 pruebas previstas). Mantener las cuatro pruebas finales de instalación y actualización.

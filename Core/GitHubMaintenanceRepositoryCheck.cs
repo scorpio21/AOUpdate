@@ -11,7 +11,7 @@ namespace AOUpdate.Core
 {
     public static class GitHubMaintenanceRepositoryCheck
     {
-        public sealed record Resultado(string Area, bool LecturaCorrecta, string Diagnostico, string PermisoEscritura);
+        public sealed record Resultado(string Area, bool LecturaCorrecta, string Diagnostico, string PermisoEscritura, string PermisoLectura);
 
         public static string NormalizarRepositorio(string repositorio)
         {
@@ -27,10 +27,10 @@ namespace AOUpdate.Core
             string ruta = NormalizarRepositorio(repositorio);
             string credencial = GitHubMaintenanceCredentialStore.Validar(token);
             var resultados = new List<Resultado>();
-            foreach (var (area, endpoint, operacion) in new[] {
-                ("Actions", "actions/runs", GitHubMaintenancePolicy.Operacion.BorrarEjecucion),
-                ("Releases", "releases", GitHubMaintenancePolicy.Operacion.BorrarRelease),
-                ("Tags", "tags", GitHubMaintenancePolicy.Operacion.BorrarTag) })
+            foreach (var (area, endpoint, lectura, operacion) in new[] {
+                ("Actions", "actions/runs", GitHubMaintenancePolicy.Operacion.ConsultarActions, GitHubMaintenancePolicy.Operacion.BorrarEjecucion),
+                ("Releases", "releases", GitHubMaintenancePolicy.Operacion.ConsultarReleases, GitHubMaintenancePolicy.Operacion.BorrarRelease),
+                ("Tags", "tags", GitHubMaintenancePolicy.Operacion.ConsultarTags, GitHubMaintenancePolicy.Operacion.BorrarTag) })
             {
                 cancelacion.ThrowIfCancellationRequested();
                 using var solicitud = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{ruta}/{endpoint}?per_page=1");
@@ -38,11 +38,13 @@ namespace AOUpdate.Core
                 solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
                 solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
                 var requisito = GitHubMaintenancePolicy.Obtener(operacion);
+                var requisitoLectura = GitHubMaintenancePolicy.Obtener(lectura);
                 using var respuesta = await cliente.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
                 bool correcta = respuesta.IsSuccessStatusCode;
                 resultados.Add(new Resultado(area, correcta,
                     correcta ? "Consulta de lectura correcta." : GitHubMaintenancePolicy.Diagnosticar(respuesta.StatusCode),
-                    $"No verificado; fine-grained requiere {requisito.Permiso} {requisito.Nivel}."));
+                    $"No verificado; fine-grained requiere {requisito.Permiso} {requisito.Nivel}.",
+                    $"Orientativo: fine-grained {requisitoLectura.Permiso} {requisitoLectura.Nivel}; la lectura pública puede ser accesible sin ese permiso."));
             }
             return resultados;
         }

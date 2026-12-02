@@ -35,6 +35,28 @@ public sealed class GitErrorDiagnosticTests
     }
 
     [Fact]
+    public void OcultaTokenConocidoSinPrefijoEnTodoElInforme()
+    {
+        const string token = "secretoSinPrefijo123";
+        var seguro = GitErrorDiagnostic.OcultarCredenciales($"Repositorio: owner/{token}\nError: {token}", token);
+        Assert.DoesNotContain(token, seguro);
+        Assert.Equal("Repositorio: owner/[token oculto]\nError: [token oculto]", seguro);
+    }
+
+    [Fact]
+    public void OcultaTokenConocidoYPatronesDeOtrasCredenciales()
+    {
+        var seguro = GitErrorDiagnostic.OcultarCredenciales("ghp_otroToken y secreto123", " secreto123 ");
+        Assert.Equal("[token oculto] y [token oculto]", seguro);
+    }
+
+    [Fact]
+    public void SinTokenConocidoMantieneProteccionPorPatrones()
+    {
+        Assert.Equal("HTTP 403: [token oculto]", GitErrorDiagnostic.OcultarCredenciales("HTTP 403: ghp_prueba", ""));
+    }
+
+    [Fact]
     public void InformaSiGitNoDevuelveTexto() => Assert.Contains("no proporcionó detalles", GitErrorDiagnostic.Formatear(1, "", ""));
 
     [Fact]

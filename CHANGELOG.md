@@ -1,5 +1,7 @@
 ## v1.0.10 - En desarrollo
 
+- Issue #42, fase 1.2: filtrado del token activo y patrones conocidos en errores e informes de mantenimiento; requisitos orientativos de lectura y escritura por área. Fase 1.1 validada en Windows con 1221 pruebas y commit/push confirmado. Cuatro casos nuevos (1225 previstos), pendientes de ejecutar en Windows. Sin cambios en Designer ni operaciones de borrado.
+
 - Issue #42, fase 1.1: selección de credencial de mantenimiento sin alternativa silenciosa ante errores de lectura/DPAPI; resolución diferida de la habitual. Tres pruebas nuevas (1221 previstas); base Fase 0 validada con 1218. Compilación y pruebas de esta fase pendientes en Windows. Sin cambios en el diseñador ni borrados.
 
 - Fase 0: apertura de versión y revisión inicial de seguridad #42. Sin cambios en los mecanismos de autorización, borrado o auditoría. Hoja de ruta y pruebas finales en `mejoras_issues.md`; versión de ensamblado, instalador y User-Agent actualizados. Pendiente compilar y ejecutar pruebas en Windows antes del commit/push.

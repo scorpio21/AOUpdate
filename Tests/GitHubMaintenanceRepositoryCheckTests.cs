@@ -31,6 +31,25 @@ public class GitHubMaintenanceRepositoryCheckTests
     }
 
     [Fact]
+    public async Task LecturaCorrectaNoAcreditaPermisoDeEscritura()
+    {
+        using var handler = new Handler(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK);
+        using var cliente = new HttpClient(handler);
+        var resultados = await GitHubMaintenanceRepositoryCheck.ConsultarAsync(cliente, "secreto", "owner/repo");
+        Assert.Collection(resultados,
+            r => Assert.Contains("Actions Read", r.PermisoLectura),
+            r => Assert.Contains("Contents Read", r.PermisoLectura),
+            r => Assert.Contains("Contents Read", r.PermisoLectura));
+        Assert.All(resultados, r =>
+        {
+            Assert.True(r.LecturaCorrecta);
+            Assert.Contains("lectura pública", r.PermisoLectura);
+            Assert.Contains("No verificado", r.PermisoEscritura);
+            Assert.DoesNotContain("secreto", r.PermisoLectura);
+        });
+    }
+
+    [Fact]
     public async Task CancelacionNoEnviaPeticiones()
     {
         using var handler = new Handler();

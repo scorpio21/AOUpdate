@@ -143,7 +143,7 @@ namespace AOUpdate
                     var permisos = await GitHubMaintenanceRepositoryCheck.ConsultarAsync(cliente, token, repositorio);
                     if (IsDisposed) return;
                     lblMantenimientoEstado.Text = "Consulta del repositorio completada. Permisos de escritura no verificados.";
-                    MessageBox.Show(this, string.Join("\n\n", permisos.Select(p => p.Area + ": " + p.Diagnostico + "\nEscritura: " + p.PermisoEscritura)),
+                    MessageBox.Show(this, string.Join("\n\n", permisos.Select(p => p.Area + ": " + p.Diagnostico + "\nLectura: " + p.PermisoLectura + "\nEscritura: " + p.PermisoEscritura)),
                         "Permisos de mantenimiento (solo lectura)", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
