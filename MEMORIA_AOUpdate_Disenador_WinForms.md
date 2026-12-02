@@ -89,3 +89,7 @@ Fase 0: 1218 pruebas correctas y commit/push confirmados por el usuario. La fase
 ## Continuidad — Issue #42, fase 1.2
 
 Fase 1.1 validada: 1221 pruebas, commit/push confirmado. Fase 1.2 solo cambia lógica de presentación de permisos, ocultamiento de credenciales, pruebas y documentación. Sin modificaciones de Designer.cs ni resx. Validación Windows pendiente (1225 pruebas previstas). Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Continuidad — Issue #42, fase 1.3
+
+Fase 1.2 validada en Windows: 1225 pruebas correctas, cero errores y advertencias; commit/push confirmado. Fase 1.3: validación de huellas SHA-256, estados y códigos HTTP del historial; aviso explícito de resultados inciertos en historial y Actions; tres pruebas nuevas (1228 previstas), pendientes de Windows. Sin cambios en Designer.cs, resx, permisos ni endpoints. La auditoría local no es resistente a una manipulación que produzca registros sintácticamente válidos. Mantener las cuatro pruebas finales de instalación y actualización tras las siete issues.

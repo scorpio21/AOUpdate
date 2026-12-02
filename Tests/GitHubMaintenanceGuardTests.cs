@@ -127,4 +127,46 @@ public sealed class GitHubMaintenanceGuardTests : IDisposable
             (_, _) => throw new InvalidOperationException(), cts.Token);
         Assert.Equal(Estado.Cancelada, r.EstadoOperacion);
     }
+    [Fact]
+    public async Task HistorialAdvierteResultadoIncierto()
+    {
+        await Guard.EjecutarAsync("owner/repo", Op.BorrarRelease, "42", _ => true,
+            (_, _) => throw new OperationCanceledException());
+        string historial = Guard.HistorialReleases(new[] { "owner/repo" });
+        Assert.Contains("NoConfirmada", historial);
+        Assert.Contains("no repetir sin consultar", historial);
+    }
+
+    [Fact]
+    public async Task HistorialRechazaHuellasManipuladasSinMostrarSuContenido()
+    {
+        await Guard.EjecutarAsync("owner/repo", Op.BorrarRelease, "42", _ => true,
+            (_, _) => Task.FromResult(HttpStatusCode.NoContent));
+        string linea = File.ReadAllLines(Ruta)[^1];
+        using var doc = System.Text.Json.JsonDocument.Parse(linea);
+        string huella = doc.RootElement.GetProperty("ObjetivoHash").GetString()!;
+        File.AppendAllText(Ruta, linea.Replace(huella, "ghp_dato_inyectado") + "\n");
+        string historial = Guard.HistorialReleases(new[] { "owner/repo" });
+        Assert.Contains("Aceptada", historial);
+        Assert.Contains("1 registros ilegibles", historial);
+        Assert.DoesNotContain("ghp_dato_inyectado", historial);
+    }
+
+    [Fact]
+    public async Task FalloDeAuditoriaFinalNoRepiteOperacion()
+    {
+        int llamadas = 0;
+        var r = await Guard.EjecutarAsync("owner/repo", Op.BorrarRelease, "42", _ => true,
+            (_, _) =>
+            {
+                llamadas++;
+                File.Move(Ruta, Ruta + ".inicio");
+                Directory.CreateDirectory(Ruta);
+                return Task.FromResult(HttpStatusCode.NoContent);
+            });
+        Assert.Equal(1, llamadas);
+        Assert.Equal(Estado.Aceptada, r.EstadoOperacion);
+        Assert.False(r.AuditoriaCompleta);
+        Assert.Single(File.ReadAllLines(Ruta + ".inicio"));
+    }
 }

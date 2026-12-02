@@ -104,7 +104,9 @@ namespace AOUpdate.Core
                     try
                     {
                         var r = JsonSerializer.Deserialize<Registro>(linea);
-                        if (r == null || r.Id == Guid.Empty || r.RepositorioHash == null || r.ObjetivoHash == null) { ilegibles++; continue; }
+                        if (r == null || r.Id == Guid.Empty || !HuellaValida(r.RepositorioHash) || !HuellaValida(r.ObjetivoHash) ||
+                            !Enum.IsDefined(r.Operacion) || !Enum.IsDefined(r.EstadoOperacion) ||
+                            (r.Http is int codigo && (codigo < 100 || codigo > 599))) { ilegibles++; continue; }
                         if (r.Operacion is Op.BorrarRelease or Op.BorrarTag) registros[r.Id] = r;
                     }
                     catch (JsonException) { ilegibles++; }
@@ -117,11 +119,15 @@ namespace AOUpdate.Core
                 texto.AppendLine($"{r.FechaUtc.ToLocalTime():g} | {r.Operacion} | {repo} | {r.EstadoOperacion} | HTTP {r.Http?.ToString() ?? "—"}");
                 texto.AppendLine("Objetivo SHA-256: " + r.ObjetivoHash);
                 if (r.EstadoOperacion == Estado.Iniciada) texto.AppendLine("Sin resultado final registrado; no repetir sin consultar.");
+                if (r.EstadoOperacion == Estado.NoConfirmada) texto.AppendLine("Resultado incierto; no repetir sin consultar.");
             }
             if (registros.Count == 0) texto.AppendLine("No hay operaciones de releases o tags registradas.");
             if (ilegibles > 0) texto.AppendLine($"Aviso: {ilegibles} registros ilegibles.");
             return texto.ToString();
         }
+
+        private static bool HuellaValida(string? valor) => valor is { Length: 64 } &&
+            valor.All(c => c is >= '0' and <= '9' or >= 'A' and <= 'F');
 
         private static string Huella(string valor) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(valor)));
         private bool Registrar(Guid id, VistaPrevia plan, Estado estado, int? http)

@@ -439,6 +439,8 @@ public partial class FrmGitHubActions : Form
             int aceptadas = resultados.Count(r => r.Estado == "Aceptada");
             resumen += $"\nAceptadas: {aceptadas} | Otras: {resultados.Count - aceptadas} | Sin procesar: {plan.Count - resultados.Count}.";
             if (progreso.DetenerSolicitado) resumen += "\nCancelación solicitada; no se iniciaron más elementos después de atenderla.";
+            if (resultados.Any(r => r.Estado.StartsWith("NoConfirmada", StringComparison.Ordinal)))
+                resumen += "\nResultado incierto: consulta GitHub y la auditoría antes de repetir. No se reintentó el borrado.";
             if (errorLote != null) resumen += "\nEl lote terminó con un error inesperado; consulta la auditoría y GitHub antes de repetir.";
             bool verificacionPendiente = errorLote != null || resultados.Count != plan.Count || resultados.Any(r => r.Estado != "Aceptada" || !r.AuditoriaCompleta);
             if (op == GitHubMaintenancePolicy.Operacion.BorrarEjecucion && aceptadas > 0)

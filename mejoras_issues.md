@@ -2,6 +2,11 @@
 
 Registro técnico histórico de cambios, fases y validaciones. Las notas de cada fase reflejan su estado en el momento de preparación; consultar la validación posterior para el estado actual.
 
+## v1.0.10 — Issue #42, fase 1.3: auditoría y resultados inciertos
+
+- Fase 1.2 validada en Windows: 1225 pruebas correctas, cero errores y advertencias; commit/push confirmado. Fase 1.3: validación de huellas SHA-256, estados y códigos HTTP del historial; aviso explícito de resultados inciertos en historial y Actions; tres pruebas nuevas (1228 previstas), pendientes de Windows. Sin cambios en Designer.cs, resx, permisos ni endpoints. La auditoría local no es resistente a una manipulación que produzca registros sintácticamente válidos. Mantener las cuatro pruebas finales de instalación y actualización tras las siete issues.
+- Pendiente validar en Windows y con repositorio de pruebas; issue #42 abierta.
+
 ## v1.0.10 — Issue #42, fase 1.2: permisos y filtrado de credenciales
 
 - Base exclusiva: ZIP fase 1.1, 1221/1221 pruebas correctas en Windows, cero errores y advertencias comunicados; commit/push confirmado.

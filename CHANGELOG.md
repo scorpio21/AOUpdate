@@ -1,5 +1,7 @@
 ## v1.0.10 - En desarrollo
 
+- Fase 1.2 validada en Windows: 1225 pruebas correctas, cero errores y advertencias; commit/push confirmado. Fase 1.3: validación de huellas SHA-256, estados y códigos HTTP del historial; aviso explícito de resultados inciertos en historial y Actions; tres pruebas nuevas (1228 previstas), pendientes de Windows. Sin cambios en Designer.cs, resx, permisos ni endpoints. La auditoría local no es resistente a una manipulación que produzca registros sintácticamente válidos. Mantener las cuatro pruebas finales de instalación y actualización tras las siete issues.
+
 - Issue #42, fase 1.2: filtrado del token activo y patrones conocidos en errores e informes de mantenimiento; requisitos orientativos de lectura y escritura por área. Fase 1.1 validada en Windows con 1221 pruebas y commit/push confirmado. Cuatro casos nuevos (1225 previstos), pendientes de ejecutar en Windows. Sin cambios en Designer ni operaciones de borrado.
 
 - Issue #42, fase 1.1: selección de credencial de mantenimiento sin alternativa silenciosa ante errores de lectura/DPAPI; resolución diferida de la habitual. Tres pruebas nuevas (1221 previstas); base Fase 0 validada con 1218. Compilación y pruebas de esta fase pendientes en Windows. Sin cambios en el diseñador ni borrados.
