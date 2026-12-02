@@ -77,3 +77,7 @@ El error persistió porque Visual Studio había añadido una inclusión explíci
 Las exclusiones protegen frente a recursos incorporados automáticamente, pero no garantizan impedir una inclusión explícita posterior creada por Visual Studio. No se ha demostrado que el diseñador no vuelva a generar el problema. No abrir las clases parciales como formularios; utilizar el diseñador del archivo principal. Si reaparece MSB3577, repetir el diagnóstico anterior antes de modificar o eliminar archivos. No confundir las pruebas independientes correctas con una compilación correcta de AOUpdate.csproj.
 
 Estado: reparación comprobada; issue #39 permanece abierta para la fase 2 (borrado seguro de releases y tags).
+
+## Regla de continuidad — v1.0.10
+
+Conservar el protocolo de anclajes y recursos descrito arriba al trabajar en las siete issues abiertas. La fase 0 solo modifica metadatos de versión y documentación, además del User-Agent de comprobación del token; no altera archivos Designer.cs o resx. Es obligatoria la comprobación real del diseñador en Windows antes de validar la fase. Tras terminar las siete issues, realizar las cuatro pruebas de instalación y actualización enumeradas en `mejoras_issues.md`, aunque el número de versión sea distinto.

@@ -58,7 +58,7 @@ namespace AOUpdate.Core
         {
             using var solicitud = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/user");
             solicitud.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Validar(token));
-            solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.9");
+            solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
             solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var respuesta = await cliente.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
             return respuesta.IsSuccessStatusCode ? "Credencial aceptada. Los permisos por repositorio aún no están verificados." : GitHubMaintenancePolicy.Diagnosticar(respuesta.StatusCode);

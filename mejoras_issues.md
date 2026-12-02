@@ -2,6 +2,36 @@
 
 Registro técnico histórico de cambios, fases y validaciones. Las notas de cada fase reflejan su estado en el momento de preparación; consultar la validación posterior para el estado actual.
 
+## v1.0.10 — Fase 0: revisión y planificación (2 de diciembre de 2026)
+
+**Base exclusiva:** `AOUpdate(20261202-193449).zip`. Última validación comunicada por el usuario: 1218 pruebas correctas, cero errores y advertencias en Windows (v1.0.9). **Este paquete aún no se ha compilado ni probado en Windows.** Issue #39 confirmada fuera de la lista de abiertas de GitHub. Abiertas: #42, #41, #40, #37, #45, #44 y #24 (7); #37 es agrupadora, por lo que no representa necesariamente una implementación independiente.
+
+### Auditoría de alcance de la issue #42
+
+- **Ya implementado en la base:** mapa orientativo de permisos de Actions y Contents (`GitHubMaintenancePolicy`); token opcional separado cifrado con DPAPI (`GitHubMaintenanceCredentialStore`); diagnóstico de solo lectura y HTTP sin cuerpos (`GitHubMaintenanceRepositoryCheck`); confirmación explícita, registro de inicio/resultado y huellas SHA-256 (`GitHubMaintenanceGuard`); integraciones de limpieza de Actions, releases y tags; pruebas específicas de estos componentes.
+- **Ya validado externamente, con alcance limitado:** según la validación del 2/12/2026, consulta con token de solo lectura y rechazo HTTP 403 de dos borrados en un repositorio de pruebas, con recursos conservados. Esto no demuestra exhaustivamente los permisos de todos los tipos de token ni todos los escenarios de red.
+- **Pendiente para dar por cerrada #42:** repasar todos los flujos que crean, presentan y registran errores HTTP para evitar exposición de credenciales; comprobar que no se filtran tokens por mensajes, rutas o excepciones; auditar por separado la selección de credencial cuando falla DPAPI; revisar la clasificación de resultados inciertos (timeouts, cancelación tras petición, 5xx); inspeccionar y ampliar pruebas de permisos, cancelación, fallos de auditoría y no repetición de borrados; validación visual en ambos temas y del diseñador. No confundir comprobaciones GET con autorización de escritura.
+- **Condición de cierre:** evidencia de compilación y suite completa en Windows, validación de interfaz y operaciones seguras con credenciales acotadas en repositorio de pruebas, documentación actualizada y commit/push desde AOUpdate; después cerrar #42 en GitHub. Nunca escribir tokens de prueba en documentos ni ZIP.
+
+### Hoja de ruta propuesta
+
+1. **Fase 1 — #42 Seguridad (prioridad alta):** revisión completa, correcciones puntuales y pruebas; no sustituir infraestructura estable.
+2. **Fase 2 — #41 Etiquetas y listado GitHub:** lectura, creación y edición/borrado protegidos; estados y paginación.
+3. **Fase 3 — #40 Editor Markdown:** edición fuente, vista previa inerte sin HTML activo ni carga remota automática; pruebas.
+4. **Fase 4 — #37 Centro GitHub:** verificar criterios globales, integrar lo anterior y cerrar la agrupadora cuando proceda.
+5. **Fase 5 — #45 Icono en barra de tareas:** investigar antes de tocar código; si la causa es ocultación deliberada del formulario principal, documentar sin modificar comportamiento.
+6. **Fase 6 — #44 LaVolpe:** prototipo aislado únicamente después de resolver licencia y compatibilidad; prioridad muy baja.
+7. **Fase 7 — #24 Windows Hello:** estudiar compatibilidad y mecanismo de desbloqueo/confirmación; implementar solo con seguridad y pruebas justificadas.
+
+### Hito transversal obligatorio al terminar las siete issues (cualquier versión)
+
+1. Instalar una versión anterior de AOUpdate en **otra ubicación del disco**; documentar ruta, versión inicial y método de instalación.
+2. Verificar detección de la última versión publicada y actualización a ella, comprobando versión final y tratamiento de errores.
+3. Comparar antes/después la configuración, iconos, preferencias y credenciales DPAPI **sin mostrar secretos**, teniendo en cuenta ámbito de usuario Windows y permisos de carpeta.
+4. Reabrir AOUpdate tras actualizar; probar arranque, Git, integraciones pertinentes, ambos temas, diseñador, registros y pruebas automatizadas. No declarar el hito superado sin ejecución real en Windows.
+
+**Normas por fase:** partir del último ZIP completo; no perder funcionalidades; README corto; `mejoras_issues.md` para detalle; CHANGELOG y memoria técnica al día; mantener diseñador y temas, iconos y ToolTips; cero errores, cero advertencias y suite completa verificada **antes** de hacer commit/push desde La Fragata. Entregar ZIP completo de cada fase.
+
 ## Validación más reciente — 2 de diciembre de 2026
 
 - Issue #39, fase 2.2.1: compilación correcta y 1218/1218 pruebas superadas en Windows, sin advertencias notificadas. Validación real en `scorpio21/pruebas`: protección de v0.0.2, borrado de v0.0.1 y v0.0.3-beta, ausencia confirmada e historial legible con HTTP 204.

@@ -1,4 +1,8 @@
-## v1.0.9 - En desarrollo
+## v1.0.10 - En desarrollo
+
+- Fase 0: apertura de versión y revisión inicial de seguridad #42. Sin cambios en los mecanismos de autorización, borrado o auditoría. Hoja de ruta y pruebas finales en `mejoras_issues.md`; versión de ensamblado, instalador y User-Agent actualizados. Pendiente compilar y ejecutar pruebas en Windows antes del commit/push.
+
+## v1.0.9 - Finalizada
 
 - Validación final del mantenimiento de releases y tags: consultas con credencial de solo lectura correctas, borrados rechazados con HTTP 403, recursos conservados y auditoría verificada en un repositorio de pruebas. 1218 pruebas automatizadas correctas en la última ejecución de Windows. Detalles en `mejoras_issues.md`.
 

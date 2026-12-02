@@ -2,7 +2,7 @@
 
 Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms. Centraliza la gestión de repositorios, la revisión de código y las integraciones con plataformas de desarrollo.
 
-**Versión en desarrollo:** v1.0.9 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
+**Versión en desarrollo:** v1.0.10 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
