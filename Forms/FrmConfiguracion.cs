@@ -30,6 +30,7 @@ namespace AOUpdate
             RefrescarEstadoContexto();
             RefrescarBitbucket();
             RefrescarMantenimiento();
+            txtMantenimiento.TextChanged += (_, _) => { if (!string.IsNullOrWhiteSpace(txtMantenimiento.Text)) txtNombreMantenimiento.Clear(); };
             picBitbucket.Image = FrmGestorIconos.ImagenRecurso("IconoBitbucketVentana");
             Disposed += (_, _) => picBitbucket.Image?.Dispose();
             lstSecciones.SelectedIndex = 0;
@@ -102,26 +103,79 @@ namespace AOUpdate
 
         private readonly GitHubMaintenanceCredentialStore mantenimiento = new();
 
+        private static string TokenHabitual(ConfigGit cfg) => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null;
+
         private void RefrescarMantenimiento()
         {
-            try { lblMantenimientoEstado.Text = mantenimiento.Cargar() != null ? "Token separado guardado (sin verificar)." : "Sin token separado: se utilizará el habitual para mantenimiento."; }
+            string habitual = TokenHabitual(ConfigGit.Cargar());
+            txtNombreHabitual.Text = GitHubCredentialMetadataStore.Habitual().Cargar(habitual)?.Nombre ?? "";
+            btnGuardarNombreHabitual.Enabled = !string.IsNullOrWhiteSpace(habitual);
+            txtNombreHabitual.Enabled = btnGuardarNombreHabitual.Enabled;
+            txtNombreMantenimiento.Clear();
+            try
+            {
+                string separado = mantenimiento.Cargar();
+                var datos = GitHubCredentialMetadataStore.Mantenimiento().Cargar(separado);
+                txtNombreMantenimiento.Text = datos?.Nombre ?? "";
+                lblMantenimientoEstado.Text = separado != null
+                    ? GitHubCredentialMetadataStore.Identidad("Token separado", separado, datos) + " (sin verificar)."
+                    : !string.IsNullOrWhiteSpace(habitual)
+                        ? GitHubCredentialMetadataStore.Identidad("Token habitual", habitual, GitHubCredentialMetadataStore.Habitual().Cargar(habitual)) + " (sin verificar)."
+                        : "Sin token guardado para mantenimiento.";
+            }
             catch (Exception) { lblMantenimientoEstado.Text = "No se pudo leer el token separado. Sustitúyelo o quítalo expresamente."; }
+        }
+        private void GuardarNombreHabitual_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                string token = TokenHabitual(ConfigGit.Cargar());
+                if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "No hay token habitual guardado."; return; }
+                var almacen = GitHubCredentialMetadataStore.Habitual();
+                almacen.Guardar(token, txtNombreHabitual.Text, almacen.Cargar(token)?.GuardadoUtc);
+                RefrescarMantenimiento();
+                MessageBox.Show(this, GitHubCredentialMetadataStore.Identidad("Token habitual", token, almacen.Cargar(token)), "Nombre guardado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (ArgumentException) { lblMantenimientoEstado.Text = "Nombre no válido: usa hasta 80 caracteres, nunca el secreto."; }
+            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo guardar el nombre del token habitual."; }
         }
         private void GuardarMantenimiento_Click(object sender, EventArgs e)
         {
-            try { mantenimiento.Guardar(txtMantenimiento.Text); txtMantenimiento.Clear(); RefrescarMantenimiento(); }
-            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo guardar el token. Comprueba el formato y los permisos de escritura."; }
+            bool credencialGuardada = false;
+            try
+            {
+                bool nuevo = !string.IsNullOrWhiteSpace(txtMantenimiento.Text);
+                string token = nuevo ? GitHubMaintenanceCredentialStore.Validar(txtMantenimiento.Text) : mantenimiento.Cargar();
+                if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "Introduce un token separado antes de asignarle un nombre."; return; }
+                var almacen = GitHubCredentialMetadataStore.Mantenimiento();
+                string nombre = GitHubCredentialMetadataStore.ValidarNombre(txtNombreMantenimiento.Text, token);
+                var fecha = almacen.Cargar(token)?.GuardadoUtc;
+                if (nuevo)
+                {
+                    mantenimiento.Guardar(token);
+                    credencialGuardada = true;
+                    fecha = DateTimeOffset.UtcNow;
+                    txtMantenimiento.Clear();
+                }
+                almacen.Guardar(token, nombre, fecha);
+                RefrescarMantenimiento();
+            }
+            catch (ArgumentException) { lblMantenimientoEstado.Text = "Token o nombre no válido. No escribas el secreto en el nombre."; }
+            catch (Exception) { lblMantenimientoEstado.Text = credencialGuardada ? "Token guardado; no se pudo guardar su nombre." : "No se pudo guardar el token o su nombre. Comprueba los permisos de escritura."; }
         }
         private void QuitarMantenimiento_Click(object sender, EventArgs e)
         {
             if (MessageBox.Show(this, "¿Quitar el token separado local? No se revoca en GitHub.", "Mantenimiento GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            try { mantenimiento.Eliminar(); txtMantenimiento.Clear(); RefrescarMantenimiento(); }
-            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo quitar el token."; }
+            try { mantenimiento.Eliminar(); txtMantenimiento.Clear(); }
+            catch (Exception) { lblMantenimientoEstado.Text = "No se pudo quitar el token."; return; }
+            try { GitHubCredentialMetadataStore.Mantenimiento().Eliminar(); RefrescarMantenimiento(); }
+            catch (Exception) { RefrescarMantenimiento(); lblMantenimientoEstado.Text = "Token separado quitado; no se pudieron eliminar sus metadatos locales."; }
         }
         private async void ComprobarMantenimiento_Click(object sender, EventArgs e)
         {
             btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = false;
-            txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = false;
+            txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = txtNombreMantenimiento.Enabled = false;
+            txtNombreHabitual.Enabled = btnGuardarNombreHabitual.Enabled = false;
             try
             {
                 var cfg = ConfigGit.Cargar();
@@ -143,7 +197,9 @@ namespace AOUpdate
                 }
                 var resultado = await GitHubMaintenanceCredentialStore.ComprobarAsync(cliente, token);
                 if (IsDisposed) return;
-                string identidad = origen + " · " + GitHubMaintenanceCredentialStore.TipoToken(token.Trim());
+                var datos = origen == "Token habitual" ? GitHubCredentialMetadataStore.Habitual().Cargar(token.Trim()) :
+                    origen == "Token separado" ? GitHubCredentialMetadataStore.Mantenimiento().Cargar(token.Trim()) : null;
+                string identidad = GitHubCredentialMetadataStore.Identidad(origen, token.Trim(), datos);
                 lblMantenimientoEstado.Text = identidad + "\n" + resultado;
                 if (repositorio.Length > 0 && resultado.StartsWith("Credencial aceptada", StringComparison.Ordinal))
                 {
@@ -155,7 +211,7 @@ namespace AOUpdate
                 }
             }
             catch (Exception) { if (!IsDisposed) lblMantenimientoEstado.Text = "No se pudo comprobar la credencial. Revisa el token y la conexión."; }
-            finally { if (!IsDisposed) { btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = true; txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = true; } }
+            finally { if (!IsDisposed) { btnComprobarMantenimiento.Enabled = btnGuardarMantenimiento.Enabled = btnQuitarMantenimiento.Enabled = true; txtRepositorioMantenimiento.Enabled = txtMantenimiento.Enabled = txtNombreMantenimiento.Enabled = true; txtNombreHabitual.Enabled = btnGuardarNombreHabitual.Enabled = !string.IsNullOrWhiteSpace(TokenHabitual(ConfigGit.Cargar())); } }
         }
 
         private void RefrescarBitbucket()

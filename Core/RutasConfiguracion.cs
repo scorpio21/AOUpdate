@@ -10,7 +10,8 @@ namespace AOUpdate.Core
         private static readonly string[] Archivos =
         {
             "config.json", "configGIT.json", "bitbucket_credentials.dat", "bitbucket_projects.json",
-            "jira_credentials.dat", "review_tokens.json", "analizador.json", "iconos.json",
+            "jira_credentials.dat", "review_tokens.json",
+            "github_maintenance.dat", "github_habitual_metadata.dat", "github_maintenance_metadata.dat", "analizador.json", "iconos.json",
             "plugins-enabled.json", "publicacion-carpeta.txt", "auditoria-git.jsonl", "logs.txt"
         };
         private static readonly string[] Carpetas = { "temas", "plugins", "iconos-importados", "cache" };

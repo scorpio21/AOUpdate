@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Core/GitHubCredentialMetadataStore.cs" Link="GitHubCredentialMetadataStore.cs" />
     <Compile Include="../Core/GitHubMaintenanceCredentialStore.cs" Link="GitHubMaintenanceCredentialStore.cs" />
     <Compile Include="../Core/GitHubMaintenanceRepositoryCheck.cs" Link="GitHubMaintenanceRepositoryCheck.cs" />
     <Compile Include="../Core/GitHubMaintenancePolicy.cs" Link="GitHubMaintenancePolicy.cs" />

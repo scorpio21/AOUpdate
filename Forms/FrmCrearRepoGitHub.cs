@@ -34,6 +34,10 @@ namespace AOUpdate
                 try { txtToken.Text = ConfigGit.Descifrar(configGit.TokenCifrado, configGit.Salt); }
                 catch { txtToken.Clear(); }
             }
+            txtNombreToken.Text = GitHubCredentialMetadataStore.Habitual().Cargar(TokenGitHub)?.Nombre ?? "";
+            txtNombreToken.Enabled = chkRecordar.Checked;
+            chkRecordar.CheckedChanged += (_, _) => txtNombreToken.Enabled = chkRecordar.Checked;
+            txtToken.TextChanged += (_, _) => txtNombreToken.Clear();
         }
 
         private void AplicarTema(bool oscuro)
@@ -42,12 +46,12 @@ namespace AOUpdate
             ForeColor = oscuro ? Color.WhiteSmoke : SystemColors.ControlText;
             tabla.BackColor = BackColor;
             panelBotones.BackColor = BackColor;
-            foreach (Control control in new Control[] { lblNombre, lblToken, rbPublico, rbPrivado, chkRecordar })
+            foreach (Control control in new Control[] { lblNombre, lblToken, lblNombreToken, rbPublico, rbPrivado, chkRecordar })
             {
                 control.ForeColor = ForeColor;
                 control.BackColor = BackColor;
             }
-            foreach (TextBox control in new[] { txtNombre, txtToken })
+            foreach (TextBox control in new[] { txtNombre, txtToken, txtNombreToken })
             {
                 control.BackColor = oscuro ? Color.FromArgb(48, 50, 56) : Color.White;
                 control.ForeColor = oscuro ? Color.White : Color.Black;
@@ -76,11 +80,33 @@ namespace AOUpdate
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            var almacen = GitHubCredentialMetadataStore.Habitual();
+            string nombre = "";
+            try { if (chkRecordar.Checked) nombre = GitHubCredentialMetadataStore.ValidarNombre(txtNombreToken.Text, TokenGitHub); }
+            catch (ArgumentException) { MessageBox.Show(this, "Introduce un nombre identificativo válido, nunca el token.", "Nombre del token", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            string anterior = configuracion.RecordarToken ? ConfigGit.Descifrar(configuracion.TokenCifrado, configuracion.Salt) : null;
+            var fecha = string.Equals(anterior, TokenGitHub, StringComparison.Ordinal) ? almacen.Cargar(TokenGitHub)?.GuardadoUtc : DateTimeOffset.UtcNow;
             configuracion.RecordarToken = chkRecordar.Checked;
             configuracion.TokenCifrado = chkRecordar.Checked
-                ? ConfigGit.Cifrar(TokenGitHub, configuracion.Salt)
+                ? (string.Equals(anterior, TokenGitHub, StringComparison.Ordinal) ? configuracion.TokenCifrado : ConfigGit.Cifrar(TokenGitHub, configuracion.Salt))
                 : string.Empty;
             configuracion.Guardar();
+            try
+            {
+                var guardada = ConfigGit.Cargar();
+                if (chkRecordar.Checked)
+                {
+                    if (!guardada.RecordarToken || !string.Equals(ConfigGit.Descifrar(guardada.TokenCifrado, guardada.Salt), TokenGitHub, StringComparison.Ordinal))
+                        throw new System.IO.IOException();
+                    almacen.Guardar(TokenGitHub, nombre, fecha);
+                }
+                else
+                {
+                    if (guardada.RecordarToken) throw new System.IO.IOException();
+                    almacen.Eliminar();
+                }
+            }
+            catch (Exception) { MessageBox.Show(this, "No se pudo confirmar el almacenamiento local del token o de su nombre. La operación actual puede continuar.", "Credenciales GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             DialogResult = DialogResult.OK;
             Close();
         }

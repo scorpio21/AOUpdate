@@ -9,6 +9,9 @@ namespace AOUpdate
         private TableLayoutPanel tabla;
         private Label lblNombre;
         private Label lblToken;
+        private Label lblNombreToken;
+        private TextBox txtNombreToken;
+        private ToolTip ayudaToken;
         private TextBox txtNombre;
         private TextBox txtToken;
         private RadioButton rbPublico;
@@ -26,9 +29,13 @@ namespace AOUpdate
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            ayudaToken = new ToolTip(components);
             tabla = new TableLayoutPanel();
             lblNombre = new Label();
             lblToken = new Label();
+            lblNombreToken = new Label();
+            txtNombreToken = new TextBox();
             txtNombre = new TextBox();
             txtToken = new TextBox();
             rbPublico = new RadioButton();
@@ -44,7 +51,9 @@ namespace AOUpdate
             tabla.ColumnCount = 2;
             tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tabla.RowCount = 6;
+            tabla.RowCount = 8;
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
@@ -57,14 +66,18 @@ namespace AOUpdate
             tabla.Controls.Add(txtNombre, 0, 1);
             tabla.Controls.Add(lblToken, 0, 2);
             tabla.Controls.Add(txtToken, 0, 3);
-            tabla.Controls.Add(rbPublico, 0, 4);
-            tabla.Controls.Add(rbPrivado, 1, 4);
-            tabla.Controls.Add(chkRecordar, 0, 5);
-            tabla.Controls.Add(panelBotones, 1, 5);
+            tabla.Controls.Add(lblNombreToken, 0, 4);
+            tabla.Controls.Add(txtNombreToken, 0, 5);
+            tabla.Controls.Add(rbPublico, 0, 6);
+            tabla.Controls.Add(rbPrivado, 1, 6);
+            tabla.Controls.Add(chkRecordar, 0, 7);
+            tabla.Controls.Add(panelBotones, 1, 7);
             tabla.SetColumnSpan(lblNombre, 2);
             tabla.SetColumnSpan(txtNombre, 2);
             tabla.SetColumnSpan(lblToken, 2);
             tabla.SetColumnSpan(txtToken, 2);
+            tabla.SetColumnSpan(lblNombreToken, 2);
+            tabla.SetColumnSpan(txtNombreToken, 2);
             // lblNombre
             lblNombre.Name = "lblNombre";
             lblNombre.Text = "Nombre del repositorio:";
@@ -84,22 +97,32 @@ namespace AOUpdate
             txtToken.Dock = DockStyle.Top;
             txtToken.UseSystemPasswordChar = true;
             txtToken.TabIndex = 1;
+            lblNombreToken.Name = "lblNombreToken";
+            lblNombreToken.Text = "Nombre del token (opcional):";
+            lblNombreToken.AutoSize = true;
+            lblNombreToken.Anchor = AnchorStyles.Left;
+            txtNombreToken.Name = "txtNombreToken";
+            txtNombreToken.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            txtNombreToken.MaxLength = 80;
+            txtNombreToken.TabIndex = 2;
+            txtNombreToken.PlaceholderText = "Sin nombre asignado";
+            ayudaToken.SetToolTip(txtNombreToken, "Alias local para identificar el PAT guardado. No escribas el secreto aquí.");
             // rbPublico
             rbPublico.Name = "rbPublico";
             rbPublico.Text = "Público";
             rbPublico.AutoSize = true;
             rbPublico.Checked = true;
-            rbPublico.TabIndex = 2;
+            rbPublico.TabIndex = 3;
             // rbPrivado
             rbPrivado.Name = "rbPrivado";
             rbPrivado.Text = "Privado";
             rbPrivado.AutoSize = true;
-            rbPrivado.TabIndex = 3;
+            rbPrivado.TabIndex = 4;
             // chkRecordar
             chkRecordar.Name = "chkRecordar";
             chkRecordar.Text = "Recordar token cifrado";
             chkRecordar.AutoSize = true;
-            chkRecordar.TabIndex = 4;
+            chkRecordar.TabIndex = 5;
             // panelBotones
             panelBotones.Dock = DockStyle.Fill;
             panelBotones.FlowDirection = FlowDirection.RightToLeft;
@@ -120,7 +143,7 @@ namespace AOUpdate
             AcceptButton = btnAceptar;
             CancelButton = btnCancelar;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(545, 262);
+            ClientSize = new Size(545, 329);
             Controls.Add(tabla);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

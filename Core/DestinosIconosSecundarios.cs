@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 
 namespace AOUpdate.Core
@@ -92,6 +92,7 @@ namespace AOUpdate.Core
             ["Activar"] = "IconoBtnAceptar",
             ["Configurar Bitbucket"] = "IconoBtnEditar",
             ["Eliminar token"] = "IconoBtnEliminar",
+            ["Guardar nombre del token habitual"] = "IconoBtnGuardar",
             ["Guardar token de mantenimiento"] = "IconoBtnGuardar",
             ["Comprobar token de mantenimiento"] = "IconoBtnComprobar",
             ["Quitar token de mantenimiento"] = "IconoBtnEliminar",
@@ -252,6 +253,7 @@ namespace AOUpdate.Core
             new("FrmComentariosJira", "eliminar", "Comentarios Jira", "Eliminar"),
             new("FrmComentariosJira", "cancelarEdicion", "Comentarios Jira", "Cancelar edición"),
             new("FrmConfiguracion", "btnBitbucket", "Configuración", "Configurar Bitbucket"),
+            new("FrmConfiguracion", "btnGuardarNombreHabitual", "Configuración", "Guardar nombre del token habitual", "IconoBtnGuardar"),
             new("FrmConfiguracion", "btnGuardarMantenimiento", "Configuración", "Guardar token de mantenimiento", "IconoBtnGuardar"),
             new("FrmConfiguracion", "btnComprobarMantenimiento", "Configuración", "Comprobar token de mantenimiento", "IconoBtnComprobar"),
             new("FrmConfiguracion", "btnQuitarMantenimiento", "Configuración", "Quitar token de mantenimiento", "IconoBtnEliminar"),
