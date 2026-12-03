@@ -40,6 +40,34 @@ public class GitHubMaintenancePolicyTests
         Assert.Contains(fragmento, mensaje);
     }
 
+    [Fact] public async System.Threading.Tasks.Task Diagnostico403ClasificaSinExponerCuerpo()
+    {
+        using var respuesta = new System.Net.Http.HttpResponseMessage(HttpStatusCode.Forbidden)
+        { Content = new System.Net.Http.StringContent("{\"message\":\"Resource not accessible by personal access token: secreto\"}") };
+        respuesta.Headers.TryAddWithoutValidation("X-RateLimit-Remaining", "17");
+        var mensaje = await GitHubMaintenancePolicy.DiagnosticarAsync(respuesta);
+        Assert.Contains("mediante este PAT", mensaje);
+        Assert.Contains("17", mensaje);
+        Assert.DoesNotContain("secreto", mensaje);
+    }
+
+    [Fact] public async System.Threading.Tasks.Task LimitePrimarioSinCuerpo()
+    {
+        using var respuesta = new System.Net.Http.HttpResponseMessage(HttpStatusCode.Forbidden);
+        respuesta.Headers.TryAddWithoutValidation("X-RateLimit-Remaining", "0");
+        respuesta.Headers.TryAddWithoutValidation("Retry-After", "60");
+        var mensaje = await GitHubMaintenancePolicy.DiagnosticarAsync(respuesta);
+        Assert.Contains("agotado", mensaje);
+        Assert.Contains("60 s", mensaje);
+    }
+
+    [Theory]
+    [InlineData("ghp_ejemplo", "Classic")]
+    [InlineData("github_pat_ejemplo", "Fine-grained")]
+    [InlineData("otro", "Tipo no identificado")]
+    public void TipoCredencialNoExponeValor(string token, string tipo) =>
+        Assert.Equal(tipo, GitHubMaintenanceCredentialStore.TipoToken(token));
+
     [Fact] public void TokenQueCruzaLimiteNoSeExpone()
     {
         const string token = "ghp_SECRETO_DE_PRUEBA_123456789";

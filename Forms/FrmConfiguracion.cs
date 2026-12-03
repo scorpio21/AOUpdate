@@ -125,7 +125,13 @@ namespace AOUpdate
             try
             {
                 var cfg = ConfigGit.Cargar();
-                var token = string.IsNullOrWhiteSpace(txtMantenimiento.Text) ? mantenimiento.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null) : txtMantenimiento.Text;
+                string origen = "Token introducido (sin guardar)";
+                string token = txtMantenimiento.Text;
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    origen = "Token separado";
+                    token = mantenimiento.ResolverConAlternativa(() => { origen = "Token habitual"; return cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null; });
+                }
                 if (string.IsNullOrWhiteSpace(token)) { lblMantenimientoEstado.Text = "No hay token disponible para comprobar."; return; }
                 using var handler = new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false };
                 using var cliente = new System.Net.Http.HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
@@ -137,13 +143,14 @@ namespace AOUpdate
                 }
                 var resultado = await GitHubMaintenanceCredentialStore.ComprobarAsync(cliente, token);
                 if (IsDisposed) return;
-                lblMantenimientoEstado.Text = resultado;
+                string identidad = origen + " · " + GitHubMaintenanceCredentialStore.TipoToken(token.Trim());
+                lblMantenimientoEstado.Text = identidad + "\n" + resultado;
                 if (repositorio.Length > 0 && resultado.StartsWith("Credencial aceptada", StringComparison.Ordinal))
                 {
                     var permisos = await GitHubMaintenanceRepositoryCheck.ConsultarAsync(cliente, token, repositorio);
                     if (IsDisposed) return;
-                    lblMantenimientoEstado.Text = "Consulta del repositorio completada. Permisos de escritura no verificados.";
-                    MessageBox.Show(this, string.Join("\n\n", permisos.Select(p => p.Area + ": " + p.Diagnostico + "\nLectura: " + p.PermisoLectura + "\nEscritura: " + p.PermisoEscritura)),
+                    lblMantenimientoEstado.Text = identidad + "\nConsulta del repositorio completada. Permisos de escritura no verificados.";
+                    MessageBox.Show(this, identidad + "\n\n" + string.Join("\n\n", permisos.Select(p => p.Area + ": " + p.Diagnostico + "\nLectura: " + p.PermisoLectura + "\nEscritura: " + p.PermisoEscritura)),
                         "Permisos de mantenimiento (solo lectura)", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }

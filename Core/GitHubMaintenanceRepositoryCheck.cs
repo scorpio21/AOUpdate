@@ -42,7 +42,7 @@ namespace AOUpdate.Core
                 using var respuesta = await cliente.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
                 bool correcta = respuesta.IsSuccessStatusCode;
                 resultados.Add(new Resultado(area, correcta,
-                    correcta ? "Consulta de lectura correcta." : GitHubMaintenancePolicy.Diagnosticar(respuesta.StatusCode),
+                    correcta ? "Consulta de lectura correcta." : await GitHubMaintenancePolicy.DiagnosticarAsync(respuesta, cancelacion).ConfigureAwait(false),
                     $"No verificado; fine-grained requiere {requisito.Permiso} {requisito.Nivel}.",
                     $"Orientativo: fine-grained {requisitoLectura.Permiso} {requisitoLectura.Nivel}; la lectura pública puede ser accesible sin ese permiso."));
             }

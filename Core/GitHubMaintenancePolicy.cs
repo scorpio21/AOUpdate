@@ -1,6 +1,12 @@
 #nullable enable
 using System;
 using System.Net;
+using System.Net.Http;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace AOUpdate.Core
 {
@@ -18,6 +24,54 @@ namespace AOUpdate.Core
             Operacion.BorrarRelease or Operacion.BorrarTag => new("Contents", "Write", true),
             _ => throw new ArgumentOutOfRangeException(nameof(operacion))
         };
+
+        // Solo categorías cerradas y valores numéricos; nunca mostrar el cuerpo ni cabeceras libres.
+        public static async Task<string> DiagnosticarAsync(HttpResponseMessage respuesta, CancellationToken ct = default)
+        {
+            string baseMensaje = Diagnosticar(respuesta.StatusCode);
+            if (respuesta.StatusCode != HttpStatusCode.Forbidden && (int)respuesta.StatusCode != 429) return baseMensaje;
+            string motivo = "";
+            try
+            {
+                using var flujo = await respuesta.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                byte[] datos = new byte[16385];
+                int leidos = 0;
+                while (leidos < datos.Length)
+                {
+                    int n = await flujo.ReadAsync(datos.AsMemory(leidos), ct).ConfigureAwait(false);
+                    if (n == 0) break;
+                    leidos += n;
+                }
+                if (leidos < datos.Length)
+                {
+                    using var doc = JsonDocument.Parse(datos.AsMemory(0, leidos));
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
+                    {
+                        string texto = m.GetString() ?? "";
+                        bool Tiene(string valor) => texto.Contains(valor, StringComparison.OrdinalIgnoreCase);
+                        motivo = Tiene("secondary rate limit") ? "GitHub indica un límite secundario." :
+                            Tiene("rate limit exceeded") ? "GitHub indica un límite de solicitudes." :
+                            Tiene("resource not accessible by personal access token") ? "GitHub indica que el recurso no es accesible mediante este PAT." :
+                            Tiene("resource not accessible by integration") ? "GitHub indica que el recurso no es accesible mediante esta integración." :
+                            Tiene("saml") || Tiene("single sign-on") ? "GitHub indica una posible restricción SSO/SAML." :
+                            Tiene("actions is disabled") || Tiene("actions are disabled") ? "GitHub indica que Actions está deshabilitado." :
+                            Tiene("not permitted") || Tiene("insufficient permission") ? "GitHub indica una restricción de permisos." : "";
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }
+            string restantes = NumeroCabecera(respuesta, "X-RateLimit-Remaining");
+            string espera = NumeroCabecera(respuesta, "Retry-After");
+            if (motivo.Length == 0 && restantes == "0") motivo = "El límite primario informado está agotado.";
+            return baseMensaje + (motivo.Length == 0 ? " GitHub no proporcionó un motivo reconocido." : " " + motivo) +
+                (restantes.Length == 0 ? "" : " Solicitudes restantes: " + restantes + ".") +
+                (espera.Length == 0 ? "" : " Espera indicada: " + espera + " s.");
+        }
+
+        private static string NumeroCabecera(HttpResponseMessage respuesta, string nombre) =>
+            respuesta.Headers.TryGetValues(nombre, out var valores) &&
+            long.TryParse(valores.FirstOrDefault(), NumberStyles.None, CultureInfo.InvariantCulture, out long numero) && numero >= 0
+                ? numero.ToString(CultureInfo.InvariantCulture) : "";
 
         // No inferir permisos efectivos, existencia del recurso ni caducidad del token.
         // No aceptar cuerpo, URL, cabeceras ni excepciones libres en este diagnóstico.

@@ -24,7 +24,7 @@ public sealed class GitHubRepositoryCatalog(HttpClient cliente)
         req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var resp = await cliente.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
-        if (!resp.IsSuccessStatusCode) throw new InvalidOperationException(GitHubMaintenancePolicy.Diagnosticar(resp.StatusCode));
+        if (!resp.IsSuccessStatusCode) throw new InvalidOperationException(await GitHubMaintenancePolicy.DiagnosticarAsync(resp, ct).ConfigureAwait(false));
         bool mas = resp.Headers.TryGetValues("Link", out var links) && links.Any(l => l.Contains("rel=\"next\"", StringComparison.OrdinalIgnoreCase));
         return (await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false), cancellationToken: ct).ConfigureAwait(false), mas);
     }

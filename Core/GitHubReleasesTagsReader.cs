@@ -36,7 +36,7 @@ public sealed class GitHubReleasesTagsReader(HttpClient cliente)
         try
         {
             using var resp = await cliente.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
-            if (!resp.IsSuccessStatusCode) throw new InvalidOperationException(GitHubMaintenancePolicy.Diagnosticar(resp.StatusCode));
+            if (!resp.IsSuccessStatusCode) throw new InvalidOperationException(await GitHubMaintenancePolicy.DiagnosticarAsync(resp, ct).ConfigureAwait(false));
             using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
             var items = new List<T>();

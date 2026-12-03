@@ -57,6 +57,8 @@ namespace AOUpdate.Core
             finally { CryptographicOperations.ZeroMemory(claro); }
         }
         // Si la credencial separada existe pero falla la lectura, no recurrir silenciosamente al token habitual.
+        public static string TipoToken(string token) => token.StartsWith("github_pat_", StringComparison.Ordinal) ? "Fine-grained" :
+            token.StartsWith("ghp_", StringComparison.Ordinal) ? "Classic" : "Tipo no identificado";
         public string? Resolver(string? habitual) => ResolverConAlternativa(() => habitual);
         public string? ResolverConAlternativa(Func<string?> habitual)
         {
@@ -71,7 +73,7 @@ namespace AOUpdate.Core
             solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
             solicitud.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var respuesta = await cliente.SendAsync(solicitud, HttpCompletionOption.ResponseHeadersRead, cancelacion).ConfigureAwait(false);
-            return respuesta.IsSuccessStatusCode ? "Credencial aceptada. Los permisos por repositorio aún no están verificados." : GitHubMaintenancePolicy.Diagnosticar(respuesta.StatusCode);
+            return respuesta.IsSuccessStatusCode ? "Credencial aceptada. Los permisos por repositorio aún no están verificados." : await GitHubMaintenancePolicy.DiagnosticarAsync(respuesta, cancelacion).ConfigureAwait(false);
         }
     }
 }
