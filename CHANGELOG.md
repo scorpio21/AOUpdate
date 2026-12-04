@@ -1,5 +1,28 @@
 ## v1.0.10 - En desarrollo
 
+## v1.0.10 — Issue #42, fase 1.6: cierre documental de validación (4 de diciembre de 2026)
+
+**Estado actual:** validación funcional realizada en Windows; pendiente validar este paquete documental, commit/push y cierre efectivo en GitHub. Base: fase 1.4.2b, 1237/1237 pruebas correctas, 0 errores, 0 advertencias, 0 omitidas. Esta fase no modifica código ni pruebas.
+
+- Diseñador: capturas de FrmConfiguracion y FrmCrearRepoGitHub sin asterisco al abrir tras la normalización de geometría de 1.4.2b. Ambos temas confirmados por el usuario en 1.4.2a; el campo de mantenimiento muestra el borde completo en la captura posterior. No se aisló experimentalmente una propiedad causal única.
+- Diagnóstico: el HTTP 403 del repositorio privado AOUpdate desapareció tras añadir Actions al PAT fine-grained habitual; lectura de Actions, releases y tags correcta. El carácter privado por sí solo no era la causa demostrada.
+- Credenciales: alias habitual y separado conservados tras reinicio; la credencial separada se recuperó y permitió consultar el repositorio de pruebas sin introducirla de nuevo. El listado pasó de 93 a 67 repositorios verificados al usar el PAT limitado; no se interpreta como pérdida de repositorios. El nombre es manual, no acredita permisos.
+- DPAPI: PowerShell Unprotect con CurrentUser y entropía nula devolvió OK para github_habitual_metadata.dat (342 bytes), github_maintenance.dat (310 bytes) y github_maintenance_metadata.dat (390 bytes); no se mostró el contenido. No se comprobó directamente el archivo del secreto habitual ni el descifrado por otro usuario.
+- Releases y tags en scorpio21/pruebas: release estable v0.0.2 y su tag protegidos; cancelación registrada; prerelease v0.0.4-seguridad eliminada con HTTP 204, tag conservado inicialmente y eliminado después mediante confirmación independiente con HTTP 204 y ausencia confirmada. Tag prueba-seguridad conservado. Auditoría de aceptación, cancelación y rechazos anteriores visible.
+- Actions: workflow manual de prueba creado en scorpio21/pruebas (commit 39b5ed87a9a6134a802236d72143f4ecf95c6733). Siete ejecuciones de prueba; vista previa con dos elegibles y cinco recientes protegidas. Borrado de logs: dos aceptados, cero otros/sin procesar; ausencia de logs no verificada independientemente antes de borrar las ejecuciones. Borrado de ejecuciones: dos aceptados, dos ausentes del inventario, cero sin confirmar; quedaron cinco ejecuciones correctas. Historial de ambas operaciones comprobado. Protección de activas declarada en la vista previa, sin prueba real con ejecución activa.
+- Permisos mínimos del PAT separado probado: Actions y Contents lectura/escritura, Metadata lectura; limitado a scorpio21/pruebas, caducidad elegida 04/03/2027 (no universal). No ampliar permisos por defecto. Mejora futura propuesta, no implementada: mostrar alias activo en ventanas de mantenimiento.
+- Tras validar y subir esta fase, cerrar #42; quedarán #41, #40, #37, #45, #44 y #24 según inventario previo, sujeto a nueva consulta de GitHub. No cerrar #37 automáticamente. Mantener el README breve.
+
+### Hito obligatorio al terminar las siete issues (independiente de la versión alcanzada)
+
+1. Instalar una versión anterior de AOUpdate en otra ubicación del disco duro.
+2. Comprobar que detecta y actualiza automáticamente a la última versión disponible.
+3. Verificar que conserva configuración y credenciales.
+4. Comprobar funcionamiento tras actualizar.
+
+Estas cuatro pruebas siguen pendientes y deben trasladarse a las siguientes conversaciones. No dar por completado el hito sin evidencia real.
+
+
 - Fase 1.4.2b: la fase 1.4.2a fue validada en Windows con 1237/1237 pruebas, sin errores ni advertencias; persistencia del alias AuPrueba y ambos temas confirmados por el usuario. Al abrir FrmConfiguracion en el diseñador aparece un asterisco espontáneo. Según el protocolo de la memoria técnica, se revisó el diseño: FrmConfiguracion usa paneles de posición fija, no TableLayoutPanel, por lo que no procede sustituir DockStyle.Fill. Se normaliza la altura inicial de cuatro TextBox de una línea de Seguridad de 27 a 23 px (altura habitual para Segoe UI 9 y borde estándar) y se reduce de 25 a 21 px la altura de lblMantenimiento, cuyo límite inferior solapaba 2 px con el campo del token. Se conservan las posiciones, anchos, AutoSize nativo, iconos, ToolTips, credenciales, recursos y lógica de ejecución. Es una corrección preventiva de geometría, no una causa demostrada del asterisco. FrmCrearRepoGitHub conserva sus anclajes y su diseño sin cambios hasta observar allí un problema concreto. Pendiente comprobar en Visual Studio apertura/cierre de ambos diseñadores, sin asterisco, y repetir compilación y 1237 pruebas. Si persiste, seguir el protocolo de ComponentChanging y comparar SHA-256 con scripts/DiagnosticoDisenador.ps1. No cerrar #42: quedan pruebas funcionales de credencial separada DPAPI y escritura remota segura. Se mantienen las cuatro pruebas finales de instalación y actualización tras las siete issues.
 
 - Fase 1.4.2a: corregida la ausencia de la sugerencia de icono para «Guardar nombre del token habitual» en DestinosIconosSecundarios, reutilizando IconoBtnGuardar. La ejecución anterior en Windows obtuvo 1236/1237; se conserva intacta la prueba que detectó el fallo. Pendiente repetir compilación y las 1237 pruebas, además de la validación visual y DPAPI. Sin cambios en Designer ni resx.
