@@ -116,3 +116,6 @@ Fase 1.4.2b: la fase 1.4.2a fue validada en Windows con 1237/1237 pruebas, sin e
 ## Confirmación posterior — FrmConfiguracion y FrmCrearRepoGitHub (4 de diciembre de 2026)
 
 La fase 1.4.2b fue compilada y probada en Windows: 1237/1237, cero errores y advertencias. Las capturas posteriores muestran ambos diseñadores abiertos sin asterisco involuntario. La corrección localizada de alturas de TextBox (27 a 23 px) y etiqueta (25 a 21 px) en FrmConfiguracion queda validada para el síntoma observado; no se aisló una causa única mediante ComponentChanging. En paneles de posición fija, comprobar alturas nativas y solapamientos antes de aplicar cambios de anclaje propios de TableLayoutPanel. No se confirmó expresamente el cierre sin solicitud de guardado; si reaparece, seguir el protocolo de diagnóstico previo. Ambos temas fueron confirmados por el usuario antes de esta corrección; el borde del token aparece completo en la prueba posterior. Push de 1.4.2b confirmado por el usuario.
+
+
+Issue #41, fase 2.1: solo servicio y pruebas; no se modifican Designer ni resx. Mantener el protocolo de comprobación al incorporar el formulario en fase 2.2.

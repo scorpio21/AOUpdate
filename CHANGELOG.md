@@ -1,5 +1,12 @@
 ## v1.0.10 - En desarrollo
 
+## Issue #41 — Fase 2.1: servicio de etiquetas (4 de diciembre de 2026)
+
+- #42: fase 1.6 validada por el usuario con 1237 pruebas correctas, cero errores y advertencias; commit/push y cierre comunicados por el usuario.
+- Nuevo servicio GitHubRepositoryLabels: consulta paginada, creación mediante POST, validación de nombre/color/descripción y diagnóstico seguro; credencial explícita, sin recurrir a otro token. Ocho casos de prueba nuevos (1245 previstos). Sin cambios en formularios ni diseñador. Pendiente compilar y validar en Windows.
+- Próximas fases: formulario, edición y eliminación con confirmación, integración con issues, catálogo de repositorios y presencia de Actions, validación funcional. Para escritura de etiquetas usar token autorizado (Issues: lectura/escritura, o permiso compatible de Pull requests); el token separado de mantenimiento no se amplía automáticamente.
+- Las cuatro pruebas finales de instalación y actualización automática siguen pendientes tras las siete issues.
+
 ## v1.0.10 — Issue #42, fase 1.6: cierre documental de validación (4 de diciembre de 2026)
 
 **Estado actual:** validación funcional realizada en Windows; pendiente validar este paquete documental, commit/push y cierre efectivo en GitHub. Base: fase 1.4.2b, 1237/1237 pruebas correctas, 0 errores, 0 advertencias, 0 omitidas. Esta fase no modifica código ni pruebas.
