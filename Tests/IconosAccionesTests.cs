@@ -17,6 +17,97 @@ public class IconosAccionesTests
         }
     }
 
+    [Theory]
+    [InlineData("btnAplicarSeleccionIssue", "Aplicar selección de Issue", "IconoBtnAceptar")]
+    [InlineData("btnCancelarSeleccionIssue", "Cancelar selección de Issue", "IconoBtnCancelar")]
+    [InlineData("btnSeleccionarEtiquetas", "Seleccionar etiquetas", "IconoBtnTag")]
+    [InlineData("btnSeleccionarAsignados", "Seleccionar asignados", "IconoBtnAsignar")]
+    public void SelectoresIssueTienenIconosPersonalizables(string control, string accion, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmIssueGestion" && b.Control == control);
+        Assert.Equal(accion, destino.Nombre);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.Equal(clave, DestinosIconos.IconosSugeridosPorAccion[accion]);
+    }
+
+    [Theory]
+    [InlineData("FrmMensajeCommit", "btnConsultarIssue", "IconoBtnBuscar")]
+    [InlineData("FrmMensajeCommit", "btnListarIssues", "IconoBtnResumen")]
+    [InlineData("FrmMensajeCommit", "btnDetallesIssue", "IconoBtnResumen")]
+    [InlineData("FrmMensajeCommit", "btnAbrirIssue", "IconoBtnVerEnGitHub")]
+    [InlineData("FrmMensajeCommit", "btnCopiarTokenIssue", "IconoBtnCopiar")]
+    [InlineData("FrmMensajeCommit", "btnConsultarJira", "IconoBtnBuscar")]
+    [InlineData("FrmMensajeCommit", "btnSubir", "IconoBtnPublicar")]
+    [InlineData("FrmMensajeCommit", "btnCancelar", "IconoBtnCancelar")]
+    [InlineData("FrmMensajeCommit", "btnElegirIssue", "IconoBtnAceptar")]
+    [InlineData("FrmMensajeCommit", "btnCancelarElegirIssue", "IconoBtnCancelar")]
+    [InlineData("FrmMensajeCommit", "btnComentariosDetalleIssue", "IconoBtnComentarios")]
+    [InlineData("FrmMensajeCommit", "btnAbrirDetalleIssue", "IconoBtnVerEnGitHub")]
+    [InlineData("FrmMensajeCommit", "btnGestionarDetalleIssue", "IconoBtnGestionar")]
+    [InlineData("FrmMensajeCommit", "btnCerrarDetalleIssue", "IconoBtnCerrar")]
+    [InlineData("FrmIssueComentarios", "actualizar", "IconoBtnActualizar")]
+    [InlineData("FrmIssueComentarios", "publicar", "IconoBtnPublicar")]
+    [InlineData("FrmIssueComentarios", "editar", "IconoBtnEditar")]
+    [InlineData("FrmIssueComentarios", "eliminar", "IconoBtnEliminar")]
+    [InlineData("FrmIssueComentarios", "cancelarEdicion", "IconoBtnCancelar")]
+    [InlineData("FrmIssueComentarios", "cerrar", "IconoBtnCerrar")]
+    public void BotonesCommitEDetallesYComentariosTienenIconosPredeterminados(string tipo, string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == tipo && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.Equal(clave, DestinosIconos.IconosSugeridosPorAccion[destino.Nombre]);
+    }
+
+    [Theory]
+    [InlineData("btnCargarRepos", "IconoBtnActualizar")]
+    [InlineData("btnCopiarToken", "IconoBtnCopiar")]
+    [InlineData("btnOlvidarToken", "IconoBtnEliminar")]
+    [InlineData("btnConsultar", "IconoBtnBuscar")]
+    [InlineData("btnAbrir", "IconoBtnEnlace")]
+    [InlineData("btnDetalles", "IconoBtnComentarios")]
+    [InlineData("btnCancelar", "IconoBtnCancelar")]
+    [InlineData("btnCerrar", "IconoBtnCerrar")]
+    public void BotonesRevisionTienenIconosPredeterminados(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmSolicitudesRevision" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.True(DestinosIconos.CatalogoBotones.ContainsKey(clave));
+    }
+
+    [Theory]
+    [InlineData("btnConfirmarPublicarRama", "IconoBtnAceptar")]
+    [InlineData("btnCancelarPublicarRama", "IconoBtnCancelar")]
+    public void ConfirmacionPublicacionTieneIconos(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmAOgodot" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+    }
+
+    [Theory]
+    [InlineData("btnCopiar", "IconoBtnCopiar")]
+    [InlineData("btnCerrar", "IconoBtnCerrar")]
+    public void DialogoErrorGitTieneIconosPredeterminados(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmErrorGit" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+    }
+
+    [Theory]
+    [InlineData("FrmDetalleRevision", "btnActualizar", "IconoBtnActualizar")]
+    [InlineData("FrmDetalleRevision", "btnPublicar", "IconoBtnPublicar")]
+    [InlineData("FrmDetalleRevision", "btnCancelar", "IconoBtnCancelar")]
+    [InlineData("FrmDetalleRevision", "btnCerrar", "IconoBtnCerrar")]
+    [InlineData("FrmPublicarRevision", "btnPublicar", "IconoBtnPublicar")]
+    [InlineData("FrmPublicarRevision", "btnCancelar", "IconoBtnCancelar")]
+    [InlineData("FrmPublicarRevision", "btnConfirmarPublicarRevision", "IconoBtnPublicar")]
+    [InlineData("FrmPublicarRevision", "btnNoPublicarRevision", "IconoBtnCancelar")]
+    public void DetalleYPublicacionRevisionTienenIconos(string tipo, string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == tipo && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.True(DestinosIconos.CatalogoBotones.ContainsKey(clave));
+    }
+
     [Fact]
     public void AccionesEquivalentesReutilizanRecursos()
     {

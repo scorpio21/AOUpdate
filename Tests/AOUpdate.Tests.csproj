@@ -117,10 +117,12 @@
   <Target Name="CopiarFixturesDisenador" AfterTargets="CopyFilesToOutputDirectory"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
+      <_FixtureCredencial Include="$(MSBuildProjectDirectory)/../Core/ConfigGit.cs;$(MSBuildProjectDirectory)/../Forms/FrmConfiguracion.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubLabels.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubActions.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubReleasesTags.cs;$(MSBuildProjectDirectory)/../Forms/FrmMensajeCommit.cs;$(MSBuildProjectDirectory)/../Forms/FrmSolicitudesRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmIssueGestion.cs;$(MSBuildProjectDirectory)/../Forms/FrmPublicarRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmDetalleRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubActionsPreview.cs;$(MSBuildProjectDirectory)/../Forms/FrmTags.cs;$(MSBuildProjectDirectory)/../Forms/AyudaEmergente.cs;$(MSBuildProjectDirectory)/../Forms/TemaControlesOscuro.cs" />
       <_FixtureRecursosFormulario Include="$(MSBuildProjectDirectory)/../Forms/Frm*.resx" />
       <_FixtureCodigoDisenador Include="$(MSBuildProjectDirectory)/../Forms/Frm*.Designer.cs" />
     </ItemGroup>
     <MakeDir Directories="$(TargetDir)IconFixtures;$(TargetDir)IconFixtures/Forms;$(TargetDir)ButtonFixtures" />
+    <Copy SourceFiles="@(_FixtureCredencial)" DestinationFiles="@(_FixtureCredencial->'$(TargetDir)ButtonFixtures/%(Filename).txt')" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../Properties/Resources.resx"
           DestinationFiles="$(TargetDir)IconFixtures/Resources.xml" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(_FixtureRecursosFormulario)"
@@ -134,6 +136,7 @@
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../docs/Manual.txt"
           DestinationFiles="$(TargetDir)Manual.txt" SkipUnchangedFiles="true" />
     <ItemGroup>
+      <FileWrites Include="@(_FixtureCredencial->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />
       <FileWrites Include="$(TargetDir)Manual.txt" />
       <FileWrites Include="$(TargetDir)AOUpdate.ProjectFixture.xml" />
       <FileWrites Include="$(TargetDir)IconFixtures/Resources.xml" />

@@ -31,7 +31,7 @@ namespace AOUpdate
             chkRecordar.Checked = configGit.RecordarToken;
             if (configGit.RecordarToken && !string.IsNullOrWhiteSpace(configGit.TokenCifrado))
             {
-                try { txtToken.Text = ConfigGit.Descifrar(configGit.TokenCifrado, configGit.Salt); }
+                try { txtToken.Text = configGit.ObtenerTokenHabitual(); }
                 catch { txtToken.Clear(); }
             }
             txtNombreToken.Text = GitHubCredentialMetadataStore.Habitual().Cargar(TokenGitHub)?.Nombre ?? "";
@@ -84,7 +84,7 @@ namespace AOUpdate
             string nombre = "";
             try { if (chkRecordar.Checked) nombre = GitHubCredentialMetadataStore.ValidarNombre(txtNombreToken.Text, TokenGitHub); }
             catch (ArgumentException) { MessageBox.Show(this, "Introduce un nombre identificativo válido, nunca el token.", "Nombre del token", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-            string anterior = configuracion.RecordarToken ? ConfigGit.Descifrar(configuracion.TokenCifrado, configuracion.Salt) : null;
+            string anterior = configuracion.ObtenerTokenHabitual();
             var fecha = string.Equals(anterior, TokenGitHub, StringComparison.Ordinal) ? almacen.Cargar(TokenGitHub)?.GuardadoUtc : DateTimeOffset.UtcNow;
             configuracion.RecordarToken = chkRecordar.Checked;
             configuracion.TokenCifrado = chkRecordar.Checked
@@ -96,7 +96,7 @@ namespace AOUpdate
                 var guardada = ConfigGit.Cargar();
                 if (chkRecordar.Checked)
                 {
-                    if (!guardada.RecordarToken || !string.Equals(ConfigGit.Descifrar(guardada.TokenCifrado, guardada.Salt), TokenGitHub, StringComparison.Ordinal))
+                    if (!guardada.RecordarToken || !string.Equals(guardada.ObtenerTokenHabitual(), TokenGitHub, StringComparison.Ordinal))
                         throw new System.IO.IOException();
                     almacen.Guardar(TokenGitHub, nombre, fecha);
                 }

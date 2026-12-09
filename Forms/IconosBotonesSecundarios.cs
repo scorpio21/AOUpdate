@@ -22,9 +22,9 @@ namespace AOUpdate
 
         private static readonly ConditionalWeakTable<Button, Estado> Estados = new();
 
-        internal static void Aplicar(Form formulario, Dictionary<string, string> preferencias)
+        internal static void Aplicar(Form formulario, Dictionary<string, string> preferencias, string tipoDestino = null)
         {
-            string tipo = formulario.GetType().Name;
+            string tipo = tipoDestino ?? formulario.GetType().Name;
             foreach (var destino in DestinosIconos.BotonesSecundarios.Where(d => d.Tipo == tipo))
             {
                 if (formulario.Controls.Find(destino.Control, true).FirstOrDefault() is not Button boton || boton.IsDisposed)

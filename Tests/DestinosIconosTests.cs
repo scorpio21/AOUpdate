@@ -5,6 +5,21 @@ namespace AOUpdate.Tests;
 
 public class DestinosIconosTests
 {
+    [Theory]
+    [InlineData("btnActualizar", "IconoBtnActualizar")]
+    [InlineData("btnComprobar", "IconoBtnComprobar")]
+    [InlineData("btnSubir", "IconoBtnCommitPush")]
+    [InlineData("btnAbrirCarpeta", "IconoBtnCarpeta")]
+    [InlineData("btnCambiarRama", "IconoBtnCambiarRama")]
+    [InlineData("btnDescartar", "IconoBtnDescartarCambios")]
+    public void BotonPrincipalTieneIconoPredeterminadoYAyuda(string control, string recurso)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesPrincipales, b => b.Control == control);
+        Assert.Equal(recurso, destino.IconoPredeterminado);
+        Assert.True(DestinosIconos.CatalogoBotones.ContainsKey(recurso));
+        Assert.False(string.IsNullOrWhiteSpace(destino.Ayuda));
+    }
+
     [Fact]
     public void VentanasYBotonesTienenIdentificadoresUnicos()
     {

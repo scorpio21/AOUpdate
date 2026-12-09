@@ -43,6 +43,39 @@ namespace AOUpdate
             }
         }
 
+        // Origen común de la credencial principal, sin recurrir al token separado.
+        public string ObtenerTokenHabitual() => RecordarToken ? Descifrar(TokenCifrado, Salt) : null;
+
+        public static string CargarTokenHabitual() => Cargar().ObtenerTokenHabitual();
+
+        // Sustitución explícita desde Configuración. El archivo previo se conserva si falla la escritura.
+        public static void GuardarTokenHabitual(string token, string nombre)
+        {
+            token = Core.GitHubMaintenanceCredentialStore.Validar(token);
+            nombre = Core.GitHubCredentialMetadataStore.ValidarNombre(nombre, token);
+            var cfg = Cargar();
+            var almacen = Core.GitHubCredentialMetadataStore.Habitual();
+            bool mismo = string.Equals(cfg.ObtenerTokenHabitual(), token, StringComparison.Ordinal);
+            var fecha = mismo ? almacen.Cargar(token)?.GuardadoUtc : DateTimeOffset.UtcNow;
+            if (!mismo)
+            {
+                cfg.RecordarToken = true;
+                if (string.IsNullOrWhiteSpace(cfg.Salt)) cfg.Salt = GenerarSalt();
+                cfg.TokenCifrado = Cifrar(token, cfg.Salt);
+                string ruta = RutaConfigGit;
+                Directory.CreateDirectory(Path.GetDirectoryName(ruta));
+                string temporal = ruta + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    File.WriteAllText(temporal, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
+                    File.Move(temporal, ruta, true);
+                }
+                finally { if (File.Exists(temporal)) File.Delete(temporal); }
+                if (!string.Equals(CargarTokenHabitual(), token, StringComparison.Ordinal)) throw new IOException();
+            }
+            almacen.Guardar(token, nombre, fecha);
+        }
+
         public void Guardar()
         {
             try

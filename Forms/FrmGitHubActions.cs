@@ -175,10 +175,9 @@ public partial class FrmGitHubActions : Form
         string token = null;
         try
         {
-            var cfg = ConfigGit.Cargar();
-            var almacen = new GitHubMaintenanceCredentialStore();
-            token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
-            if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Configura un token en Configuración → Seguridad."; return; }
+            // Una sola credencial para consultas y escrituras. No reintentar con otro PAT.
+            token = ConfigGit.CargarTokenHabitual();
+            if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Guarda el token principal en Configuración → Seguridad → Gestionar token."; return; }
             await accion(new GitHubActionsReader(cliente), token, cts.Token);
             if (!mantenimiento) lblEstado.Text = $"Consulta completada · {repoCargado}.";
         }

@@ -1,5 +1,5 @@
-﻿using System;
-using System.Drawing;
+﻿using AOUpdate.Core;
+using System;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -15,17 +15,25 @@ namespace AOUpdate
         {
             Text = titulo;
             txtDetalle.Text = detalle;
-            BackColor = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
-            ForeColor = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
-            txtDetalle.BackColor = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
-            txtDetalle.ForeColor = ForeColor;
+            // Ajustes de ejecución: mantener Designer.cs y resx intactos.
+            txtDetalle.WordWrap = true;
+            txtDetalle.ScrollBars = ScrollBars.Vertical;
+            txtDetalle.TabStop = false;
+            btnCopiar.Width = 150;
             foreach (var boton in new[] { btnCopiar, btnCerrar })
-            {
                 boton.FlatStyle = FlatStyle.Flat;
-                boton.UseVisualStyleBackColor = false;
-                boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
-                boton.ForeColor = ForeColor;
-            }
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosBotonesSecundarios.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.AplicarNativos(this, oscuro);
+            var ayuda = new AyudaEmergente(oscuro);
+            ayuda.SetToolTip(btnCopiar, "Copia el detalle completo. Revisa si contiene datos privados antes de compartirlo.", "Copiar detalle");
+            ayuda.SetToolTip(btnCerrar, "Cierra el mensaje sin modificar el repositorio.", "Cerrar");
+            Disposed += (_, _) => ayuda.Dispose();
+            Shown += (_, _) =>
+            {
+                txtDetalle.Select(0, 0);
+                btnCerrar.Focus();
+            };
         }
 
         private void btnCopiar_Click(object sender, EventArgs e)

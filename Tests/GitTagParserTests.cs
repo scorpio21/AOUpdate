@@ -25,4 +25,34 @@ public class GitTagParserTests
         Assert.Contains("v1.0.3", tags);
         Assert.Single(tags);
     }
+    [Fact]
+    public void LeerTagsConCommit_ResuelveLigeroYAnotado()
+    {
+        string commit = new string('a', 40), objeto = new string('b', 40);
+        var tags = GitTagParser.LeerTagsConCommit($"ligero\tcommit\t{commit}\t\t\r\nanotado\ttag\t{objeto}\tcommit\t{commit}\n");
+        Assert.Equal(2, tags.Count);
+        Assert.All(tags, tag => Assert.Equal(commit, tag.ShaCommit));
+        Assert.All(tags, tag => Assert.False(tag.ResolverAnidado));
+    }
+
+    [Fact]
+    public void LeerTagsConCommit_DistingueAnidadoYNoCommit()
+    {
+        string objeto = new string('b', 40);
+        var tags = GitTagParser.LeerTagsConCommit($"anidado\ttag\t{objeto}\ttag\t{objeto}\nblob\tblob\t{objeto}\t\t\n");
+        Assert.True(tags[0].ResolverAnidado);
+        Assert.Empty(tags[0].ShaCommit);
+        Assert.False(tags[1].ResolverAnidado);
+        Assert.Empty(tags[1].ShaCommit);
+    }
+
+    [Fact]
+    public void LeerTagsConCommit_AdmiteSha256YDescartaShaInvalido()
+    {
+        string sha = new string('c', 64);
+        var tags = GitTagParser.LeerTagsConCommit($"valido\tcommit\t{sha}\t\t\nvalido\tcommit\t{sha}\t\t\ninvalido\tcommit\tabc\t\t\nmalformado\n");
+        Assert.Equal(2, tags.Count);
+        Assert.Equal(sha, tags[0].ShaCommit);
+        Assert.Empty(tags[1].ShaCommit);
+    }
 }

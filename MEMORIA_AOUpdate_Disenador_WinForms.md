@@ -1,5 +1,17 @@
 # Memoria técnica — AOUpdate: asterisco espontáneo del diseñador WinForms
 
+## Issue #41 — Fase 2.3.2 (9 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.3.1_IconosEtiquetas.zip`, validada en Windows con 1364 pruebas correctas, cero errores y advertencias. Edición y eliminación de etiquetas verificadas por el usuario; recarga de 13 a 12 etiquetas confirmada.
+- Etiquetas: rejilla temática existente, anchuras por contenido y encabezado incluyendo muestra de color, descripción ocupa el espacio restante con scroll horizontal si no cabe. Ajuste tras consultar, crear, editar o eliminar y al redimensionar. Ayuda temática para celdas recortadas; el cálculo común incluye el espacio de imágenes en la primera columna.
+- Dos comprobaciones estáticas nuevas (1366 previstas). Sin cambios en Designer.cs, resx, credenciales ni operaciones remotas. Pendientes compilación y suite Windows, validación visual en ambos temas, DPI, scroll, ayudas y diseñador; comprobar distinción de ausencia de Actions y errores de permisos antes del cierre. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.1 (9 de diciembre de 2026)
+
+- Fase 2.3: compilación correcta sin advertencias; 1362 de 1364 pruebas correctas. Faltaban cuatro sugerencias de iconos y cinco destinos de botones dinámicos en la comprobación de catálogo.
+- Se completan las sugerencias con recursos existentes y se verifica cada botón dinámico contra la fuente real de FrmGitHubLabels, conservando la igualdad exacta del catálogo y todas las pruebas. Sin cambios en Designer.cs, resx, credenciales ni operaciones remotas. Total previsto: 1364; pendiente ejecutar en Windows y validar edición y borrado de etiquetas.
+
+
 Fecha: 1 de diciembre de 2026. Versión: v1.0.9, issue #38, fase 1.5.7.
 
 ## Síntomas
@@ -119,3 +131,160 @@ La fase 1.4.2b fue compilada y probada en Windows: 1237/1237, cero errores y adv
 
 
 Issue #41, fase 2.1: solo servicio y pruebas; no se modifican Designer ni resx. Mantener el protocolo de comprobación al incorporar el formulario en fase 2.2.
+
+## Issue #41 — Fase 2.2
+
+Nuevo FrmGitHubLabels: controles declarados en Designer.cs, recursos .resx y asociaciones explícitas; cuadros de texto de 23 px, anclajes y sin TableLayoutPanel. Inicialización de servicios, temas e iconos exclusivamente en constructor de ejecución. Pendiente comprobar apertura y cierre sin asterisco en Visual Studio y ambos temas.
+
+## Issue #41 — Fase 2.2.1
+
+Diagnóstico HTTP 403 limitado al servicio de etiquetas, pruebas y documentación. Sin modificaciones de Designer.cs ni resx; se reutiliza el ToolTip del estado. Pendiente comprobar apertura/cierre del diseñador y ambos temas en Windows, así como las 1250 pruebas previstas.
+
+
+## Issue #41 — Fase 2.2.2 (6 de diciembre de 2026)
+
+- Base: fase 2.2.1, 1250/1250 pruebas correctas confirmadas en Windows; persiste HTTP 403 después de guardar permisos de AuPrueba. ToolTip aparece lejos del formulario.
+- Diagnóstico tras rechazo de creación: GET /user y GET /repos/{owner}/{repo} con el mismo PAT del POST; cuenta, estado HTTP y permisos de repositorio orientativos, no equivalentes al permiso Issues del PAT. Huella SHA-256 truncada a 16 caracteres hexadecimales; no se muestra el secreto. No se repite el POST ni se cambian credenciales.
+- ToolTips de estado y credencial anclados al puntero y al área de trabajo de su monitor, con escala DPI; otros ToolTips conservan su comportamiento. Sin cambios en Designer.cs ni resx. Comprobar ambos temas, varios monitores y apertura/cierre del diseñador.
+- Centralización: se conserva ConfigGit como origen habitual y se indica Configuración > Seguridad para el nombre. La edición central del secreto y migración de consumidores quedan pendientes; no se elimina la credencial separada ni se alteran protecciones de mantenimiento.
+- Tres casos de prueba nuevos (1253 previstos). Compilación, suite y prueba funcional pendientes en Windows; no se ha resuelto aún el 403. Mantener las cuatro pruebas finales de instalación y actualización.
+
+
+## Issue #41, fase 2.2.3 — ayuda duplicada y credenciales
+
+Los rótulos de estado y credencial de FrmGitHubLabels desactivan AutoEllipsis únicamente en ejecución para evitar su ToolTip nativo. Se conserva la ayuda anclada profesional. El diálogo modal de edición del PAT se crea en ejecución desde el botón existente de Seguridad; no se cambia la geometría ni los recursos de los formularios del diseñador. Pendiente comprobar apertura/cierre sin asterisco, ambos temas, escala DPI y monitores en Windows.
+
+## Issue #41 — Fase 2.2.4
+
+Prueba de escritura y diálogos de resultado construidos en ejecución; no se modifican Designer.cs ni resx. Verificar apertura y cierre del diseñador, ambos temas y escala DPI en Windows.
+
+## Issue #41 — Fase 2.2.5 (6 de diciembre de 2026)
+
+- Base: 1260 pruebas correctas y compilación sin errores ni advertencias confirmadas. PowerShell reprodujo el 403 con el PAT anterior y creó una etiqueta con AOUpdate_Principal; el usuario confirmó también creación desde AOUpdate. No se conoce el motivo exacto de la autorización anterior.
+- Diálogos de credenciales: propietario visualmente oculto mediante opacidad durante el modal y restaurado en finally; centrado respecto al propietario, altura según texto con límite y desplazamiento, foco inicial en Aceptar o Cancelar (confirmaciones), sin selección inicial. No se pierde configuración pendiente ni se modifican Designer.cs o resx.
+- Token único: ampliar en GitHub solo los repositorios y permisos necesarios: Issues, Contents, Actions, Pull requests (escritura según funciones); Administration escritura solo si se requiere crear/administrar repositorios; Workflows solo si se modifican archivos de workflow. Mantener Metadata lectura. Validar funciones antes de quitar explícitamente el PAT separado local; no revocar credenciales ni cambiar su prioridad automáticamente. Git CLI y otros proveedores conservan su autenticación.
+- Dos pruebas estáticas adicionales (1262 previstas). Pendientes compilación y suite Windows, centrado/DPI, ambos temas, diseñador, ToolTip y validación de mantenimiento con el nuevo PAT. Eliminar manualmente la etiqueta temporal de PowerShell en pruebas. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.6 (6 de diciembre de 2026)
+
+- Base: fase 2.2.5 validada con 1262 pruebas correctas, sin errores ni advertencias. El usuario amplió los permisos del PAT principal y confirmó creación/eliminación de etiqueta temporal (HTTP 201/204); el PAT separado devolvió 403. No se conoce el motivo exacto del rechazo del PAT antiguo.
+- GitHub Actions y Releases/Tags pasan a usar el PAT principal de ConfigGit para lectura y escritura; el catálogo de Releases/Tags usa la misma credencial que la operación. Etiquetas mantiene el mismo origen. Las protecciones, confirmaciones, cancelación y auditoría existentes no se modifican. No hay alternativa automática en caso de ausencia o fallo del PAT principal.
+- Pull Requests de GitHub y consulta de Issues en el commit cargan el PAT principal; las ediciones manuales en estos dos formularios son temporales. GitLab conserva su almacén por servidor. Se conserva el almacén antiguo de GitHub para revisiones y el PAT separado de mantenimiento sin borrarlos ni revocarlos. Crear/conectar repositorio conserva su opción explícita de guardar el PAT principal. Git CLI, Jira y Bitbucket no cambian su autenticación.
+- Seguridad identifica el PAT separado como respaldo de diagnóstico: comprobarlo no usa el principal ni modifica la selección operativa. Gestionar token > Comprobar añade lecturas de Actions, Releases y Tags para el repositorio indicado; no acredita escritura. Probar ambos conserva la prueba explícita limitada a scorpio21/pruebas. Los cambios de textos y ayudas son de ejecución; Designer.cs y resx intactos.
+- Tres pruebas de integración estática adicionales (1265 previstas); se actualiza la prueba de selección de credencial para el nuevo comportamiento. Pendientes compilación y suite Windows, temas, ToolTips, diálogos, diseñador y comprobación funcional del principal en Actions, Releases, Tags, Issues, Pull Requests y creación de repositorios. No retirar credenciales anteriores hasta confirmar esas funciones. Mantener las cuatro pruebas finales de instalación y actualización tras todas las issues.
+
+
+
+## Issue #41 — fase 2.2.7
+
+Base validada: 1265 pruebas. Los selectores y el ajuste visual se crean solo en el constructor de ejecución con parámetros; no se modifican Designer.cs ni resx. Conservar anclajes originales y verificar diseñador sin asteriscos en Windows. Tres nuevas pruebas previstas (1268); compilación y validación visual pendientes.
+
+## Issue #41 — fase 2.2.8
+
+Base validada: 1268 pruebas. Los dos selectores reciben nombres estables en ejecución y destinos de iconos independientes. Se amplía la copia de fixtures de prueba durante compilación, sin enlaces de diseñador. Designer.cs y resx intactos. Pendiente verificar 1270 pruebas y diseñador en Windows.
+
+## Issue #41 — Fase 2.2.9 (7 de diciembre de 2026)
+
+- Base: 1270 pruebas correctas, ambos temas y guardado de etiquetas y asignados de la Issue #41 confirmados por el usuario.
+- Selectores con búsqueda local por nombre, contador de visibles y seleccionados, conservación de marcas ocultas por el filtro y altura ajustada al catálogo con límite y desplazamiento. Aplicar sigue modificando únicamente el campo local; Cancelar no lo cambia.
+- Iconos personalizables para Aplicar selección y Cancelar, reutilizados en ambos selectores; ayudas profesionales para búsqueda y acciones. Sin cambios en Designer.cs, resx, credenciales ni operaciones remotas.
+- Dos casos adicionales de catálogo de iconos (1272 pruebas previstas). Pendientes compilación, suite y comprobación visual en Windows, especialmente filtrado con marcas ocultas, DPI y catálogos grandes. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.10 (7 de diciembre de 2026)
+
+- Base validada por el usuario: 1272 pruebas correctas, ambos temas, filtrado de etiquetas y persistencia de marcas. ToolTips visibles y bien posicionados.
+- Iconos predeterminados y personalizables para Subir cambios (8), selector de Issue (2), Detalles (4) y Comentarios (6). Los iconos de visibilidad del PAT mantienen su comportamiento independiente. Se agregan ayudas profesionales y estilo de Configuración en ejecución; se ajustan anchos de botones sin cambiar el diseñador.
+- 20 casos de catálogo adicionales (1292 pruebas previstas); se amplía la comprobación de destinos dinámicos. Sin cambios en Designer.cs, resx, credenciales ni operaciones GitHub. Pendiente compilación y validación visual en Windows, especialmente DPI, anchos y botones deshabilitados. Mantener las cuatro pruebas finales de instalación y actualización tras todas las issues.
+
+
+## Issue #41 — Fase 2.2.11 (7 de diciembre de 2026)
+
+- Base: 1292 pruebas correctas y compilación sin errores ni advertencias; usuario confirmó visualmente Subir cambios, selector, detalles y comentarios de Issues.
+- Los seis botones principales reciben iconos predeterminados de recursos existentes, ayudas profesionales y vista previa del icono original en el Gestor de iconos. Las preferencias existentes conservan prioridad; si faltan o no se pueden cargar se utiliza el predeterminado. Actualizar deja de duplicar el símbolo de recarga al mostrar imagen. Se mantienen los otros tres destinos principales sin cambios de icono predeterminado.
+- Seis casos de catálogo adicionales (1298 pruebas previstas). Sin cambios en Designer.cs, resx, credenciales ni operaciones Git. Pendiente compilación y suite en Windows, validación de ambos temas, DPI, ayudas, personalización/restauración y diseñador. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.12 (7 de diciembre de 2026)
+
+- Base 2.2.11.1: 1298 pruebas correctas, cero errores y advertencias; usuario valida ToolTips de ventana principal. La API devolvió cero PR en AOUpdate y pruebas.
+- Revisión de cambios: siete destinos existentes reciben iconos predeterminados personalizables (incluido eliminar token GitLab). Estilo común de Configuración y ayudas profesionales. El control de mostrar/ocultar token conserva su imagen funcional. GitHub muestra una etiqueta legible en vez de un CheckBox deshabilitado; GitLab mantiene su CheckBox y DPAPI independiente. Sin cambios en lógica API, Designer.cs, resx ni credenciales.
+- Siete casos de catálogo adicionales: 1305 pruebas previstas. Pendiente compilación y validación visual en Windows, cambio de proveedor, DPI, personalización, diseñador y consulta de una PR real. No se crea ninguna PR automáticamente. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.12.1 (7 de diciembre de 2026)
+
+- Base: 1305 pruebas correctas, cero errores y advertencias; usuario confirma iconos y legibilidad del PAT en ambos temas, pero el estado inferior se corta.
+- FrmSolicitudesRevision separa el estado de la fila de botones en ejecución, con ancho completo, altura según texto y fuente y ajuste al redimensionar. Los botones pueden saltar de línea. No se modifica Designer.cs, resx, API ni credenciales.
+- Una prueba estática adicional (1306 previstas). Pendientes compilación y suite Windows, validación visual en ambos temas, tamaño mínimo y DPI, diseñador y consulta de una PR real. Mantener las cuatro pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.13 (7 de diciembre de 2026)
+
+- Base 2.2.12.1: 1306 pruebas correctas, cero errores y advertencias, corrección visual confirmada. La prueba de una rama nueva mostró error 128 por ausencia de upstream después de crear el commit local.
+- Commit + Push ofrece publicar en origin una rama local sin seguimiento y con commit, previa confirmación (No por defecto). Usa referencias completas, sin force, sin tags adicionales ni push recursivo de submódulos. No reemplaza un upstream configurado. Si no hay cambios locales, permite publicar una rama pendiente sin crear otro commit. Las ramas con seguimiento conservan el flujo habitual.
+- FrmErrorGit aplica tema común y nativo, ajuste de línea, foco inicial en Cerrar, iconos personalizables y ayudas en ambos botones. Designer.cs y resx intactos. Sin cambios de credenciales.
+- Seis casos de prueba nuevos (1312 previstas): integración Git local, argumentos y catálogo. Pendiente compilación y suite Windows, publicación real en pruebas, cancelación, validación visual y diseñador. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.14 (7 de diciembre de 2026)
+
+- Base 2.2.13 validada con 1312 pruebas, cero errores y advertencias; rama de prueba publicada y PR #1 consultada en AOUpdate. Sin cambios remotos en esta fase.
+- Revisión de cambios carga el catálogo GitHub paginado al abrir, permite recargar, autocompletar y seleccionar repositorios públicos (verde) y privados (rojo), y preselecciona el origen GitHub del repositorio local activo. Conserva entrada manual y credencial independiente para GitLab. Se usa el PAT de la consulta sin recurrir al respaldo, se cancela la carga y se invalidan resultados al cambiar filtros o credencial.
+- Confirmación de publicación de rama con tema, iconos personalizables y ayudas; Cancelar es el foco y acción predeterminada. Se mantiene la publicación sin force push. Los controles nuevos se construyen en ejecución, sin modificar Designer.cs ni resx.
+- Cuatro casos de prueba nuevos (1316 previstas). Pendientes compilación y suite Windows, ambos temas, catálogo y cambio de proveedor, cancelación, personalización y diseñador. Mantener las cuatro pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.15 (7 de diciembre de 2026)
+
+- Base 2.2.14 validada: 1316 pruebas, cero errores y advertencias; PR #1 de pruebas y publicación de comentario confirmadas por el usuario.
+- Detalle y editor de revisión usan los temas común y nativo, ocho destinos de iconos (seis existentes y dos de confirmación), ayudas y mensajes inferiores en fila adaptable. El estado ya no indica solo lectura cuando hay PAT; disponer de PAT no acredita permiso de escritura.
+- Confirmación propia antes de publicar, aprobar o solicitar cambios; Cancelar por defecto, sin POST al cancelar y sin reintentos automáticos. GitHub y GitLab conservan la lógica y credenciales anteriores. Los avisos nativos de error/validación se conservan.
+- Once casos de prueba nuevos (1327 previstas). Pendientes compilación y suite Windows, validación de ambos temas, DPI, diseñador, cancelación, publicación y personalización. Sin modificaciones remotas en esta fase. Mantener las cuatro pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.16 (8 de diciembre de 2026)
+
+- Base exclusiva: `AOUpdate_v1.0.10_Issue41_Fase2.2.15_DialogosRevision.zip`, validada en Windows con 1327 pruebas, cero errores y advertencias. PR abierta y cerrada, comentario, Actions (tres ejecuciones antiguas eliminadas y cinco conservadas), y protección de releases/tags comprobadas por el usuario. La aceptación del borrado de logs no acredita su ausencia independiente.
+- Releases y tags: anchuras automáticas por encabezado y contenido de cada página, redimensionamiento manual, desplazamiento horizontal cuando no caben todas las columnas y ayuda temática para celdas recortadas. El estado inferior dispone de ayuda anclada. El resto de listados queda para una fase independiente.
+- Confirmaciones y resultados reutilizan la vista temática de mantenimiento con ajuste de texto, iconos personalizables existentes, ayudas y Cancelar por defecto. La confirmación se lleva al hilo UI; al cancelar se conserva inventario, página y selección. Tras una operación no cancelada se exige actualizar el inventario antes de repetir. No se altera Designer.cs ni resx.
+- Se mantiene el criterio original: release latest de GitHub, estable más reciente por fecha de publicación e inmutables protegidas; tags asociados a cualquier release protegidos. Los mensajes distinguen latest y fecha. No se añade orden semántico de versiones ni se debilita ninguna protección; la comprobación completa se repite antes de DELETE.
+- Cinco casos nuevos (1332 pruebas previstas): una regresión de protección por fecha con numeración invertida y cuatro comprobaciones estáticas del código de formularios. Pendientes compilación y ejecución en Windows, validación de diálogos, DPI, celdas recortadas, cancelación, borrado real de la prerelease de prueba y su tag, personalización y diseñador. No se modifican credenciales ni repositorios remotos. Mantener las cuatro pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.16.1 (8 de diciembre de 2026)
+
+- Base: ZIP adjunto `AOUpdate(20261208-130501).zip`, con fase 2.2.16 validada en Windows: 1332 pruebas correctas, cero errores y advertencias. El usuario confirma los diálogos temáticos y la conservación del inventario al cancelar; detecta discontinuidad de separadores y ayudas que permanecen al ocultar/cerrar ventanas.
+- `AyudaEmergente`: oculta ayudas y detiene esperas propias al desactivar, ocultar o cerrar el formulario, deshabilitar/ocultar el control, pulsarlo o destruir su handle. Se valida visibilidad, estado y foco antes de mostrar; se desvinculan eventos y liberan temporizadores al disponer la ayuda. Se conserva el tiempo de lectura de 9000 ms, no es necesario acortarlo para cerrar una ayuda huérfana.
+- Releases y Tags: se activa la rejilla nativa durante la ejecución; el pintado oscuro de listas con rejilla repone separadores verticales y horizontales en las celdas dibujadas. El tema claro conserva el dibujo nativo. No se altera la política de protección, paginación, anchuras, credenciales ni operaciones remotas. La rejilla no se activa indiscriminadamente en otros listados.
+- Tres comprobaciones estáticas nuevas (1335 pruebas previstas). Fixtures de fuentes copiadas al compilar, sin enlazar recursos ni diseñadores en el IDE. Pendientes compilación y suite Windows, validación visual de rejilla/selección/scroll/DPI, ayudas al cerrar y cambiar de ventana, comprobación del diseñador y borrado de la prerelease de prueba y su tag. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.16.2 (8 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.2.16.1_RejillaToolTips.zip`, validada en Windows con 1335 pruebas correctas, cero errores y advertencias. El usuario confirma borrado independiente de prerelease y tag remoto, y detecta inventario vacío tras ambos borrados y rejilla excesivamente clara.
+- Releases y Tags: recarga automática con la misma credencial y bloqueo de operación, sin reintentar escrituras. Si una página queda vacía se retrocede hasta una página válida. Cancelar conserva inventario; si la recarga falla, se identifican los datos como obsoletos y se deshabilitan nuevas eliminaciones y paginación hasta consultar. Se conserva el resultado y la auditoría del borrado.
+- Rejilla oscura: se desactiva la rejilla nativa blanca únicamente en los listados que optan por el nuevo pintor; se utiliza gris RGB(65,75,88) tanto en celdas como en el área vacía. Tema claro y alto contraste conservan rejilla nativa. Sin cambios en Designer.cs, resx, credenciales o protección de releases/tags.
+- Tres comprobaciones estáticas nuevas: 1338 pruebas previstas, pendientes de compilación y ejecución en Windows. Validar visualmente scroll, selección, DPI, recarga y fallo de red; mantener las pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.16.3 (8 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.2.16.2_RecargaRejilla.zip`, validada en Windows con 1338 pruebas correctas, cero errores y advertencias. El usuario observa fondo blanco durante operaciones Git Tags, separadores discontinuos y diálogos nativos.
+- Gestión de Git Tags: temas comunes, rejilla temática, anchuras por contenido y ayudas de celdas recortadas. El ListView permanece habilitado durante Git para evitar el fondo nativo de control deshabilitado; los botones de operación y sus manejadores bloquean nuevas acciones mientras existe una operación. Se conservan las confirmaciones y comandos Git originales.
+- Siete botones existentes con icono predeterminado y dos destinos independientes para los diálogos temáticos de aviso y confirmación; Cancelar por defecto, texto ajustado y sin selección inicial. ToolTips profesionales. No se modifican Designer.cs ni resx.
+- Doce casos nuevos de comprobación estática y catálogo (1350 pruebas previstas). Pendientes compilación y suite Windows, validación de ambos temas durante operaciones, confirmaciones, DPI, personalización y diseñador. Comprobar publicación del tag temporal antes de borrarlo desde mantenimiento remoto y verificar recarga automática. No se modifica ningún repositorio ni credencial. Mantener pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.2.16.4 (8 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.2.16.3_GitTags.zip`, validada en Windows con 1350 pruebas correctas, cero errores y advertencias. El usuario confirma los iconos y observa SHA vacíos y espacio sobrante a la derecha del listado de Git Tags.
+- `FrmTags`: consulta local mediante `git for-each-ref` con tipo y SHA del objeto directo y del destino de tags anotados; resuelve tags anidados mediante `rev-parse --verify refs/tags/<nombre>^{commit}`. No presenta el SHA de un objeto tag/blob/tree como si fuera un commit. Conserva el estado de publicación y las operaciones Git existentes. El guion se reserva para referencias sin commit resoluble.
+- Las tres columnas se conservan: Tag y Publicado en origin ajustadas al contenido; Commit ocupa el espacio restante y mantiene ancho suficiente para el SHA, con desplazamiento horizontal cuando no cabe. Ajuste en ejecución al redimensionar, ayudas de celdas existentes y rejilla temática intacta. Sin cambios en Designer.cs ni resx.
+- Cuatro pruebas nuevas (1354 previstas): tres de análisis de referencias y una comprobación estática del formulario. Comprobada la salida de Git con tags ligeros y anotados en repositorio temporal local; pendientes compilación y suite Windows, validación visual en ambos temas, DPI, scroll y diseñador. Pendiente comprobar recarga automática al borrar el tag remoto temporal. Sin cambios remotos ni de credenciales. Mantener pruebas finales de instalación y actualización.
+
+
+## Issue #41 — Fase 2.2.17 (8 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.2.16.4_SHA_Tags.zip`, validada en Windows con 1354 pruebas correctas, cero errores y advertencias. En Gasolina, rama main con seguimiento, un commit adelantado y árbol limpio, Commit + Push no ofrecía subirlo.
+- La ruta sin cambios ahora consulta el upstream real y la divergencia local, ofrece subir los commits existentes sin crear otro commit, y reutiliza la confirmación temática con iconos y Cancelar por defecto. Se comprueba de nuevo el plan después de confirmar. Push explícito del SHA a la rama remota de seguimiento, sin force, sin tags adicionales ni submódulos; conserva auditoría y no modifica upstream existente. Si está atrasada/divergente, no ofrece la subida; si no hay seguimiento válido, informa, manteniendo el flujo anterior de publicación inicial en origin. El conteo usa referencias locales y Git rechazará un remoto no fast-forward.
+- Cuatro pruebas de integración nuevas (1358 previstas). Comprobados los comandos Git de consulta y push explícito en un remoto local temporal; compilación y suite .NET/WinForms pendientes de Windows. Sin cambios en Designer.cs, resx ni credenciales. Pendientes validación de Gasolina y prueba de recarga remota del tag temporal; conservar pruebas finales de instalación y actualización.
+
+
+## Gestión de etiquetas (Issue #41, fase 2.3)
+
+Los nuevos botones y el editor se crean solo en el constructor de ejecución tras EnDisenador; se conservan Designer.cs y resx. Pendiente comprobar apertura y cierre sin asterisco en Visual Studio.

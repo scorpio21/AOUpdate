@@ -23,7 +23,9 @@ namespace AOUpdate
         public FrmDetalleRevision(bool oscuro, bool gitLab, string servidor, string proyecto,
             int numero, string token, string titulo)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             this.oscuro = oscuro;
             this.gitLab = gitLab;
             this.servidor = servidor;
@@ -31,22 +33,57 @@ namespace AOUpdate
             this.numero = numero;
             this.token = token;
             lblTitulo.Text = $"#{numero} · {titulo}";
-            var fondo = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
-            var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
-            var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
-            BackColor = fondo; ForeColor = texto;
-            foreach (Control c in new Control[] { layout, lblTitulo, filaBotones, lblEstado })
-            { c.BackColor = fondo; c.ForeColor = texto; }
-            listaEntradas.BackColor = panel; listaEntradas.ForeColor = texto;
-            txtComentario.BackColor = panel; txtComentario.ForeColor = texto;
-            foreach (Button boton in new[] { btnActualizar, btnPublicar, btnCancelar, btnCerrar })
-            {
-                boton.FlatStyle = FlatStyle.Flat;
-                boton.UseVisualStyleBackColor = false;
-                boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
-                boton.ForeColor = texto;
-            }
+            foreach (Button boton in new[] { btnActualizar, btnPublicar, btnCancelar, btnCerrar }) boton.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosPersonalizadosVentana.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.Aplicar(this, oscuro);
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            listaEntradas.BackColor = SystemInformation.HighContrast ? SystemColors.Window : oscuro ? Color.FromArgb(40, 40, 43) : Color.White;
+            listaEntradas.ForeColor = ForeColor;
+            txtComentario.ScrollBars = ScrollBars.Vertical;
+            btnPublicar.Enabled = !string.IsNullOrWhiteSpace(token);
+            ayuda.SetToolTip(btnActualizar, "Consulta de nuevo los comentarios y revisiones del servidor.", "Actualizar");
+            ayuda.SetToolTip(btnPublicar, "Abre el editor para publicar un comentario o revisión previa confirmación.", "Publicar");
+            ayuda.SetToolTip(btnCancelar, "Cancela la consulta en curso.", "Cancelar consulta");
+            ayuda.SetToolTip(btnCerrar, "Cierra el detalle de la solicitud.", "Cerrar");
+            ConfigurarEstadoInferior();
             Shown += async (_, __) => await ConsultarAsync();
+        }
+
+        private void ConfigurarEstadoInferior()
+        {
+            // Exclusivamente en ejecución, sin alterar los recursos del diseñador.
+            layout.SuspendLayout();
+            filaBotones.Controls.Remove(lblEstado);
+            filaBotones.WrapContents = true;
+            filaBotones.AutoSize = true;
+            filaBotones.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            layout.RowStyles[2].SizeType = SizeType.AutoSize;
+            layout.RowCount = 4;
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            lblEstado.AutoSize = false;
+            lblEstado.AutoEllipsis = false;
+            lblEstado.UseMnemonic = false;
+            lblEstado.Dock = DockStyle.Fill;
+            lblEstado.Margin = new Padding(3, 4, 3, 3);
+            layout.Controls.Add(lblEstado, 0, 3);
+            layout.ResumeLayout(true);
+            lblEstado.TextChanged += (_, _) => AjustarAlturaEstado();
+            lblEstado.SizeChanged += (_, _) => AjustarAlturaEstado();
+            lblEstado.FontChanged += (_, _) => AjustarAlturaEstado();
+            Shown += (_, _) => AjustarAlturaEstado();
+            AjustarAlturaEstado();
+        }
+
+        private void AjustarAlturaEstado()
+        {
+            if (lblEstado.Width <= 0 || layout.RowStyles.Count < 4) return;
+            var medida = TextRenderer.MeasureText(lblEstado.Text, lblEstado.Font,
+                new Size(lblEstado.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            float altura = Math.Max(lblEstado.Font.Height, medida.Height) + lblEstado.Margin.Vertical + 4F * DeviceDpi / 96F;
+            if (Math.Abs(layout.RowStyles[3].Height - altura) > 0.5F)
+                layout.RowStyles[3].Height = altura;
         }
 
         // Establecer la distancia solo cuando WinForms haya calculado el tamaño real.
@@ -98,7 +135,7 @@ namespace AOUpdate
                     }
                 }
                 finally { listaEntradas.EndUpdate(); }
-                lblEstado.Text = $"{entradas.Count} entradas encontradas. Solo lectura.";
+                lblEstado.Text = $"{entradas.Count} entradas encontradas. " + (string.IsNullOrWhiteSpace(token) ? "Sin token para publicar." : "Selecciona una entrada para leerla o pulsa Publicar.");
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
             catch (Exception ex) when (ex is ArgumentException or FormatException or HttpRequestException or System.Threading.Tasks.TaskCanceledException)
@@ -111,7 +148,7 @@ namespace AOUpdate
                 operacion = null;
                 actual.Dispose();
                 btnActualizar.Enabled = true;
-                btnPublicar.Enabled = true;
+                btnPublicar.Enabled = !string.IsNullOrWhiteSpace(token);
                 btnCancelar.Enabled = false;
             }
         }

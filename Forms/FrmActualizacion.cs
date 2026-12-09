@@ -112,7 +112,7 @@ namespace AOUpdate
             try
             {
                 var cfg = ConfigGit.Cargar();
-                string token = cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : "";
+                string token = cfg.ObtenerTokenHabitual() ?? "";
                 ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token);
                 var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
                 lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";

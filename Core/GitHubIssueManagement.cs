@@ -29,6 +29,36 @@ namespace AOUpdate.Core
             return nombres.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
+        /// <summary>Consulta paginada de usuarios asignables; no modifica la incidencia.</summary>
+        public static async Task<IReadOnlyList<string>> ConsultarAsignablesAsync(HttpClient http, string repo,
+            CancellationToken ct, string token)
+        {
+            repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(repo);
+            token = GitHubMaintenanceCredentialStore.Validar(token);
+            var usuarios = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int pagina = 1; ; pagina++)
+            {
+                ct.ThrowIfCancellationRequested();
+                using var req = new HttpRequestMessage(HttpMethod.Get,
+                    $"https://api.github.com/repos/{repo}/assignees?per_page=100&page={pagina}");
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                req.Headers.UserAgent.ParseAdd("AOUpdate/1.0.10");
+                req.Headers.Accept.ParseAdd("application/vnd.github+json");
+                using var res = await http.SendAsync(req, ct).ConfigureAwait(false);
+                if (!res.IsSuccessStatusCode)
+                    throw new InvalidOperationException($"No se pudieron consultar los asignables (HTTP {(int)res.StatusCode}).");
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+                foreach (var item in doc.RootElement.EnumerateArray())
+                {
+                    var login = item.GetProperty("login").GetString();
+                    if (!string.IsNullOrWhiteSpace(login)) usuarios.Add(login);
+                }
+                if (!res.Headers.TryGetValues("Link", out var links) ||
+                    !links.Any(l => l.Contains("rel=\"next\"", StringComparison.OrdinalIgnoreCase))) break;
+            }
+            return usuarios.OrderBy(u => u, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+
         public static Task ActualizarEtiquetasAsync(HttpClient http, string repo, int numero, string? etiquetas,
             CancellationToken ct, string? token) => ActualizarAsync(http, repo, numero, "labels", etiquetas, ct, token);
 

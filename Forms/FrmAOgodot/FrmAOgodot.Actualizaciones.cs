@@ -13,7 +13,7 @@ namespace AOUpdate
             try
             {
                 var cfg = ConfigGit.Cargar();
-                string token = cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : "";
+                string token = cfg.ObtenerTokenHabitual() ?? "";
                 var ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, CancellationToken.None);
                 if (!IsDisposed && !Disposing && GitHubReleaseUpdate.EsPosterior(Version, ultima.Version))
                     NotificarResultado("success", $"AOUpdate v{ultima.Version} disponible. Ayuda → Buscar actualizaciones.");

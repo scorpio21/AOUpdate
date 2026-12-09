@@ -31,6 +31,15 @@ public sealed class GitHubReleaseDeletionTests : IDisposable
         Assert.Empty(h.Escrituras);
     }
     [Fact]
+    public async Task ProteccionPorFechaAunqueLaVersionSeaMenor()
+    {
+        using var h = new Handler { VersionesInvertidas = true, LatestAnterior = true }; using var c = new HttpClient(h);
+        var reciente = Ultima with { Tag = "v0.0.1" };
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => Servicio(c).BorrarAsync("owner/repo", "token", reciente, _ => true));
+        Assert.Contains("fecha de publicación", ex.Message);
+        Assert.Empty(h.Escrituras);
+    }
+    [Fact]
     public async Task RechazarConfirmacionNoBorra()
     {
         using var h = new Handler(); using var c = new HttpClient(h);
@@ -96,6 +105,7 @@ public sealed class GitHubReleaseDeletionTests : IDisposable
         public bool Conservar { get; init; }
         public bool Inmutable { get; init; }
         public bool LatestAnterior { get; init; }
+        public bool VersionesInvertidas { get; init; }
         public bool Cambiar { get; set; }
         public HttpStatusCode Latest { get; init; } = HttpStatusCode.OK;
         public HttpStatusCode DeleteStatus { get; init; } = HttpStatusCode.NoContent;
@@ -115,12 +125,14 @@ public sealed class GitHubReleaseDeletionTests : IDisposable
                 return Task.FromResult(new HttpResponseMessage(DeleteStatus));
             }
             Assert.Equal(HttpMethod.Get, req.Method);
+            string a = VersionesInvertidas ? A.Replace("\"v1\"", "\"v0.0.2\"") : A;
+            string b = VersionesInvertidas ? B.Replace("\"v2\"", "\"v0.0.1\"") : B;
             if (ruta.EndsWith("/latest", StringComparison.Ordinal))
-                return Task.FromResult(new HttpResponseMessage(Latest) { Content = new StringContent(LatestAnterior ? A : B) });
+                return Task.FromResult(new HttpResponseMessage(Latest) { Content = new StringContent(LatestAnterior ? a : b) });
             Inventarios++;
-            string anterior = Cambiar ? A.Replace("Anterior", "Modificada") : A;
+            string anterior = Cambiar ? a.Replace("Anterior", "Modificada") : a;
             if (Inmutable) anterior = anterior.Replace("\"assets\":[]", "\"immutable\":true,\"assets\":[]");
-            string json = eliminado ? $"[{B}]" : $"[{anterior},{B}]";
+            string json = eliminado ? $"[{b}]" : $"[{anterior},{b}]";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
         }
     }

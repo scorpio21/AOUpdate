@@ -6,7 +6,7 @@ namespace AOUpdate.Core
     internal static partial class DestinosIconos
     {
         internal sealed record Ventana(string Tipo, string Nombre, string? Recurso);
-        internal sealed record Boton(string Control, string Nombre);
+        internal sealed record Boton(string Control, string Nombre, string? IconoPredeterminado = null, string? Ayuda = null);
         internal static string IdVentana(string tipo) => "ventana:" + tipo;
         internal static string IdBoton(string tipo, string control) => "boton:" + tipo + ":" + control;
         internal static IReadOnlyList<Ventana> Ventanas { get; } = new Ventana[]
@@ -39,6 +39,7 @@ namespace AOUpdate.Core
             new("FrmGitHubActionsProgress", "Progreso de mantenimiento", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActionsPreview", "Vista previa de limpieza", "IconoRemotoGitHubVentana"),
             new("FrmGitHubReleasesTags", "GitHub — Releases y tags", "IconoRemotoGitHubVentana"),
+            new("FrmGitHubLabels", "GitHub — Etiquetas", "IconoRemotoGitHubVentana"),
             new("FrmGitHubActions", "GitHub Actions", "IconoRemotoGitHubVentana"),
             new("FrmGitLab", "Proyectos GitLab", "IconoGitLabVentana"),
             new("FrmSolicitudesRevision", "Pull Requests / Merge Requests", "IconoSolicitudesRevisionVentana"),
@@ -60,12 +61,12 @@ namespace AOUpdate.Core
         };
         internal static IReadOnlyList<Boton> BotonesPrincipales { get; } = new Boton[]
         {
-            new("btnActualizar", "Actualizar"),
-            new("btnComprobar", "Comprobar"),
-            new("btnSubir", "Commit + Push"),
-            new("btnAbrirCarpeta", "Abrir carpeta"),
-            new("btnCambiarRama", "Cambiar rama"),
-            new("btnDescartar", "Descartar cambios"),
+            new("btnActualizar", "Actualizar", "IconoBtnActualizar", "Actualiza el repositorio mediante fetch y pull de la rama actual."),
+            new("btnComprobar", "Comprobar", "IconoBtnComprobar", "Comprueba el estado del repositorio y sus cambios locales y remotos."),
+            new("btnSubir", "Commit + Push", "IconoBtnCommitPush", "Abre el diálogo para seleccionar cambios, escribir el mensaje y subir el commit."),
+            new("btnAbrirCarpeta", "Abrir carpeta", "IconoBtnCarpeta", "Abre la carpeta del repositorio actual en el Explorador de Windows."),
+            new("btnCambiarRama", "Cambiar rama", "IconoBtnCambiarRama", "Abre el selector para cambiar de rama del repositorio."),
+            new("btnDescartar", "Descartar cambios", "IconoBtnDescartarCambios", "Descarta cambios locales según la operación y las protecciones de seguridad configuradas. Revisa los cambios antes de continuar."),
             new("btnCancelarOperacion", "Cancelar operación"),
             new("btnAgregarRepositorio", "Añadir repositorio"),
             new("btnQuitarRepositorio", "Quitar repositorio"),

@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using AOUpdate.Core;
 using Xunit;
 
@@ -38,6 +38,43 @@ public class DestinosIconosSecundariosTests
                 Assert.Matches(@"\b" + control + "\\.Name\\s*=\\s*\"" + control + "\"", fuente);
                 esperados.Add(DestinosIconos.IdBoton(tipo, control));
             }
+        }
+        // Los botones de selectores se crean exclusivamente en ejecución.
+        string gestion = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmIssueGestion.txt"));
+        foreach (string control in new[] { "btnSeleccionarEtiquetas", "btnSeleccionarAsignados", "btnAplicarSeleccionIssue", "btnCancelarSeleccionIssue" })
+        {
+            Assert.Contains("\"" + control + "\"", gestion);
+            esperados.Add(DestinosIconos.IdBoton("FrmIssueGestion", control));
+        }
+        string commit = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmMensajeCommit.txt"));
+        foreach (string control in new[] { "btnElegirIssue", "btnCancelarElegirIssue", "btnComentariosDetalleIssue", "btnAbrirDetalleIssue", "btnGestionarDetalleIssue", "btnCerrarDetalleIssue" })
+        {
+            Assert.Contains("\"" + control + "\"", commit);
+            esperados.Add(DestinosIconos.IdBoton("FrmMensajeCommit", control));
+        }
+        string revisiones = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmSolicitudesRevision.txt"));
+        Assert.Contains("\"btnCargarRepos\"", revisiones);
+        esperados.Add(DestinosIconos.IdBoton("FrmSolicitudesRevision", "btnCargarRepos"));
+        esperados.Add(DestinosIconos.IdBoton("FrmAOgodot", "btnConfirmarPublicarRama"));
+        esperados.Add(DestinosIconos.IdBoton("FrmAOgodot", "btnCancelarPublicarRama"));
+        string publicar = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmPublicarRevision.txt"));
+        foreach (string control in new[] { "btnConfirmarPublicarRevision", "btnNoPublicarRevision" })
+        {
+            Assert.Contains("\"" + control + "\"", publicar);
+            esperados.Add(DestinosIconos.IdBoton("FrmPublicarRevision", control));
+        }
+        string tags = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmTags.txt"));
+        foreach (string control in new[] { "btnConfirmarDialogoTag", "btnCerrarDialogoTag" })
+        {
+            Assert.Contains("\"" + control + "\"", tags);
+            esperados.Add(DestinosIconos.IdBoton("FrmTags", control));
+        }
+        // Los botones del gestor y editor de etiquetas se crean en ejecución.
+        string etiquetas = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmGitHubLabels.txt"));
+        foreach (string control in new[] { "btnEditarEtiqueta", "btnEliminarEtiqueta", "btnColorEdicionEtiqueta", "btnGuardarEdicionEtiqueta", "btnCancelarEdicionEtiqueta" })
+        {
+            Assert.Contains("Name = \"" + control + "\"", etiquetas);
+            esperados.Add(DestinosIconos.IdBoton("FrmGitHubLabels", control));
         }
         Assert.Equal(esperados.OrderBy(x => x, StringComparer.Ordinal),
             DestinosIconos.BotonesSecundarios.Select(b => b.Id).OrderBy(x => x, StringComparer.Ordinal));

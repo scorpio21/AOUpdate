@@ -17,6 +17,9 @@ internal sealed class AyudaEmergente : IDisposable
     internal bool ModoOscuro { get; set; }
     private readonly Dictionary<Control, Func<Image>> imagenesMenu = new();
     private Action liberarMenu;
+    private readonly Dictionary<Control, Action> liberarAnclados = new();
+    private readonly Dictionary<Control, Action> cancelarEsperas = new();
+    private readonly Dictionary<Control, Action> liberarCiclo = new();
     private readonly Bitmap iconoAlternativo = SystemIcons.Information.ToBitmap();
     private bool liberado;
     private const TextFormatFlags Formato = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
@@ -28,11 +31,197 @@ internal sealed class AyudaEmergente : IDisposable
         ayuda.Draw += Dibujar;
     }
 
+    // Hide no basta para las ayudas Show() con temporizador propio. Se cancela
+    // también la espera pendiente al ocultar, desactivar o cerrar la ventana.
+    private void OcultarControl(Control control)
+    {
+        if (cancelarEsperas.TryGetValue(control, out var cancelar)) cancelar();
+        if (!control.IsDisposed && control.IsHandleCreated) ayuda.Hide(control);
+    }
+
+    private bool PuedeMostrar(Control control)
+    {
+        if (liberado || control.IsDisposed || !control.IsHandleCreated || !control.Visible || !control.Enabled) return false;
+        var formulario = control.FindForm();
+        return formulario == null || (formulario.Visible && !formulario.IsDisposed &&
+            (Form.ActiveForm == formulario || formulario.ContainsFocus));
+    }
+
+    private void RegistrarCiclo(Control control)
+    {
+        if (liberarCiclo.ContainsKey(control)) return;
+        Form formulario = null;
+        void Ocultar(object sender, EventArgs e) => OcultarControl(control);
+        void Cerrar(object sender, FormClosingEventArgs e) => OcultarControl(control);
+        void Pulsar(object sender, MouseEventArgs e) => OcultarControl(control);
+        void Estado(object sender, EventArgs e)
+        {
+            if (!control.Visible || !control.Enabled) OcultarControl(control);
+        }
+        void EstadoFormulario(object sender, EventArgs e)
+        {
+            if (formulario != null && !formulario.Visible) OcultarControl(control);
+        }
+        void DesvincularFormulario()
+        {
+            if (formulario == null) return;
+            formulario.Deactivate -= Ocultar;
+            formulario.FormClosing -= Cerrar;
+            formulario.VisibleChanged -= EstadoFormulario;
+            formulario = null;
+        }
+        void VincularFormulario(object sender, EventArgs e)
+        {
+            DesvincularFormulario();
+            formulario = control.FindForm();
+            if (formulario == null) return;
+            formulario.Deactivate += Ocultar;
+            formulario.FormClosing += Cerrar;
+            formulario.VisibleChanged += EstadoFormulario;
+        }
+        control.ParentChanged += VincularFormulario;
+        control.VisibleChanged += Estado;
+        control.EnabledChanged += Estado;
+        control.HandleDestroyed += Ocultar;
+        control.Disposed += Ocultar;
+        control.MouseDown += Pulsar;
+        VincularFormulario(null, EventArgs.Empty);
+        liberarCiclo[control] = () =>
+        {
+            DesvincularFormulario();
+            control.ParentChanged -= VincularFormulario;
+            control.VisibleChanged -= Estado;
+            control.EnabledChanged -= Estado;
+            control.HandleDestroyed -= Ocultar;
+            control.Disposed -= Ocultar;
+            control.MouseDown -= Pulsar;
+        };
+    }
+
     internal void SetToolTip(Control control, string texto, string titulo = null)
     {
         if (liberado || control.IsDisposed || IconosPersonalizadosVentana.EnDisenador(control)) return;
+        RegistrarCiclo(control);
         entradas[control] = (titulo, texto);
         ayuda.SetToolTip(control, texto);
+    }
+
+    // Los estados largos se posicionan explícitamente junto al puntero, en su monitor.
+    internal void SetToolTipAnclado(Control control, string texto, string titulo)
+    {
+        if (liberado || control.IsDisposed || IconosPersonalizadosVentana.EnDisenador(control)) return;
+        RegistrarCiclo(control);
+        entradas[control] = (titulo, texto);
+        if (liberarAnclados.ContainsKey(control)) { OcultarControl(control); return; }
+        var espera = new System.Windows.Forms.Timer { Interval = 500 };
+        void Ocultar(object sender, EventArgs e) => OcultarControl(control);
+        void Entrar(object sender, EventArgs e) { if (PuedeMostrar(control)) espera.Start(); }
+        void Mostrar(object sender, EventArgs e)
+        {
+            espera.Stop();
+            if (!PuedeMostrar(control)) return;
+            var cursor = Cursor.Position;
+            if (!control.ClientRectangle.Contains(control.PointToClient(cursor))) return;
+            var area = Screen.FromPoint(cursor).WorkingArea;
+            var tam = Medir(control, entradas[control].Texto);
+            int x = Math.Clamp(cursor.X + Escala(control, 12), area.Left, Math.Max(area.Left, area.Right - tam.Width));
+            int y = cursor.Y + Escala(control, 20);
+            if (y + tam.Height > area.Bottom) y = cursor.Y - tam.Height - Escala(control, 8);
+            y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - tam.Height));
+            var local = control.PointToClient(new Point(x, y));
+            ayuda.Show(entradas[control].Texto, control, local.X, local.Y, 9000);
+        }
+        cancelarEsperas[control] = espera.Stop;
+        control.MouseEnter += Entrar;
+        control.MouseLeave += Ocultar;
+        espera.Tick += Mostrar;
+        liberarAnclados[control] = () =>
+        {
+            Ocultar(null, EventArgs.Empty);
+            control.MouseEnter -= Entrar;
+            control.MouseLeave -= Ocultar;
+            espera.Tick -= Mostrar;
+            cancelarEsperas.Remove(control);
+            espera.Dispose();
+        };
+    }
+
+    // Una sola ayuda temática para la celda recortada bajo el puntero.
+    // No usa la etiqueta nativa del ListView ni modifica su contenido.
+    internal void SetToolTipCeldasRecortadas(ListView lista)
+    {
+        if (liberado || lista.IsDisposed || IconosPersonalizadosVentana.EnDisenador(lista) || liberarAnclados.ContainsKey(lista)) return;
+        RegistrarCiclo(lista);
+        lista.ShowItemToolTips = false;
+        var espera = new System.Windows.Forms.Timer { Interval = 500 };
+        ListViewItem.ListViewSubItem celdaAnterior = null;
+        void Ocultar(object sender, EventArgs e)
+        {
+            OcultarControl(lista);
+        }
+        ListViewItem.ListViewSubItem Celda(Point punto, out int columna)
+        {
+            columna = -1;
+            if (!lista.ClientRectangle.Contains(punto)) return null;
+            var hit = lista.HitTest(punto);
+            if (hit.Item == null || hit.SubItem == null) return null;
+            columna = hit.Item.SubItems.IndexOf(hit.SubItem);
+            if (columna < 0 || columna >= lista.Columns.Count) return null;
+            int ancho = TextRenderer.MeasureText(hit.SubItem.Text, lista.Font,
+                new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+            if (columna == 0 && lista.SmallImageList != null)
+                ancho += lista.SmallImageList.ImageSize.Width + Escala(lista, 4);
+            return ancho + Escala(lista, 8) > lista.Columns[columna].Width ? hit.SubItem : null;
+        }
+        void Mover(object sender, MouseEventArgs e)
+        {
+            var celda = Celda(e.Location, out _);
+            if (ReferenceEquals(celda, celdaAnterior)) return;
+            Ocultar(sender, e);
+            celdaAnterior = celda;
+            if (celda != null && PuedeMostrar(lista)) espera.Start();
+        }
+        void Mostrar(object sender, EventArgs e)
+        {
+            espera.Stop();
+            if (!PuedeMostrar(lista)) return;
+            var cursor = Cursor.Position;
+            var celda = Celda(lista.PointToClient(cursor), out int columna);
+            if (celda == null || !ReferenceEquals(celda, celdaAnterior)) return;
+            entradas[lista] = (lista.Columns[columna].Text, celda.Text);
+            var area = Screen.FromPoint(cursor).WorkingArea;
+            var tam = Medir(lista, celda.Text);
+            int x = Math.Clamp(cursor.X + Escala(lista, 12), area.Left, Math.Max(area.Left, area.Right - tam.Width));
+            int y = cursor.Y + Escala(lista, 20);
+            if (y + tam.Height > area.Bottom) y = cursor.Y - tam.Height - Escala(lista, 8);
+            y = Math.Clamp(y, area.Top, Math.Max(area.Top, area.Bottom - tam.Height));
+            var local = lista.PointToClient(new Point(x, y));
+            ayuda.Show(celda.Text, lista, local.X, local.Y, 9000);
+        }
+        void Pulsar(object sender, MouseEventArgs e) => Ocultar(sender, e);
+        void CambiarAncho(object sender, ColumnWidthChangedEventArgs e) => Ocultar(sender, e);
+        cancelarEsperas[lista] = () => { espera.Stop(); celdaAnterior = null; };
+        lista.MouseMove += Mover;
+        lista.MouseLeave += Ocultar;
+        lista.MouseDown += Pulsar;
+        lista.MouseWheel += Pulsar;
+        lista.VisibleChanged += Ocultar;
+        lista.ColumnWidthChanged += CambiarAncho;
+        espera.Tick += Mostrar;
+        liberarAnclados[lista] = () =>
+        {
+            Ocultar(null, EventArgs.Empty);
+            lista.MouseMove -= Mover;
+            lista.MouseLeave -= Ocultar;
+            lista.MouseDown -= Pulsar;
+            lista.MouseWheel -= Pulsar;
+            lista.VisibleChanged -= Ocultar;
+            lista.ColumnWidthChanged -= CambiarAncho;
+            espera.Tick -= Mostrar;
+            cancelarEsperas.Remove(lista);
+            espera.Dispose();
+            entradas.Remove(lista);
+        };
     }
 
     // Los elementos de ToolStrip no son Control. Se muestra la misma ayuda
@@ -41,30 +230,25 @@ internal sealed class AyudaEmergente : IDisposable
     {
         if (liberado || item.Owner is not ToolStrip barra || IconosPersonalizadosVentana.EnDisenador(barra)) return;
         liberarMenu?.Invoke();
+        RegistrarCiclo(barra);
         entradas[barra] = (titulo, texto);
         imagenesMenu[barra] = () => item.Image;
         var espera = new System.Windows.Forms.Timer { Interval = 500 };
-        bool visible = false;
-        void Ocultar(object sender, EventArgs e)
-        {
-            espera.Stop();
-            if (visible && !barra.IsDisposed) ayuda.Hide(barra);
-            visible = false;
-        }
+        void Ocultar(object sender, EventArgs e) => OcultarControl(barra);
         void Entrar(object sender, EventArgs e)
         {
             Ocultar(sender, e);
-            espera.Start();
+            if (PuedeMostrar(barra)) espera.Start();
         }
         void Mostrar(object sender, EventArgs e)
         {
             espera.Stop();
-            if (liberado || barra.IsDisposed || !barra.Visible || !item.Enabled || !item.Available) return;
+            if (!PuedeMostrar(barra) || !item.Enabled || !item.Available) return;
             var punto = barra.PointToClient(Cursor.Position);
             if (!item.Bounds.Contains(punto)) return;
             ayuda.Show(texto, barra, punto.X + Escala(barra, 12), punto.Y + Escala(barra, 20), 9000);
-            visible = true;
         }
+        cancelarEsperas[barra] = espera.Stop;
         item.MouseEnter += Entrar;
         item.MouseLeave += Ocultar;
         void Pulsar(object sender, MouseEventArgs e) => Ocultar(sender, e);
@@ -79,6 +263,7 @@ internal sealed class AyudaEmergente : IDisposable
             item.MouseDown -= Pulsar;
             item.Click -= Ocultar;
             espera.Tick -= Mostrar;
+            cancelarEsperas.Remove(barra);
             espera.Dispose();
             entradas.Remove(barra);
             imagenesMenu.Remove(barra);
@@ -97,8 +282,13 @@ internal sealed class AyudaEmergente : IDisposable
     private void Preparar(object sender, PopupEventArgs e)
     {
         var control = e.AssociatedControl;
-        if (control == null || control.IsDisposed) { e.Cancel = true; return; }
-        var (titulo, texto) = Obtener(control, ayuda.GetToolTip(control));
+        if (control == null || !PuedeMostrar(control)) { e.Cancel = true; return; }
+        e.ToolTipSize = Medir(control, ayuda.GetToolTip(control));
+    }
+
+    private Size Medir(Control control, string contenido)
+    {
+        var (titulo, texto) = Obtener(control, contenido);
         using var fuenteTitulo = new Font(control.Font, FontStyle.Bold);
         using var contexto = control.CreateGraphics();
         int ancho = Escala(control, 300), margen = Escala(control, 12), icono = Escala(control, 24);
@@ -107,7 +297,7 @@ internal sealed class AyudaEmergente : IDisposable
         var limite = new Size(disponible, int.MaxValue);
         int altoTitulo = TextRenderer.MeasureText(contexto, titulo, fuenteTitulo, limite, Formato).Height;
         int altoTexto = TextRenderer.MeasureText(contexto, texto, control.Font, limite, Formato).Height;
-        e.ToolTipSize = new Size(ancho, 2 * margen + Math.Max(icono, altoTitulo + separacion + altoTexto));
+        return new Size(ancho, 2 * margen + Math.Max(icono, altoTitulo + separacion + altoTexto));
     }
 
     private void Dibujar(object sender, DrawToolTipEventArgs e)
@@ -141,8 +331,14 @@ internal sealed class AyudaEmergente : IDisposable
     {
         if (liberado) return;
         liberado = true;
+        foreach (var control in liberarCiclo.Keys) OcultarControl(control);
+        foreach (var liberar in liberarCiclo.Values) liberar();
+        liberarCiclo.Clear();
         liberarMenu?.Invoke();
         liberarMenu = null;
+        foreach (var liberar in liberarAnclados.Values) liberar();
+        liberarAnclados.Clear();
+        cancelarEsperas.Clear();
         ayuda.Dispose();
         iconoAlternativo.Dispose();
         entradas.Clear();

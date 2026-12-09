@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -40,6 +41,61 @@ namespace AOUpdate.Core
             {
                 File.Delete(temp);
             }
+        }
+
+        // Solo una rama local con commit, sin merge configurado y con origin disponible.
+        // No sustituir un upstream existente aunque su referencia remota haya desaparecido.
+        public static async Task<string?> RamaSinSeguimientoAsync(string carpeta, CancellationToken token)
+        {
+            var rama = await RunAsync(carpeta, token, "symbolic-ref", "--quiet", "HEAD").ConfigureAwait(false);
+            string referencia = rama.Output.Trim();
+            if (rama.ExitCode != 0 || !referencia.StartsWith("refs/heads/", StringComparison.Ordinal)) return null;
+            string nombre = referencia.Substring("refs/heads/".Length);
+            var commit = await RunAsync(carpeta, token, "rev-parse", "--verify", "HEAD").ConfigureAwait(false);
+            if (commit.ExitCode != 0) return null;
+            var merge = await RunAsync(carpeta, token, "config", "--get", "branch." + nombre + ".merge").ConfigureAwait(false);
+            if (merge.ExitCode != 1) return null;
+            var remoto = await RunAsync(carpeta, token, "config", "--get", "branch." + nombre + ".remote").ConfigureAwait(false);
+            if (remoto.ExitCode != 1 && (remoto.ExitCode != 0 || remoto.Output.Trim() != "origin")) return null;
+            var origin = await RunAsync(carpeta, token, "remote", "get-url", "--push", "origin").ConfigureAwait(false);
+            return origin.ExitCode == 0 ? nombre : null;
+        }
+
+        public static string[] ArgumentosPublicarRama(string rama)
+        {
+            string referencia = "refs/heads/" + rama;
+            return new[] { "push", "--no-force", "--no-follow-tags", "--recurse-submodules=no", "--set-upstream", "origin", referencia + ":" + referencia };
+        }
+
+        // Solo una rama con upstream remoto resoluble. No usar push implícito: puede
+        // enviar otras ramas si push.default o remote.*.push están personalizados.
+        public sealed record SubidaPendiente(string Rama, string Remoto, string Destino, string Sha, int Adelantados, int Atrasados)
+        {
+            public string[] Argumentos() => new[] { "push", "--no-force", "--no-follow-tags", "--recurse-submodules=no", "--", Remoto, Sha + ":" + Destino };
+        }
+
+        public static async Task<SubidaPendiente?> ConsultarSubidaPendienteAsync(string carpeta, CancellationToken token)
+        {
+            var rama = await RunAsync(carpeta, token, "symbolic-ref", "--quiet", "HEAD").ConfigureAwait(false);
+            string referencia = rama.Output.Trim();
+            if (rama.ExitCode != 0 || !referencia.StartsWith("refs/heads/", StringComparison.Ordinal)) return null;
+            var seguimiento = await RunAsync(carpeta, token, "for-each-ref", "--format=%(refname)%09%(upstream:remotename)%09%(upstream:remoteref)", referencia).ConfigureAwait(false);
+            if (seguimiento.ExitCode != 0) return null;
+            string remoto = "", destino = "";
+            foreach (string linea in seguimiento.Output.Split('\n'))
+            {
+                var campos = linea.TrimEnd('\r').Split('\t');
+                if (campos.Length != 3 || campos[0] != referencia) continue;
+                remoto = campos[1]; destino = campos[2]; break;
+            }
+            if (string.IsNullOrEmpty(remoto) || remoto == "." || !destino.StartsWith("refs/heads/", StringComparison.Ordinal)) return null;
+            var url = await RunAsync(carpeta, token, "remote", "get-url", "--push", "--", remoto).ConfigureAwait(false);
+            if (url.ExitCode != 0) return null;
+            var sha = await RunAsync(carpeta, token, "rev-parse", "--verify", "HEAD").ConfigureAwait(false);
+            if (sha.ExitCode != 0) return null;
+            var divergencia = await RunAsync(carpeta, token, "rev-list", "--left-right", "--count", "HEAD...@{upstream}").ConfigureAwait(false);
+            if (divergencia.ExitCode != 0 || !GitStatusParser.TryParseAheadBehind(divergencia.Output, out int ahead, out int behind)) return null;
+            return new SubidaPendiente(referencia.Substring("refs/heads/".Length), remoto, destino, sha.Output.Trim(), ahead, behind);
         }
 
         public static async Task<(int ExitCode, string Output, string Error)> RunAsync(

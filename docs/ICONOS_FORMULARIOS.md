@@ -19,3 +19,9 @@ pictureBox1.Image = Properties.Resources.IconoAuditoriaGit;
 ```
 
 Al incorporar nuevos iconos, recuerda actualizar Resources.resx y regenerar las propiedades en Visual Studio si editas los recursos desde el diseñador.
+
+## Selectores de gestión de Issues (fase 2.2.8)
+
+`FrmIssueGestion` registra `btnSeleccionarEtiquetas` (IconoBtnTag) y `btnSeleccionarAsignados` (IconoBtnAsignar) como destinos independientes. Se reutilizan recursos multirresolución existentes; el Gestor de iconos permite personalizar ambos. Los controles se crean solo en ejecución.
+
+Issue #41, fase 2.2.10: Subir cambios, selector de Issue, Detalles y Comentarios disponen de destinos de botones diferenciados con iconos predeterminados. Los diálogos dinámicos usan los destinos de FrmMensajeCommit.

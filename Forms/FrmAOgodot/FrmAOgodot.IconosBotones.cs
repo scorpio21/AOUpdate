@@ -11,6 +11,7 @@ namespace AOUpdate
         private sealed record OriginalBoton(Image Imagen, ContentAlignment Alineacion, TextImageRelation Relacion);
         private readonly Dictionary<Button, OriginalBoton> originalesBotones = new();
         private readonly Dictionary<Button, Bitmap> personalizadosBotones = new();
+        private AyudaEmergente ayudaBotonesPrincipales;
 
         private IEnumerable<(Button Boton, string Nombre)> EnumerarBotonesPrincipales()
         {
@@ -34,21 +35,33 @@ namespace AOUpdate
             return original;
         }
 
+        private static Bitmap CargarImagenBotonPrincipal(string clave)
+        {
+            using var icono = FrmGestorIconos.IconoRecurso(clave);
+            if (icono == null) return null;
+            using var pequeno = new Icon(icono, 16, 16);
+            return pequeno.ToBitmap();
+        }
+
         private void AplicarIconosBotones(Dictionary<string, string> preferencias)
         {
+            if (ayudaBotonesPrincipales == null)
+            {
+                ayudaBotonesPrincipales = new AyudaEmergente(config.ModoOscuro);
+                Disposed += (_, _) => ayudaBotonesPrincipales.Dispose();
+            }
+            ayudaBotonesPrincipales.ModoOscuro = config.ModoOscuro;
             foreach (var (boton, _) in EnumerarBotonesPrincipales())
             {
                 var original = ObtenerOriginalBoton(boton);
+                var destino = DestinosIconos.BotonesPrincipales.First(d => d.Control == boton.Name);
                 Bitmap nueva = null;
                 if (preferencias.TryGetValue(DestinosIconos.IdBoton(nameof(FrmAOgodot), boton.Name), out var clave))
-                {
-                    using var icono = FrmGestorIconos.IconoRecurso(clave);
-                    if (icono != null)
-                    {
-                        using var pequeno = new Icon(icono, 16, 16);
-                        nueva = pequeno.ToBitmap();
-                    }
-                }
+                    nueva = CargarImagenBotonPrincipal(clave);
+                if (nueva == null && destino.IconoPredeterminado != null)
+                    nueva = CargarImagenBotonPrincipal(destino.IconoPredeterminado);
+                if (destino.Ayuda != null)
+                    ayudaBotonesPrincipales.SetToolTip(boton, destino.Ayuda, destino.Nombre);
                 if (personalizadosBotones.Remove(boton, out var anterior))
                 {
                     boton.Image = original.Imagen;
@@ -58,6 +71,7 @@ namespace AOUpdate
                 }
                 if (nueva != null)
                 {
+                    if (boton == btnActualizar) boton.Text = destino.Nombre;
                     boton.Image = nueva;
                     boton.ImageAlign = ContentAlignment.MiddleCenter;
                     boton.TextImageRelation = TextImageRelation.ImageBeforeText;

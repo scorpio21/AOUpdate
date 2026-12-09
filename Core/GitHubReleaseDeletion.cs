@@ -33,8 +33,10 @@ public sealed class GitHubReleaseDeletion(HttpClient cliente, GitHubMaintenanceG
             using var json = JsonDocument.Parse(await latest.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
             long idLatest = json.RootElement.GetProperty("id").GetInt64();
             if (!estables.Any(r => r.Id == idLatest)) throw new InvalidOperationException("El inventario ha cambiado. Vuelve a consultar.");
-            if (actual.Id == idLatest || (!actual.Borrador && !actual.Previa && actual.Publicada == estables.Max(r => r.Publicada)))
-                throw new InvalidOperationException("La última release estable está protegida.");
+            if (actual.Id == idLatest)
+                throw new InvalidOperationException("Release protegida: GitHub la identifica como latest.");
+            if (!actual.Borrador && !actual.Previa && actual.Publicada == estables.Max(r => r.Publicada))
+                throw new InvalidOperationException("Release protegida: es la estable más reciente por fecha de publicación.");
         }
         return actual;
     }

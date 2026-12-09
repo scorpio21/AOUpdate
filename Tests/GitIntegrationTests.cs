@@ -198,6 +198,140 @@ public sealed class GitIntegrationTests
             System.Threading.CancellationToken.None, Array.Empty<string>()));
     }
 
+    [Fact]
+    public async System.Threading.Tasks.Task PublicarRamaSinUpstream_ConservaCommitYConfiguraSeguimiento()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "origin", remote));
+        AssertSuccess(sandbox.Run(repo, "push", "-u", "origin", "main"));
+        AssertSuccess(sandbox.Run(repo, "switch", "--no-track", "-c", "prueba/pr"));
+        File.WriteAllText(Path.Combine(repo, "prueba.txt"), "prueba");
+        AssertSuccess(sandbox.Run(repo, "add", "prueba.txt"));
+        AssertSuccess(sandbox.Run(repo, "commit", "-m", "prueba"));
+        string sha = sandbox.Run(repo, "rev-parse", "HEAD").Output.Trim();
+        string rama = Assert.IsType<string>(await GitProcessRunner.RamaSinSeguimientoAsync(repo, System.Threading.CancellationToken.None));
+        Assert.Equal("prueba/pr", rama);
+        Assert.Equal("", sandbox.Run(repo, "status", "--porcelain").Output.Trim());
+        var push = await GitProcessRunner.RunAsync(repo, System.Threading.CancellationToken.None, GitProcessRunner.ArgumentosPublicarRama(rama));
+        Assert.True(push.ExitCode == 0, push.Error);
+        Assert.Equal(sha, sandbox.Run(remote, "rev-parse", "refs/heads/prueba/pr").Output.Trim());
+        Assert.Equal(sha, sandbox.Run(repo, "rev-parse", "HEAD").Output.Trim());
+        Assert.Equal("origin/prueba/pr", sandbox.Run(repo, "rev-parse", "--abbrev-ref", "@{upstream}").Output.Trim());
+        Assert.Null(await GitProcessRunner.RamaSinSeguimientoAsync(repo, System.Threading.CancellationToken.None));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task PublicarRama_NoReemplazaSeguimientoConfigurado()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "origin", remote));
+        AssertSuccess(sandbox.Run(repo, "config", "branch.main.remote", "origin"));
+        AssertSuccess(sandbox.Run(repo, "config", "branch.main.merge", "refs/heads/inexistente"));
+        Assert.Null(await GitProcessRunner.RamaSinSeguimientoAsync(repo, System.Threading.CancellationToken.None));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task PublicarRama_RechazaHeadSeparadoYSinOrigin()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        Assert.Null(await GitProcessRunner.RamaSinSeguimientoAsync(repo, System.Threading.CancellationToken.None));
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "origin", remote));
+        AssertSuccess(sandbox.Run(repo, "checkout", "--detach"));
+        Assert.Null(await GitProcessRunner.RamaSinSeguimientoAsync(repo, System.Threading.CancellationToken.None));
+    }
+
+    [Fact]
+    public void PublicarRama_ArgumentosExplicitosSinForzarNiSubirTags()
+    {
+        Assert.Equal(new[] { "push", "--no-force", "--no-follow-tags", "--recurse-submodules=no", "--set-upstream", "origin", "refs/heads/prueba/pr:refs/heads/prueba/pr" },
+            GitProcessRunner.ArgumentosPublicarRama("prueba/pr"));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task SubidaPendiente_SinCambiosSubeCommitExistente()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "origin", remote));
+        AssertSuccess(sandbox.Run(repo, "push", "-u", "origin", "main"));
+        AssertSuccess(sandbox.Run(repo, "commit", "--allow-empty", "-m", "pendiente"));
+        string sha = sandbox.Run(repo, "rev-parse", "HEAD").Output.Trim();
+        Assert.Empty(sandbox.Run(repo, "status", "--porcelain").Output.Trim());
+        var token = System.Threading.CancellationToken.None;
+        var pendiente = Assert.IsType<GitProcessRunner.SubidaPendiente>(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, token));
+        Assert.Equal(1, pendiente.Adelantados);
+        Assert.Equal(0, pendiente.Atrasados);
+        Assert.Equal(sha, pendiente.Sha);
+        var push = await GitProcessRunner.RunAsync(repo, token, pendiente.Argumentos());
+        Assert.True(push.ExitCode == 0, push.Error);
+        Assert.Equal(sha, sandbox.Run(remote, "rev-parse", "refs/heads/main").Output.Trim());
+        Assert.Equal(sha, sandbox.Run(repo, "rev-parse", "HEAD").Output.Trim());
+        var sincronizado = Assert.IsType<GitProcessRunner.SubidaPendiente>(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, token));
+        Assert.Equal(0, sincronizado.Adelantados);
+        Assert.Equal(0, sincronizado.Atrasados);
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task SubidaPendiente_RespetaRemotoYRamaDeSeguimiento()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "destino", remote));
+        AssertSuccess(sandbox.Run(repo, "push", "-u", "destino", "main:otra"));
+        AssertSuccess(sandbox.Run(repo, "commit", "--allow-empty", "-m", "pendiente"));
+        AssertSuccess(sandbox.Run(repo, "config", "push.default", "matching"));
+        var token = System.Threading.CancellationToken.None;
+        var pendiente = Assert.IsType<GitProcessRunner.SubidaPendiente>(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, token));
+        Assert.Equal("destino", pendiente.Remoto);
+        Assert.Equal("refs/heads/otra", pendiente.Destino);
+        var push = await GitProcessRunner.RunAsync(repo, token, pendiente.Argumentos());
+        Assert.True(push.ExitCode == 0, push.Error);
+        Assert.Equal(pendiente.Sha, sandbox.Run(remote, "rev-parse", "refs/heads/otra").Output.Trim());
+        Assert.NotEqual(0, sandbox.Run(remote, "rev-parse", "--verify", "refs/heads/main").ExitCode);
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task SubidaPendiente_SinSeguimientoOHeadSeparadoNoEsValida()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        var token = System.Threading.CancellationToken.None;
+        Assert.Null(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, token));
+        AssertSuccess(sandbox.Run(repo, "checkout", "--detach"));
+        Assert.Null(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, token));
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task SubidaPendiente_DetectaRamaAtrasada()
+    {
+        using var sandbox = new LocalGitSandbox();
+        string repo = sandbox.CreateRepository();
+        sandbox.MakeInitialCommit(repo);
+        string remote = sandbox.CreateBareRemote();
+        AssertSuccess(sandbox.Run(repo, "remote", "add", "origin", remote));
+        AssertSuccess(sandbox.Run(repo, "push", "-u", "origin", "main"));
+        AssertSuccess(sandbox.Run(repo, "commit", "--allow-empty", "-m", "segundo"));
+        AssertSuccess(sandbox.Run(repo, "push", "origin", "main"));
+        AssertSuccess(sandbox.Run(repo, "reset", "--hard", "HEAD~1"));
+        var pendiente = Assert.IsType<GitProcessRunner.SubidaPendiente>(await GitProcessRunner.ConsultarSubidaPendienteAsync(repo, System.Threading.CancellationToken.None));
+        Assert.Equal(0, pendiente.Adelantados);
+        Assert.Equal(1, pendiente.Atrasados);
+    }
+
     private static void AssertSuccess(GitResult result) =>
         Assert.True(result.ExitCode == 0,
             $"git devolvió {result.ExitCode}. stdout: {result.Output}; stderr: {result.Error}");

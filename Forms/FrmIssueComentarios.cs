@@ -53,6 +53,22 @@ namespace AOUpdate
             Shown += async (_, _) => await CargarAsync();
             FormClosing += (_, _) => cierre.Cancel();
             FormClosed += (_, _) => { http.Dispose(); cierre.Dispose(); };
+            var ayuda = new AyudaEmergente(oscuro);
+            ayuda.SetToolTip(actualizar, "Vuelve a consultar los comentarios de la incidencia.", "Actualizar");
+            ayuda.SetToolTip(publicar, "Publica el comentario o guarda la edición pendiente.", "Publicar / guardar edición");
+            ayuda.SetToolTip(editar, "Edita el comentario propio seleccionado.", "Editar");
+            ayuda.SetToolTip(eliminar, "Solicita eliminar el comentario propio seleccionado.", "Eliminar");
+            ayuda.SetToolTip(cancelarEdicion, "Cancela la edición del comentario.", "Cancelar edición");
+            ayuda.SetToolTip(cerrar, "Cierra la ventana de comentarios.", "Cerrar");
+            Disposed += (_, _) => ayuda.Dispose();
+            foreach (var boton in new[] { actualizar, publicar, editar, eliminar, cancelarEdicion, cerrar })
+            {
+                boton.FlatStyle = FlatStyle.Flat;
+                boton.MinimumSize = new Size(80, 30);
+            }
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosBotonesSecundarios.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.Aplicar(this, oscuro);
             ActualizarBotones();
         }
 

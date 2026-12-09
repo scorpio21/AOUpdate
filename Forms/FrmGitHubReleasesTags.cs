@@ -29,6 +29,8 @@ public partial class FrmGitHubReleasesTags : Form
         if (icono != null) { Icon = icono; Disposed += (_, _) => icono.Dispose(); }
         TemaConfiguracion.Aplicar(this, oscuro);
         TemaControlesOscuro.Aplicar(this, oscuro);
+        // La rejilla nativa blanca no admite una paleta oscura fiable.
+        TemaControlesOscuro.AplicarRejilla(lista, oscuro);
         lista.BackColor = SystemInformation.HighContrast ? SystemColors.Window : oscuro ? Color.FromArgb(40,40,43) : Color.White;
         lista.ForeColor = SystemInformation.HighContrast ? SystemColors.WindowText : oscuro ? Color.WhiteSmoke : Color.FromArgb(31,31,31);
         // WinForms pinta de blanco el ComboBox editable deshabilitado.
@@ -50,9 +52,13 @@ public partial class FrmGitHubReleasesTags : Form
         ayuda.SetToolTip(btnAnterior, "Muestra la página anterior.");
         ayuda.SetToolTip(btnSiguiente, "Muestra la página siguiente.");
         ayuda.SetToolTip(btnCancelar, "Solicita cancelar la consulta o la comprobación previa; una escritura enviada debe terminar.");
-        ayuda.SetToolTip(btnBorrarRelease, "Comprueba la release seleccionada, protege la última estable y solicita confirmación. No elimina el tag.");
+        ayuda.SetToolTip(btnBorrarRelease, "Comprueba la release seleccionada, protege la última estable por fecha, la marcada latest y las inmutables; solicita confirmación. No elimina el tag.");
         ayuda.SetToolTip(btnHistorial, "Consulta la auditoría local de releases y tags, sin realizar operaciones remotas.");
         ayuda.SetToolTip(btnCerrar, "Vuelve a la ventana principal.");
+        ayuda.SetToolTipCeldasRecortadas(lista);
+        lblEstado.AutoEllipsis = false;
+        ayuda.SetToolTipAnclado(lblEstado, lblEstado.Text, "Estado de GitHub");
+        lblEstado.TextChanged += (_, _) => ayuda.SetToolTipAnclado(lblEstado, lblEstado.Text, "Estado de GitHub");
         txtRepo.Text = repo ?? "";
         cmbTipo.SelectedIndex = 0;
         txtRepo.TextChanged += (_, _) => Invalidar();
@@ -73,23 +79,21 @@ public partial class FrmGitHubReleasesTags : Form
     }
     private Task CargarRepositorios() => Ejecutar(async (token, ct) =>
     {
-        var cfg = ConfigGit.Cargar();
-        string habitual = cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null;
-        var catalogo = await new GitHubRepositoryCatalog(cliente).ReposCombinadosAsync(token, habitual, ct);
+        var repositorios = await new GitHubRepositoryCatalog(cliente).ReposAsync(token, ct);
         ct.ThrowIfCancellationRequested();
         string anterior = txtRepo.Text;
         txtRepo.BeginUpdate();
         try
         {
             txtRepo.Items.Clear();
-            txtRepo.Items.AddRange(catalogo.Repositorios.Select(r => (object)r.Nombre).ToArray());
+            txtRepo.Items.AddRange(repositorios.Select(r => (object)r.Nombre).ToArray());
             int indice = txtRepo.FindStringExact(anterior);
             if (indice >= 0) txtRepo.SelectedIndex = indice;
             else if (string.IsNullOrWhiteSpace(anterior) && txtRepo.Items.Count > 0) txtRepo.SelectedIndex = 0;
             else txtRepo.Text = anterior;
         }
         finally { txtRepo.EndUpdate(); }
-        lblEstado.Text = $"{catalogo.Repositorios.Count} repositorios cargados. Selecciona uno y pulsa Consultar." + (catalogo.Parcial ? " Catálogo parcial: revisa las credenciales." : "");
+        lblEstado.Text = $"{repositorios.Count} repositorios cargados con el token principal. Selecciona uno y pulsa Consultar.";
     });
     private void MostrarHistorial()
     {
@@ -131,7 +135,7 @@ public partial class FrmGitHubReleasesTags : Form
         btnSiguiente.Enabled = libre && repoConsultado != null && haySiguiente;
         bool tags = cmbTipo.SelectedIndex == 1;
         btnBorrarRelease.Text = tags ? "Borrar tag..." : "Borrar release...";
-        ayuda?.SetToolTip(btnBorrarRelease, tags ? "Borra exclusivamente el tag remoto si no tiene ninguna release asociada. Requiere confirmación." : "Comprueba la release seleccionada, protege la última estable y solicita confirmación. No elimina el tag.");
+        ayuda?.SetToolTip(btnBorrarRelease, tags ? "Borra exclusivamente el tag remoto si no tiene ninguna release asociada. Requiere confirmación." : "Comprueba la release seleccionada, protege la última estable por fecha, la marcada latest y las inmutables; solicita confirmación. No elimina el tag.");
         btnBorrarRelease.Enabled = libre && repoConsultado != null && lista.SelectedItems.Count == 1 &&
             (tags ? lista.SelectedItems[0].Tag is GitHubReleasesTagsReader.Tag : lista.SelectedItems[0].Tag is GitHubReleasesTagsReader.Release r && !r.Inmutable);
     }
@@ -143,10 +147,9 @@ public partial class FrmGitHubReleasesTags : Form
         string token = null;
         try
         {
-            var cfg = ConfigGit.Cargar();
-            var almacen = new GitHubMaintenanceCredentialStore();
-            token = almacen.ResolverConAlternativa(() => cfg.RecordarToken ? ConfigGit.Descifrar(cfg.TokenCifrado, cfg.Salt) : null);
-            if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Configura un token en Configuración → Seguridad."; return; }
+            // Una sola credencial para consultas y escrituras. No reintentar con otro PAT.
+            token = ConfigGit.CargarTokenHabitual();
+            if (string.IsNullOrWhiteSpace(token)) { lblEstado.Text = "Guarda el token principal en Configuración → Seguridad → Gestionar token."; return; }
             await tarea(token, cts.Token);
         }
         catch (OperationCanceledException) { lblEstado.Text = cts.IsCancellationRequested ? "Operación cancelada." : "Tiempo de consulta agotado."; }
@@ -155,14 +158,18 @@ public partial class FrmGitHubReleasesTags : Form
         catch (Exception) { lblEstado.Text = "No se pudo consultar GitHub. Revisa conexión y permisos."; }
         finally { operacion = null; if (!IsDisposed) Actualizar(); }
     }
-    private Task Consultar(int numero) => Ejecutar(async (token, ct) =>
+    private Task Consultar(int numero) => Ejecutar((token, ct) =>
+        CargarInventario(GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(txtRepo.Text), token, numero, ct));
+
+    private async Task CargarInventario(string repo, string token, int numero, CancellationToken ct, bool retrocederSiVacia = false)
     {
-        string repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(txtRepo.Text);
         var api = new GitHubReleasesTagsReader(cliente);
         bool siguiente;
         if (cmbTipo.SelectedIndex == 0)
         {
             var datos = await api.ReleasesAsync(repo, token, numero, ct);
+            while (retrocederSiVacia && numero > 1 && datos.Elementos.Count == 0)
+                datos = await api.ReleasesAsync(repo, token, --numero, ct);
             ct.ThrowIfCancellationRequested();
             lista.BeginUpdate();
             try
@@ -178,6 +185,8 @@ public partial class FrmGitHubReleasesTags : Form
         else
         {
             var datos = await api.TagsAsync(repo, token, numero, ct);
+            while (retrocederSiVacia && numero > 1 && datos.Elementos.Count == 0)
+                datos = await api.TagsAsync(repo, token, --numero, ct);
             ct.ThrowIfCancellationRequested();
             lista.BeginUpdate();
             try
@@ -189,9 +198,72 @@ public partial class FrmGitHubReleasesTags : Form
             finally { lista.EndUpdate(); }
             siguiente = datos.HaySiguiente;
         }
+        AjustarColumnas();
         repoConsultado = repo; pagina = numero; haySiguiente = siguiente;
         lblEstado.Text = $"{repo} · Página {pagina} · {lista.Items.Count} elementos · {(cmbTipo.SelectedIndex == 0 ? "Releases" : "Tags remotos")}";
-    });
+    }
+    // Ajuste inicial de cada página; el usuario puede modificar las anchuras después.
+    // No se limita el total al ancho de la ventana: el desplazamiento horizontal
+    // permite consultar valores completos sin sacrificar otras columnas.
+    private void AjustarColumnas()
+    {
+        foreach (ColumnHeader columna in lista.Columns)
+        {
+            int ancho = TextRenderer.MeasureText(columna.Text, lista.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+            foreach (ListViewItem fila in lista.Items)
+                if (columna.Index < fila.SubItems.Count)
+                    ancho = Math.Max(ancho, TextRenderer.MeasureText(fila.SubItems[columna.Index].Text, lista.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width);
+            columna.Width = Math.Max(columna.Width, ancho + Math.Max(24, DeviceDpi * 24 / 96));
+        }
+    }
+
+    private bool ConfirmarBorrado(string titulo, string detalle, CancellationToken ct)
+    {
+        // El servicio usa ConfigureAwait(false): la confirmación debe ejecutarse
+        // siempre en el hilo de WinForms, incluso después de una respuesta HTTP.
+        if (InvokeRequired)
+            return (bool)Invoke(new Func<bool>(() => ConfirmarBorrado(titulo, detalle, ct)));
+        if (ct.IsCancellationRequested || IsDisposed) return false;
+        using var vista = new FrmGitHubActionsPreview(detalle, temaOscuro, "Borrar", ajustarTexto: true) { Text = titulo };
+        return ReviewNavigation.Mostrar(this, vista) == DialogResult.Yes;
+    }
+
+    private async Task ActualizarTrasBorrado(string repo, string token, CancellationToken ct, bool cancelado)
+    {
+        string resultado = lblEstado.Text;
+        if (cancelado)
+        {
+            MostrarResultadoBorrado(resultado + "\n\nSe conserva el inventario consultado.");
+            return;
+        }
+        // No anidar Ejecutar: la escritura ya posee el bloqueo y la credencial.
+        // Si falla la lectura, conservar filas/cabeceras como referencia, pero
+        // impedir nuevas escrituras o paginación con un inventario obsoleto.
+        int paginaAnterior = pagina;
+        repoConsultado = null;
+        haySiguiente = false;
+        string estadoRecarga;
+        try
+        {
+            await CargarInventario(repo, token, paginaAnterior, ct, retrocederSiVacia: true);
+            estadoRecarga = $"Inventario actualizado: página {pagina}, {lista.Items.Count} elementos.";
+        }
+        catch (Exception)
+        {
+            repoConsultado = null;
+            haySiguiente = false;
+            estadoRecarga = "No se pudo actualizar el inventario. Los datos visibles pueden estar obsoletos. Pulsa Consultar antes de otro borrado.";
+        }
+        lblEstado.Text = resultado + " " + estadoRecarga;
+        MostrarResultadoBorrado(resultado + "\n\n" + estadoRecarga);
+    }
+
+    private void MostrarResultadoBorrado(string detalle)
+    {
+        using var vista = new FrmGitHubActionsPreview(detalle, temaOscuro, ajustarTexto: true) { Text = "Resultado del borrado" };
+        ReviewNavigation.Mostrar(this, vista);
+    }
+
     private Task BorrarRelease()
     {
         if (repoConsultado == null || lista.SelectedItems.Count != 1 || lista.SelectedItems[0].Tag is not GitHubReleasesTagsReader.Release release)
@@ -202,8 +274,8 @@ public partial class FrmGitHubReleasesTags : Form
             var servicio = new GitHubReleaseDeletion(cliente, new GitHubMaintenanceGuard());
             lblEstado.Text = "Verificando protección de la release…";
             var resultado = await servicio.BorrarAsync(repo, token, release, plan =>
-                MessageBox.Show(this, $"Repositorio: {plan.Repositorio}\nID: {plan.Objetivo}\nTag: {release.Tag}\nNombre: {release.Nombre}\nEstado: {release.Estado}\nArchivos adjuntos: {release.Archivos}\n\nSe eliminará la release y sus archivos. No se eliminará el tag. Esta acción no se puede deshacer desde AOUpdate.\n\n¿Confirmas el borrado?", "Confirmar borrado de release", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes, ct);
-            Invalidar();
+                ConfirmarBorrado("Confirmar borrado de release", $"Repositorio: {plan.Repositorio}\nID: {plan.Objetivo}\nTag: {release.Tag}\nNombre: {release.Nombre}\nEstado: {release.Estado}\nArchivos adjuntos: {release.Archivos}\n\nSe eliminará la release y sus archivos. No se eliminará el tag. Esta acción no se puede deshacer desde AOUpdate.\n\n¿Confirmas el borrado?", ct), ct);
+            bool cancelado = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada;
             bool informeGuardado = true;
             try
             {
@@ -217,7 +289,7 @@ public partial class FrmGitHubReleasesTags : Form
             lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : GitErrorDiagnostic.OcultarCredenciales(resultado.Detalle, token);
             if (!resultado.Auditoria.AuditoriaCompleta) lblEstado.Text += " Auditoría incompleta.";
             if (!informeGuardado) lblEstado.Text += " No se pudo guardar el informe legible.";
-            MessageBox.Show(this, lblEstado.Text + "\n\nPulsa Consultar para actualizar el inventario.", "Resultado del borrado", MessageBoxButtons.OK, resultado.AusenciaConfirmada ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            await ActualizarTrasBorrado(repo, token, ct, cancelado);
         });
     }
 
@@ -231,8 +303,8 @@ public partial class FrmGitHubReleasesTags : Form
             var servicio = new GitHubTagDeletion(cliente, new GitHubMaintenanceGuard());
             lblEstado.Text = "Verificando protección del tag…";
             var resultado = await servicio.BorrarAsync(repo, token, tag, plan =>
-                MessageBox.Show(this, $"Repositorio: {plan.Repositorio}\nTag remoto: {plan.Objetivo}\nCommit SHA: {tag.Sha}\n\nSe eliminará exclusivamente el tag remoto. No se eliminará ninguna release ni tag local. Esta acción no se puede deshacer desde AOUpdate.\n\n¿Confirmas el borrado?", "Confirmar borrado de tag", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes, ct);
-            Invalidar();
+                ConfirmarBorrado("Confirmar borrado de tag", $"Repositorio: {plan.Repositorio}\nTag remoto: {plan.Objetivo}\nCommit SHA: {tag.Sha}\n\nSe eliminará exclusivamente el tag remoto. No se eliminará ninguna release ni tag local. Esta acción no se puede deshacer desde AOUpdate.\n\n¿Confirmas el borrado?", ct), ct);
+            bool cancelado = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada;
             bool informeGuardado = true;
             try
             {
@@ -246,7 +318,7 @@ public partial class FrmGitHubReleasesTags : Form
             lblEstado.Text = resultado.Auditoria.EstadoOperacion == GitHubMaintenanceGuard.Estado.Cancelada ? "Borrado cancelado." : GitErrorDiagnostic.OcultarCredenciales(resultado.Detalle, token);
             if (!resultado.Auditoria.AuditoriaCompleta) lblEstado.Text += " Auditoría incompleta.";
             if (!informeGuardado) lblEstado.Text += " No se pudo guardar el informe legible.";
-            MessageBox.Show(this, lblEstado.Text + "\n\nPulsa Consultar para actualizar el inventario.", "Resultado del borrado", MessageBoxButtons.OK, resultado.AusenciaConfirmada ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            await ActualizarTrasBorrado(repo, token, ct, cancelado);
         });
     }
 

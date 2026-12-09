@@ -62,13 +62,15 @@ namespace AOUpdate
             ActualizarIconoTokenIssue();
             Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
             this.remoteGitHub = remoteGitHub;
-            // Reutiliza exclusivamente la credencial GitHub guardada por el visor de revisiones.
+            // El PAT de Configuración es el predeterminado; cualquier edición aquí es temporal.
             // Nunca se registra, se exporta ni se añade al mensaje de commit.
-            try { txtTokenIssue.Text = new ReviewTokenStore().Cargar(false, ""); }
+            try { txtTokenIssue.Text = ConfigGit.CargarTokenHabitual() ?? ""; }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or
                 System.Text.Json.JsonException or System.Security.Cryptography.CryptographicException)
             { lblEstadoIssue.Text = "No se pudo leer el token guardado. Puedes introducir uno temporal."; }
             txtTokenIssue.TextChanged += (_, _) => recordatorioCaducidadIssue.Reiniciar();
+            if (string.IsNullOrWhiteSpace(txtTokenIssue.Text))
+                lblEstadoIssue.Text = "Configura el PAT principal en Seguridad o introduce uno temporal.";
             btnConsultarIssue.Click += ConsultarIssue_Click;
             btnListarIssues.Click += ListarIssues_Click;
             btnConsultarJira.Click += (_, _) =>
@@ -92,6 +94,31 @@ namespace AOUpdate
                 listaArchivos.Items.Add(archivo, true);
             listaArchivos.DisplayMember = nameof(GitCommitFileSelection.Item.Etiqueta);
             AplicarTema(modoOscuro);
+            // Ajustes exclusivamente en ejecución; no cambiar el diseñador.
+            txtTokenIssue.Width = 180;
+            btnCopiarTokenIssue.Width = 73;
+            btnConsultarIssue.Width = 98;
+            btnListarIssues.Width = 115;
+            btnDetallesIssue.Width = 92;
+            btnAbrirIssue.Width = 122;
+            btnConsultarJira.Width = 125;
+            btnCancelar.Width = 100;
+            var ayuda = new AyudaEmergente(modoOscuro);
+            ayuda.SetToolTip(btnConsultarIssue, "Consulta la incidencia indicada en el repositorio actual.", "Consultar Issue");
+            ayuda.SetToolTip(btnListarIssues, "Lista las incidencias abiertas del repositorio actual.", "Ver abiertas");
+            ayuda.SetToolTip(btnCopiarTokenIssue, "Copia una credencial sensible. No la compartas y limpia el portapapeles después.", "Copiar token");
+            ayuda.SetToolTip(btnVerTokenIssue, "Alterna la visibilidad de la credencial. No la muestres en capturas.", "Mostrar u ocultar token");
+            ayuda.SetToolTip(btnDetallesIssue, "Muestra los detalles de la incidencia consultada.", "Detalles");
+            ayuda.SetToolTip(btnAbrirIssue, "Abre la incidencia consultada en el navegador.", "Abrir GitHub");
+            ayuda.SetToolTip(btnConsultarJira, "Abre la consulta de incidencias de Jira.", "Consultar Jira");
+            ayuda.SetToolTip(btnSubir, "Valida el mensaje y los archivos seleccionados antes de confirmar el commit y push.", "Subir");
+            ayuda.SetToolTip(btnCancelar, "Cierra sin realizar commit ni push.", "Cancelar");
+            Disposed += (_, _) => ayuda.Dispose();
+            foreach (var boton in new[] { btnConsultarIssue, btnListarIssues, btnCopiarTokenIssue, btnVerTokenIssue, btnDetallesIssue, btnAbrirIssue, btnConsultarJira, btnSubir, btnCancelar })
+                boton.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, modoOscuro);
+            IconosBotonesSecundarios.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            ActualizarIconoTokenIssue();
             btnSubir.Click += ValidarAntesDeSubir;
         }
 
@@ -224,8 +251,8 @@ namespace AOUpdate
                 barraBusqueda.Controls.Add(contador, 1, 0);
                 var botonesSeleccion = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44,
                     FlowDirection = FlowDirection.RightToLeft };
-                var elegir = new Button { Text = "Seleccionar", Width = 110, DialogResult = DialogResult.OK };
-                var cancelar = new Button { Text = "Cancelar", Width = 100, DialogResult = DialogResult.Cancel };
+                var elegir = new Button { Name = "btnElegirIssue", Text = "Seleccionar", Size = new Size(125, 30), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+                var cancelar = new Button { Name = "btnCancelarElegirIssue", Text = "Cancelar", Size = new Size(105, 30), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.Cancel };
                 void FiltrarLista()
                 {
                     var filtradas = GitHubIssueLookup.FiltrarAbiertas(issues, buscar.Text);
@@ -250,6 +277,12 @@ namespace AOUpdate
                 selector.AcceptButton = elegir;
                 selector.CancelButton = cancelar;
                 lista.DoubleClick += (_, _) => { if (lista.SelectedItem != null) selector.DialogResult = DialogResult.OK; };
+                TemaConfiguracion.Aplicar(selector, BackColor.GetBrightness() < 0.5f);
+                using var ayudaSelector = new AyudaEmergente(BackColor.GetBrightness() < 0.5f);
+                ayudaSelector.SetToolTip(elegir, "Vincula la incidencia seleccionada al formulario de commit sin realizar una subida.", "Seleccionar Issue");
+                ayudaSelector.SetToolTip(cancelar, "Cierra el selector sin elegir una incidencia.", "Cancelar");
+                IconosBotonesSecundarios.Aplicar(selector, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), nameof(FrmMensajeCommit));
+                TemaControlesOscuro.Aplicar(selector, BackColor.GetBrightness() < 0.5f);
                 if (ReviewNavigation.Mostrar(this, selector) == DialogResult.OK && lista.SelectedItem is ElementoIssue elegido)
                 {
                     txtIncidencia.Text = $"#{elegido.Issue.Numero}";
@@ -299,7 +332,7 @@ namespace AOUpdate
             {
                 Text = $"GitHub Issue #{issue.Numero}", Icon = AOUpdate.Core.IconosAplicacion.SelectorIssues,
                 StartPosition = FormStartPosition.CenterParent,
-                Size = new Size(720, 510), MinimumSize = new Size(480, 350),
+                Size = new Size(720, 510), MinimumSize = new Size(535, 350),
                 BackColor = BackColor, ForeColor = ForeColor
             };
             var descripcion = string.IsNullOrWhiteSpace(issue.Descripcion)
@@ -321,9 +354,9 @@ namespace AOUpdate
                 Dock = DockStyle.Bottom, Height = 46,
                 FlowDirection = FlowDirection.RightToLeft
             };
-            var cerrar = new Button { Text = "Cerrar", Size = new Size(90, 30), DialogResult = DialogResult.Cancel };
-            var abrir = new Button { Text = "Abrir GitHub", Size = new Size(120, 30) };
-            var comentarios = new Button { Text = "Comentarios", Size = new Size(115, 30) };
+            var cerrar = new Button { Name = "btnCerrarDetalleIssue", Text = "Cerrar", FlatStyle = FlatStyle.Flat, Size = new Size(95, 30), DialogResult = DialogResult.Cancel };
+            var abrir = new Button { Name = "btnAbrirDetalleIssue", Text = "Abrir GitHub", FlatStyle = FlatStyle.Flat, Size = new Size(135, 30) };
+            var comentarios = new Button { Name = "btnComentariosDetalleIssue", Text = "Comentarios", FlatStyle = FlatStyle.Flat, Size = new Size(135, 30) };
             comentarios.Click += (_, _) =>
             {
                 try
@@ -335,7 +368,7 @@ namespace AOUpdate
                 }
                 catch (ArgumentException ex) { MessageBox.Show(dialogo, ex.Message, "GitHub Issues"); }
             };
-            var gestionar = new Button { Text = "Gestionar", Size = new Size(110, 30) };
+            var gestionar = new Button { Name = "btnGestionarDetalleIssue", Text = "Gestionar", FlatStyle = FlatStyle.Flat, Size = new Size(120, 30) };
             gestionar.Click += async (_, _) =>
             {
                 try
@@ -367,6 +400,15 @@ namespace AOUpdate
             dialogo.Controls.Add(contenido);
             dialogo.Controls.Add(acciones);
             dialogo.CancelButton = cerrar;
+            TemaConfiguracion.Aplicar(dialogo, BackColor.GetBrightness() < 0.5f);
+            using var ayudaDetalles = new AyudaEmergente(BackColor.GetBrightness() < 0.5f);
+            ayudaDetalles.SetToolTip(comentarios, "Consulta y gestiona los comentarios de esta incidencia.", "Comentarios");
+            ayudaDetalles.SetToolTip(abrir, "Abre esta incidencia en GitHub desde el navegador.", "Abrir GitHub");
+            ayudaDetalles.SetToolTip(gestionar, "Abre la gestión de etiquetas, asignados y estado.", "Gestionar");
+            ayudaDetalles.SetToolTip(cerrar, "Cierra los detalles y vuelve al formulario anterior.", "Cerrar");
+            IconosBotonesSecundarios.Aplicar(dialogo, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), nameof(FrmMensajeCommit));
+            TemaControlesOscuro.Aplicar(dialogo, BackColor.GetBrightness() < 0.5f);
+            dialogo.Shown += (_, _) => { cerrar.Focus(); contenido.Select(0, 0); };
             ReviewNavigation.Mostrar(this, dialogo);
         }
 

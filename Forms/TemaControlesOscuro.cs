@@ -16,6 +16,8 @@ namespace AOUpdate
         private static readonly Color Texto = Color.WhiteSmoke;
         private static readonly Color Seleccion = Color.FromArgb(42, 76, 112);
         private static readonly Color Cabecera = Color.FromArgb(59, 68, 82);
+        private static readonly Color Rejilla = Color.FromArgb(65, 75, 88);
+        private static readonly ConditionalWeakTable<ListView, RejillaTematica> Rejillas = new();
         private static readonly Color Inactivo = Color.FromArgb(180, 185, 195);
         private const TextFormatFlags Formato = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
 
@@ -23,6 +25,20 @@ namespace AOUpdate
         {
             AplicarDibujo(raiz, oscuro);
             AplicarNativos(raiz, oscuro);
+        }
+
+        // Solo los listados que solicitan esta rejilla usan el pintor adicional.
+        internal static void AplicarRejilla(ListView lista, bool oscuro)
+        {
+            bool personalizada = oscuro && !SystemInformation.HighContrast && lista.OwnerDraw;
+            if (Rejillas.TryGetValue(lista, out var anterior))
+            {
+                anterior.Dispose();
+                Rejillas.Remove(lista);
+            }
+            lista.GridLines = !personalizada;
+            if (personalizada) Rejillas.Add(lista, new RejillaTematica(lista));
+            lista.Invalidate();
         }
 
         private static void AplicarDibujo(Control raiz, bool oscuro)
@@ -67,6 +83,8 @@ namespace AOUpdate
         private static extern bool GetClientRect(IntPtr hwnd, out Rect rect);
         [DllImport("user32.dll", EntryPoint = "SendMessageW")]
         private static extern IntPtr ObtenerRectangulo(IntPtr hwnd, int msg, IntPtr indice, ref Rect rect);
+        [DllImport("user32.dll")]
+        private static extern int MapWindowPoints(IntPtr origen, IntPtr destino, ref Rect rect, uint puntos);
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GetComboBoxInfo(IntPtr hwnd, ref ComboInfo info);
@@ -199,6 +217,74 @@ namespace AOUpdate
             }
         }
 
+        // Win32 dibuja la zona sin registros; OwnerDraw solo recibe celdas reales.
+        // Repintar exclusivamente la zona vacía evita la rejilla nativa blanca.
+        private sealed class RejillaTematica : NativeWindow, IDisposable
+        {
+            private readonly ListView lista;
+            internal RejillaTematica(ListView lista)
+            {
+                this.lista = lista;
+                lista.HandleCreated += Conectar;
+                lista.HandleDestroyed += Desconectar;
+                lista.Disposed += AlDisponer;
+                if (lista.IsHandleCreated) Conectar(lista, EventArgs.Empty);
+            }
+            private void Conectar(object sender, EventArgs e)
+            {
+                if (Handle == IntPtr.Zero && lista.IsHandleCreated) AssignHandle(lista.Handle);
+            }
+            private void Desconectar(object sender, EventArgs e)
+            {
+                if (Handle != IntPtr.Zero) ReleaseHandle();
+            }
+            private void AlDisponer(object sender, EventArgs e) => Dispose();
+            public void Dispose()
+            {
+                lista.HandleCreated -= Conectar;
+                lista.HandleDestroyed -= Desconectar;
+                lista.Disposed -= AlDisponer;
+                Desconectar(lista, EventArgs.Empty);
+            }
+            protected override void WndProc(ref Message m)
+            {
+                base.WndProc(ref m);
+                if (m.Msg != 0x000F || Handle == IntPtr.Zero || lista.IsDisposed ||
+                    SystemInformation.HighContrast || lista.View != View.Details || lista.Columns.Count == 0) return;
+                if (!GetClientRect(Handle, out Rect cliente)) return;
+                IntPtr cabecera = SendMessage(Handle, 0x101F, IntPtr.Zero, IntPtr.Zero);
+                if (cabecera == IntPtr.Zero || !GetClientRect(cabecera, out Rect encabezado)) return;
+                MapWindowPoints(cabecera, Handle, ref encabezado, 2);
+                int inicio = Math.Max(cliente.Top, encabezado.Bottom);
+                int altoFila = 0;
+                if (lista.Items.Count > 0)
+                {
+                    Rectangle ultima = lista.GetItemRect(lista.Items.Count - 1);
+                    if (ultima.Height <= 0) return;
+                    altoFila = ultima.Height;
+                    inicio = Math.Max(inicio, ultima.Bottom);
+                }
+                if (inicio >= cliente.Bottom) return;
+                using var g = Graphics.FromHwnd(Handle);
+                var vacio = Rectangle.FromLTRB(cliente.Left, inicio, cliente.Right, cliente.Bottom);
+                using var fondo = new SolidBrush(lista.BackColor);
+                g.FillRectangle(fondo, vacio);
+                using var separador = new Pen(Rejilla);
+                for (int i = 0; i < lista.Columns.Count; i++)
+                {
+                    Rect columna = default;
+                    if (ObtenerRectangulo(cabecera, 0x1207, (IntPtr)i, ref columna) == IntPtr.Zero) continue;
+                    MapWindowPoints(cabecera, Handle, ref columna, 2);
+                    int x = columna.Right - 1;
+                    if (x >= cliente.Left && x < cliente.Right)
+                        g.DrawLine(separador, x, inicio, x, cliente.Bottom - 1);
+                }
+                if (altoFila > 0)
+                    for (int y = inicio + altoFila - 1; y < cliente.Bottom; y += altoFila)
+                        g.DrawLine(separador, cliente.Left, y, cliente.Right - 1, y);
+            }
+        }
+
         private static void DibujarCabecera(object sender, DrawListViewColumnHeaderEventArgs e)
         {
             var lista = (ListView)sender;
@@ -228,6 +314,14 @@ namespace AOUpdate
             }
             var alineacion = e.Header.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : e.Header.TextAlign == HorizontalAlignment.Center ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left;
             if (rect.Width > 0) TextRenderer.DrawText(e.Graphics, e.SubItem.Text, e.SubItem.Font ?? lista.Font, rect, lista.Enabled ? Texto : Inactivo, Formato | alineacion);
+            // FillRectangle cubre la rejilla nativa en las filas OwnerDraw.
+            // Solo se repone para listados que solicitan rejilla.
+            if ((lista.GridLines || Rejillas.TryGetValue(lista, out _)) && e.Bounds.Width > 0 && e.Bounds.Height > 0)
+            {
+                using var separador = new Pen(Rejilla);
+                e.Graphics.DrawLine(separador, e.Bounds.Right - 1, e.Bounds.Top, e.Bounds.Right - 1, e.Bounds.Bottom - 1);
+                e.Graphics.DrawLine(separador, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right - 1, e.Bounds.Bottom - 1);
+            }
             if (e.Item.Focused && lista.Focused && e.ColumnIndex == lista.Columns.Count - 1)
                 ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds, Texto, fondo);
         }

@@ -71,7 +71,10 @@ namespace AOUpdate
                 foreach (var (boton, nombre) in EnumerarBotonesPrincipales())
                 {
                     var original = ObtenerOriginalBoton(boton);
-                    destinos.Add(new(DestinosIconos.IdBoton(nameof(FrmAOgodot), boton.Name), nombre, "Botones principales", original.Imagen));
+                    var destino = DestinosIconos.BotonesPrincipales.First(d => d.Control == boton.Name);
+                    var imagen = FrmGestorIconos.ImagenRecurso(destino.IconoPredeterminado);
+                    if (imagen != null) imagenesPropias.Add(imagen);
+                    destinos.Add(new(DestinosIconos.IdBoton(nameof(FrmAOgodot), boton.Name), nombre, "Botones principales", imagen ?? original.Imagen));
                 }
                 foreach (var destino in DestinosIconos.BotonesSecundarios)
                     destinos.Add(new(destino.Id, destino.Formulario + " > " + destino.Nombre, "Botones secundarios", null));

@@ -10,6 +10,7 @@ namespace AOUpdate
 {
     public partial class FrmPublicarRevision : Form
     {
+        private readonly bool oscuro;
         private readonly bool gitLab;
         private readonly string servidor;
         private readonly string proyecto;
@@ -22,7 +23,10 @@ namespace AOUpdate
         public FrmPublicarRevision(bool oscuro, bool gitLab, string servidor, string proyecto,
             int numero, string token)
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
+            this.oscuro = oscuro;
             this.gitLab = gitLab;
             this.servidor = servidor;
             this.proyecto = proyecto;
@@ -32,20 +36,52 @@ namespace AOUpdate
             cboAccion.Items.Add("Aprobar revisión");
             if (!gitLab) cboAccion.Items.Add("Solicitar cambios");
             cboAccion.SelectedIndex = 0;
-            var fondo = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
-            var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
-            var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
-            BackColor = fondo; ForeColor = texto;
-            foreach (Control c in new Control[] { layout, lblCabecera, lblAccion, lblComentario, filaBotones, lblInformacion })
-            { c.BackColor = fondo; c.ForeColor = texto; }
-            cboAccion.BackColor = panel; cboAccion.ForeColor = texto;
-            txtNuevoComentario.BackColor = panel; txtNuevoComentario.ForeColor = texto;
-            foreach (Button b in new[] { btnPublicar, btnCancelar })
-            {
-                b.FlatStyle = FlatStyle.Flat; b.UseVisualStyleBackColor = false;
-                b.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
-                b.ForeColor = texto;
-            }
+            foreach (Button boton in new[] { btnPublicar, btnCancelar }) boton.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosPersonalizadosVentana.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.Aplicar(this, oscuro);
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            ayuda.SetToolTip(btnPublicar, "Valida el contenido y solicita confirmación antes de enviarlo al servidor.", "Publicar");
+            ayuda.SetToolTip(btnCancelar, "Cierra el editor sin publicar.", "Cancelar");
+            AcceptButton = null;
+            ConfigurarEstadoInferior();
+
+        }
+
+        private void ConfigurarEstadoInferior()
+        {
+            // Exclusivamente en ejecución, sin alterar los recursos del diseñador.
+            layout.SuspendLayout();
+            filaBotones.Controls.Remove(lblInformacion);
+            filaBotones.WrapContents = true;
+            filaBotones.AutoSize = true;
+            filaBotones.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            layout.RowStyles[5].SizeType = SizeType.AutoSize;
+            layout.RowCount = 7;
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            lblInformacion.AutoSize = false;
+            lblInformacion.AutoEllipsis = false;
+            lblInformacion.UseMnemonic = false;
+            lblInformacion.Dock = DockStyle.Fill;
+            lblInformacion.Margin = new Padding(3, 4, 3, 3);
+            layout.Controls.Add(lblInformacion, 0, 6);
+            layout.ResumeLayout(true);
+            lblInformacion.TextChanged += (_, _) => AjustarAlturaEstado();
+            lblInformacion.SizeChanged += (_, _) => AjustarAlturaEstado();
+            lblInformacion.FontChanged += (_, _) => AjustarAlturaEstado();
+            Shown += (_, _) => AjustarAlturaEstado();
+            AjustarAlturaEstado();
+        }
+
+        private void AjustarAlturaEstado()
+        {
+            if (lblInformacion.Width <= 0 || layout.RowStyles.Count < 7) return;
+            var medida = TextRenderer.MeasureText(lblInformacion.Text, lblInformacion.Font,
+                new Size(lblInformacion.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            float altura = Math.Max(lblInformacion.Font.Height, medida.Height) + lblInformacion.Margin.Vertical + 4F * DeviceDpi / 96F;
+            if (Math.Abs(layout.RowStyles[6].Height - altura) > 0.5F)
+                layout.RowStyles[6].Height = altura;
         }
 
         private void cboAccion_SelectedIndexChanged(object sender, EventArgs e)
@@ -73,9 +109,7 @@ namespace AOUpdate
                 ReviewWriteApi.Accion.SolicitarCambios => "¿Confirmas que quieres SOLICITAR CAMBIOS?",
                 _ => "¿Publicar el comentario?"
             };
-            if (MessageBox.Show(this, mensaje + "\nEsta acción se realizará en el servidor.",
-                "Confirmar publicación", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (!ConfirmarPublicacion(mensaje)) return;
             enviando = true;
             btnPublicar.Enabled = false;
             btnCancelar.Enabled = false;
@@ -105,6 +139,39 @@ namespace AOUpdate
                 cboAccion.Enabled = true;
             }
         }
+        private bool ConfirmarPublicacion(string mensaje)
+        {
+            using var ventana = new Form
+            {
+                Text = "Confirmar publicación", Font = Font, Icon = Icon,
+                StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false,
+                AutoScaleMode = AutoScaleMode.Font, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            var panel = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, RowCount = 2, Padding = new Padding(16), Dock = DockStyle.Fill };
+            var texto = new Label { Text = mensaje + "\nEsta acción se realizará en el servidor.",
+                AutoSize = true, MaximumSize = new Size(480, 0), UseMnemonic = false, Margin = new Padding(0, 0, 0, 16) };
+            var botones = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, WrapContents = false };
+            var cancelar = new Button { Name = "btnNoPublicarRevision", Text = "Cancelar", DialogResult = DialogResult.No,
+                Width = 120, Height = 32, FlatStyle = FlatStyle.Flat };
+            var aceptar = new Button { Name = "btnConfirmarPublicarRevision", Text = "Publicar", DialogResult = DialogResult.Yes,
+                Width = 120, Height = 32, FlatStyle = FlatStyle.Flat };
+            botones.Controls.Add(cancelar); botones.Controls.Add(aceptar);
+            panel.Controls.Add(texto, 0, 0); panel.Controls.Add(botones, 0, 1);
+            ventana.Controls.Add(panel);
+            ventana.AcceptButton = cancelar; ventana.CancelButton = cancelar;
+            TemaConfiguracion.Aplicar(ventana, oscuro);
+            IconosBotonesSecundarios.Aplicar(ventana, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), nameof(FrmPublicarRevision));
+            TemaControlesOscuro.Aplicar(ventana, oscuro);
+            using var ayuda = new AyudaEmergente(oscuro);
+            ayuda.SetToolTip(aceptar, "Confirma el envío de la acción seleccionada al servidor.", "Publicar");
+            ayuda.SetToolTip(cancelar, "Vuelve al editor sin enviar nada al servidor.", "Cancelar");
+            ventana.Shown += (_, _) => { ventana.ActiveControl = cancelar; cancelar.Focus(); };
+            return ReviewNavigation.Mostrar(this, ventana) == DialogResult.Yes;
+        }
+
         private void btnCancelar_Click(object sender, EventArgs e) { if (!enviando) Close(); }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {

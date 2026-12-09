@@ -793,7 +793,7 @@ namespace AOUpdate
             }
             if (string.IsNullOrWhiteSpace(statusCmd.Output))
             {
-                AddLine("info", "No hay cambios locales para subir.");
+                await PublicarRamaSinCambiosAsync();
                 return;
             }
 
@@ -858,7 +858,14 @@ namespace AOUpdate
                 AddLine("success", "Commit local creado.");
 
                 AddLine("info", "Subiendo a GitHub...");
-                var push = await GitProcessRunner.RunAsync(carpeta, token, "push");
+                var ramaPendiente = await GitProcessRunner.RamaSinSeguimientoAsync(carpeta, token);
+                if (ramaPendiente != null && !ConfirmarPublicacionRama(ramaPendiente))
+                {
+                    AddLine("info", "Publicación cancelada. El commit local se conserva.");
+                    return;
+                }
+                var push = await GitProcessRunner.RunAsync(carpeta, token, ramaPendiente == null
+                    ? new[] { "push" } : GitProcessRunner.ArgumentosPublicarRama(ramaPendiente));
                 RegistrarComprobacionRemota(push.ExitCode == 0);
                 if (push.ExitCode != 0)
                 {
@@ -880,6 +887,98 @@ namespace AOUpdate
                 using (var error = new FrmErrorGit("Error al subir cambios", GitErrorDiagnostic.OcultarCredenciales(ex.Message), config.ModoOscuro))
                     error.ShowDialog(this);
                 if (commitCreado) AddLine("warning", "El commit local se conserva.");
+            }
+            finally { TerminarOperacionGit(); }
+        }
+
+        private bool ConfirmarPublicacionRama(string rama, GitProcessRunner.SubidaPendiente pendiente = null)
+        {
+            string texto = pendiente != null
+                ? $"La rama '{rama}' tiene {pendiente.Adelantados} commit(s) pendiente(s) según el seguimiento local. ¿Subir a {pendiente.Remoto}/{pendiente.Destino.Substring("refs/heads/".Length)} sin crear otro commit ni forzar la subida?"
+                : $"La rama '{rama}' no tiene seguimiento remoto. ¿Publicarla en origin y configurar su upstream? No se forzará la subida.";
+            using var ventana = new Form
+            {
+                Text = pendiente == null ? "Publicar rama" : "Subir commits pendientes", Font = Font, Icon = Icon, StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                ShowInTaskbar = false, AutoScaleMode = AutoScaleMode.Font, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            var panel = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, RowCount = 2, Padding = new Padding(16), Dock = DockStyle.Fill };
+            var mensaje = new Label { Text = texto, AutoSize = true, MaximumSize = new System.Drawing.Size(480, 0), UseMnemonic = false, Margin = new Padding(0, 0, 0, 16) };
+            var botones = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, WrapContents = false };
+            var cancelar = new Button { Name = "btnCancelarPublicarRama", Text = "Cancelar", DialogResult = DialogResult.No, Width = 120, Height = 32, FlatStyle = FlatStyle.Flat };
+            var aceptar = new Button { Name = "btnConfirmarPublicarRama", Text = pendiente == null ? "Publicar" : "Subir", DialogResult = DialogResult.Yes, Width = 120, Height = 32, FlatStyle = FlatStyle.Flat };
+            botones.Controls.Add(cancelar); botones.Controls.Add(aceptar);
+            panel.Controls.Add(mensaje, 0, 0); panel.Controls.Add(botones, 0, 1);
+            ventana.Controls.Add(panel);
+            ventana.AcceptButton = cancelar; ventana.CancelButton = cancelar;
+            TemaConfiguracion.Aplicar(ventana, config.ModoOscuro);
+            TemaControlesOscuro.Aplicar(ventana, config.ModoOscuro);
+            IconosBotonesSecundarios.Aplicar(ventana, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), "FrmAOgodot");
+            using var ayuda = new AyudaEmergente(config.ModoOscuro);
+            ayuda.SetToolTip(aceptar, pendiente == null ? "Publica la rama en origin y configura su seguimiento sin forzar la subida." : "Envía los commits existentes a la rama de seguimiento, sin crear otro commit ni forzar la subida.", pendiente == null ? "Publicar rama" : "Subir commits pendientes");
+            ayuda.SetToolTip(cancelar, "Conserva los commits locales y cancela la publicación.", "Cancelar");
+            ventana.Shown += (_, _) => { ventana.ActiveControl = cancelar; cancelar.Focus(); };
+            return ventana.ShowDialog(this) == DialogResult.Yes;
+        }
+
+        private async Task PublicarRamaSinCambiosAsync()
+        {
+            var carpeta = repoPath;
+            var token = IniciarOperacionGit();
+            try
+            {
+                var rama = await GitProcessRunner.RamaSinSeguimientoAsync(carpeta, token);
+                GitProcessRunner.SubidaPendiente pendiente = null;
+                if (rama == null)
+                {
+                    pendiente = await GitProcessRunner.ConsultarSubidaPendienteAsync(carpeta, token);
+                    if (pendiente == null)
+                    {
+                        AddLine("warning", "No hay cambios locales. No se pudo determinar un seguimiento remoto válido para subir commits.");
+                        return;
+                    }
+                    if (pendiente.Atrasados > 0)
+                    {
+                        AddLine("warning", "La rama tiene commits remotos pendientes según el seguimiento local. Comprueba y actualiza antes de subir.");
+                        return;
+                    }
+                    if (pendiente.Adelantados == 0)
+                    {
+                        AddLine("info", "No hay cambios locales ni commits pendientes de subir según el seguimiento local.");
+                        return;
+                    }
+                }
+                if (!ConfirmarPublicacionRama(rama ?? pendiente!.Rama, pendiente))
+                {
+                    AddLine("info", "Subida cancelada. Los commits locales se conservan.");
+                    return;
+                }
+                token.ThrowIfCancellationRequested();
+                if (pendiente != null && pendiente != await GitProcessRunner.ConsultarSubidaPendienteAsync(carpeta, token))
+                {
+                    AddLine("warning", "La rama o su seguimiento ha cambiado. Comprueba el estado antes de repetir la subida.");
+                    return;
+                }
+                var push = await GitProcessRunner.RunAsync(carpeta, token, pendiente != null
+                    ? pendiente.Argumentos() : GitProcessRunner.ArgumentosPublicarRama(rama!));
+                RegistrarComprobacionRemota(push.ExitCode == 0);
+                if (push.ExitCode != 0)
+                {
+                    MostrarErrorPush(push.ExitCode, push.Output, push.Error);
+                    AddLine("warning", "Los commits locales se conservan.");
+                }
+                else
+                    AddLine("success", pendiente == null ? "Rama publicada y seguimiento remoto configurado." : "Commits pendientes subidos correctamente, sin crear otro commit.");
+            }
+            catch (OperationCanceledException)
+            {
+                AddLine("warning", "Publicación cancelada. Comprueba el remoto antes de repetir; los commits locales se conservan.");
+            }
+            catch (Exception ex)
+            {
+                using var dialogo = new FrmErrorGit("Error al publicar rama", GitErrorDiagnostic.OcultarCredenciales(ex.Message), config.ModoOscuro);
+                dialogo.ShowDialog(this);
             }
             finally { TerminarOperacionGit(); }
         }

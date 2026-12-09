@@ -34,6 +34,7 @@ namespace AOUpdate.Core
             try { return Convert.ToHexString(SHA256.HashData(bytes)); }
             finally { CryptographicOperations.ZeroMemory(bytes); }
         }
+        public static string HuellaDiagnostica(string token) => Huella(GitHubMaintenanceCredentialStore.Validar(token))[..16];
         public GitHubCredentialMetadata? Cargar(string? token)
         {
             if (string.IsNullOrWhiteSpace(token) || !OperatingSystem.IsWindows()) return null;
