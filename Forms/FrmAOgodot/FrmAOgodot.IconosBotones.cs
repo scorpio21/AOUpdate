@@ -43,6 +43,30 @@ namespace AOUpdate
             return pequeno.ToBitmap();
         }
 
+        private void AplicarEstiloBotonesPrincipales()
+        {
+            // La paleta y el acento ya han sido aplicados; solo compartir la forma y los estados.
+            foreach (var (boton, _) in EnumerarBotonesPrincipales())
+            {
+                boton.FlatStyle = FlatStyle.Flat;
+                boton.UseVisualStyleBackColor = false;
+                bool altoContraste = SystemInformation.HighContrast;
+                if (altoContraste)
+                {
+                    boton.BackColor = SystemColors.Control;
+                    boton.ForeColor = SystemColors.ControlText;
+                    boton.FlatAppearance.BorderColor = SystemColors.WindowText;
+                }
+                Color Mezclar(float proporcion) => Color.FromArgb(
+                    (int)(boton.BackColor.R + (boton.ForeColor.R - boton.BackColor.R) * proporcion),
+                    (int)(boton.BackColor.G + (boton.ForeColor.G - boton.BackColor.G) * proporcion),
+                    (int)(boton.BackColor.B + (boton.ForeColor.B - boton.BackColor.B) * proporcion));
+                TemaConfiguracion.AplicarFormaBoton(boton,
+                    altoContraste ? SystemColors.Highlight : Mezclar(0.10f),
+                    altoContraste ? SystemColors.Highlight : Mezclar(0.18f));
+            }
+        }
+
         private void AplicarIconosBotones(Dictionary<string, string> preferencias)
         {
             if (ayudaBotonesPrincipales == null)
@@ -72,6 +96,9 @@ namespace AOUpdate
                 if (nueva != null)
                 {
                     if (boton == btnActualizar) boton.Text = destino.Nombre;
+                    else if (boton == btnAgregarRepositorio) boton.Text = "Añadir";
+                    else if (boton == btnQuitarRepositorio) boton.Text = "Quitar";
+                    else if (boton == btnCancelarOperacion) boton.Text = "Cancelar";
                     boton.Image = nueva;
                     boton.ImageAlign = ContentAlignment.MiddleCenter;
                     boton.TextImageRelation = TextImageRelation.ImageBeforeText;

@@ -12,8 +12,8 @@ Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms.
 - **GitHub:** repositorios, gestión de etiquetas (consulta, creación, edición y eliminación), incidencias con selectores filtrables de etiquetas y asignados y acciones personalizables, pull requests, Actions y mantenimiento seguro de releases y tags con columnas adaptadas al contenido y recarga automática tras borrado.
 - **GitLab y Bitbucket:** gestión de repositorios y solicitudes de revisión. Bitbucket Server/Data Center pendiente de validación real.
 - **Jira Cloud:** consulta y edición de incidencias, comentarios y adjuntos.
-- **Análisis de código:** diagnóstico, duplicados, exportación CSV y correcciones seguras con vista previa.
-- **Interfaz:** temas claro y oscuro, iconos personalizables en acciones principales y diálogos, auditoría y configuración portable.
+- **Análisis de código:** diagnóstico, duplicados, exportación CSV, correcciones seguras con vista previa e indicador de actividad adaptado al tema.
+- **Interfaz:** temas claro y oscuro, columnas adaptadas al contenido, botones principales y gestor de iconos con distribución adaptable, catálogo ampliado y estilo temático e iconos personalizables en acciones y diálogos, auditoría con columnas adaptables y configuración portable.
 
 ## Instalación
 
@@ -39,11 +39,12 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj --framework net10.0
 ```
 
-Última validación en Windows: **1364 pruebas correctas**, cero errores y advertencias (9 de diciembre de 2026). Fase 2.3.2 pendiente de validación.
+Última validación en Windows: **1409 pruebas correctas**, cero errores y advertencias (10 de diciembre de 2026, fase 2.3.4; integración CHM pendiente de validación). La v1.0.10 continúa en desarrollo.
 
 ## Documentación
 
-- [Manual de usuario](docs/Manual.txt) — también disponible en Ayuda → Manual.
+- **Manual ilustrado CHM:** Ayuda → Manual y F1 contextual; [manual de texto de respaldo](docs/Manual.txt) y [fuentes editables](docs/ManualCHM/LEEME.md).
+- [Guía visual del Gestor de iconos](docs/GuiaVisual.md).
 - [Historial de versiones](CHANGELOG.md).
 - [Mejoras e issues](mejoras_issues.md) — registro técnico y validaciones.
 - [Incidencias y sugerencias](https://github.com/scorpio21/AOUpdate/issues).

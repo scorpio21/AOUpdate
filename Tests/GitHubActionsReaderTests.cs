@@ -44,6 +44,31 @@ public class GitHubActionsReaderTests
         Assert.Equal(2242, total);
         Assert.Equal($"/repos/owner/repo/actions/{ruta}?per_page=1&page=1", h.Ruta);
     }
+    [Theory]
+    [InlineData(true, "workflows")]
+    [InlineData(false, "workflow_runs")]
+    public async Task ContadorVacioVerificadoEsCero(bool workflows, string campo)
+    {
+        using var c = new HttpClient(new Handler("{\"total_count\":0,\"" + campo + "\":[]}"));
+        var api = new GitHubActionsReader(c);
+        int total = workflows ? await api.TotalWorkflowsAsync("owner/repo", "token") : await api.TotalEjecucionesAsync("owner/repo", "token");
+        Assert.Equal(0, total);
+    }
+
+    [Theory]
+    [InlineData(true, "workflows")]
+    [InlineData(false, "workflow_runs")]
+    public async Task Contador403NoDevuelveCeroAunqueCuerpoParezcaInventarioVacio(bool workflows, string campo)
+    {
+        using var c = new HttpClient(new Handler("{\"total_count\":0,\"" + campo + "\":[]}") { Status = HttpStatusCode.Forbidden });
+        var api = new GitHubActionsReader(c);
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            _ = workflows ? await api.TotalWorkflowsAsync("owner/repo", "token") : await api.TotalEjecucionesAsync("owner/repo", "token");
+        });
+        Assert.StartsWith("HTTP 403", ex.Message);
+    }
+
     [Fact]
     public async Task ErrorNoExponeCuerpo()
     {

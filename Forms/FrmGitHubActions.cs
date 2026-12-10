@@ -49,6 +49,8 @@ public partial class FrmGitHubActions : Form
         {
             lista.BackColor = SystemInformation.HighContrast ? SystemColors.Window : oscuro ? Color.FromArgb(40,40,43) : Color.White;
             lista.ForeColor = SystemInformation.HighContrast ? SystemColors.WindowText : oscuro ? Color.WhiteSmoke : Color.FromArgb(31,31,31);
+            TemaControlesOscuro.AplicarRejilla(lista, oscuro);
+            ColumnasAdaptables.Actualizar(lista);
         }
         if (oscuro && !SystemInformation.HighContrast)
         {
@@ -199,6 +201,7 @@ public partial class FrmGitHubActions : Form
         lstWorkflows.BeginUpdate();
         try { lstWorkflows.Items.Clear(); foreach (var w in datos.Elementos) lstWorkflows.Items.Add(new ListViewItem(new[] { w.Id.ToString(), w.Nombre, w.Estado, w.Ruta }) { Tag = w.Id }); }
         finally { lstWorkflows.EndUpdate(); }
+        ColumnasAdaptables.Actualizar(lstWorkflows);
         paginaWorkflow = datos.Numero; masWorkflows = datos.HaySiguiente;
         lblPaginaWorkflow.Text = $"Página {datos.Numero} · Total {datos.Total}";
     }
@@ -210,6 +213,7 @@ public partial class FrmGitHubActions : Form
         lstEjecuciones.BeginUpdate();
         try { lstEjecuciones.Items.Clear(); foreach (var r in datos.Elementos.Where(r => GitHubActionsCleanupPreview.CumpleAntiguedad(r, Dias, ahora))) lstEjecuciones.Items.Add(new ListViewItem(new[] { r.Id.ToString(), r.Nombre, r.Rama, r.Estado, r.Resultado, Fecha(r.Creada), Fecha(r.Actualizada) }) { Tag = r }); }
         finally { lstEjecuciones.EndUpdate(); }
+        ColumnasAdaptables.Actualizar(lstEjecuciones);
         paginaRuns = datos.Numero; masRuns = datos.HaySiguiente;
         lblEjecuciones.Text = "Ejecuciones";
         lblPagina.Text = $"Página {datos.Numero} · Visibles {lstEjecuciones.Items.Count} de {datos.Elementos.Count} · Total API {datos.Total} · Antigüedad: {cmbAntiguedad.Text}";

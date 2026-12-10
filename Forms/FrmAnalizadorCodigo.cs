@@ -26,6 +26,7 @@ namespace AOUpdate
         private bool interfazInicializada;
         private readonly bool ejecutarInterfaz;
         private bool resultadosValidos;
+        private ProgresoOscuroAnalizador progresoOscuro;
 
         // Constructor sin argumentos necesario para el diseñador de Visual Studio.
         public FrmAnalizadorCodigo()
@@ -57,23 +58,8 @@ namespace AOUpdate
 
         private void InicializarInterfaz()
         {
-            // Dibujo y ajustes exclusivos de ejecución: el diseñador usa controles nativos.
-            listaHallazgos.DrawColumnHeader += listaHallazgos_DrawColumnHeader;
-            listaHallazgos.DrawItem += listaHallazgos_DrawItem;
-            listaHallazgos.DrawSubItem += listaHallazgos_DrawSubItem;
-            listaHallazgos.SizeChanged += listaHallazgos_SizeChanged;
-            cboRegla.DrawItem += cboRegla_DrawItem;
-            cboGravedad.DrawItem += cboRegla_DrawItem;
-            btnCancelar.Paint += botonDeshabilitado_Paint;
-            btnCopiar.Paint += botonDeshabilitado_Paint;
-            btnRecomendacion.Paint += botonDeshabilitado_Paint;
-            btnCorregir.Paint += botonDeshabilitado_Paint;
-            btnAbrir.Paint += botonDeshabilitado_Paint;
-            btnRestaurar.Paint += botonDeshabilitado_Paint;
+            // El pintor común se instala únicamente en ejecución.
             listaHallazgos.HideSelection = false;
-            listaHallazgos.OwnerDraw = true;
-            cboRegla.DrawMode = DrawMode.OwnerDrawFixed;
-            cboGravedad.DrawMode = DrawMode.OwnerDrawFixed;
 
             txtCarpeta.Text = carpetaInicial;
             cboRegla.Items.AddRange(new object[] { "Todas", "ESPACIOS_FINALES", "LINEA_LARGA", "BLOQUE_DUPLICADO", "COMPLEJIDAD_ALTA", "JSON_INVALIDO", "XML_INVALIDO", "PHP_SINTAXIS", "JS_SINTAXIS", "CS_SINTAXIS", "CS_DUPLICADO" });
@@ -94,77 +80,151 @@ namespace AOUpdate
 
         private void AplicarTema(bool oscuro)
         {
-            var fondo = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
-            var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
-            var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
-            BackColor = fondo; ForeColor = texto;
-            cboRegla.TemaOscuro = oscuro;
-            cboGravedad.TemaOscuro = oscuro;
-            foreach (Control control in new Control[] { layoutPrincipal, panelCarpeta, panelAcciones, panelFiltros, panelResultado, lblCarpeta, lblRegla, lblEstado, chkLinterPhp, chkLinterJs, chkLinterCSharp, chkEstiloJson, panelOpciones, panelProgreso, panelCorrecciones, lblLimite, lblGravedad, lblUmbral, chkExcluirDesigner })
-            { control.BackColor = fondo; control.ForeColor = texto; }
-            foreach (Control control in new Control[] { txtCarpeta, cboRegla, listaHallazgos, numLimite, cboGravedad, numUmbral })
-            { control.BackColor = panel; control.ForeColor = texto; }
             foreach (Button boton in new[] { btnExaminar, btnAnalizar, btnCopiar, btnCerrar, btnCancelar, btnExportar, btnResumen, btnRecomendacion, btnCorregir, btnAbrir, btnRestaurar })
-            { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false;
-              boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
-              boton.ForeColor = texto; }
-            TemaControlesOscuro.AplicarNativos(this, oscuro);
+                boton.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosPersonalizadosVentana.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.Aplicar(this, oscuro);
+            listaHallazgos.BackColor = SystemInformation.HighContrast ? SystemColors.Window : oscuro ? Color.FromArgb(40, 40, 43) : Color.White;
+            listaHallazgos.ForeColor = ForeColor;
+            TemaControlesOscuro.AplicarRejilla(listaHallazgos, oscuro);
+
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            ayuda.SetToolTip(btnExaminar, "Selecciona la carpeta que deseas analizar.");
+            ayuda.SetToolTip(btnAnalizar, "Analiza los archivos locales con las opciones seleccionadas.");
+            ayuda.SetToolTip(btnCopiar, "Copia el hallazgo seleccionado al portapapeles.");
+            ayuda.SetToolTip(btnCerrar, "Cierra el analizador de código.");
+            ayuda.SetToolTip(btnCancelar, "Solicita la cancelación del análisis en curso.");
+            ayuda.SetToolTip(btnExportar, "Exporta los resultados a un archivo CSV.");
+            ayuda.SetToolTip(btnResumen, "Muestra el resumen de los hallazgos.");
+            ayuda.SetToolTip(btnRecomendacion, "Muestra la recomendación del hallazgo seleccionado.");
+            ayuda.SetToolTip(btnCorregir, "Abre la vista previa de la corrección antes de aplicarla.");
+            ayuda.SetToolTip(btnAbrir, "Abre el archivo del hallazgo seleccionado en su línea.");
+            ayuda.SetToolTip(btnRestaurar, "Deshace la última corrección mediante la copia de seguridad.");
+
+            // ProgressBar nativo en claro/alto contraste; en oscuro, el control nativo
+            // no respeta de forma fiable BackColor. No se altera InitializeComponent.
+            if (oscuro && !SystemInformation.HighContrast)
+            {
+                int indice = panelProgreso.Controls.GetChildIndex(barraProgreso);
+                progresoOscuro = new ProgresoOscuroAnalizador
+                {
+                    Size = barraProgreso.Size,
+                    Margin = barraProgreso.Margin,
+                    Anchor = barraProgreso.Anchor,
+                    TabIndex = barraProgreso.TabIndex
+                };
+                panelProgreso.SuspendLayout();
+                try
+                {
+                    barraProgreso.Visible = false;
+                    panelProgreso.Controls.Add(progresoOscuro);
+                    panelProgreso.Controls.SetChildIndex(progresoOscuro, indice);
+                }
+                finally { panelProgreso.ResumeLayout(true); }
+            }
+        }
+
+        private void CambiarProgreso(bool activo)
+        {
+            if (progresoOscuro != null)
+            {
+                progresoOscuro.CambiarActividad(activo);
+                return;
+            }
+            barraProgreso.Style = activo ? ProgressBarStyle.Marquee : ProgressBarStyle.Blocks;
+            if (activo) barraProgreso.MarqueeAnimationSpeed = 25;
+            else barraProgreso.Value = 0;
         }
 
         private void AjustarColumnaDescripcion()
         {
-            if (!interfazInicializada || !modoOscuroActual) return;
-            // Mantiene el ancho mínimo y ocupa la zona libre de la cabecera al ampliar la ventana.
-            int disponible = listaHallazgos.ClientSize.Width - colArchivo.Width - colLinea.Width - colRegla.Width - colGravedad.Width;
-            int ancho = Math.Max(365, disponible);
-            if (colDescripcion.Width != ancho) colDescripcion.Width = ancho;
+            if (!interfazInicializada) return;
+            ColumnasAdaptables.Actualizar(listaHallazgos);
         }
 
-        private void listaHallazgos_SizeChanged(object sender, EventArgs e) => AjustarColumnaDescripcion();
-
-        private void botonDeshabilitado_Paint(object sender, PaintEventArgs e)
+        // Indicador indeterminado: no representa un porcentaje que el análisis no conoce.
+        private sealed class ProgresoOscuroAnalizador : Control
         {
-            if (!modoOscuroActual || sender is not Button boton || boton.Enabled) return;
-            var interior = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
-            using var fondo = new SolidBrush(boton.BackColor);
-            e.Graphics.FillRectangle(fondo, interior);
-            TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, interior,
-                Color.FromArgb(174, 181, 193), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        }
+            private readonly System.Windows.Forms.Timer animacion = new() { Interval = 35 };
+            private bool activo;
+            private bool temporizadorLiberado;
+            private int fase;
 
-        private void listaHallazgos_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)
-        {
-            if (!modoOscuroActual) { e.DrawDefault = true; return; }
-            using var fondo = new SolidBrush(Color.FromArgb(58, 65, 78));
-            e.Graphics.FillRectangle(fondo, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, e.Header.Text, listaHallazgos.Font,
-                Rectangle.Inflate(e.Bounds, -5, 0), listaHallazgos.ForeColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-            using var borde = new Pen(Color.FromArgb(85, 91, 102));
-            e.Graphics.DrawLine(borde, e.Bounds.Right - 1, e.Bounds.Top, e.Bounds.Right - 1, e.Bounds.Bottom);
-        }
+            internal ProgresoOscuroAnalizador()
+            {
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                    ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                TabStop = false;
+                AccessibleRole = AccessibleRole.ProgressBar;
+                AccessibleName = "Progreso del análisis";
+                AccessibleDescription = "Sin análisis en curso.";
+                animacion.Tick += (_, _) => { fase = (fase + 1) % 100; Invalidate(); };
+            }
 
-        private void listaHallazgos_DrawItem(object sender, DrawListViewItemEventArgs e)
-        {
-            if (listaHallazgos.View != View.Details) e.DrawDefault = true;
-        }
+            internal void CambiarActividad(bool valor)
+            {
+                activo = valor;
+                fase = 0;
+                AccessibleDescription = activo ? "Análisis en curso, progreso indeterminado." : "Sin análisis en curso.";
+                ActualizarAnimacion();
+                Invalidate();
+            }
 
-        private void listaHallazgos_DrawSubItem(object sender, DrawListViewSubItemEventArgs e)
-        {
-            e.DrawDefault = true;
-        }
+            private void ActualizarAnimacion()
+            {
+                if (temporizadorLiberado) return;
+                if (activo && Visible && IsHandleCreated && !IsDisposed && !Disposing) animacion.Start();
+                else animacion.Stop();
+            }
 
-        private void cboRegla_DrawItem(object sender, DrawItemEventArgs e)
-        {
-            if (sender is not ComboBox combo || e.Index < 0 || e.Index >= combo.Items.Count) return;
-            bool seleccionado = (e.State & DrawItemState.Selected) != 0;
-            var fondo = seleccionado ? SystemColors.Highlight : combo.BackColor;
-            var texto = seleccionado ? SystemColors.HighlightText : combo.ForeColor;
-            using var brocha = new SolidBrush(fondo);
-            e.Graphics.FillRectangle(brocha, e.Bounds);
-            TextRenderer.DrawText(e.Graphics, combo.GetItemText(combo.Items[e.Index]), combo.Font,
-                e.Bounds, texto, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-            e.DrawFocusRectangle();
+            protected override void OnVisibleChanged(EventArgs e)
+            {
+                base.OnVisibleChanged(e);
+                ActualizarAnimacion();
+            }
+
+            protected override void OnHandleCreated(EventArgs e)
+            {
+                base.OnHandleCreated(e);
+                ActualizarAnimacion();
+            }
+
+            protected override void OnHandleDestroyed(EventArgs e)
+            {
+                if (!temporizadorLiberado) animacion.Stop();
+                base.OnHandleDestroyed(e);
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+                if (ClientSize.Width < 3 || ClientSize.Height < 3) return;
+                bool altoContraste = SystemInformation.HighContrast;
+                using var fondo = new SolidBrush(altoContraste ? SystemColors.Window : Color.FromArgb(40, 40, 43));
+                using var borde = new Pen(altoContraste ? SystemColors.WindowText : Color.FromArgb(85, 91, 102));
+                e.Graphics.FillRectangle(fondo, ClientRectangle);
+                e.Graphics.DrawRectangle(borde, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+                if (!activo) return;
+                Rectangle interior = Rectangle.Inflate(ClientRectangle, -1, -1);
+                int ancho = Math.Max(1, interior.Width / 3);
+                int x = interior.Left - ancho + (int)((interior.Width + ancho) * (fase / 99.0));
+                Rectangle segmento = Rectangle.Intersect(interior, new Rectangle(x, interior.Top, ancho, interior.Height));
+                using var relleno = new SolidBrush(altoContraste ? SystemColors.Highlight : Color.FromArgb(15, 108, 189));
+                if (segmento.Width > 0) e.Graphics.FillRectangle(relleno, segmento);
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing && !temporizadorLiberado)
+                {
+                    temporizadorLiberado = true;
+                    animacion.Stop();
+                    animacion.Dispose();
+                }
+                base.Dispose(disposing);
+            }
         }
 
         private void btnExaminar_Click(object sender, EventArgs e)
@@ -199,8 +259,7 @@ namespace AOUpdate
             var token = fuente.Token;
             numLimite.Enabled = false; btnCancelar.Enabled = true;
             btnExportar.Enabled = false; btnResumen.Enabled = false;
-            barraProgreso.Style = ProgressBarStyle.Marquee;
-            barraProgreso.MarqueeAnimationSpeed = 25;
+            CambiarProgreso(true);
             IProgress<int> Progreso(string fase) => new Progress<int>(cantidad =>
             {
                 if (!IsDisposed && !Disposing && analizando && cancelacionAnalisis == fuente && !token.IsCancellationRequested)
@@ -274,7 +333,7 @@ namespace AOUpdate
                     analizando = false; btnAnalizar.Enabled = true;
                     ActualizarAcciones();
                     numLimite.Enabled = true; numUmbral.Enabled = true; chkExcluirDesigner.Enabled = true; btnCancelar.Enabled = false;
-                    barraProgreso.Style = ProgressBarStyle.Blocks; barraProgreso.Value = 0;
+                    CambiarProgreso(false);
                     btnExaminar.Enabled = true; txtCarpeta.Enabled = true; chkLinterPhp.Enabled = true; chkLinterJs.Enabled = true; chkLinterCSharp.Enabled = true; chkEstiloJson.Enabled = true;
                 }
             }

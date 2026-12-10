@@ -36,6 +36,7 @@ namespace AOUpdate
                 }
             }
             finally { lvCambios.EndUpdate(); }
+            AjustarAnchoActividad();
             // Restaurar entradas no llama a AddLine: evita duplicar Toast y resultados.
             AutoScrollAlFinal();
         }
@@ -63,10 +64,10 @@ namespace AOUpdate
             }
             foreach (Button boton in new[] { btnAgregarRepositorio, btnQuitarRepositorio })
             {
-                boton.BackColor = oscuro ? Color.FromArgb(60, 60, 60) : Color.FromArgb(246, 248, 251);
+                boton.BackColor = oscuro ? Color.FromArgb(40, 40, 43) : Color.White;
                 boton.ForeColor = texto;
                 boton.FlatStyle = FlatStyle.Flat;
-                boton.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(85, 85, 85) : Color.FromArgb(208, 216, 226);
+                boton.FlatAppearance.BorderColor = oscuro ? Color.FromArgb(85, 91, 102) : Color.FromArgb(205, 212, 222);
             }
         }
 

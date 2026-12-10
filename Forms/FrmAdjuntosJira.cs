@@ -102,6 +102,7 @@ namespace AOUpdate
                 }
             }
             finally { lista.EndUpdate(); }
+            ColumnasAdaptables.Actualizar(lista, columnaRelleno: 0);
             lblEstado.Text = $"Mostrando {visibles.Count} de {adjuntos.Count} adjunto(s) · " +
                 $"Total: {JiraAttachmentView.TamanoTotal(adjuntos) / 1024.0:N1} KB";
             ActualizarBotones();

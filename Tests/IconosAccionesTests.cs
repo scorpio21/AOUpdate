@@ -18,6 +18,24 @@ public class IconosAccionesTests
     }
 
     [Theory]
+    [InlineData("btnImportar", "IconoBtnImportarIcono")]
+    [InlineData("btnExportar", "IconoBtnExportar")]
+    [InlineData("btnTodos", "IconoBtnSeleccionar")]
+    [InlineData("btnNinguno", "IconoBtnQuitar")]
+    [InlineData("btnCambiar", "IconoBtnEditar")]
+    [InlineData("btnRestaurar", "IconoBtnDeshacer")]
+    [InlineData("btnRestablecer", "IconoBtnDeshacer")]
+    [InlineData("btnAplicar", "IconoBtnAceptar")]
+    [InlineData("btnCerrar", "IconoBtnCerrar")]
+    public void GestorIconosTieneIconosPredeterminados(string control, string clave)
+    {
+        var destino = Assert.Single(DestinosIconos.BotonesSecundarios, b => b.Tipo == "FrmGestorIconos" && b.Control == control);
+        Assert.Equal(clave, destino.IconoPredeterminado);
+        Assert.Equal(clave, DestinosIconos.IconosSugeridosPorAccion[destino.Nombre]);
+        Assert.Contains(clave, DestinosIconos.CatalogoBotones.Keys);
+    }
+
+    [Theory]
     [InlineData("btnAplicarSeleccionIssue", "Aplicar selección de Issue", "IconoBtnAceptar")]
     [InlineData("btnCancelarSeleccionIssue", "Cancelar selección de Issue", "IconoBtnCancelar")]
     [InlineData("btnSeleccionarEtiquetas", "Seleccionar etiquetas", "IconoBtnTag")]

@@ -33,6 +33,7 @@ namespace AOUpdate
                 var archivos = await PrimerCommitProyecto.ListarAsync(carpeta, fuente.Token);
                 if (IsDisposed || Disposing) return;
                 foreach (var a in archivos) { var item = new ListViewItem(a.Ruta) { Tag = a }; item.SubItems.Add(a.Bytes.ToString()); item.SubItems.Add(a.Aviso); lista.Items.Add(item); item.Checked = a.Permitido && a.Aviso.Length == 0; }
+                ColumnasAdaptables.Actualizar(lista);
                 lblEstado.Text = $"{archivos.Count} archivos. Revisa la selección; la detección de secretos no es exhaustiva.";
             }
             catch (Exception ex) { if (!IsDisposed && !Disposing) lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message); }

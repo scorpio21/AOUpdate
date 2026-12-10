@@ -97,6 +97,7 @@ namespace AOUpdate
 
             AplicarTemaToast();
             AplicarAcentoPersonalizado();
+            AplicarEstiloBotonesPrincipales();
             // Evita resaltados blancos con texto blanco en la barra de menús.
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(config.ModoOscuro));
 
@@ -118,6 +119,7 @@ namespace AOUpdate
 
 
             if (ayudaConfiguracion != null) ayudaConfiguracion.ModoOscuro = oscuro;
+            if (ayudaBotonesPrincipales != null) ayudaBotonesPrincipales.ModoOscuro = oscuro;
             cambiarTemaRapidoToolStripMenuItem.Text = oscuro ? "☀ Modo claro" : "☾ Modo oscuro";
             cambiarTemaRapidoToolStripMenuItem.ToolTipText = "Cambiar tema con un clic";
         }
@@ -173,6 +175,7 @@ namespace AOUpdate
             btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
             btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
             AplicarAcentoPersonalizado();
+            AplicarEstiloBotonesPrincipales();
             TemaControlesOscuro.AplicarNativos(this, false);
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(false));
             menuStrip1.Invalidate(true);
@@ -186,7 +189,7 @@ namespace AOUpdate
             var textoClaro = Color.White;
             btnCancelarOperacion.BackColor = Color.FromArgb(85, 43, 43);
             btnCancelarOperacion.ForeColor = Color.White;
-            var acento = Color.FromArgb(60, 60, 60);
+            var acento = Color.FromArgb(40, 40, 43);
 
             this.BackColor = bgOscuro;
             this.ForeColor = textoClaro;
@@ -222,7 +225,7 @@ namespace AOUpdate
                     btn.ForeColor = textoClaro;
                     btn.FlatStyle = FlatStyle.Flat;
                     btn.FlatAppearance.BorderSize = 1;
-                    btn.FlatAppearance.BorderColor = Color.FromArgb(80, 80, 80);
+                    btn.FlatAppearance.BorderColor = Color.FromArgb(85, 91, 102);
                 }
             }
 
@@ -251,6 +254,7 @@ namespace AOUpdate
                 }
             }
             AplicarAcentoPersonalizado();
+            AplicarEstiloBotonesPrincipales();
             TemaControlesOscuro.AplicarNativos(this, true);
             menuStrip1.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(true));
             menuStrip1.Invalidate(true);

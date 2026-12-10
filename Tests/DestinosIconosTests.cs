@@ -12,6 +12,9 @@ public class DestinosIconosTests
     [InlineData("btnAbrirCarpeta", "IconoBtnCarpeta")]
     [InlineData("btnCambiarRama", "IconoBtnCambiarRama")]
     [InlineData("btnDescartar", "IconoBtnDescartarCambios")]
+    [InlineData("btnAgregarRepositorio", "IconoBtnAgregarRepositorio")]
+    [InlineData("btnQuitarRepositorio", "IconoBtnQuitarRepositorio")]
+    [InlineData("btnCancelarOperacion", "IconoBtnCancelar")]
     public void BotonPrincipalTieneIconoPredeterminadoYAyuda(string control, string recurso)
     {
         var destino = Assert.Single(DestinosIconos.BotonesPrincipales, b => b.Control == control);

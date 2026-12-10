@@ -79,6 +79,7 @@ namespace AOUpdate
                     }
                 }
                 finally { lvProyectos.EndUpdate(); }
+                ColumnasAdaptables.Actualizar(lvProyectos, columnaRelleno: 1);
                 lblEstado.Text = $"{lista.Count} proyectos encontrados (máximo 500).";
             });
         }
@@ -101,6 +102,7 @@ namespace AOUpdate
                 var item = new ListViewItem(proyecto.Nombre) { Tag = proyectos.Count - 1 };
                 item.SubItems.Add(proyecto.Ruta); item.SubItems.Add(proyecto.Visibilidad);
                 lvProyectos.Items.Add(item);
+                ColumnasAdaptables.Actualizar(lvProyectos, columnaRelleno: 1);
                 item.Selected = true; item.EnsureVisible();
                 lblEstado.Text = "Proyecto creado: " + proyecto.Ruta + ". Copia su URL para configurar Git.";
             });

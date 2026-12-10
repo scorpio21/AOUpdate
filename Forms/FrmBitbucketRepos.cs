@@ -136,6 +136,7 @@ public partial class FrmBitbucketRepos : Form
         lista.BeginUpdate();
         try { lista.Items.Clear(); foreach (var r in repos.Where(r => (r.Nombre + " " + r.Ruta).Contains(txtFiltro.Text, StringComparison.OrdinalIgnoreCase))) lista.Items.Add(new ListViewItem(new[] { r.Nombre,r.Ruta,r.Visibilidad }) { Tag = r }); }
         finally { lista.EndUpdate(); }
+        ColumnasAdaptables.Actualizar(lista, columnaRelleno: 1);
         ActualizarAcciones();
     }
     private async void GrupoChanged(object sender, EventArgs e)

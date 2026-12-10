@@ -93,16 +93,9 @@ namespace AOUpdate
                         boton.BackColor = altoContraste ? SystemColors.Control : principal ? Color.FromArgb(15, 108, 189) : destructivo ? Color.FromArgb(160, 48, 48) : tarjeta;
                         boton.ForeColor = !altoContraste && (principal || destructivo) ? Color.White : texto;
                         boton.FlatAppearance.BorderColor = principal || destructivo ? boton.BackColor : borde;
-                        boton.FlatAppearance.BorderSize = altoContraste ? 1 : 0;
-                        boton.Paint -= PintarBordeBoton;
-                        boton.Paint += PintarBordeBoton;
-                        boton.FlatAppearance.MouseOverBackColor = altoContraste ? SystemColors.Highlight : principal ? Color.FromArgb(20, 125, 210) : destructivo ? Color.FromArgb(185, 55, 55) : oscuro ? Color.FromArgb(54, 54, 58) : Color.FromArgb(232, 239, 248);
-                        boton.FlatAppearance.MouseDownBackColor = altoContraste ? SystemColors.Highlight : principal ? Color.FromArgb(12, 87, 153) : destructivo ? Color.FromArgb(135, 40, 40) : oscuro ? Color.FromArgb(65, 65, 69) : Color.FromArgb(220, 230, 242);
-                        Redondear(boton);
-                        boton.SizeChanged -= ActualizarForma;
-                        boton.SizeChanged += ActualizarForma;
-                        boton.Paint -= PintarDeshabilitado;
-                        boton.Paint += PintarDeshabilitado;
+                        AplicarFormaBoton(boton,
+                            altoContraste ? SystemColors.Highlight : principal ? Color.FromArgb(20, 125, 210) : destructivo ? Color.FromArgb(185, 55, 55) : oscuro ? Color.FromArgb(54, 54, 58) : Color.FromArgb(232, 239, 248),
+                            altoContraste ? SystemColors.Highlight : principal ? Color.FromArgb(12, 87, 153) : destructivo ? Color.FromArgb(135, 40, 40) : oscuro ? Color.FromArgb(65, 65, 69) : Color.FromArgb(220, 230, 242));
                     }
                     if (c is ComboBox combo)
                     {
@@ -119,6 +112,23 @@ namespace AOUpdate
             }
             Pintar(form);
             TemaControlesOscuro.AplicarNativos(form, oscuro);
+        }
+
+        // Reutilizable en ventanas con una paleta propia: no cambia fondo, texto ni acento.
+        internal static void AplicarFormaBoton(Button boton, Color sobre, Color pulsado)
+        {
+            bool altoContraste = SystemInformation.HighContrast;
+            boton.FlatAppearance.BorderSize = altoContraste ? 1 : 0;
+            boton.FlatAppearance.MouseOverBackColor = sobre;
+            boton.FlatAppearance.MouseDownBackColor = pulsado;
+            boton.Paint -= PintarBordeBoton;
+            boton.Paint += PintarBordeBoton;
+            Redondear(boton);
+            boton.SizeChanged -= ActualizarForma;
+            boton.SizeChanged += ActualizarForma;
+            boton.Paint -= PintarDeshabilitado;
+            boton.Paint += PintarDeshabilitado;
+            boton.Invalidate();
         }
 
         private static void RepintarCampo(object sender, EventArgs e) => ((Control)sender).Parent?.Invalidate();

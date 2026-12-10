@@ -30,8 +30,14 @@ namespace AOUpdate
 
         private void manualToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            MostrarManual(this);
+        }
+
+        internal void MostrarManual(Form origen)
+        {
+            if (ManualChmViewer.Abrir(origen.GetType().Name)) return;
             using var ventana = new FrmManual(config.ModoOscuro);
-            ReviewNavigation.Mostrar(this, ventana);
+            ReviewNavigation.Mostrar(origen, ventana);
         }
 
         private void MostrarAcercaDe()

@@ -59,6 +59,7 @@ namespace AOUpdate
                 }
             }
             finally { lvPlugins.EndUpdate(); }
+            ColumnasAdaptables.Actualizar(lvPlugins);
             lblEstado.Text = $"{plugins.Count} complementos válidos. {errores.Count} archivos rechazados.";
             if (errores.Count > 0) lblEstado.Text += " " + string.Join(" | ", errores.Take(2));
             ActualizarBotones();

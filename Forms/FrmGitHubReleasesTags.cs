@@ -17,6 +17,9 @@ public partial class FrmGitHubReleasesTags : Form
     private Label repoOcupado;
     private bool temaOscuro;
     private AyudaEmergente ayuda;
+    private int anchoNaturalUltimaColumna;
+    private bool ajustandoUltimaColumna;
+    private bool ultimaColumnaManual;
     public FrmGitHubReleasesTags() { InitializeComponent(); }
     public FrmGitHubReleasesTags(bool oscuro, string repo) : this()
     {
@@ -56,6 +59,12 @@ public partial class FrmGitHubReleasesTags : Form
         ayuda.SetToolTip(btnHistorial, "Consulta la auditoría local de releases y tags, sin realizar operaciones remotas.");
         ayuda.SetToolTip(btnCerrar, "Vuelve a la ventana principal.");
         ayuda.SetToolTipCeldasRecortadas(lista);
+        lista.SizeChanged += (_, _) => AjustarUltimaColumna();
+        _ = new ColumnasAdaptables.CambiosManualesCabecera(lista, indice =>
+        {
+            if (!ajustandoUltimaColumna && lista.Columns.Count > 0 && indice == lista.Columns.Count - 1)
+                ultimaColumnaManual = true;
+        });
         lblEstado.AutoEllipsis = false;
         ayuda.SetToolTipAnclado(lblEstado, lblEstado.Text, "Estado de GitHub");
         lblEstado.TextChanged += (_, _) => ayuda.SetToolTipAnclado(lblEstado, lblEstado.Text, "Estado de GitHub");
@@ -112,6 +121,7 @@ public partial class FrmGitHubReleasesTags : Form
     private void Invalidar()
     {
         repoConsultado = null; haySiguiente = false; pagina = 1;
+        anchoNaturalUltimaColumna = 0;
         lista.Items.Clear(); lista.Columns.Clear();
         lblEstado.Text = "Pulsa Consultar para cargar el inventario.";
         Actualizar();
@@ -174,6 +184,7 @@ public partial class FrmGitHubReleasesTags : Form
             lista.BeginUpdate();
             try
             {
+                anchoNaturalUltimaColumna = 0;
                 lista.Items.Clear(); lista.Columns.Clear();
                 lista.Columns.Add("ID", 90); lista.Columns.Add("Tag", 130); lista.Columns.Add("Nombre", 190);
                 lista.Columns.Add("Estado", 105); lista.Columns.Add("Publicada", 145); lista.Columns.Add("Archivos", 85);
@@ -191,6 +202,7 @@ public partial class FrmGitHubReleasesTags : Form
             lista.BeginUpdate();
             try
             {
+                anchoNaturalUltimaColumna = 0;
                 lista.Items.Clear(); lista.Columns.Clear();
                 lista.Columns.Add("Tag remoto", 300); lista.Columns.Add("Commit SHA", 475);
                 foreach (var t in datos.Elementos) lista.Items.Add(new ListViewItem(new[] { t.Nombre, t.Sha }) { Tag = t });
@@ -215,6 +227,23 @@ public partial class FrmGitHubReleasesTags : Form
                     ancho = Math.Max(ancho, TextRenderer.MeasureText(fila.SubItems[columna.Index].Text, lista.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width);
             columna.Width = Math.Max(columna.Width, ancho + Math.Max(24, DeviceDpi * 24 / 96));
         }
+        ultimaColumnaManual = false;
+        anchoNaturalUltimaColumna = lista.Columns.Count == 0 ? 0 : lista.Columns[lista.Columns.Count - 1].Width;
+        AjustarUltimaColumna();
+    }
+
+    private void AjustarUltimaColumna()
+    {
+        if (ajustandoUltimaColumna || ultimaColumnaManual || anchoNaturalUltimaColumna <= 0 ||
+            lista.Columns.Count == 0 || lista.ClientSize.Width <= 0) return;
+        long ocupado = 0;
+        for (int i = 0; i < lista.Columns.Count - 1; i++) ocupado += lista.Columns[i].Width;
+        var ultima = lista.Columns[lista.Columns.Count - 1];
+        int ancho = PoliticaColumnas.Relleno(anchoNaturalUltimaColumna, lista.ClientSize.Width - 2, ocupado);
+        if (ultima.Width == ancho) return;
+        ajustandoUltimaColumna = true;
+        try { ultima.Width = ancho; }
+        finally { ajustandoUltimaColumna = false; }
     }
 
     private bool ConfirmarBorrado(string titulo, string detalle, CancellationToken ct)

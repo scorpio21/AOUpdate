@@ -63,13 +63,13 @@ namespace AOUpdate.Core
         {
             new("btnActualizar", "Actualizar", "IconoBtnActualizar", "Actualiza el repositorio mediante fetch y pull de la rama actual."),
             new("btnComprobar", "Comprobar", "IconoBtnComprobar", "Comprueba el estado del repositorio y sus cambios locales y remotos."),
-            new("btnSubir", "Commit + Push", "IconoBtnCommitPush", "Abre el diálogo para seleccionar cambios, escribir el mensaje y subir el commit."),
+            new("btnSubir", "Commit + Push", "IconoBtnCommitPush", "Selecciona cambios y crea un commit; si no hay cambios locales, permite subir commits pendientes o publicar una rama."),
             new("btnAbrirCarpeta", "Abrir carpeta", "IconoBtnCarpeta", "Abre la carpeta del repositorio actual en el Explorador de Windows."),
             new("btnCambiarRama", "Cambiar rama", "IconoBtnCambiarRama", "Abre el selector para cambiar de rama del repositorio."),
             new("btnDescartar", "Descartar cambios", "IconoBtnDescartarCambios", "Descarta cambios locales según la operación y las protecciones de seguridad configuradas. Revisa los cambios antes de continuar."),
-            new("btnCancelarOperacion", "Cancelar operación"),
-            new("btnAgregarRepositorio", "Añadir repositorio"),
-            new("btnQuitarRepositorio", "Quitar repositorio"),
+            new("btnCancelarOperacion", "Cancelar operación", "IconoBtnCancelar", "Solicita cancelar la operación Git en curso. Comprueba el estado del repositorio después de cancelarla."),
+            new("btnAgregarRepositorio", "Añadir repositorio", "IconoBtnAgregarRepositorio", "Selecciona una carpeta para registrar un repositorio local en AOUpdate."),
+            new("btnQuitarRepositorio", "Quitar repositorio", "IconoBtnQuitarRepositorio", "Quita el repositorio seleccionado de la lista de AOUpdate. No borra sus archivos ni el remoto."),
         };
     }
 }

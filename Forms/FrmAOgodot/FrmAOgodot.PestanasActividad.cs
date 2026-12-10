@@ -54,6 +54,7 @@ namespace AOUpdate
         {
             historialRepoCargado = null;
             lvHistorial.Items.Clear();
+            AjustarColumnasHistorial();
         }
 
         private void CancelarConsultaHistorial()
@@ -103,6 +104,7 @@ namespace AOUpdate
                 lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "Cargando historial…" }));
             }
             finally { lvHistorial.EndUpdate(); }
+            AjustarColumnasHistorial();
             try
             {
                 // Validar HEAD antes de recuperar historial persistido.
@@ -142,7 +144,7 @@ namespace AOUpdate
                         lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "Este repositorio todavía no tiene commits." }));
                     historialRepoCargado = ruta;
                 }
-                finally { lvHistorial.EndUpdate(); }
+                finally { lvHistorial.EndUpdate(); AjustarColumnasHistorial(); }
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
@@ -151,6 +153,7 @@ namespace AOUpdate
                 {
                     lvHistorial.Items.Clear();
                     lvHistorial.Items.Add(new ListViewItem(new[] { "", "", "No se pudo consultar Git: " + ex.Message }));
+                    AjustarColumnasHistorial();
                 }
             }
             finally
@@ -160,14 +163,9 @@ namespace AOUpdate
             }
         }
 
-        private void lvHistorial_Resize(object sender, EventArgs e) => AjustarColumnasHistorial();
+        private void lvHistorial_Resize(object sender, EventArgs e) => ColumnasAdaptables.Reajustar(lvHistorial);
 
-        private void AjustarColumnasHistorial()
-        {
-            if (lvHistorial.Columns.Count == 3)
-                colHistorialMensaje.Width = Math.Max(120, lvHistorial.ClientSize.Width -
-                    colHistorialSha.Width - colHistorialFecha.Width - 8);
-        }
+        private void AjustarColumnasHistorial() => ColumnasAdaptables.Actualizar(lvHistorial);
 
         private void lvHistorial_DoubleClick(object sender, EventArgs e)
         {

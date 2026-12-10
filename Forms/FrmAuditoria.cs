@@ -18,7 +18,7 @@ namespace AOUpdate
         public FrmAuditoria(bool oscuro)
         {
             InitializeComponent();
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
             IconosPersonalizadosVentana.Registrar(this);
             Icon = AOUpdate.Core.IconosAplicacion.AuditoriaGit;
             cboOperacion.Items.Add("Todas");
@@ -33,17 +33,28 @@ namespace AOUpdate
 
         private void AplicarTema(bool oscuro)
         {
-            var fondo = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
-            var panel = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
-            var texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
-            BackColor = fondo; ForeColor = texto;
-            foreach (Control c in new Control[] { layout, filtros, botones, lblDesde, lblHasta, lblRepo, lblOperacion, lblResultado, lblUsuario, lblEstado, chkFechas, chkOcultarSinUsuario, filaFechas, filaFiltros })
-            { c.BackColor = fondo; c.ForeColor = texto; }
-            foreach (Control c in new Control[] { txtRepo, txtUsuario, cboOperacion, cboResultado, lista })
-            { c.BackColor = panel; c.ForeColor = texto; }
             foreach (Button b in new[] { btnAplicar, btnActualizar, btnExportar, btnCerrar })
-            { b.FlatStyle = FlatStyle.Flat; b.UseVisualStyleBackColor = false; b.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243); b.ForeColor = texto; }
-            TemaControlesOscuro.AplicarNativos(this, oscuro);
+                b.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, oscuro);
+            IconosPersonalizadosVentana.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
+            TemaControlesOscuro.Aplicar(this, oscuro);
+            lista.BackColor = SystemInformation.HighContrast ? SystemColors.Window : oscuro ? Color.FromArgb(40, 40, 43) : Color.White;
+            lista.ForeColor = ForeColor;
+            TemaControlesOscuro.AplicarRejilla(lista, oscuro);
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            ayuda.SetToolTip(btnAplicar, "Aplica los filtros al historial de auditoría local.");
+            ayuda.SetToolTip(btnActualizar, "Vuelve a leer el historial de operaciones Git.");
+            ayuda.SetToolTip(btnExportar, "Exporta los registros filtrados a un archivo CSV.");
+            ayuda.SetToolTip(btnCerrar, "Cierra la auditoría de operaciones Git.");
+            // DateTimePicker conserva su comportamiento nativo; Windows puede ignorar estos colores.
+            foreach (var fecha in new[] { fechaDesde, fechaHasta })
+            {
+                fecha.CalendarMonthBackground = lista.BackColor;
+                fecha.CalendarForeColor = ForeColor;
+                fecha.CalendarTitleBackColor = lista.BackColor;
+                fecha.CalendarTitleForeColor = ForeColor;
+            }
         }
         private void chkFechas_CheckedChanged(object sender, EventArgs e) => fechaDesde.Enabled = fechaHasta.Enabled = chkFechas.Checked;
         private void Cargar()
@@ -78,6 +89,8 @@ namespace AOUpdate
                     }
                 }
                 finally { lista.EndUpdate(); }
+                ColumnasAdaptables.Actualizar(lista, columnaRelleno: colCategoria.Index,
+                    columnaLimitada: colRepositorio.Index, maximoColumna: 280);
                 lblEstado.Text = $"{visibles.Count} de {entradas.Count} registros (últimos 10.000).";
                 btnExportar.Enabled = visibles.Count > 0;
             }

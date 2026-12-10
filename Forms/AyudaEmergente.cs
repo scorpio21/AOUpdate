@@ -167,10 +167,11 @@ internal sealed class AyudaEmergente : IDisposable
             if (hit.Item == null || hit.SubItem == null) return null;
             columna = hit.Item.SubItems.IndexOf(hit.SubItem);
             if (columna < 0 || columna >= lista.Columns.Count) return null;
-            int ancho = TextRenderer.MeasureText(hit.SubItem.Text, lista.Font,
+            int ancho = TextRenderer.MeasureText(hit.SubItem.Text, hit.SubItem.Font ?? lista.Font,
                 new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
             if (columna == 0 && lista.SmallImageList != null)
                 ancho += lista.SmallImageList.ImageSize.Width + Escala(lista, 4);
+            if (columna == 0 && lista.CheckBoxes) ancho += Escala(lista, 20);
             return ancho + Escala(lista, 8) > lista.Columns[columna].Width ? hit.SubItem : null;
         }
         void Mover(object sender, MouseEventArgs e)

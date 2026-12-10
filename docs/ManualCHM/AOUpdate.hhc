@@ -1,0 +1,54 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252"></head><body>
+<object type="text/site properties"><param name="ImageList" value="file://%systemroot%\AOUpdateMenu_v1010.bmp"><param name="Window Styles" value="0x800025"><param name="Image Width" value="16"><param name="Color Mask" value="0xff00ff"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Inicio"><param name="Local" value="index.htm"><param name="ImageNumber" value="8"></object>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="1. Primeros pasos"><param name="Local" value="cap01.htm"><param name="ImageNumber" value="10"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Repositorios locales: botones y captura"><param name="Local" value="cap01.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="2. Trabajo diario con Git"><param name="Local" value="cap02.htm"><param name="ImageNumber" value="12"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Comprobar, actualizar y publicar"><param name="Local" value="cap02.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="3. Ramas, diferencias y versiones"><param name="Local" value="cap03.htm"><param name="ImageNumber" value="14"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Gestión de etiquetas Git (Tags)"><param name="Local" value="cap03.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="4. Repositorios remotos y publicación"><param name="Local" value="cap04.htm"><param name="ImageNumber" value="16"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Crear, editar y eliminar etiquetas"><param name="Local" value="cap04.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="5. Revisiones e incidencias"><param name="Local" value="cap05.htm"><param name="ImageNumber" value="18"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Comentarios y publicación de revisiones"><param name="Local" value="cap05.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="6. GitHub Actions: mantenimiento seguro"><param name="Local" value="cap06.htm"><param name="ImageNumber" value="20"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Actions e inventario de releases"><param name="Local" value="cap06.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="7. Analizador de código"><param name="Local" value="cap07.htm"><param name="ImageNumber" value="22"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Captura del analizador"><param name="Local" value="cap07.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="8. Herramientas, aspecto y complementos"><param name="Local" value="cap08.htm"><param name="ImageNumber" value="24"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Gestor de iconos: claro y oscuro"><param name="Local" value="cap08.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="9. Configuración y seguridad"><param name="Local" value="cap09.htm"><param name="ImageNumber" value="26"></object>
+<ul>
+<li><object type="text/sitemap"><param name="Name" value="Botones de configuración"><param name="Local" value="cap09.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
+</ul>
+</li>
+<li><object type="text/sitemap"><param name="Name" value="10. Ayuda y resolución de problemas"><param name="Local" value="cap10.htm"><param name="ImageNumber" value="28"></object>
+</li>
+</ul></body></html>

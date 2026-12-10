@@ -71,6 +71,7 @@ public partial class FrmBitbucketPullRequests : Form
                 }
             }
             finally { lista.EndUpdate(); }
+            ColumnasAdaptables.Actualizar(lista);
             filtroCargado = cmbEstado.SelectedIndex;
             estadoIncierto = false;
             SeleccionChanged(this, EventArgs.Empty);

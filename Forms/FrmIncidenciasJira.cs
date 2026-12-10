@@ -148,6 +148,7 @@ namespace AOUpdate
                 tabla.Rows.Clear();
                 foreach (var i in resultado.Incidencias)
                     tabla.Rows.Add(i.Clave, i.Resumen, i.Estado, i.Asignado, i.Prioridad, i.Etiquetas, i.Actualizado);
+                ColumnasAdaptables.Actualizar(tabla, columnaRelleno: 1);
                 siguiente = resultado.EsUltima ? null : resultado.SiguienteToken;
                 lblEstadoBusqueda.Text = $"Página {pagina + 1} · {resultado.Incidencias.Count} incidencias mostradas" +
                     (siguiente == null ? " · Última página" : " · Hay más resultados");

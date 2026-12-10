@@ -47,19 +47,6 @@ namespace AOUpdate
                 control.HandleCreated += (_, _) => AplicarTemaNativo(control);
                 if (control.IsHandleCreated) AplicarTemaNativo(control);
             }
-            foreach (var boton in new[] { btnCambiar, btnRestaurar })
-            {
-                boton.Paint += (_, e) =>
-                {
-                    if (!temaOscuro || boton.Enabled || boton.Image != null) return;
-                    var interior = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
-                    using var fondo = new SolidBrush(boton.BackColor);
-                    e.Graphics.FillRectangle(fondo, interior);
-                    TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, interior,
-                        Color.FromArgb(174, 181, 193), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-                };
-                boton.EnabledChanged += (_, _) => boton.Invalidate();
-            }
             AjustarColumnas(this, EventArgs.Empty);
         }
 
@@ -119,24 +106,10 @@ namespace AOUpdate
         private void AjustarColumnas(object sender, EventArgs e)
         {
             if (ruta == null || cargando || ajustandoColumnas) return;
+            if (ReferenceEquals(sender, lista)) { ColumnasAdaptables.Reajustar(lista); return; }
             ajustandoColumnas = true;
-            try
-            {
-                int anchoIcono = TextRenderer.MeasureText("Predeterminado", lista.Font).Width + 18;
-                foreach (ListViewItem item in lista.Items)
-                {
-                    if (item == null || item.SubItems.Count < 2) continue;
-                    anchoIcono = Math.Max(anchoIcono, TextRenderer.MeasureText(item.SubItems[1].Text, lista.Font).Width + 18);
-                }
-                int disponible = lista.ClientSize.Width;
-                int anchoElemento = Math.Max(100, disponible - anchoIcono);
-                if (colIcono.Width != anchoIcono) colIcono.Width = anchoIcono;
-                if (colElemento.Width != anchoElemento) colElemento.Width = anchoElemento;
-            }
-            finally
-            {
-                ajustandoColumnas = false;
-            }
+            try { ColumnasAdaptables.Actualizar(lista, columnaRelleno: 0); }
+            finally { ajustandoColumnas = false; }
         }
 
         internal static Icon IconoRecurso(string clave)
@@ -185,18 +158,139 @@ namespace AOUpdate
             CargarGrupos();
             AplicarTema(this, oscuro);
             ConfigurarAspecto(oscuro);
-            if (!SystemInformation.HighContrast)
-            {
-                ColorearAccion(btnImportar, Color.FromArgb(24, 112, 76));
-                ColorearAccion(btnExportar, Color.FromArgb(33, 95, 173));
-                ColorearAccion(btnTodos, Color.FromArgb(105, 65, 155));
-                ColorearAccion(btnNinguno, Color.FromArgb(105, 65, 155));
-            }
+            ConfigurarBotonesGestor(oscuro);
             TemaControlesOscuro.AplicarNativos(this, oscuro);
             lblEstado.Text = "Selecciona una ubicación y luego un icono del catálogo.";
             if (lstGrupos.Items.Count > 0)
                 lstGrupos.SelectedIndex = 0;
             Refrescar();
+        }
+
+        private void ConfigurarBotonesGestor(bool oscuro)
+        {
+            var acciones = new (Button Boton, string Ayuda)[]
+            {
+                (btnImportar, "Importa uno o varios iconos PNG o ICO al catálogo."),
+                (btnExportar, "Exporta los iconos seleccionados en formato ICO o PNG."),
+                (btnTodos, "Selecciona todos los iconos del catálogo para exportarlos."),
+                (btnNinguno, "Quita la selección del catálogo sin eliminar iconos."),
+                (btnCambiar, "Asigna el icono seleccionado a la ubicación actual. El cambio queda pendiente de aplicar."),
+                (btnRestaurar, "Recupera el icono predeterminado de la ubicación seleccionada. No guarda todavía."),
+                (btnRestablecer, "Restablece todos los destinos disponibles previa confirmación. No elimina iconos importados."),
+                (btnAplicar, "Guarda las preferencias de iconos y cierra el gestor."),
+                (btnCerrar, "Cierra el gestor. Si hay cambios pendientes, solicita confirmación.")
+            };
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            foreach (var (boton, texto) in acciones)
+            {
+                ayuda.SetToolTip(boton, texto);
+                boton.AccessibleDescription = texto;
+            }
+            // Las muestras conservan su imagen dinámica; no son destinos de acciones.
+            foreach (var boton in acciones.Select(a => a.Boton).Concat(new[] { muestraMenu, muestraBoton }))
+            {
+                if (SystemInformation.HighContrast)
+                {
+                    boton.BackColor = SystemColors.Control;
+                    boton.ForeColor = SystemColors.ControlText;
+                    boton.FlatAppearance.BorderColor = SystemColors.ControlText;
+                }
+                TemaConfiguracion.AplicarFormaBoton(boton,
+                    SystemInformation.HighContrast ? SystemColors.Highlight : boton.FlatAppearance.MouseOverBackColor,
+                    SystemInformation.HighContrast ? SystemColors.Highlight : boton.FlatAppearance.MouseDownBackColor);
+            }
+            IconosPersonalizadosVentana.Aplicar(this, PreferenciasIconos.Cargar(ruta));
+            // El diseñador conserva sus controles; la distribución se adapta en ejecución.
+            Load += (_, _) => InicializarDistribucionGestor();
+        }
+
+        private void InicializarDistribucionGestor()
+        {
+            var area = Screen.FromControl(this).WorkingArea;
+            int Escala(int px) => Math.Max(1, (int)Math.Round(px * Font.Height / 20.0));
+            // No forzar una ventana mayor que la pantalla al abrir.
+            int marcoX = Width - ClientSize.Width, marcoY = Height - ClientSize.Height;
+            MinimumSize = new Size(Math.Min(area.Width, Escala(1045) + marcoX),
+                Math.Min(area.Height, Escala(715) + marcoY));
+            Size = new Size(Math.Min(area.Width, Math.Max(Width, Escala(1320) + marcoX)),
+                Math.Min(area.Height, Math.Max(Height, Escala(820) + marcoY)));
+            Location = new Point(area.Left + (area.Width - Width) / 2,
+                area.Top + (area.Height - Height) / 2);
+            foreach (Control control in Controls)
+                control.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            btnAplicar.Text = "Guardar y cerrar";
+            lblVistaAyuda.Text = "Ejemplos de apariencia";
+            lblCatalogo.Text = "Catálogo de iconos";
+            foreach (var boton in new[] { muestraMenu, muestraBoton })
+                boton.AutoEllipsis = true;
+            lista.ShowItemToolTips = true;
+            listaCatalogo.ShowItemToolTips = true;
+            SizeChanged += (_, _) => DistribuirBotonesCatalogo();
+            DistribuirBotonesCatalogo();
+        }
+
+        private void DistribuirBotonesCatalogo()
+        {
+            if (WindowState == FormWindowState.Minimized) return;
+            int E(int px) => Math.Max(1, (int)Math.Round(px * Font.Height / 20.0));
+            int margen = E(20), gap = E(16), alto = E(38), separacion = E(6);
+            int ancho = ClientSize.Width - 2 * margen;
+            int izquierda = E(185), derecha = Math.Max(E(300), Math.Min(E(400), ancho * 33 / 100));
+            int centro = ancho - izquierda - derecha - 2 * gap;
+            if (centro < E(250)) return;
+            int xc = margen + izquierda + gap, x = xc + centro + gap;
+            int superior = E(100), pie = ClientSize.Height - margen - alto;
+            int estado = pie - E(54), inferior = estado - gap;
+            int y = superior;
+            SuspendLayout();
+            try
+            {
+                lblTitulo.SetBounds(margen, E(14), ancho, E(36));
+                lblSubtitulo.SetBounds(margen, E(55), ancho, E(32));
+                lblGrupos.SetBounds(margen, superior, izquierda, E(24));
+                lstGrupos.SetBounds(margen, superior + E(28), izquierda, Math.Max(1, inferior - superior - E(28)));
+                lblBuscar.SetBounds(xc, superior, centro, E(24));
+                txtBuscar.SetBounds(xc, superior + E(28), centro, txtBuscar.Height);
+                lblElementos.SetBounds(xc, txtBuscar.Bottom + E(10), centro, E(24));
+                lista.SetBounds(xc, lblElementos.Bottom + E(4), centro, Math.Max(1, inferior - lblElementos.Bottom - E(4)));
+
+                lblVista.SetBounds(x, y, derecha, E(24));
+                y += E(28);
+                int mini = E(58);
+                vista.SetBounds(x + derecha - mini, y, mini, mini);
+                lblDestino.SetBounds(x, y, derecha - mini - gap, E(36));
+                lblVistaAyuda.SetBounds(x, y + E(37), derecha - mini - gap, E(22));
+                y += mini + E(6);
+                int mitad = (derecha - separacion) / 2;
+                muestraMenu.SetBounds(x, y, mitad, E(32));
+                muestraBoton.SetBounds(x + mitad + separacion, y, derecha - mitad - separacion, E(32));
+                y += E(38);
+                panelVentana.SetBounds(x, y, derecha, E(40));
+                vistaVentana.SetBounds(E(8), E(5), E(30), E(30));
+                lblVentana.SetBounds(E(44), E(4), derecha - E(52), E(32));
+                y += E(48);
+                lblCatalogo.SetBounds(x, y, derecha, E(24));
+                y += E(27);
+                btnImportar.SetBounds(x, y, mitad, E(32));
+                btnExportar.SetBounds(x + mitad + separacion, y, derecha - mitad - separacion, E(32));
+                y += E(32) + separacion;
+                btnTodos.SetBounds(x, y, mitad, E(32));
+                btnNinguno.SetBounds(x + mitad + separacion, y, derecha - mitad - separacion, E(32));
+                int arriba = y + E(32) + separacion;
+                listaCatalogo.SetBounds(x, arriba, derecha, Math.Max(1, inferior - arriba));
+                listaCatalogo.TileSize = new Size(Math.Max(1, derecha - E(24)), E(34));
+
+                lblEstado.SetBounds(margen, estado, ancho, E(48));
+                btnRestablecer.SetBounds(margen, pie, izquierda, alto);
+                int cerrar = E(108), guardar = E(170), restaurar = E(120), cambiar = E(160);
+                int fin = ClientSize.Width - margen;
+                btnCerrar.SetBounds(fin - cerrar, pie, cerrar, alto);
+                btnAplicar.SetBounds(btnCerrar.Left - separacion - guardar, pie, guardar, alto);
+                btnRestaurar.SetBounds(btnAplicar.Left - gap - restaurar, pie, restaurar, alto);
+                btnCambiar.SetBounds(btnRestaurar.Left - separacion - cambiar, pie, cambiar, alto);
+            }
+            finally { ResumeLayout(false); }
         }
 
         private void CargarCatalogo()
@@ -265,7 +359,7 @@ namespace AOUpdate
                 if (imagen == null) continue;
                 catalogo[clave] = imagen;
                 imagenesCatalogo.Images.Add(clave, imagen);
-                listaCatalogo.Items.Add(new ListViewItem(NombreIcono(clave), clave));
+                listaCatalogo.Items.Add(new ListViewItem(NombreIcono(clave), clave) { ToolTipText = NombreIcono(clave) });
             }
         }
 
@@ -286,8 +380,8 @@ namespace AOUpdate
             Color texto = oscuro ? Color.WhiteSmoke : Color.FromArgb(22, 43, 68);
             Color secundario = oscuro ? Color.FromArgb(170, 180, 190) : Color.FromArgb(92, 108, 128);
             Color borde = oscuro ? Color.FromArgb(63, 72, 86) : Color.FromArgb(191, 203, 217);
-            Color boton = oscuro ? Color.FromArgb(59, 68, 82) : Color.FromArgb(229, 236, 244);
-            Color botonPrimario = oscuro ? Color.FromArgb(34, 115, 82) : Color.FromArgb(44, 114, 196);
+            Color boton = oscuro ? Color.FromArgb(37, 42, 49) : Color.White;
+            Color botonPrimario = Color.FromArgb(15, 108, 189);
             Color botonPrimarioTexto = Color.White;
 
             control.BackColor = fondo;
@@ -341,6 +435,8 @@ namespace AOUpdate
                 form.btnAplicar.BackColor = botonPrimario;
                 form.btnAplicar.ForeColor = botonPrimarioTexto;
                 form.btnAplicar.FlatAppearance.BorderColor = botonPrimario;
+                form.btnAplicar.FlatAppearance.MouseOverBackColor = ControlPaint.Light(botonPrimario, 0.15f);
+                form.btnAplicar.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(botonPrimario, 0.15f);
                 form.panelVentana.BackColor = panel;
                 form.panelVentana.ForeColor = texto;
                 form.muestraMenu.BackColor = panel;
@@ -374,7 +470,7 @@ namespace AOUpdate
             {
                 bool personalizado = opciones.TryGetValue(destino.Id, out var clave) && catalogo.ContainsKey(clave);
                 var imagen = personalizado ? catalogo[clave] : destino.Original;
-                var item = new ListViewItem(destino.Nombre) { Tag = destino };
+                var item = new ListViewItem(destino.Nombre) { Tag = destino, ToolTipText = destino.Nombre };
                 if (imagen != null)
                 {
                     string imageKey = destino.Id + ":" + (personalizado ? clave : "predeterminado");
@@ -453,7 +549,7 @@ namespace AOUpdate
             muestraMenu.Image = muestraReducida;
             muestraBoton.Image = muestraReducida;
             muestraMenu.Text = destino == null ? "Elemento de menú" : destino.Nombre.Split('>').Last().Trim();
-            muestraBoton.Text = destino == null ? "Botón / acción" : "Aplicar a “" + destino.Nombre.Split('>').Last().Trim() + "”";
+            muestraBoton.Text = destino == null ? "Botón / acción" : "Botón: " + destino.Nombre.Split('>').Last().Trim();
             lblVentana.Text = destino == null ? "Ventana de ejemplo" : "Ventana: " + destino.Nombre.Split('>').Last().Trim();
 
             string actual = destino != null && opciones.TryGetValue(destino.Id, out var actualClave) ? NombreIcono(actualClave) : "Predeterminado";
@@ -465,15 +561,6 @@ namespace AOUpdate
             btnCambiar.Enabled = destino != null && clave != null;
             if (listaCatalogo.SelectedItems.Count > 1)
                 lblEstado.Text = $"{listaCatalogo.SelectedItems.Count} iconos seleccionados para exportar. Selecciona solo uno para asignarlo.";
-        }
-
-        private static void ColorearAccion(Button boton, Color color)
-        {
-            boton.BackColor = color;
-            boton.ForeColor = Color.White;
-            boton.FlatAppearance.BorderColor = color;
-            boton.FlatAppearance.MouseOverBackColor = ControlPaint.Light(color, 0.15f);
-            boton.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(color, 0.15f);
         }
 
         private void SeleccionarTodos(object sender, EventArgs e) => SeleccionarCatalogo(true);
@@ -514,7 +601,7 @@ namespace AOUpdate
                         if (imagen == null) throw new InvalidDataException("Windows no pudo abrir el icono importado.");
                         catalogo.Add(clave, imagen);
                         imagenesCatalogo.Images.Add(clave, imagen);
-                        listaCatalogo.Items.Insert(0, new ListViewItem(NombreIcono(clave), clave));
+                        listaCatalogo.Items.Insert(0, new ListViewItem(NombreIcono(clave), clave) { ToolTipText = NombreIcono(clave) });
                         nuevos++;
                     }
                     else omitidos++;

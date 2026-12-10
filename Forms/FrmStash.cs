@@ -150,6 +150,7 @@ namespace AOUpdate
                 item.Tag = stash.Reference;
                 lvStashes.Items.Add(item);
             }
+            ColumnasAdaptables.Actualizar(lvStashes);
             txtVistaPrevia.Text = "Selecciona un stash para ver el diff.";
             lblEstado.Text = $"Guardados encontrados: {lvStashes.Items.Count}";
             ActualizarAcciones();

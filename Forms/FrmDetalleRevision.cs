@@ -135,6 +135,7 @@ namespace AOUpdate
                     }
                 }
                 finally { listaEntradas.EndUpdate(); }
+                ColumnasAdaptables.Actualizar(listaEntradas);
                 lblEstado.Text = $"{entradas.Count} entradas encontradas. " + (string.IsNullOrWhiteSpace(token) ? "Sin token para publicar." : "Selecciona una entrada para leerla o pulsa Publicar.");
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }

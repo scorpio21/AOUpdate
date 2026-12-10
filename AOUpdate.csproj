@@ -35,6 +35,7 @@
              un .resx accidental en esa carpeta no debe compilarse. -->
         <EmbeddedResource Remove="Forms\FrmAOgodot\**\*.resx" />
         <EmbeddedResource Include="docs/Manual.txt" LogicalName="AOUpdate.Manual.txt" />
+        <None Update="Manual/AOUpdate.chm;Manual/AOUpdate.ico;Manual/AOUpdateMenu.bmp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
         
 	</ItemGroup>
 	<ItemGroup>

@@ -79,7 +79,24 @@ namespace AOUpdate
                 foreach (var destino in DestinosIconos.BotonesSecundarios)
                     destinos.Add(new(destino.Id, destino.Formulario + " > " + destino.Nombre, "Botones secundarios", null));
                 using var gestor = new FrmGestorIconos(destinos,RutaPreferenciasIconos,config.ModoOscuro);
-                if (gestor.ShowDialog(this) == DialogResult.OK)
+                DialogResult resultado;
+                bool principalVisible = Visible;
+                try
+                {
+                    gestor.StartPosition = FormStartPosition.CenterScreen;
+                    gestor.ShowInTaskbar = true;
+                    Hide();
+                    resultado = gestor.ShowDialog(this);
+                }
+                finally
+                {
+                    if (principalVisible && !IsDisposed && !Disposing)
+                    {
+                        Show();
+                        Activate();
+                    }
+                }
+                if (resultado == DialogResult.OK)
                 {
                     AplicarIconosPersonalizados();
                     var preferencias = PreferenciasIconos.Cargar(RutaPreferenciasIconos);

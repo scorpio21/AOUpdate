@@ -76,13 +76,12 @@ namespace AOUpdate
         // El control y su disposición se definen en FrmAOgodot.Designer.cs.
         private void AjustarAnchoActividad()
         {
-            if (lvCambios.Columns.Count > 0)
-                columnHeader1.Width = Math.Max(100, lvCambios.ClientSize.Width - 5);
+            ColumnasAdaptables.Actualizar(lvCambios);
         }
 
         private void lvCambios_Resize(object sender, EventArgs e)
         {
-            AjustarAnchoActividad();
+            ColumnasAdaptables.Reajustar(lvCambios);
         }
 
         private void timerFecha_Tick(object sender, EventArgs e)

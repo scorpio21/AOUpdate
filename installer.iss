@@ -41,6 +41,9 @@ Source: "{#PublishDir}\\*"; DestDir: "{app}"; Excludes: "Configuracion\*"; Flags
 ; Carpeta img con todas sus subcarpetas y archivos
 Source: "img\\*"; DestDir: "{app}\\img"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+; El visor CHM busca la tira externa en %systemroot%; solo el instalador elevado la coloca allí.
+Source: "Manual\AOUpdateMenu.bmp"; DestDir: "{win}"; DestName: "AOUpdateMenu_v1010.bmp"; Flags: ignoreversion sharedfile
+
 ; README.md
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 

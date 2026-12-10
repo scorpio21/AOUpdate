@@ -28,7 +28,18 @@ namespace AOUpdate
                     "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            Application.Run(new FrmAOgodot(args.Length > 0 ? args[0] : null));
+            using var principal = new FrmAOgodot(args.Length > 0 ? args[0] : null);
+            var filtroManual = new ManualChmFiltro(principal.MostrarManual);
+            Application.AddMessageFilter(filtroManual);
+            try
+            {
+                Application.Run(principal);
+            }
+            finally
+            {
+                Application.RemoveMessageFilter(filtroManual);
+                ManualChmViewer.Cerrar();
+            }
         }
     }
 }

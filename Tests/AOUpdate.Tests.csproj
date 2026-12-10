@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Core/PoliticaColumnas.cs" Link="PoliticaColumnas.cs" />
+    <Compile Include="../Core/ManualChmTemas.cs" Link="ManualChmTemas.cs" />
+    <None Include="../Manual/AOUpdate.chm" Link="ManualFixture/AOUpdate.chm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Manual/AOUpdate.ico" Link="ManualFixture/AOUpdate.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Manual/AOUpdateMenu.bmp" Link="ManualFixture/AOUpdateMenu.bmp" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Core/GitHubCredentialMetadataStore.cs" Link="GitHubCredentialMetadataStore.cs" />
     <Compile Include="../Core/GitHubMaintenanceCredentialStore.cs" Link="GitHubMaintenanceCredentialStore.cs" />
     <Compile Include="../Core/GitHubMaintenanceRepositoryCheck.cs" Link="GitHubMaintenanceRepositoryCheck.cs" />
@@ -119,9 +124,11 @@
     <ItemGroup>
       <_FixtureCredencial Include="$(MSBuildProjectDirectory)/../Core/ConfigGit.cs;$(MSBuildProjectDirectory)/../Forms/FrmConfiguracion.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubLabels.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubActions.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubReleasesTags.cs;$(MSBuildProjectDirectory)/../Forms/FrmMensajeCommit.cs;$(MSBuildProjectDirectory)/../Forms/FrmSolicitudesRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmIssueGestion.cs;$(MSBuildProjectDirectory)/../Forms/FrmPublicarRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmDetalleRevision.cs;$(MSBuildProjectDirectory)/../Forms/FrmGitHubActionsPreview.cs;$(MSBuildProjectDirectory)/../Forms/FrmTags.cs;$(MSBuildProjectDirectory)/../Forms/AyudaEmergente.cs;$(MSBuildProjectDirectory)/../Forms/TemaControlesOscuro.cs" />
       <_FixtureRecursosFormulario Include="$(MSBuildProjectDirectory)/../Forms/Frm*.resx" />
+      <_FixtureColumnas Include="$(MSBuildProjectDirectory)/../Forms/Frm*.cs;$(MSBuildProjectDirectory)/../Forms/FrmAOgodot/FrmAOgodot*.cs;$(MSBuildProjectDirectory)/../Forms/ColumnasAdaptables.cs" Exclude="$(MSBuildProjectDirectory)/../Forms/Frm*.Designer.cs" />
       <_FixtureCodigoDisenador Include="$(MSBuildProjectDirectory)/../Forms/Frm*.Designer.cs" />
     </ItemGroup>
-    <MakeDir Directories="$(TargetDir)IconFixtures;$(TargetDir)IconFixtures/Forms;$(TargetDir)ButtonFixtures" />
+    <MakeDir Directories="$(TargetDir)IconFixtures;$(TargetDir)IconFixtures/Forms;$(TargetDir)ButtonFixtures;$(TargetDir)ColumnFixtures" />
+    <Copy SourceFiles="@(_FixtureColumnas)" DestinationFiles="@(_FixtureColumnas->'$(TargetDir)ColumnFixtures/%(Filename).txt')" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(_FixtureCredencial)" DestinationFiles="@(_FixtureCredencial->'$(TargetDir)ButtonFixtures/%(Filename).txt')" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../Properties/Resources.resx"
           DestinationFiles="$(TargetDir)IconFixtures/Resources.xml" SkipUnchangedFiles="true" />
@@ -136,6 +143,7 @@
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../docs/Manual.txt"
           DestinationFiles="$(TargetDir)Manual.txt" SkipUnchangedFiles="true" />
     <ItemGroup>
+      <FileWrites Include="@(_FixtureColumnas->'$(TargetDir)ColumnFixtures/%(Filename).txt')" />
       <FileWrites Include="@(_FixtureCredencial->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />
       <FileWrites Include="$(TargetDir)Manual.txt" />
       <FileWrites Include="$(TargetDir)AOUpdate.ProjectFixture.xml" />

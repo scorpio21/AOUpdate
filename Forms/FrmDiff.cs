@@ -52,6 +52,7 @@ namespace AOUpdate
                     item.Tag = f;
                     lstArchivos.Items.Add(item);
                 }
+                ColumnasAdaptables.Actualizar(lstArchivos);
                 lblEstado.Text = files.Count == 0 ? "No hay cambios locales." : $"{files.Count} archivo(s) con cambios.";
                 if (files.Count > 0) lstArchivos.Items[0].Selected = true;
             }

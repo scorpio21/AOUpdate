@@ -377,6 +377,7 @@ namespace AOUpdate
                     }
                 }
                 finally { lista.EndUpdate(); }
+                ColumnasAdaptables.Actualizar(lista, columnaRelleno: 1);
                 lblEstado.Text = $"{solicitudes.Count} solicitudes encontradas (máximo 150).";
                 // Solo GitLab conserva su almacén independiente. No guardar un PAT
                 // de otro proveedor ni uno editado durante la consulta.

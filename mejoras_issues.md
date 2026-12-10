@@ -1,5 +1,67 @@
 # Mejoras e issues de AOUpdate
 
+## Issue #41 — Fase 2.3.6 (10 de diciembre de 2026): integración del manual CHM
+
+- CHM de fase 2.3.5.3 aportado por el usuario, con título, icono, menú y buscador comprobados en Windows. Compilación CHM anterior sin errores ni advertencias.
+- Ayuda → Manual y F1 contextual por formulario mediante API nativa de Windows, sin PowerShell; el manual de texto se conserva como respaldo si falta el CHM o no se abre.
+- Recursos CHM, ICO y BMP incluidos en build/publish (externos al ejecutable single-file); Inno Setup instala la tira BMP externa con nombre versionado en Windows. La edición portable no escribe en el sistema y puede mostrar iconos genéricos si falta la tira externa.
+- Fuentes editables en `docs/ManualCHM`; se añaden tres pruebas de rutas y cabeceras. Base anterior validada: 1409 pruebas; total previsto 1412. Pendiente compilar y validar F1, título, icono, respaldo, publicación portable e instalador en Windows. Issue #41 permanece abierta.
+
+## Issue #41 — Fase 2.3.4 (9 de diciembre de 2026): documentación
+
+- Base: fase 2.3.3.6 compilada en Windows con 1409/1409 pruebas correctas, cero errores y advertencias. Capturas del gestor confirman el nuevo diseño en claro y oscuro, ayudas y ventana principal oculta; no acreditan por sí solas guardado, restauración del principal, DPI o alto contraste.
+- Manual integrado actualizado a v1.0.10 en desarrollo: etiquetas, recarga de inventario, SHA, subida pendiente, revisión de GitHub, Actions, auditoría, columnas, indicador de análisis y nuevo flujo Guardar y cerrar. Conserva las diez secciones y el recurso de texto sin conexión.
+- README, revisión de columnas y memoria técnica actualizados; guía visual separada con capturas reales del gestor. Se conserva el historial anterior.
+- Issue #41 sigue abierta: queda validar los demás listados y comportamientos pendientes del gestor, así como el manual recompilado. Issue #37: creación manual de releases acordada y documentada localmente, no implementada ni registrada remotamente en esta fase. Mantener las pruebas finales de instalación de versión anterior en otra ubicación y actualización a la última versión cuando terminen las issues.
+- Solo documentación; sin cambios de código, pruebas, diseñador, credenciales ni repositorios remotos. Total esperado: 1409 pruebas; pendiente nueva ejecución en Windows.
+
+## Issue #41 — Fase 2.3.3.6 (9 de diciembre de 2026)
+
+- Base: fase 2.3.3.5 validada con 1407 pruebas correctas, cero errores y advertencias. El gestor tenía un catálogo pequeño, acciones dispersas y el principal quedaba visible.
+- Gestor: distribución adaptable en ejecución con ubicaciones, buscador y destinos, muestras compactas y catálogo ampliado. Acciones de catálogo neutras y guardado destacado; pie común de acciones y estado. Se mantienen los nueve destinos de iconos, ayudas y selección múltiple. Se conservan los controles y eventos del diseñador, la lógica de guardado y los diálogos existentes.
+- Principal: se oculta durante el diálogo modal del gestor y se restaura en finally al salir, incluso al cancelar. No se cierra ni se recrea; las preferencias se aplican solo al resultado OK. Se solicita mostrar el gestor en la barra de tareas y centrarlo en pantalla; comprobar este comportamiento en Windows.
+- Dos pruebas estáticas adicionales (1409 previstas); se actualiza la comprobación previa del layout para la nueva distribución. Pendientes compilación y ejecución Windows, comprobación visual en ambos temas, DPI, alto contraste, redimensionamiento, nombres largos, ayudas, importación/exportación, cierre con cambios pendientes y restauración del principal. No se han modificado Designer.cs ni resx ni se han realizado operaciones remotas. Mantener las pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3.5 (9 de diciembre de 2026)
+
+- Base: fase 2.3.3.4, validada con 1397 pruebas correctas, cero errores y advertencias; botones principales confirmados en oscuro. Gestor de iconos mostraba botones rectangulares sin iconos y textos recortados en la barra del catálogo.
+- Gestor: nueve acciones con recursos predeterminados existentes y personalizables, ayudas profesionales, forma compartida y paleta propia conservada. Las dos muestras también reutilizan la forma, sin sustituir sus imágenes dinámicas. Se reorganizan Importar, Exportar, Todos y Ninguno en dos filas en ejecución tras el escalado; el catálogo conserva su vista Tile. No se modifica la lógica de importación, exportación, asignación ni guardado. Los diálogos nativos existentes se mantienen.
+- Diez casos adicionales (1407 previstos): nueve asociaciones de iconos y una comprobación estática de integración. Pendientes compilación y suite Windows, validación visual en ambos temas, DPI, alto contraste, ayudas, previsualización, importación/exportación y restauración. Sin cambios en Designer.cs, resx ni repositorios remotos. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3.4 (9 de diciembre de 2026)
+
+- Base: fase 2.3.3.3, validada en Windows con 1393 pruebas correctas, cero errores y advertencias; la captura confirma el analizador en oscuro. El formulario principal conserva botones rectangulares.
+- Principal: los seis botones de acciones y los dos de repositorios reutilizan la forma, borde y estados del estilo compartido, junto con Cancelar operación cuando sea visible. La paleta existente y los acentos personalizados se aplican antes del estilo; no se cambia la disposición ni las acciones Git. El estilo se aplica al arrancar y al cambiar de tema; alto contraste conserva el borde rectangular.
+- Se completan los tres iconos predeterminados y ayudas de Añadir, Quitar y Cancelar operación con recursos existentes y se actualiza la ayuda de Commit + Push para describir la subida pendiente. La ayuda cambia de tema también mediante el menú rápido. Sin cambios en Designer.cs, resx ni credenciales.
+- Cuatro casos adicionales (1397 previstos): tres asociaciones de iconos/ayudas y una comprobación estática de integración. Pendientes compilación, ejecución en Windows y validación visual de ambos temas, cambio rápido, acento personalizado, estados deshabilitados, cancelación, cambio de repositorio, ayudas, DPI y diseñador. No se han ejecutado operaciones Git ni HTTP remotas. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3.3 (9 de diciembre de 2026)
+
+- Base: fase 2.3.3.2, validada en Windows con 1390 pruebas correctas, cero errores y advertencias; Auditoría muestra Diagnóstico y rejilla en oscuro. El analizador mostraba separadores discontinuos, botones antiguos y progreso blanco.
+- Analizador: se eliminan pintores locales redundantes de cabecera, celdas, combos y botones; se reutilizan TemaConfiguracion, TemaControlesOscuro, rejilla e iconos existentes, con ayudas de las acciones y conservación del ajuste común tras cargar los hallazgos. No se modifica la lógica de análisis, filtrado ni correcciones.
+- En ejecución y únicamente al abrir en oscuro sin alto contraste se oculta la barra nativa y se inserta en su posición un indicador indeterminado temático con doble búfer y temporizador de WinForms; se detiene al terminar/cancelar, ocultar o destruir el control y se libera al disponer. Claro y alto contraste conservan la barra nativa. No representa un porcentaje real. No se cambia el diseñador ni los recursos.
+- Tres comprobaciones estáticas nuevas (1393 previstas); pendientes compilación y ejecución en Windows y validación visual de ambos temas, análisis activo, cancelación, cierre, alto contraste, ayudas, selección y ajuste manual. No se han ejecutado análisis ni operaciones remotas aquí. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3.2 (9 de diciembre de 2026)
+
+- Base: fase 2.3.3.1, validada en Windows con 1387 pruebas correctas, cero errores y advertencias; Actions muestra ID, workflow, estado y fechas completos. Auditoría mostraba una ruta de repositorio demasiado ancha y ocultaba Diagnóstico; cabeceras y desplegables claros en tema oscuro.
+- Auditoría: límite automático de Repositorio de 280 unidades lógicas (96 DPI), sin limitar el ajuste manual. Diagnóstico recibe el espacio sobrante; si no cabe se conserva el desplazamiento horizontal. La rutina compartida conserva por defecto sus límites anteriores en los demás formularios. Rutas completas accesibles mediante ayudas de celdas recortadas; no se alteran registros ni exportación CSV.
+- Se reutilizan TemaConfiguracion, TemaControlesOscuro y su rejilla; botones con iconos existentes y ayudas. Se conservan los DateTimePicker nativos: sus colores pueden depender de Windows, incluso con colores de calendario configurados. Sin cambios en Designer.cs, resx ni credenciales.
+- Tres pruebas adicionales (1390 previstas): límite optativo, espacio de Diagnóstico y conexiones del formulario. Pendientes compilación y suite en Windows, comprobar los 608 registros, ambos temas, fechas, rutas largas, redimensionamiento manual, filtros, exportación y diseñador. No cerrar la issue hasta terminar la validación. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3.1 (9 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.3.3_ColumnasGlobales.zip`, validada en Windows con 1377 pruebas correctas, cero errores y advertencias. El usuario detecta ID, workflow, estado y fechas recortados en Actions pese a la rejilla y ayudas correctas.
+- La rutina ya medía tras EndUpdate, pero clasificaba cualquier ColumnWidthChanged externo como ajuste manual, incluidas notificaciones nativas de inicialización. Se elimina esa clasificación indiscriminada: los ListView registran únicamente fin de arrastre y doble clic del separador de su propia cabecera, mediante WM_NOTIFY y estructura NMHDR compatible con x86/x64. Se mide al quedar visible y tras crear/recrear el handle; las anchuras programáticas no se bloquean como manuales. Jira registra cambios durante el gesto de ratón en cabecera. Releases y Tags remotos reutiliza la detección para su columna final; Etiquetas y Git Tags mantienen sus rutinas específicas.
+- Se conserva el margen, el límite de textos excepcionales, el desplazamiento horizontal y el ajuste manual. No se modifican Designer.cs, resx, credenciales, operaciones Git ni HTTP. Diez casos adicionales (1387 previstos), incluidos ocho códigos de notificación, un caso de anchuras y una comprobación estática. Sin SDK .NET/WinForms disponible aquí: pendientes compilación, ejecución y confirmación de la causa mediante prueba visual Windows; comprobar Actions, arrastre/doble clic, cambio de tema, filtros, paginación, redimensionamiento y otros listados. Mantener las cuatro pruebas finales de instalación y actualización.
+
+## Issue #41 — Fase 2.3.3 (9 de diciembre de 2026)
+
+- Base: `AOUpdate_v1.0.10_Issue41_Fase2.3.2_ColumnasEtiquetas.zip` (1366/1366 pruebas, cero errores y advertencias); validación de etiquetas en ambos temas y desaparición del ToolTip confirmadas. GitHub Actions: consulta de `scorpio21/pruebas` con 1 workflow y 5 ejecuciones y de `scorpio21/HobitPc` con 0 workflows y 0 ejecuciones confirmadas.
+- Revisión completa de listados WinForms con columnas: 19 formularios, 20 ListView en modo Details y 1 DataGridView. Se incorporan medidas por encabezado y contenido en 18 listados de 16 formularios; ajuste del espacio libre en la columna más útil, scroll si no cabe, anchuras manuales durante la sesión, ayudas para celdas recortadas y adaptación a fuente, DPI y tamaño. Se evita medir todo el listado de actividad por cada línea nueva. Se mantienen los ajustes específicos de Etiquetas y Git Tags y se adapta la última columna de Releases/Tags remotos al redimensionar. No se convierte la galería de iconos (View.Tile) en una tabla.
+- GitHub Actions: ambos listados utilizan la rejilla temática existente y se ajustan tras consultar, paginar o filtrar. Se conservan las protecciones de borrado y la distinción de contador 0 frente a desconocido (`?`); cuatro casos HTTP simulados prueban totales de workflows/ejecuciones vacíos (200) y denegados (403). No se necesitan credenciales nuevas ni consultas remotas reales. La tabla Jira conserva su estilo propio y la ayuda nativa de celdas.
+- Once pruebas nuevas (1377 previstas): cuatro de política de anchuras, cuatro de HTTP simulado y tres comprobaciones estáticas de formularios. Copia de fuentes de prueba en compilación normal, sin enlazar el diseñador. Ver `docs/RevisionColumnas.md` para el inventario y protocolo de validación. Pendientes compilación, suite y validación visual/funcional en Windows, apertura del diseñador sin asterisco y prueba de redimensionamiento. No cerrar la Issue #41 hasta confirmar resultados; mantener las cuatro pruebas finales de instalación y actualización.
+
 ## Issue #41 — Fase 2.3.2 (9 de diciembre de 2026)
 
 - Base: `AOUpdate_v1.0.10_Issue41_Fase2.3.1_IconosEtiquetas.zip`, validada en Windows con 1364 pruebas correctas, cero errores y advertencias. Edición y eliminación de etiquetas verificadas por el usuario; recarga de 13 a 12 etiquetas confirmada.
