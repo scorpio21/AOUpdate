@@ -8,6 +8,7 @@ namespace AOUpdate.Core
 {
     public sealed class GitHubReleaseAsset
     {
+        public long Id { get; init; }
         public string Nombre { get; init; } = "";
         public string UrlDescarga { get; init; } = "";
         public string Sha256 { get; init; } = "";
@@ -68,7 +69,8 @@ namespace AOUpdate.Core
                         uri.Scheme != Uri.UriSchemeHttps || uri.Host != "github.com" ||
                         !uri.AbsolutePath.StartsWith("/scorpio21/AOUpdate/releases/download/", StringComparison.OrdinalIgnoreCase)) continue;
                     long bytes = asset.TryGetProperty("size", out var size) && size.ValueKind == JsonValueKind.Number ? size.GetInt64() : 0;
-                    files.Add(new GitHubReleaseAsset { Nombre = name, UrlDescarga = download, Sha256 = digest, Tamano = bytes });
+                    long id = asset.TryGetProperty("id", out var idJson) && idJson.ValueKind == JsonValueKind.Number && idJson.TryGetInt64(out var assetId) ? assetId : 0;
+                    files.Add(new GitHubReleaseAsset { Id = id, Nombre = name, UrlDescarga = download, Sha256 = digest, Tamano = bytes });
                 }
             }
             return new GitHubReleaseInfo { Version = tag.TrimStart('v', 'V'), UrlWeb = url, Notas = Leer(root, "body"), Archivos = files };

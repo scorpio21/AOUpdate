@@ -17,6 +17,8 @@ Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms.
 
 ## Instalación
 
+El actualizador verifica SHA-256 y requiere acceso al repositorio GitHub cuando es privado. La corrección de descarga autenticada (#46) está pendiente de validación en Windows.
+
 Requisitos: Windows 10/11 x64 y [Git para Windows](https://git-scm.com/download/win) disponible en PATH. Las distribuciones autónomas incluyen .NET 10.
 
 1. Descarga el instalador o la versión portable desde [Releases](https://github.com/scorpio21/AOUpdate/releases).

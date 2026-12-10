@@ -120,8 +120,9 @@ namespace AOUpdate
                 if (hayNueva)
                 {
                     instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
+                    if (instalador != null && instalador.Id <= 0) instalador = null;
                     if (instalador == null)
-                        MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con digest SHA-256 válido. Abre GitHub para instalar manualmente.");
+                        MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con identificador y digest SHA-256 válidos. Abre GitHub para instalar manualmente.");
                 }
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
@@ -137,8 +138,6 @@ namespace AOUpdate
                 "Instalar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             string esperado = GitHubReleaseUpdate.ExtraerSha256(instalador.Sha256);
             if (esperado == null) { lblEstado.Text = "Instalador sin SHA-256 válido."; return; }
-            var uri = new Uri(instalador.UrlDescarga);
-            if (uri.Scheme != "https" || uri.Host != "github.com") return;
             string dir = Path.Combine(Path.GetTempPath(), "AOUpdate", "updates");
             Directory.CreateDirectory(dir);
             string destino = Path.Combine(dir, $"AOUpdate_v{ultima.Version}_setup.exe");
@@ -148,17 +147,23 @@ namespace AOUpdate
             bool lanzado = false;
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("AOUpdate-UpdateChecker/1.0");
+                string token = ConfigGit.Cargar().ObtenerTokenHabitual() ?? "";
+                // HttpClientHandler elimina Authorization en redirecciones automáticas.
+                // No se configura la credencial como cabecera predeterminada.
+                using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true, UseCookies = false })
+                    { Timeout = TimeSpan.FromMinutes(5) };
+                using var limite = CancellationTokenSource.CreateLinkedTokenSource(operacion.Token);
+                limite.CancelAfter(TimeSpan.FromMinutes(5));
                 using var response = await HttpRetryClient.EnviarGetAsync(http,
-                    () => new HttpRequestMessage(HttpMethod.Get, uri), operacion.Token);
-                response.EnsureSuccessStatusCode();
-                using var entrada = await response.Content.ReadAsStreamAsync(operacion.Token);
+                    () => GitHubReleaseClient.CrearSolicitudInstalador(instalador, token), limite.Token);
+                GitHubReleaseClient.ValidarRespuestaInstalador(response);
+                using var entrada = await response.Content.ReadAsStreamAsync(limite.Token);
                 using (var salida = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None))
-                    await entrada.CopyToAsync(salida, operacion.Token);
+                    await entrada.CopyToAsync(salida, limite.Token);
                 using var sha = SHA256.Create();
-                using var archivo = File.OpenRead(destino);
-                string calculado = Convert.ToHexString(sha.ComputeHash(archivo)).ToLowerInvariant();
+                string calculado;
+                using (var archivo = File.OpenRead(destino))
+                    calculado = Convert.ToHexString(await sha.ComputeHashAsync(archivo, limite.Token)).ToLowerInvariant();
                 if (!string.Equals(calculado, esperado, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("La comprobación SHA-256 del instalador ha fallado. No se ejecutará.");
                 if (MessageBox.Show(this, "SHA-256 verificado. ¿Ejecutar el instalador y cerrar AOUpdate?", "Confirmar instalación",
@@ -177,7 +182,7 @@ namespace AOUpdate
                 DialogResult = DialogResult.OK;
                 Application.Exit();
             }
-            catch (OperationCanceledException) { lblEstado.Text = "Descarga cancelada."; }
+            catch (OperationCanceledException) { lblEstado.Text = operacion?.IsCancellationRequested == true ? "Descarga cancelada." : "Tiempo de descarga agotado."; }
             catch (Exception ex) { lblEstado.Text = "Actualización no instalada."; MostrarNotas(ex.Message); }
             finally
             {

@@ -1,5 +1,13 @@
 # Mejoras e issues de AOUpdate
 
+## Issue #46 — Fase 2.4.1 (10 de diciembre de 2026): descarga autenticada
+
+- Base validada por el usuario: 1412 pruebas correctas; Issue #41 cerrada. La Release v1.0.10 privada contiene instalador y digest SHA-256 en la API.
+- Descarga por identificador del asset en la API de GitHub con el token habitual, Accept application/octet-stream y sin Authorization predeterminada; HttpClientHandler elimina la cabecera de autorización al redirigir. Se mantiene la comprobación SHA-256 antes de ejecutar el instalador.
+- Diagnósticos HTTP 401/403/404, rechazo de respuestas JSON/HTML, límite de tiempo para la descarga y cierre del archivo antes de lanzar el instalador. Nueve casos adicionales; 1421 pruebas previstas, pendientes de ejecución.
+- Pendiente: validación real en Windows, prueba de instalación en otra ruta, conservación de configuración, revisión visual del actualizador y recompilación del CHM desde sus fuentes. La v1.0.9 publicada necesita actualización manual inicial; no se modifica ninguna Release ni token.
+
+
 ## Issue #41 — Fase 2.3.6 (10 de diciembre de 2026): integración del manual CHM
 
 - CHM de fase 2.3.5.3 aportado por el usuario, con título, icono, menú y buscador comprobados en Windows. Compilación CHM anterior sin errores ni advertencias.
