@@ -1,5 +1,19 @@
 # Mejoras e issues de AOUpdate
 
+## Issue #46 — Fase 2.4.2.2: corrección CS8603
+
+- Validación Windows de la fase 2.4.2.1: compilación principal sin advertencias, 1425/1425 pruebas correctas y una advertencia CS8603 en el proyecto de pruebas. Se habilitan localmente las anotaciones nullable en `Core/RutasConfiguracion.cs` y se declara explícitamente el retorno nullable de `RaizDesarrollo`. No se modifica la lógica, DPAPI ni la configuración portable. Pendiente repetir build y test en Windows y validar Debug/Release y actualización real. Issue #46 abierta.
+
+
+## Issue #46 — Fase 2.4.2 (10 de diciembre de 2026): configuración centralizada en desarrollo
+
+- Base aportada: v1.0.10 publicada y 1421 pruebas correctas (según validación del usuario). En esta fase se prepara el código de v1.0.11 y el instalador.
+- `Core/RutasConfiguracion.cs`: las salidas directas `bin/Debug/net10.0-windows` y `bin/Release/net10.0-windows` del proyecto comparten ahora `<raíz del proyecto>/Configuracion`. Primera ejecución: copia sin sobrescribir los datos existentes del modo actual y después los del otro; se marca la migración para no recuperar credenciales eliminadas posteriormente.
+- DPAPI `CurrentUser` permanece intacto: los ficheros cifrados se copian byte a byte; requieren el mismo usuario de Windows. Los ejecutables publicados fuera del árbol de compilación siguen utilizando `<carpeta del ejecutable>/Configuracion`, con respaldo previo en AppData cuando no sea escribible. El instalador sigue excluyendo `Configuracion`.
+- Pruebas nuevas: detección Debug/Release, aislamiento de publicación, prioridad del destino y conservación de bytes de credenciales. Pendiente ejecutar `dotnet build` y `dotnet test` en Windows y probar Debug/Release bajo la misma cuenta.
+- **No cerrar Issue #46**: pendientes instalación real v1.0.10 en otra ruta, actualización a v1.0.11, comprobación de configuración, credenciales y funcionamiento real, y validación visual. No publicar release ni modificar tokens desde este ZIP.
+
+
 ## Issue #46 — Fase 2.4.1 (10 de diciembre de 2026): descarga autenticada
 
 - Base validada por el usuario: 1412 pruebas correctas; Issue #41 cerrada. La Release v1.0.10 privada contiene instalador y digest SHA-256 en la API.

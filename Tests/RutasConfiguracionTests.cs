@@ -75,5 +75,44 @@ public sealed class RutasConfiguracionTests : IDisposable
         Assert.False(RutasConfiguracion.Preparar(Destino, Antigua, Json));
         Assert.Equal("historico", File.ReadAllText(Path.Combine(Antigua, "config.json")));
     }
+    [Theory]
+    [InlineData("Debug")]
+    [InlineData("Release")]
+    public void DetectaLasDosSalidasDelProyecto(string modo)
+    {
+        Escribir(raiz, "AOUpdate.csproj", "<Project/>");
+        Escribir(raiz, "AOUpdate.sln", "solucion");
+        var salida = Path.Combine(raiz, "bin", modo, "net10.0-windows");
+        Assert.Equal(raiz, RutasConfiguracion.RaizDesarrollo(salida));
+    }
+    [Fact]
+    public void NoCentralizaInstalacionesPublicadas()
+    {
+        Escribir(raiz, "AOUpdate.csproj", "<Project/>");
+        Escribir(raiz, "AOUpdate.sln", "solucion");
+        Assert.Null(RutasConfiguracion.RaizDesarrollo(Path.Combine(raiz, "Instalado")));
+        Assert.Null(RutasConfiguracion.RaizDesarrollo(Path.Combine(raiz, "publish")));
+    }
+    [Fact]
+    public void UnificaSinSobrescribirNiModificarBytesDpapi()
+    {
+        string debug = Path.Combine(raiz, "bin", "Debug", "net10.0-windows");
+        string release = Path.Combine(raiz, "bin", "Release", "net10.0-windows");
+        var secreto = new byte[] { 0, 1, 200, 255, 17 };
+        string compartida = Path.Combine(raiz, "Configuracion");
+        Escribir(compartida, "config.json", "preferencia central");
+        Escribir(Path.Combine(debug, "Configuracion"), "config.json", "debug");
+        Escribir(Path.Combine(release, "Configuracion"), "config.json", "release");
+        Directory.CreateDirectory(Path.Combine(debug, "Configuracion"));
+        File.WriteAllBytes(Path.Combine(debug, "Configuracion", "github_maintenance.dat"), secreto);
+        Escribir(Path.Combine(release, "Configuracion"), "configGIT.json", "release git");
+        RutasConfiguracion.UnificarDesarrollo(compartida, raiz, debug);
+        Assert.Equal("preferencia central", File.ReadAllText(Path.Combine(compartida, "config.json")));
+        Assert.Equal("release git", File.ReadAllText(Path.Combine(compartida, "configGIT.json")));
+        Assert.Equal(secreto, File.ReadAllBytes(Path.Combine(compartida, "github_maintenance.dat")));
+        File.Delete(Path.Combine(compartida, "github_maintenance.dat"));
+        RutasConfiguracion.UnificarDesarrollo(compartida, raiz, release);
+        Assert.False(File.Exists(Path.Combine(compartida, "github_maintenance.dat")));
+    }
     public void Dispose() { if (Directory.Exists(raiz)) Directory.Delete(raiz, true); }
 }

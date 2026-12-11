@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System;
 using System.IO;
 
@@ -24,9 +25,70 @@ namespace AOUpdate.Core
         // Solo se llama al arrancar, antes de construir los formularios y servicios.
         internal static bool Inicializar()
         {
-            bool portable = Preparar(Portable, Antigua, Path.Combine(AppContext.BaseDirectory, "Json"));
-            directorio = portable ? Portable : Antigua;
+            string? raizDesarrollo = RaizDesarrollo(AppContext.BaseDirectory);
+            string destino = raizDesarrollo is null ? Portable : Path.Combine(raizDesarrollo, "Configuracion");
+            // En desarrollo, Debug y Release comparten el mismo almacén. En una instalación
+            // publicada se conserva exclusivamente la carpeta portable del ejecutable.
+            if (raizDesarrollo is not null)
+            {
+                try
+                {
+                    UnificarDesarrollo(destino, raizDesarrollo, AppContext.BaseDirectory);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    // Un proyecto de solo lectura mantiene el respaldo anterior en AppData.
+                    Directory.CreateDirectory(Antigua);
+                    ComprobarEscritura(Antigua);
+                    Migrar(Antigua, Antigua, Path.Combine(AppContext.BaseDirectory, "Json"));
+                    directorio = Antigua;
+                    return false;
+                }
+            }
+            bool portable = Preparar(destino, Antigua, Path.Combine(AppContext.BaseDirectory, "Json"));
+            directorio = portable ? destino : Antigua;
             return portable;
+        }
+
+        /// <summary>
+        /// Identifica SOLO las salidas directas del proyecto (bin/Debug|Release/TFM).
+        /// Nunca redirige una instalación publicada aunque se compile en Release.
+        /// </summary>
+        internal static string? RaizDesarrollo(string directorioEjecutable)
+        {
+            var tfm = new DirectoryInfo(Path.GetFullPath(directorioEjecutable)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            var configuracion = tfm.Parent;
+            var bin = configuracion?.Parent;
+            var proyecto = bin?.Parent;
+            if (proyecto is null || bin is null || configuracion is null ||
+                !tfm.Name.Equals("net10.0-windows", StringComparison.OrdinalIgnoreCase) ||
+                !(configuracion.Name.Equals("Debug", StringComparison.OrdinalIgnoreCase) ||
+                  configuracion.Name.Equals("Release", StringComparison.OrdinalIgnoreCase)) ||
+                !bin.Name.Equals("bin", StringComparison.OrdinalIgnoreCase) ||
+                !File.Exists(Path.Combine(proyecto.FullName, "AOUpdate.csproj")) ||
+                !File.Exists(Path.Combine(proyecto.FullName, "AOUpdate.sln")))
+                return null;
+            return proyecto.FullName;
+        }
+
+        /// <summary>
+        /// Migración inicial: prioriza la configuración de la compilación en uso,
+        /// completa solo archivos ausentes desde la otra compilación y no sobrescribe
+        /// datos ya centralizados. No descifra ni modifica secretos DPAPI.
+        /// </summary>
+        internal static void UnificarDesarrollo(string destino, string raiz, string ejecutable)
+        {
+            if (File.Exists(Path.Combine(destino, ".migracion-desarrollo-v1"))) return;
+            Directory.CreateDirectory(destino);
+            string actual = Path.Combine(ejecutable, "Configuracion");
+            string debug = Path.Combine(raiz, "bin", "Debug", "net10.0-windows", "Configuracion");
+            string release = Path.Combine(raiz, "bin", "Release", "net10.0-windows", "Configuracion");
+            CopiarCarpeta(actual, destino);
+            CopiarCarpeta(debug, destino);
+            CopiarCarpeta(release, destino);
+            // No volver a importar credenciales borradas deliberadamente.
+            File.WriteAllText(Path.Combine(destino, ".migracion-desarrollo-v1"), "1");
         }
 
         internal static bool Preparar(string destino, string anterior, string jsonAnterior)
