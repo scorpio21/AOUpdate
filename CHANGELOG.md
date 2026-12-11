@@ -1,15 +1,19 @@
+## v1.0.11 - 2026-12-11
 
-## Issue #46 — Fase 2.4.2.2: corrección CS8603
+- Configuración compartida entre Debug y Release, con migración de datos y conservación de credenciales DPAPI y modo portable.
+- Validación en Windows: 1425/1425 pruebas correctas; compilaciones Debug y Release sin errores ni advertencias; consultas de GitHub con ambas credenciales operativas.
+- Instalación independiente v1.0.10 comprobada con credenciales operativas y copia de seguridad realizada.
+- Pendiente: publicación de v1.0.11, actualización automática real y comprobación posterior de preferencias y credenciales. Issue #46 abierta.
+
+### Issue #46 — Fase 2.4.2.2: corrección CS8603
 
 - Validación Windows de la fase 2.4.2.1: compilación principal sin advertencias, 1425/1425 pruebas correctas y una advertencia CS8603 en el proyecto de pruebas. Se habilitan localmente las anotaciones nullable en `Core/RutasConfiguracion.cs` y se declara explícitamente el retorno nullable de `RaizDesarrollo`. No se modifica la lógica, DPAPI ni la configuración portable. Pendiente repetir build y test en Windows y validar Debug/Release y actualización real. Issue #46 abierta.
 
-## Issue #46 — Fase 2.4.2.1: corrección CS8632
+### Issue #46 — Fase 2.4.2.1: corrección CS8632
 
 - Validación Windows aportada: 1425/1425 pruebas correctas, cero errores y dos advertencias CS8632. Se eliminan las dos anotaciones de referencia nullable fuera del contexto habilitado, sin modificar la lógica ni los valores null. Pendiente repetir compilación y pruebas.
 
-## v1.0.10 - En desarrollo
-
-## Issue #46 — Fase 2.4.2 (10 de diciembre de 2026): configuración centralizada en desarrollo
+### Issue #46 — Fase 2.4.2 (10 de diciembre de 2026): configuración centralizada en desarrollo
 
 - Base aportada: v1.0.10 publicada y 1421 pruebas correctas (según validación del usuario). En esta fase se prepara el código de v1.0.11 y el instalador.
 - `Core/RutasConfiguracion.cs`: las salidas directas `bin/Debug/net10.0-windows` y `bin/Release/net10.0-windows` del proyecto comparten ahora `<raíz del proyecto>/Configuracion`. Primera ejecución: copia sin sobrescribir los datos existentes del modo actual y después los del otro; se marca la migración para no recuperar credenciales eliminadas posteriormente.
@@ -17,6 +21,7 @@
 - Pruebas nuevas: detección Debug/Release, aislamiento de publicación, prioridad del destino y conservación de bytes de credenciales. Pendiente ejecutar `dotnet build` y `dotnet test` en Windows y probar Debug/Release bajo la misma cuenta.
 - **No cerrar Issue #46**: pendientes instalación real v1.0.10 en otra ruta, actualización a v1.0.11, comprobación de configuración, credenciales y funcionamiento real, y validación visual. No publicar release ni modificar tokens desde este ZIP.
 
+## v1.0.10 - 2026-12-10
 
 ## Issue #46 — Fase 2.4.1 (10 de diciembre de 2026): descarga autenticada
 
