@@ -1,3 +1,16 @@
+## 2026-12-11 — Issue #46, fase 2.5.3 (v1.0.12)
+
+- Validación Windows (11 de diciembre de 2026): 1432/1432 pruebas correctas, cero errores y advertencias; opción de búsqueda al iniciar revisada en modo claro y oscuro, activación/desactivación y persistencia al reiniciar confirmadas. Búsqueda manual operativa aun con la opción automática desactivada; informa de que no hay una versión superior.
+- Pendiente: comprobar diseñador de Visual Studio, aviso automático ante una versión superior, Más tarde, ausencia de red, confirmaciones temáticas de descarga e instalación y actualización real v1.0.11 → v1.0.12 con conservación de preferencias y credenciales. Issue #46 abierta.
+- Actualización exclusivamente documental; sin cambios de código ni de pruebas.
+
+## 2026-12-11 — Issue #46, fase 2.5.1 (v1.0.12)
+
+- Base v1.0.11 validada en instalación independiente; actualización v1.0.10 → v1.0.11, SHA-256, tema, repositorios y credenciales GitHub operativos.
+- Aviso de actualización al iniciar configurable, sin bloquear la consulta; se reutiliza FrmActualizacion con la release ya consultada. Se aplaza el diálogo si hay operación Git u otra ventana activa y se cancela la consulta al abrir la búsqueda manual o cerrar el principal.
+- Dos confirmaciones temáticas con cancelación predeterminada. Se conserva DPAPI, instalación portable y verificación SHA-256. La configuración avanzada conserva propiedades no editadas.
+- Pendiente build/test (1432 previstas), revisión del diseñador y pruebas reales claro/oscuro, sin red, sin novedades, opción desactivada, Más tarde y actualización v1.0.11 → v1.0.12. No cerrar Issue #46.
+
 # Memoria técnica — AOUpdate: asterisco espontáneo del diseñador WinForms
 
 ## Issue #46 — Fase 2.4.2.2: corrección CS8603

@@ -12,16 +12,7 @@ namespace AOUpdate
 
         public FrmConfiguracion(Configuracion configActual)
         {
-            config = new Configuracion();
-            config.RutaRepo = configActual.RutaRepo;
-            config.Repositorios = new System.Collections.Generic.List<string>(configActual.Repositorios ?? new());
-            config.RamaPorDefecto = configActual.RamaPorDefecto;
-            config.ModoOscuro = configActual.ModoOscuro;
-            config.IconosModernos = configActual.IconosModernos;
-            config.LogsEnTiempoReal = configActual.LogsEnTiempoReal;
-            config.AutoScroll = configActual.AutoScroll;
-            config.ConfirmarDestructivos = configActual.ConfirmarDestructivos;
-            config.Tema = configActual.Tema;
+            config = configActual.CopiaParaEdicion();
 
             InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             CargarValores();
@@ -47,7 +38,7 @@ namespace AOUpdate
             lstSecciones.SelectedIndex = 0;
             txtRutaRepo.TextChanged += (_, _) => ActualizarCambios();
             cmbRamaPorDefecto.TextChanged += (_, _) => ActualizarCambios();
-            foreach (var opcion in new[] { chkModoOscuro, chkIconosModernos, chkLogsEnTiempoReal, chkAutoScroll, chkConfirmarDestructivos })
+            foreach (var opcion in new[] { chkModoOscuro, chkIconosModernos, chkLogsEnTiempoReal, chkAutoScroll, chkConfirmarDestructivos, chkBuscarActualizacionesAlIniciar })
                 opcion.CheckedChanged += (_, _) => ActualizarCambios();
         }
 
@@ -108,7 +99,8 @@ namespace AOUpdate
             bool cambios = txtRutaRepo.Text != (config.RutaRepo ?? "") || cmbRamaPorDefecto.Text != (config.RamaPorDefecto ?? "main") ||
                 chkModoOscuro.Checked != config.ModoOscuro || chkIconosModernos.Checked != config.IconosModernos ||
                 chkLogsEnTiempoReal.Checked != config.LogsEnTiempoReal || chkAutoScroll.Checked != config.AutoScroll ||
-                chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos;
+                chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos ||
+                chkBuscarActualizacionesAlIniciar.Checked != config.BuscarActualizacionesAlIniciar;
             lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
         }
 
@@ -421,6 +413,7 @@ namespace AOUpdate
             chkLogsEnTiempoReal.Checked = config.LogsEnTiempoReal;
             chkAutoScroll.Checked = config.AutoScroll;
             chkConfirmarDestructivos.Checked = config.ConfirmarDestructivos;
+            chkBuscarActualizacionesAlIniciar.Checked = config.BuscarActualizacionesAlIniciar;
         }
 
         private void BtnExaminar_Click(object sender, EventArgs e)
@@ -447,6 +440,7 @@ namespace AOUpdate
                 config.LogsEnTiempoReal = chkLogsEnTiempoReal.Checked;
                 config.AutoScroll = chkAutoScroll.Checked;
                 config.ConfirmarDestructivos = chkConfirmarDestructivos.Checked;
+                config.BuscarActualizacionesAlIniciar = chkBuscarActualizacionesAlIniciar.Checked;
                 config.Tema = chkModoOscuro.Checked ? "oscuro" : "claro";
             }
             base.OnFormClosing(e);

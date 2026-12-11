@@ -3,7 +3,7 @@
 
 #define MyAppName "AOUpdate"
 #ifndef MyAppVersion
- #define MyAppVersion "1.0.11"
+ #define MyAppVersion "1.0.12"
 #endif
 #define MyAppPublisher "scorpio21"
 #define MyAppExeName "AOUpdate.exe"

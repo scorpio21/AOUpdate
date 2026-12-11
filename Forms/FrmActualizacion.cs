@@ -18,6 +18,7 @@ namespace AOUpdate
         private GitHubReleaseInfo ultima;
         private GitHubReleaseAsset instalador;
         private CancellationTokenSource operacion;
+        private AyudaEmergente ayuda;
 
         public FrmActualizacion(string versionActual, bool modoOscuro)
         {
@@ -28,6 +29,73 @@ namespace AOUpdate
             AplicarTema();
             TemaControlesOscuro.Aplicar(this, oscuro);
             MostrarNotas(txtNotas.Text);
+            ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            ayuda.SetToolTip(btnBuscar, "Consulta la última release publicada en GitHub.");
+            ayuda.SetToolTip(btnInstalar, "Descarga y verifica el instalador antes de solicitar confirmación.");
+            ayuda.SetToolTip(btnVerRelease, "Abre la release en GitHub.");
+            ayuda.SetToolTip(btnCancelar, "Cancela la consulta o descarga en curso.");
+            ayuda.SetToolTip(btnCerrar, "Cierra la ventana sin instalar.");
+        }
+
+        internal FrmActualizacion(string versionActual, bool modoOscuro, GitHubReleaseInfo release)
+            : this(versionActual, modoOscuro)
+        {
+            PresentarRelease(release);
+            Text = "AOUpdate · Nueva versión disponible";
+            btnCerrar.Text = "Más tarde";
+            CancelButton = btnCerrar;
+            AcceptButton = btnCerrar;
+            Shown += (_, _) => { ActiveControl = btnCerrar; btnCerrar.Focus(); };
+            Ocupado(false);
+        }
+
+        private void PresentarRelease(GitHubReleaseInfo release)
+        {
+            ultima = release;
+            instalador = null;
+            var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
+            lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";
+            MostrarNotas(string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas);
+            if (hayNueva)
+            {
+                instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
+                if (instalador != null && instalador.Id <= 0) instalador = null;
+                if (instalador == null)
+                    MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con identificador y digest SHA-256 válidos. Abre GitHub para instalar manualmente.");
+            }
+        }
+
+        private bool ConfirmarInstalacion(string titulo, string detalle, string accion)
+        {
+            // Diálogo breve, temático y con Cancelar como opción predeterminada.
+            using var ventana = new Form
+            {
+                Text = titulo, Font = Font, Icon = Icon, StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                ShowInTaskbar = false, AutoScaleMode = AutoScaleMode.Font, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            var panel = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, RowCount = 2, Padding = new Padding(16), Dock = DockStyle.Fill };
+            var mensaje = new Label { Text = detalle, AutoSize = true, MaximumSize = new Size(460, 0),
+                UseMnemonic = false, Margin = new Padding(0, 0, 0, 16) };
+            var botones = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, WrapContents = false };
+            var cancelar = new Button { Name = "btnCancelar", Text = "Cancelar", DialogResult = DialogResult.No, Width = 120, Height = 32, FlatStyle = FlatStyle.Flat };
+            var aceptar = new Button { Name = "btnInstalar", Text = accion, DialogResult = DialogResult.Yes, Width = 130, Height = 32, FlatStyle = FlatStyle.Flat };
+            botones.Controls.Add(cancelar); botones.Controls.Add(aceptar);
+            panel.Controls.Add(mensaje, 0, 0); panel.Controls.Add(botones, 0, 1);
+            ventana.Controls.Add(panel);
+            ventana.AcceptButton = cancelar; ventana.CancelButton = cancelar;
+            TemaConfiguracion.Aplicar(ventana, oscuro);
+            TemaControlesOscuro.Aplicar(ventana, oscuro);
+            IconosBotonesSecundarios.Aplicar(ventana, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), nameof(FrmActualizacion));
+            using var ayudaDialogo = new AyudaEmergente(oscuro);
+            ayudaDialogo.SetToolTip(aceptar, "Autoriza únicamente el paso descrito en esta ventana.");
+            ayudaDialogo.SetToolTip(cancelar, "Cancela este paso sin instalar la actualización.");
+            ventana.Shown += (_, _) => { ventana.ActiveControl = cancelar; cancelar.Focus(); };
+            return ventana.ShowDialog(this) == DialogResult.Yes;
         }
 
         private void AplicarTema()
@@ -113,17 +181,7 @@ namespace AOUpdate
             {
                 var cfg = ConfigGit.Cargar();
                 string token = cfg.ObtenerTokenHabitual() ?? "";
-                ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token);
-                var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
-                lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";
-                MostrarNotas(string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas);
-                if (hayNueva)
-                {
-                    instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
-                    if (instalador != null && instalador.Id <= 0) instalador = null;
-                    if (instalador == null)
-                        MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con identificador y digest SHA-256 válidos. Abre GitHub para instalar manualmente.");
-                }
+                PresentarRelease(await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token));
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
             catch (Exception ex) { lblEstado.Text = "No se pudo comprobar la versión."; MostrarNotas(ex.Message); }
@@ -133,9 +191,9 @@ namespace AOUpdate
         private async void btnInstalar_Click(object sender, EventArgs e)
         {
             if (operacion != null || instalador == null) return;
-            if (MessageBox.Show(this,
-                $"Se descargará AOUpdate v{ultima.Version} desde GitHub y se verificará su SHA-256.\n\nTras verificarlo, se ejecutará el instalador en modo silencioso y AOUpdate se cerrará.\n\n¿Continuar?",
-                "Instalar actualización", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (!ConfirmarInstalacion("Instalar actualización",
+                $"Se descargará AOUpdate v{ultima.Version} desde GitHub y se verificará su SHA-256.\n\nTras verificarlo, se solicitará autorización para ejecutar el instalador en modo silencioso y cerrar AOUpdate.",
+                "Descargar")) return;
             string esperado = GitHubReleaseUpdate.ExtraerSha256(instalador.Sha256);
             if (esperado == null) { lblEstado.Text = "Instalador sin SHA-256 válido."; return; }
             string dir = Path.Combine(Path.GetTempPath(), "AOUpdate", "updates");
@@ -166,8 +224,7 @@ namespace AOUpdate
                     calculado = Convert.ToHexString(await sha.ComputeHashAsync(archivo, limite.Token)).ToLowerInvariant();
                 if (!string.Equals(calculado, esperado, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("La comprobación SHA-256 del instalador ha fallado. No se ejecutará.");
-                if (MessageBox.Show(this, "SHA-256 verificado. ¿Ejecutar el instalador y cerrar AOUpdate?", "Confirmar instalación",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                if (!ConfirmarInstalacion("Confirmar instalación", "SHA-256 verificado. ¿Ejecutar el instalador y cerrar AOUpdate?", "Instalar"))
                 { lblEstado.Text = "Instalación cancelada por el usuario."; return; }
                 // Inno Setup. No se pasa el token ni argumentos de archivos del usuario.
                 Process.Start(new ProcessStartInfo

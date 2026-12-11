@@ -13,6 +13,15 @@ namespace AOUpdate
         public bool LogsEnTiempoReal { get; set; } = true;
         public bool AutoScroll { get; set; } = true;
         public bool ConfirmarDestructivos { get; set; } = true;
+        public bool BuscarActualizacionesAlIniciar { get; set; } = true;
+
+        // Editar preferencias sin perder otras propiedades ni modificar el original al cancelar.
+        internal Configuracion CopiaParaEdicion()
+        {
+            var copia = (Configuracion)MemberwiseClone();
+            copia.Repositorios = new List<string>(Repositorios ?? new());
+            return copia;
+        }
         public string Tema { get; set; } = "oscuro"; // "claro" | "oscuro"
         public string ColorAcentoPersonalizado { get; set; } = ""; // #RRGGBB o vacio (predeterminado)
         // Issue #21 fase 2: paleta y fondo personalizado, sin alterar los modos base.
@@ -43,7 +52,7 @@ namespace AOUpdate
         {
             try
             {
-                var directorioJson = Path.GetDirectoryName(RutaConfigJson);
+                var directorioJson = Path.GetDirectoryName(RutaConfigJson) ?? throw new IOException("No se pudo determinar la carpeta de configuración.");
                 if (!Directory.Exists(directorioJson))
                 {
                     Directory.CreateDirectory(directorioJson);
@@ -67,7 +76,7 @@ namespace AOUpdate
         {
             try
             {
-                var directorioJson = Path.GetDirectoryName(RutaConfigJson);
+                var directorioJson = Path.GetDirectoryName(RutaConfigJson) ?? throw new IOException("No se pudo determinar la carpeta de configuración.");
                 if (!Directory.Exists(directorioJson))
                 {
                     Directory.CreateDirectory(directorioJson);

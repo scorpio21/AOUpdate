@@ -1,9 +1,20 @@
+## v1.0.12 - 2026-12-11
+
+### Issue #46 — Fase 2.5.1
+
+- Base v1.0.11 publicada: actualización real desde v1.0.10 validada por el usuario, sin HTTP 404, con SHA-256 correcto y conservación de repositorios, tema y ambas credenciales GitHub. 1425 pruebas correctas, cero errores y advertencias en la base.
+- Aviso de nueva versión al iniciar, consulta asíncrona única, aplazamiento mientras Git u otro diálogo están activos, opción en configuración avanzada (Registro y avisos) activada por defecto. Se conserva la búsqueda manual.
+- Confirmaciones de descarga e instalación con tema claro/oscuro y Cancelar predeterminado; se conserva la descarga autenticada y la comprobación SHA-256.
+- Siete pruebas nuevas: cuatro de regresión por inspección de fuentes y tres de configuración (compatibilidad, persistencia y copia de edición).
+- Validación Windows (11 de diciembre de 2026): 1432/1432 pruebas correctas, cero errores y advertencias; opción de búsqueda al iniciar revisada en modo claro y oscuro, activación/desactivación y persistencia al reiniciar confirmadas. Búsqueda manual operativa aun con la opción automática desactivada; informa de que no hay una versión superior.
+- Pendiente: comprobar diseñador de Visual Studio, aviso automático ante una versión superior, Más tarde, ausencia de red, confirmaciones temáticas de descarga e instalación y actualización real v1.0.11 → v1.0.12 con conservación de preferencias y credenciales. Issue #46 abierta.
+
 ## v1.0.11 - 2026-12-11
 
 - Configuración compartida entre Debug y Release, con migración de datos y conservación de credenciales DPAPI y modo portable.
 - Validación en Windows: 1425/1425 pruebas correctas; compilaciones Debug y Release sin errores ni advertencias; consultas de GitHub con ambas credenciales operativas.
 - Instalación independiente v1.0.10 comprobada con credenciales operativas y copia de seguridad realizada.
-- Pendiente: publicación de v1.0.11, actualización automática real y comprobación posterior de preferencias y credenciales. Issue #46 abierta.
+- Publicación v1.0.11 y actualización real desde v1.0.10 validadas: sin HTTP 404, SHA-256 correcto, preferencias y ambas credenciales GitHub conservadas. Issue #46 sigue abierta para las mejoras de aviso al inicio y confirmaciones temáticas.
 
 ### Issue #46 — Fase 2.4.2.2: corrección CS8603
 

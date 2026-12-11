@@ -1,0 +1,84 @@
+using Xunit;
+using System.Text.Json;
+
+namespace AOUpdate.Tests;
+
+public sealed class ActualizacionesInicioTests
+{
+    private static string Fuente(string carpeta, string nombre) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, carpeta, nombre + ".txt"));
+
+    [Fact]
+    public void InicioRespetaPreferenciaYEvitaAvisosDuplicados()
+    {
+        var fuente = Fuente("ColumnFixtures", "FrmAOgodot.Actualizaciones");
+        Assert.Contains("if (actualizacionesInicioComprobadas) return;", fuente);
+        Assert.Contains("if (!config.BuscarActualizacionesAlIniciar) return;", fuente);
+        Assert.Contains("if (!GitHubReleaseUpdate.EsPosterior(Version, ultima.Version)) return;", fuente);
+        Assert.Contains("new FrmActualizacion(Version, config.ModoOscuro, ultima)", fuente);
+    }
+
+    [Fact]
+    public void InicioEsperaOperacionGitYNoInterrumpeOtroDialogo()
+    {
+        var fuente = Fuente("ColumnFixtures", "FrmAOgodot.Actualizaciones");
+        Assert.Contains("Form.ActiveForm == this && operacionGitCts == null", fuente);
+        Assert.Contains("await Task.Delay(1000, cancelacion.Token)", fuente);
+        Assert.Contains("consultaActualizacionInicio?.Cancel();", fuente);
+    }
+
+    [Fact]
+    public void ConfirmacionesSonTematicasYCancelarEsPredeterminado()
+    {
+        var fuente = Fuente("ColumnFixtures", "FrmActualizacion");
+        Assert.DoesNotContain("MessageBox.Show", fuente);
+        Assert.Contains("TemaConfiguracion.Aplicar(ventana, oscuro)", fuente);
+        Assert.Contains("ventana.AcceptButton = cancelar; ventana.CancelButton = cancelar;", fuente);
+        Assert.Contains("ConfirmarInstalacion(\"Instalar actualización\"", fuente);
+        Assert.Contains("ConfirmarInstalacion(\"Confirmar instalación\"", fuente);
+    }
+
+    [Fact]
+    public void PreferenciaSeCargaGuardaYEstaActivadaPorDefecto()
+    {
+        var modelo = Fuente("ButtonFixtures", "Configuracion");
+        var formulario = Fuente("ButtonFixtures", "FrmConfiguracion");
+        Assert.Contains("BuscarActualizacionesAlIniciar { get; set; } = true;", modelo);
+        Assert.Contains("chkBuscarActualizacionesAlIniciar.Checked = config.BuscarActualizacionesAlIniciar;", formulario);
+        Assert.Contains("config.BuscarActualizacionesAlIniciar = chkBuscarActualizacionesAlIniciar.Checked;", formulario);
+        Assert.Contains("configActual.CopiaParaEdicion()", formulario);
+    }
+    [Fact]
+    public void ConfiguracionAnteriorActivaLaBusquedaPorDefecto()
+    {
+        var config = JsonSerializer.Deserialize<Configuracion>("{\"ModoOscuro\":false}");
+        Assert.NotNull(config);
+        Assert.True(config.BuscarActualizacionesAlIniciar);
+        Assert.False(config.ModoOscuro);
+    }
+
+    [Fact]
+    public void PreferenciaDesactivadaSobreviveSerializacion()
+    {
+        var config = new Configuracion { BuscarActualizacionesAlIniciar = false };
+        var restaurada = JsonSerializer.Deserialize<Configuracion>(JsonSerializer.Serialize(config));
+        Assert.NotNull(restaurada);
+        Assert.False(restaurada.BuscarActualizacionesAlIniciar);
+    }
+
+    [Fact]
+    public void CopiaDeEdicionConservaPreferenciasYNoModificaOriginal()
+    {
+        var original = new Configuracion { BuscarActualizacionesAlIniciar = false,
+            ColorAcentoPersonalizado = "#123456", VentanaPrincipalAncho = 1260,
+            Repositorios = new() { "repo" } };
+        var copia = original.CopiaParaEdicion();
+        Assert.False(copia.BuscarActualizacionesAlIniciar);
+        Assert.Equal(original.ColorAcentoPersonalizado, copia.ColorAcentoPersonalizado);
+        Assert.Equal(original.VentanaPrincipalAncho, copia.VentanaPrincipalAncho);
+        copia.Repositorios.Clear();
+        copia.BuscarActualizacionesAlIniciar = true;
+        Assert.Single(original.Repositorios);
+        Assert.False(original.BuscarActualizacionesAlIniciar);
+    }
+}

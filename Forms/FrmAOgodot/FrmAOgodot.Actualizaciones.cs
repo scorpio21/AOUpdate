@@ -8,19 +8,46 @@ namespace AOUpdate
 {
     public partial class FrmAOgodot : Form
     {
+        private CancellationTokenSource consultaActualizacionInicio;
+        private bool actualizacionesInicioComprobadas;
+
         private async Task ComprobarActualizacionesInicioAsync()
         {
+            if (actualizacionesInicioComprobadas) return;
+            actualizacionesInicioComprobadas = true;
+            if (!config.BuscarActualizacionesAlIniciar) return;
+            using var cancelacion = new CancellationTokenSource();
+            consultaActualizacionInicio = cancelacion;
+            void AlCerrar(object sender, FormClosedEventArgs e) => cancelacion.Cancel();
+            FormClosed += AlCerrar;
             try
             {
                 var cfg = ConfigGit.Cargar();
                 string token = cfg.ObtenerTokenHabitual() ?? "";
-                var ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, CancellationToken.None);
-                if (!IsDisposed && !Disposing && GitHubReleaseUpdate.EsPosterior(Version, ultima.Version))
-                    NotificarResultado("success", $"AOUpdate v{ultima.Version} disponible. Ayuda → Buscar actualizaciones.");
+                var ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, cancelacion.Token);
+                if (!GitHubReleaseUpdate.EsPosterior(Version, ultima.Version)) return;
+                // No interrumpir una operación Git ni superponer otro diálogo modal.
+                while (!cancelacion.IsCancellationRequested && !IsDisposed && !Disposing && config.BuscarActualizacionesAlIniciar)
+                {
+                    if (Visible && Enabled && WindowState != FormWindowState.Minimized &&
+                        Form.ActiveForm == this && operacionGitCts == null)
+                    {
+                        using var ventana = new FrmActualizacion(Version, config.ModoOscuro, ultima);
+                        ventana.ShowDialog(this);
+                        return;
+                    }
+                    await Task.Delay(1000, cancelacion.Token);
+                }
             }
+            catch (OperationCanceledException) { }
             catch
             {
-                // La ausencia de red o de una Release no impide arrancar la aplicación.
+                // Sin red, token válido o release: la búsqueda manual sigue disponible.
+            }
+            finally
+            {
+                FormClosed -= AlCerrar;
+                consultaActualizacionInicio = null;
             }
         }
 
@@ -31,6 +58,7 @@ namespace AOUpdate
                 MessageBox.Show(this, "Espera a que termine la operación Git activa.", "Actualizaciones");
                 return;
             }
+            consultaActualizacionInicio?.Cancel();
             using var ventana = new FrmActualizacion(Version, config.ModoOscuro);
             ReviewNavigation.Mostrar(this, ventana);
         }

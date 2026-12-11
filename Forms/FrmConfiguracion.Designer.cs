@@ -44,6 +44,8 @@ namespace AOUpdate
         private Label lblLogsAyuda;
         private InterruptorConfiguracion chkAutoScroll;
         private Label lblScrollAyuda;
+        private InterruptorConfiguracion chkBuscarActualizacionesAlIniciar;
+        private Label lblActualizacionesAyuda;
         private Label grpSeguridadTitulo;
         private Label grpSeguridadIntro;
         private InterruptorConfiguracion chkConfirmarDestructivos;
@@ -113,6 +115,8 @@ namespace AOUpdate
             chkLogsEnTiempoReal = new InterruptorConfiguracion();
             lblLogsAyuda = new Label();
             chkAutoScroll = new InterruptorConfiguracion();
+            chkBuscarActualizacionesAlIniciar = new InterruptorConfiguracion();
+            lblActualizacionesAyuda = new Label();
             lblScrollAyuda = new Label();
             grpSeguridadTitulo = new Label();
             grpSeguridadIntro = new Label();
@@ -166,7 +170,7 @@ namespace AOUpdate
             lstSecciones.IntegralHeight = false;
             lstSecciones.ItemHeight = 48;
             lstSecciones.DrawMode = DrawMode.OwnerDrawFixed;
-            lstSecciones.Items.AddRange(new object[] { "Repositorio Git", "Apariencia", "Registro", "Seguridad", "Integraciones", "Sistema" });
+            lstSecciones.Items.AddRange(new object[] { "Repositorio Git", "Apariencia", "Registro y avisos", "Seguridad", "Integraciones", "Sistema" });
             lstSecciones.SelectedIndexChanged += SeccionChanged;
             lstSecciones.DrawItem += DibujarSeccion;
             lstSecciones.AccessibleName = "Secciones de configuración";
@@ -281,12 +285,12 @@ namespace AOUpdate
             grpRegistroTitulo.Name = "grpRegistroTitulo";
             grpRegistroTitulo.Location = new Point(22, 20);
             grpRegistroTitulo.Size = new Size(552, 40);
-            grpRegistroTitulo.Text = "Registro de actividad";
+            grpRegistroTitulo.Text = "Registro y actualizaciones";
             grpRegistroTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             grpRegistroIntro.Name = "grpRegistroIntro";
             grpRegistroIntro.Location = new Point(22, 65);
             grpRegistroIntro.Size = new Size(552, 44);
-            grpRegistroIntro.Text = "Controla cómo se muestran los mensajes de las operaciones Git.";
+            grpRegistroIntro.Text = "Configura el registro de actividad y la búsqueda automática de nuevas versiones.";
             grpRegistroIntro.Tag = "ayuda";
             chkLogsEnTiempoReal.Name = "chkLogsEnTiempoReal";
             chkLogsEnTiempoReal.Location = new Point(22, 120);
@@ -308,6 +312,16 @@ namespace AOUpdate
             lblScrollAyuda.Size = new Size(502, 48);
             lblScrollAyuda.Text = "Desplaza la consola automáticamente al último mensaje.";
             lblScrollAyuda.Tag = "ayuda";
+            chkBuscarActualizacionesAlIniciar.Name = "chkBuscarActualizacionesAlIniciar";
+            chkBuscarActualizacionesAlIniciar.Location = new Point(22, 312);
+            chkBuscarActualizacionesAlIniciar.Size = new Size(550, 28);
+            chkBuscarActualizacionesAlIniciar.Text = "Buscar actualizaciones al iniciar";
+            chkBuscarActualizacionesAlIniciar.UseVisualStyleBackColor = false;
+            lblActualizacionesAyuda.Name = "lblActualizacionesAyuda";
+            lblActualizacionesAyuda.Location = new Point(72, 346);
+            lblActualizacionesAyuda.Size = new Size(502, 48);
+            lblActualizacionesAyuda.Text = "Avisa si existe una nueva versión. Nunca instala sin confirmación.";
+            lblActualizacionesAyuda.Tag = "ayuda";
             grpSeguridadTitulo.Name = "grpSeguridadTitulo";
             grpSeguridadTitulo.Location = new Point(22, 12);
             grpSeguridadTitulo.Size = new Size(552, 35);
@@ -522,6 +536,8 @@ namespace AOUpdate
             grpRegistro.Controls.Add(lblLogsAyuda);
             grpRegistro.Controls.Add(chkAutoScroll);
             grpRegistro.Controls.Add(lblScrollAyuda);
+            grpRegistro.Controls.Add(chkBuscarActualizacionesAlIniciar);
+            grpRegistro.Controls.Add(lblActualizacionesAyuda);
             grpSeguridad.Controls.Add(grpSeguridadTitulo);
             grpSeguridad.Controls.Add(grpSeguridadIntro);
             grpSeguridad.Controls.Add(chkConfirmarDestructivos);
