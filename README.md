@@ -2,7 +2,7 @@
 
 Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms. Centraliza la gestión de repositorios, la revisión de código y las integraciones con plataformas de desarrollo.
 
-**Versión en desarrollo:** v1.0.13 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
+**Versión publicada:** v1.0.13 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -17,7 +17,7 @@ Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms.
 
 ## Instalación
 
-El actualizador verifica SHA-256 y requiere acceso al repositorio GitHub cuando es privado. La descarga autenticada (#46) ha sido validada en Windows en las actualizaciones anteriores; queda pendiente la prueba completa del aviso automático y de la actualización v1.0.12 → v1.0.13.
+El actualizador verifica SHA-256 y requiere acceso al repositorio GitHub cuando es privado. La descarga autenticada (#46), el aviso automático, Más tarde y la actualización real v1.0.12 → v1.0.13 con conservación de configuración se han validado en Windows.
 
 Requisitos: Windows 10/11 x64 y [Git para Windows](https://git-scm.com/download/win) disponible en PATH. Las distribuciones autónomas incluyen .NET 10.
 
@@ -41,7 +41,7 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj --framework net10.0
 ```
 
-Última validación en Windows: **1409 pruebas correctas**, cero errores y advertencias (10 de diciembre de 2026, fase 2.3.4; integración CHM pendiente de validación). La v1.0.10 continúa en desarrollo.
+Última validación en Windows: **1432 pruebas correctas**, cero errores y advertencias (12 de diciembre de 2026, v1.0.13). Recompilación y validación del CHM pendientes.
 
 ## Documentación
 

@@ -1,9 +1,11 @@
-## 2026-12-12 — Issue #46, fase 2.5.10 (v1.0.13)
+## 2026-12-12 — Issue #46, fase 2.6 (v1.0.13)
 
-- Según la validación comunicada por el usuario: 1432 pruebas correctas en v1.0.12, cero errores y advertencias; actualización real v1.0.10 → v1.0.11 → v1.0.12, diseñador, credenciales, inicio sin novedades, funcionamiento sin Internet y revisión visual general confirmados.
-- v1.0.13 preparada exclusivamente como destino de la prueba real; sin cambios en lógica, formularios, credenciales, recursos ni pruebas existentes. Versiones del proyecto e instalador sincronizadas.
-- Pendiente: compilar y ejecutar las pruebas en Windows, comprobar diseñador, publicar la release tras validación y probar aviso automático, Más tarde, nuevo inicio, confirmaciones en ambos temas, descarga autenticada, SHA-256, instalación y conservación de configuración. No cerrar Issue #46 antes de completar la prueba.
-- Manual de texto y fuentes HTML actualizados; recompilación del CHM pendiente en Windows.
+- Release v1.0.13 publicada el 12 de diciembre de 2026; instalador, portable y singlefile con digest SHA-256 disponible en GitHub.
+- Validación en Windows comunicada por el usuario: 1432/1432 pruebas correctas, cero errores y advertencias; actualización real v1.0.10 → v1.0.11 → v1.0.12 → v1.0.13 en instalación independiente.
+- Aviso automático al iniciar, Más tarde (permite continuar y vuelve a avisar al reiniciar), uso sin Internet, descarga autenticada sin HTTP 404, verificación SHA-256, confirmaciones en modo claro y oscuro e instalación silenciosa confirmados.
+- Conservación de ambas credenciales GitHub, repositorios, preferencias, temas e iconos personalizados y reinicio sin aviso de versión superior confirmados. Configuración centralizada Debug/Release y diseñador de Visual Studio validados en fases anteriores.
+- Validación funcional completada; cierre administrativo de Issue #46 pendiente de commit/push y cierre en GitHub. Sin cambios de código ni de versión en esta fase documental.
+- Seguimiento no bloqueante: revisar centrado del diálogo de descarga y recompilar/validar el manual CHM en Windows. Las notas de la release publicada conservan el texto previo a la validación; no se modifica la release en esta fase.
 
 ## 2026-12-11 — Issue #46, fase 2.5.3 (v1.0.12)
 
