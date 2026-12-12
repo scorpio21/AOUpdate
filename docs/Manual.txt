@@ -1,5 +1,5 @@
 AOUpdate · Manual de usuario
-Guía rápida | Versión 1.0.10 en desarrollo · 9 de diciembre de 2026
+Guía rápida | Versión 1.0.13 en desarrollo · 12 de diciembre de 2026
 
 # 1. Primeros pasos
 AOUpdate permite trabajar con Git desde Windows sin memorizar comandos. Instala Git para Windows y asegúrate de que esté disponible en PATH. La distribución autónoma incluye .NET 10. Las operaciones locales no requieren un token; las integraciones remotas necesitan acceso al servicio correspondiente.
@@ -70,6 +70,8 @@ El PAT separado anterior se conserva como respaldo de diagnóstico y no particip
 La carpeta Configuracion junto al ejecutable conserva preferencias, repositorios, iconos, temas, credenciales e historial. Si la instalación no permite escritura, AOUpdate puede utilizar AppData. Las credenciales guardadas están cifradas mediante DPAPI; al mover el programa a otro equipo o usuario Windows puede ser necesario introducirlas de nuevo. Haz una copia privada de la configuración antes de actualizar la versión portable.
 
 # 10. Ayuda y resolución de problemas
+Si la búsqueda automática al iniciar está activada (Configuración avanzada, Registro y avisos), AOUpdate comprueba si existe una versión superior. Más tarde cierra el aviso sin instalar; se puede consultar manualmente o volver a iniciar. La descarga exige SHA-256 y, en repositorios privados, el token habitual con permiso de lectura de Contents.
+
 Ayuda > Manual abre esta guía sin conexión. Buscar actualizaciones consulta las versiones publicadas de AOUpdate; Acerca de muestra la versión instalada y Abrir GitHub del proyecto permite visitar el repositorio oficial.
 Si Git no responde, verifica Git en PATH y la carpeta seleccionada. Si falla una operación remota, comprueba la conexión, credenciales, permisos y el repositorio. Revisa el estado, la consola, la auditoría o el historial de mantenimiento antes de repetir. No compartas capturas con tokens visibles.
 Flujo recomendado: seleccionar repo → comprobar cambios → revisar diferencias → actualizar si procede → editar y probar → Commit + Push → verificar resultado.

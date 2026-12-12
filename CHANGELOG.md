@@ -1,3 +1,12 @@
+## v1.0.13 - 2026-12-12 (pendiente de validación y publicación)
+
+### Issue #46 — Fase 2.5.10
+
+- Según la validación comunicada por el usuario: 1432 pruebas correctas en v1.0.12, cero errores y advertencias; actualización real v1.0.10 → v1.0.11 → v1.0.12, diseñador, credenciales, inicio sin novedades, funcionamiento sin Internet y revisión visual general confirmados.
+- v1.0.13 preparada exclusivamente como destino de la prueba real; sin cambios en lógica, formularios, credenciales, recursos ni pruebas existentes. Versiones del proyecto e instalador sincronizadas.
+- Pendiente: compilar y ejecutar las pruebas en Windows, comprobar diseñador, publicar la release tras validación y probar aviso automático, Más tarde, nuevo inicio, confirmaciones en ambos temas, descarga autenticada, SHA-256, instalación y conservación de configuración. No cerrar Issue #46 antes de completar la prueba.
+- Manual de texto y fuentes HTML actualizados; recompilación del CHM pendiente en Windows.
+
 ## v1.0.12 - 2026-12-11
 
 ### Issue #46 — Fase 2.5.1

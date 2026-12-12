@@ -1,3 +1,10 @@
+## 2026-12-12 — Issue #46, fase 2.5.10 (v1.0.13)
+
+- Según la validación comunicada por el usuario: 1432 pruebas correctas en v1.0.12, cero errores y advertencias; actualización real v1.0.10 → v1.0.11 → v1.0.12, diseñador, credenciales, inicio sin novedades, funcionamiento sin Internet y revisión visual general confirmados.
+- v1.0.13 preparada exclusivamente como destino de la prueba real; sin cambios en lógica, formularios, credenciales, recursos ni pruebas existentes. Versiones del proyecto e instalador sincronizadas.
+- Pendiente: compilar y ejecutar las pruebas en Windows, comprobar diseñador, publicar la release tras validación y probar aviso automático, Más tarde, nuevo inicio, confirmaciones en ambos temas, descarga autenticada, SHA-256, instalación y conservación de configuración. No cerrar Issue #46 antes de completar la prueba.
+- Manual de texto y fuentes HTML actualizados; recompilación del CHM pendiente en Windows.
+
 ## 2026-12-11 — Issue #46, fase 2.5.3 (v1.0.12)
 
 - Validación Windows (11 de diciembre de 2026): 1432/1432 pruebas correctas, cero errores y advertencias; opción de búsqueda al iniciar revisada en modo claro y oscuro, activación/desactivación y persistencia al reiniciar confirmadas. Búsqueda manual operativa aun con la opción automática desactivada; informa de que no hay una versión superior.
