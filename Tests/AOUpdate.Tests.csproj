@@ -156,4 +156,7 @@
       <FileWrites Include="@(_FixtureCodigoDisenador->'$(TargetDir)ButtonFixtures/%(Filename).txt')" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <None Include="../installer.iss" Link="InstallerFixture.iss" TargetPath="InstallerFixture.iss" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

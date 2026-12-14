@@ -3,7 +3,7 @@
 
 #define MyAppName "AOUpdate"
 #ifndef MyAppVersion
- #define MyAppVersion "1.0.15"
+ #define MyAppVersion "1.0.16"
 #endif
 #define MyAppPublisher "scorpio21"
 #define MyAppExeName "AOUpdate.exe"
@@ -25,6 +25,8 @@ OutputDir=.\\publish
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
+; El inicio posterior lo controla exclusivamente la entrada [Run].
+RestartApplications=no
 ArchitecturesInstallIn64BitMode=x64os
 SetupIconFile=img\\img_frm\\aoupdate.ico
 
@@ -53,4 +55,4 @@ Name: "{group}\\Desinstalar {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{commondesktop}\\{#MyAppName}"; Filename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\\{#MyAppExeName}"; Description: "Ejecutar {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\\{#MyAppExeName}"; Description: "Ejecutar {#MyAppName}"; WorkingDir: "{app}"; Flags: nowait postinstall runasoriginaluser

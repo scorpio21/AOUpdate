@@ -10,11 +10,11 @@
 		<GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
 		<ApplicationIcon>img\img_frm\aoupdate.ico</ApplicationIcon>
 
-		<AssemblyVersion>1.0.15.0</AssemblyVersion>
-		<FileVersion>1.0.15.0</FileVersion>
-		<AssemblyInformationalVersion>1.0.15</AssemblyInformationalVersion>
+		<AssemblyVersion>1.0.16.0</AssemblyVersion>
+		<FileVersion>1.0.16.0</FileVersion>
+		<AssemblyInformationalVersion>1.0.16</AssemblyInformationalVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-		<Version>1.0.15</Version>
+		<Version>1.0.16</Version>
 		<Deterministic>true</Deterministic>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

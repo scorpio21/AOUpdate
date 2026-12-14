@@ -1,3 +1,11 @@
+## v1.0.16 - En desarrollo
+
+### Reapertura tras actualizar
+
+- Corregida la exclusión de ejecución posterior en instalaciones silenciosas (`skipifsilent`). Una única entrada postinstall abre el ejecutable instalado con el usuario original, conserva la casilla de inicio manual y evita una segunda solicitud de reinicio por Restart Manager.
+- No se cambia la descarga autenticada, SHA-256, DPAPI, los formularios ni la configuración. El inicio posterior depende de una instalación satisfactoria sin reinicio de Windows pendiente. Ejecutar AOUpdate sin elevación para conservar el contexto de usuario.
+- Tres pruebas de regresión de configuración del instalador; objetivo 1464 pruebas. Pendiente validar Inno Setup, actualización real v1.0.15 a v1.0.16, una sola instancia, cancelación y configuración. Recompilar CHM antes de publicar.
+
 ## v1.0.15 - En desarrollo
 
 ### Mantenimiento — fase 3
