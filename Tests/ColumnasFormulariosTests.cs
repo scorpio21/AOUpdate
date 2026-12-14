@@ -22,6 +22,7 @@ public sealed class ColumnasFormulariosTests
             ["FrmDiff"] = new[] { "lstArchivos" },
             ["FrmGestorIconos"] = new[] { "lista" },
             ["FrmGitHubActions"] = new[] { "lstWorkflows", "lstEjecuciones" },
+            ["FrmGitHubIssues"] = new[] { "lista" },
             ["FrmGitHubLabels"] = new[] { "lista" },
             ["FrmGitHubReleasesTags"] = new[] { "lista" },
             ["FrmGitLab"] = new[] { "lvProyectos" },

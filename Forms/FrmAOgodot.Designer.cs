@@ -79,6 +79,7 @@ namespace AOUpdate
             gestionarActionsToolStripMenuItem = new ToolStripMenuItem();
             gestionarReleasesToolStripMenuItem = new ToolStripMenuItem();
             gestionarLabelsToolStripMenuItem = new ToolStripMenuItem();
+            gestionarIssuesToolStripMenuItem = new ToolStripMenuItem();
             solicitudesRevisionToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparatorGitHub = new ToolStripSeparator();
             crearRepoEnGitHubToolStripMenuItem = new ToolStripMenuItem();
@@ -557,6 +558,10 @@ namespace AOUpdate
             gestionarLabelsToolStripMenuItem.Text = "GitHub — Etiquetas...";
             gestionarLabelsToolStripMenuItem.ToolTipText = "Consultar y crear etiquetas de incidencias GitHub.";
             gestionarLabelsToolStripMenuItem.Click += gestionarLabelsToolStripMenuItem_Click;
+            gestionarIssuesToolStripMenuItem.Name = "gestionarIssuesToolStripMenuItem";
+            gestionarIssuesToolStripMenuItem.Text = "GitHub — Gestión de Issues...";
+            gestionarIssuesToolStripMenuItem.ToolTipText = "Consulta, crea y edita incidencias sin iniciar un commit.";
+            gestionarIssuesToolStripMenuItem.Click += gestionarIssuesToolStripMenuItem_Click;
             // crearRepoEnGitHubToolStripMenuItem
             // 
             crearRepoEnGitHubToolStripMenuItem.Name = "crearRepoEnGitHubToolStripMenuItem";
@@ -577,7 +582,7 @@ namespace AOUpdate
             // 
             // herramientasToolStripMenuItem
             // 
-            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarActionsToolStripMenuItem, gestionarReleasesToolStripMenuItem, gestionarLabelsToolStripMenuItem });
+            herramientasToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { gestionarPluginsToolStripMenuItem, verLogsToolStripMenuItem, auditoriaGitToolStripMenuItem, analizarCodigoToolStripMenuItem, limpiarLogsToolStripMenuItem, gestionarActionsToolStripMenuItem, gestionarReleasesToolStripMenuItem, gestionarLabelsToolStripMenuItem, gestionarIssuesToolStripMenuItem });
             herramientasToolStripMenuItem.Name = "herramientasToolStripMenuItem";
             herramientasToolStripMenuItem.Size = new Size(90, 22);
             herramientasToolStripMenuItem.Text = "Herramientas";
@@ -1223,6 +1228,7 @@ namespace AOUpdate
         private ToolStripMenuItem gestionarActionsToolStripMenuItem;
         private ToolStripMenuItem gestionarReleasesToolStripMenuItem;
         private ToolStripMenuItem gestionarLabelsToolStripMenuItem;
+        private ToolStripMenuItem gestionarIssuesToolStripMenuItem;
         private ToolStripMenuItem solicitudesRevisionToolStripMenuItem;
         private ToolStripMenuItem estadisticasRepositorioToolStripMenuItem;
         private ToolStripSeparator toolStripSeparatorGitHub;

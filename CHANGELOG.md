@@ -1,3 +1,18 @@
+## v1.0.14 - 2026-12-14
+
+### Issue #40 — Cierre funcional
+
+- Validación final en Windows comunicada por el usuario el 14 de diciembre de 2026: 1449/1449 pruebas correctas (17 adicionales respecto a v1.0.13), cero errores y advertencias.
+- Lista funcional final confirmada (8/8): diseñador sin asterisco, pegado Markdown con saltos de línea, confirmaciones en ambos temas, creación real, refresco y selección automáticos, edición y recuperación de cambios.
+- Validación funcional completada. Pendientes: commit/push, publicación de v1.0.14, cierre administrativo de #40 y recompilación del manual CHM en Windows. Sin cambios de código en esta fase documental.
+
+- Gestión directa desde Herramientas > GitHub — Gestión de Issues: abiertas/cerradas, filtro local, búsqueda por número, creación, edición, gestión y comentarios. Usa el token habitual; límite de cinco páginas API.
+- Editor con barra Markdown de dos filas, ajuste de línea, iconos personalizables, ToolTips y vista previa local aproximada (sin HTML activo, navegación ni carga remota de imágenes).
+- Confirmaciones temáticas con Cancelar predeterminado; actualización automática y selección de la incidencia creada mediante la respuesta del POST, incluso si la consulta posterior devuelve datos antiguos. Normalización LF/CRLF en el editor y envío LF a GitHub.
+- Ajuste de columnas, registro de iconos y corrección de asterisco del diseñador conforme al precedente #34: anclaje horizontal de TextBox de una línea, alturas explícitas y registro de iconos fuera del constructor de diseño.
+- Edición limitada a título y descripción, comprobación previa del contenido remoto (no atómica), conservación de cambios locales ante error y confirmación de descarte.
+
+
 ## v1.0.13 - 2026-12-12
 
 ### Issue #46 — Fase 2.6

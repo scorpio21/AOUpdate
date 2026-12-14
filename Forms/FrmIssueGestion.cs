@@ -27,11 +27,13 @@ namespace AOUpdate
 
         public FrmIssueGestion()
         {
-            InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
+            InitializeComponent();
         }
 
         public FrmIssueGestion(string repo, GitHubIssueLookup.Incidencia issue, string? token, bool oscuro) : this()
         {
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            IconosPersonalizadosVentana.Registrar(this);
             this.repo = repo;
             modoOscuro = oscuro;
             numero = issue.Numero;
@@ -41,8 +43,6 @@ namespace AOUpdate
             Text = $"Gestionar Issue #{numero}";
             StartPosition = FormStartPosition.CenterParent;
             Icon = AOUpdate.Core.IconosAplicacion.GestionIssues;
-            Size = new Size(760, 340);
-            MinimumSize = new Size(700, 300);
             var fondo = oscuro ? Color.FromArgb(30, 30, 30) : SystemColors.Control;
             var texto = oscuro ? Color.WhiteSmoke : SystemColors.ControlText;
             BackColor = fondo;
@@ -69,6 +69,28 @@ namespace AOUpdate
             estado.AutoEllipsis = false;
             TemaConfiguracion.Aplicar(this, oscuro);
             TemaControlesOscuro.Aplicar(this, oscuro);
+            ayuda.SetToolTip(btnEditarContenido, "Edita título y descripción con Markdown y vista previa local.", "Editar contenido");
+            btnEditarContenido.Click += async (_, _) =>
+            {
+                if (trabajando || cargandoCatalogo) return;
+                trabajando = true;
+                btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
+                try
+                {
+                    var actual = await GitHubIssueLookup.ConsultarAsync(http, repo, numero, cierre.Token, this.token);
+                    if (IsDisposed || Disposing) return;
+                    using var editor = new FrmIssueEditor(repo, actual, this.token, modoOscuro);
+                    ReviewNavigation.Mostrar(this, editor);
+                    if (editor.HuboCambios) { HuboCambios = true; estado.Text = "Contenido actualizado en GitHub."; }
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or HttpRequestException or OperationCanceledException or FormatException or System.Text.Json.JsonException)
+                { if (!IsDisposed && !Disposing) estado.Text = ex.Message; }
+                finally
+                {
+                    trabajando = false;
+                    if (!IsDisposed && !Disposing) btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
+                }
+            };
             FormClosed += (_, _) => ayuda.Dispose();
             btnEtiquetas.Click += async (_, _) => await GuardarAsync(true);
             btnAsignados.Click += async (_, _) => await GuardarAsync(false);
@@ -93,7 +115,7 @@ namespace AOUpdate
                 if (trabajando || cargandoCatalogo) return;
                 cargandoCatalogo = true;
                 boton.Enabled = false;
-                btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
+                btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
                 try
                 {
                     var actuales = new HashSet<string>(GitHubIssueManagement.ParsearNombres(campo.Text), StringComparer.OrdinalIgnoreCase);
@@ -209,7 +231,7 @@ namespace AOUpdate
                     if (!IsDisposed && !Disposing)
                     {
                         boton.Enabled = true;
-                        btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
+                        btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
                     }
                 }
             };
@@ -234,7 +256,7 @@ namespace AOUpdate
             try
             {
                 trabajando = true;
-                btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
+                btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
                 estado.Text = "Actualizando estado en GitHub...";
                 await GitHubIssueManagement.CambiarEstadoAsync(http, repo, numero, nuevoEstado, cierre.Token, token);
                 if (!IsDisposed && !Disposing)
@@ -254,7 +276,7 @@ namespace AOUpdate
             finally
             {
                 trabajando = false;
-                if (!IsDisposed && !Disposing) btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
+                if (!IsDisposed && !Disposing) btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
             }
         }
 
@@ -270,7 +292,7 @@ namespace AOUpdate
                     $"¿Reemplazar {tipo} de la Issue #{numero} por {(nombres.Length == 0 ? "ninguno" : string.Join(", ", nombres))}?",
                     "Confirmar cambio en GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 trabajando = true;
-                btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
+                btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = false;
                 estado.Text = "Guardando en GitHub...";
                 if (etiquetas)
                     await GitHubIssueManagement.ActualizarEtiquetasAsync(http, repo, numero, valor, cierre.Token, token);
@@ -291,7 +313,7 @@ namespace AOUpdate
             finally
             {
                 trabajando = false;
-                if (!IsDisposed && !Disposing) btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
+                if (!IsDisposed && !Disposing) btnEditarContenido.Enabled = btnEtiquetas.Enabled = btnAsignados.Enabled = btnEstado.Enabled = true;
             }
         }
     }

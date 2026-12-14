@@ -18,6 +18,28 @@ namespace AOUpdate
             JiraModernUI.EstilizarBoton(btnConfirmar, "success");
         }
 
+        // Variante GitHub: reutiliza exclusivamente los controles del diseñador existente.
+        public FrmConfirmacionJira(string titulo, string pregunta, string accion, bool oscuro)
+        {
+            InitializeComponent();
+            if (IconosPersonalizadosVentana.EnDisenador(this)) return;
+            Text = titulo;
+            lblPregunta.Text = pregunta;
+            btnConfirmar.Text = accion;
+            Icon = IconosAplicacion.GestionIssues;
+            IconosPersonalizadosVentana.Registrar(this);
+            btnConfirmar.FlatStyle = btnCancelar.FlatStyle = FlatStyle.Flat;
+            TemaConfiguracion.Aplicar(this, oscuro);
+            TemaControlesOscuro.Aplicar(this, oscuro);
+            IconosBotonesSecundarios.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta), nameof(FrmConfirmacionJira));
+            var ayuda = new AyudaEmergente(oscuro);
+            Disposed += (_, _) => ayuda.Dispose();
+            ayuda.SetToolTip(btnConfirmar, "Autoriza únicamente la operación indicada.", accion);
+            ayuda.SetToolTip(btnCancelar, "Cancela sin realizar la operación.", "Cancelar");
+            AcceptButton = btnCancelar;
+            Shown += (_, _) => { ActiveControl = btnCancelar; btnCancelar.Focus(); };
+        }
+
         public FrmConfirmacionJira(string titulo, string pregunta, bool peligro) : this()
         {
             if (IconosPersonalizadosVentana.EnDisenador(this)) return;

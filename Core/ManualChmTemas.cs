@@ -10,7 +10,7 @@ internal static class ManualChmTemas
         "FrmMensajeCommit" or "FrmConsolaFlotante" => "cap02.htm",
         "FrmTags" or "FrmStash" or "FrmDiff" or "FrmSelectorRama" or "FrmResolverConflictos" or "FrmGraficoCommits" => "cap03.htm",
         "FrmCrearRepoGitHub" or "FrmPublicarProyecto" or "FrmPrimerCommitProyecto" or "FrmGitHubLabels" or "FrmBitbucketRepos" => "cap04.htm",
-        "FrmSolicitudesRevision" or "FrmDetalleRevision" or "FrmPublicarRevision" or "FrmIssueGestion" or "FrmIssueComentarios" or "FrmBitbucketPullRequests" or "FrmConsultaJira" or "FrmGestionJira" or "FrmIncidenciasJira" or "FrmCrearJira" or "FrmEditarJira" or "FrmDetalleJira" or "FrmComentariosJira" or "FrmAdjuntosJira" or "FrmConfirmacionJira" => "cap05.htm",
+        "FrmSolicitudesRevision" or "FrmDetalleRevision" or "FrmPublicarRevision" or "FrmGitHubIssues" or "FrmIssueEditor" or "FrmIssueGestion" or "FrmIssueComentarios" or "FrmBitbucketPullRequests" or "FrmConsultaJira" or "FrmGestionJira" or "FrmIncidenciasJira" or "FrmCrearJira" or "FrmEditarJira" or "FrmDetalleJira" or "FrmComentariosJira" or "FrmAdjuntosJira" or "FrmConfirmacionJira" => "cap05.htm",
         "FrmGitHubActions" or "FrmGitHubActionsPreview" or "FrmGitHubActionsProgress" or "FrmGitHubReleasesTags" => "cap06.htm",
         "FrmAnalizadorCodigo" or "FrmVisorCodigo" or "FrmVistaPreviaCorreccion" => "cap07.htm",
         "FrmGestorIconos" or "FrmEditorTema" or "FrmPlugins" or "FrmEstadisticas" or "FrmAuditoria" => "cap08.htm",

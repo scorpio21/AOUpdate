@@ -117,17 +117,23 @@ namespace AOUpdate.Core
         }
 
         /// <summary>Lista páginas de incidencias abiertas, excluyendo pull requests.</summary>
-        public static Uri CrearUrlAbiertas(string repositorio, int pagina = 1)
+        public static Uri CrearUrlAbiertas(string repositorio, int pagina = 1) => CrearUrlListado(repositorio, "open", pagina);
+
+        public static Uri CrearUrlListado(string repositorio, string estado, int pagina = 1)
         {
+            if (estado != "open" && estado != "closed") throw new ArgumentException("Estado no válido.");
             if (pagina < 1 || pagina > 5) throw new ArgumentOutOfRangeException(nameof(pagina));
             if (string.IsNullOrEmpty(repositorio) || !Ruta.IsMatch(repositorio) || repositorio.Contains(".."))
                 throw new ArgumentException("Repositorio GitHub no válido.");
-            return new Uri($"https://api.github.com/repos/{repositorio}/issues?state=open&per_page=100" +
+            return new Uri($"https://api.github.com/repos/{repositorio}/issues?state={estado}&per_page=100" +
                 (pagina == 1 ? "" : $"&page={pagina}"));
         }
 
-        public static IReadOnlyList<Incidencia> ParsearAbiertas(string json)
+        public static IReadOnlyList<Incidencia> ParsearAbiertas(string json) => ParsearListado(json, "open");
+
+        public static IReadOnlyList<Incidencia> ParsearListado(string json, string estado)
         {
+            if (estado != "open" && estado != "closed") throw new ArgumentException("Estado no válido.");
             using var documento = JsonDocument.Parse(json);
             if (documento.RootElement.ValueKind != JsonValueKind.Array)
                 throw new FormatException("GitHub no devolvió una lista de incidencias.");
@@ -138,7 +144,7 @@ namespace AOUpdate.Core
                 if (!entrada.TryGetProperty("number", out var numero) || !numero.TryGetInt32(out int n))
                     throw new FormatException("Issue incompleta en la lista.");
                 var issue = Parsear(entrada.GetRawText(), n);
-                if (issue.Estado == "open") resultado.Add(issue);
+                if (issue.Estado == estado) resultado.Add(issue);
             }
             return resultado;
         }
@@ -152,8 +158,12 @@ namespace AOUpdate.Core
             return error;
         }
 
-        public static async Task<IReadOnlyList<Incidencia>> ListarAbiertasAsync(
+        public static Task<IReadOnlyList<Incidencia>> ListarAbiertasAsync(
             HttpClient http, string repositorio, CancellationToken token, string? credencial = null,
+            Action<DateTimeOffset>? alDetectarVencimiento = null) => ListarAsync(http, repositorio, "open", token, credencial, alDetectarVencimiento);
+
+        public static async Task<IReadOnlyList<Incidencia>> ListarAsync(
+            HttpClient http, string repositorio, string estado, CancellationToken token, string? credencial = null,
             Action<DateTimeOffset>? alDetectarVencimiento = null)
         {
             if (!string.IsNullOrWhiteSpace(credencial) && (credencial.Length > 2048 ||
@@ -165,7 +175,7 @@ namespace AOUpdate.Core
             // cuentan para el tamaño de página, aunque no se muestran en el selector.
             for (int pagina = 1; pagina <= 5; pagina++)
             {
-                using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrlAbiertas(repositorio, pagina));
+                using var solicitud = new HttpRequestMessage(HttpMethod.Get, CrearUrlListado(repositorio, estado, pagina));
                 if (!string.IsNullOrWhiteSpace(credencial))
                     solicitud.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credencial.Trim());
                 solicitud.Headers.UserAgent.ParseAdd("AOUpdate/1.0");
@@ -186,7 +196,7 @@ namespace AOUpdate.Core
                 int entradasRecibidas = paginaJson.RootElement.GetArrayLength();
                 if (entradasRecibidas > 100)
                     throw new FormatException("GitHub devolvió más de 100 elementos en una página.");
-                foreach (var issue in ParsearAbiertas(json))
+                foreach (var issue in ParsearListado(json, estado))
                     if (numeros.Add(issue.Numero)) todas.Add(issue);
                 // Solo comunicar una fecha en respuestas correctas, con token y JSON válido.
                 if (alDetectarVencimiento != null)

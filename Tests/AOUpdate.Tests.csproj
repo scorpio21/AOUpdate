@@ -62,6 +62,8 @@
     <Compile Include="..\Core\LinterSintaxisEstructurada.cs" Link="LinterSintaxisEstructurada.cs" />
     <Compile Include="..\Core\ComplejidadCodigoCSharp.cs" Link="ComplejidadCodigoCSharp.cs" />
     <Compile Include="..\Core\LinterCSharpRoslyn.cs" Link="LinterCSharpRoslyn.cs" />
+    <Compile Include="../Core/IssueMarkdown.cs" Link="IssueMarkdown.cs" />
+    <Compile Include="../Core/GitHubIssueEditing.cs" Link="GitHubIssueEditing.cs" />
     <Compile Include="..\Core\GitHubIssueLookup.cs" Link="GitHubIssueLookup.cs" />
     <Compile Include="..\Core\GitHubIssueComments.cs" Link="GitHubIssueComments.cs" />
     <Compile Include="..\Core\GitHubIssueManagement.cs" Link="GitHubIssueManagement.cs" />

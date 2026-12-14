@@ -10,11 +10,11 @@
 		<GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
 		<ApplicationIcon>img\img_frm\aoupdate.ico</ApplicationIcon>
 
-		<AssemblyVersion>1.0.13.0</AssemblyVersion>
-		<FileVersion>1.0.13.0</FileVersion>
-		<AssemblyInformationalVersion>1.0.13</AssemblyInformationalVersion>
+		<AssemblyVersion>1.0.14.0</AssemblyVersion>
+		<FileVersion>1.0.14.0</FileVersion>
+		<AssemblyInformationalVersion>1.0.14</AssemblyInformationalVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-		<Version>1.0.13</Version>
+		<Version>1.0.14</Version>
 		<Deterministic>true</Deterministic>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -145,6 +145,12 @@
 		<Compile Update="Forms\FrmIssueComentarios.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmIssueComentarios.Designer.cs"><DependentUpon>FrmIssueComentarios.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmIssueComentarios.resx"><DependentUpon>FrmIssueComentarios.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
+        <Compile Update="Forms\FrmGitHubIssues.cs"><SubType>Form</SubType></Compile>
+        <Compile Update="Forms\FrmGitHubIssues.Designer.cs"><DependentUpon>FrmGitHubIssues.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmGitHubIssues.resx"><DependentUpon>FrmGitHubIssues.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
+        <Compile Update="Forms\FrmIssueEditor.cs"><SubType>Form</SubType></Compile>
+        <Compile Update="Forms\FrmIssueEditor.Designer.cs"><DependentUpon>FrmIssueEditor.cs</DependentUpon></Compile>
+        <EmbeddedResource Update="Forms\FrmIssueEditor.resx"><DependentUpon>FrmIssueEditor.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmIssueGestion.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmIssueGestion.Designer.cs"><DependentUpon>FrmIssueGestion.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmIssueGestion.resx"><DependentUpon>FrmIssueGestion.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>

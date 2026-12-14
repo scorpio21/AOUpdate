@@ -1,9 +1,9 @@
-; Script de Inno Setup para AOUpdate
+﻿; Script de Inno Setup para AOUpdate
 ; Requiere Inno Setup 6.x
 
 #define MyAppName "AOUpdate"
 #ifndef MyAppVersion
- #define MyAppVersion "1.0.13"
+ #define MyAppVersion "1.0.14"
 #endif
 #define MyAppPublisher "scorpio21"
 #define MyAppExeName "AOUpdate.exe"

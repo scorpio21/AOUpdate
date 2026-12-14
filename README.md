@@ -2,7 +2,7 @@
 
 Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms. Centraliza la gestión de repositorios, la revisión de código y las integraciones con plataformas de desarrollo.
 
-**Versión publicada:** v1.0.13 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
+**Versión validada, pendiente de publicación:** v1.0.14 · **Última publicada:** v1.0.13 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -41,7 +41,9 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj --framework net10.0
 ```
 
-Última validación en Windows: **1432 pruebas correctas**, cero errores y advertencias (12 de diciembre de 2026, v1.0.13). Recompilación y validación del CHM pendientes.
+Última validación en Windows: **1449 pruebas correctas**, cero errores y advertencias (14 de diciembre de 2026, v1.0.14). Recompilación y validación del CHM pendientes.
+
+Editor Markdown de GitHub (#40): desde Herramientas > GitHub — Gestión de Issues, o desde Gestionar Issue > Editar contenido. Vista previa local sin HTML activo ni carga remota; creación, edición, pegado, refresco automático y ambos temas validados en Windows.
 
 ## Documentación
 

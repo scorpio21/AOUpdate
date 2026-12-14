@@ -1,3 +1,36 @@
+## 2026-12-14 — v1.0.14 — Issue #40 (validación funcional completada)
+
+- Validación final en Windows comunicada por el usuario el 14 de diciembre de 2026: 1449/1449 pruebas correctas (17 adicionales respecto a v1.0.13), cero errores y advertencias.
+- Lista funcional final confirmada (8/8): diseñador sin asterisco, pegado Markdown con saltos de línea, confirmaciones en ambos temas, creación real, refresco y selección automáticos, edición y recuperación de cambios.
+- Validación funcional completada. Pendientes: commit/push, publicación de v1.0.14, cierre administrativo de #40 y recompilación del manual CHM en Windows. Sin cambios de código en esta fase documental.
+
+- Gestión directa desde Herramientas > GitHub — Gestión de Issues: abiertas/cerradas, filtro local, búsqueda por número, creación, edición, gestión y comentarios. Usa el token habitual; límite de cinco páginas API.
+- Editor con barra Markdown de dos filas, ajuste de línea, iconos personalizables, ToolTips y vista previa local aproximada (sin HTML activo, navegación ni carga remota de imágenes).
+- Confirmaciones temáticas con Cancelar predeterminado; actualización automática y selección de la incidencia creada mediante la respuesta del POST, incluso si la consulta posterior devuelve datos antiguos. Normalización LF/CRLF en el editor y envío LF a GitHub.
+- Ajuste de columnas, registro de iconos y corrección de asterisco del diseñador conforme al precedente #34: anclaje horizontal de TextBox de una línea, alturas explícitas y registro de iconos fuera del constructor de diseño.
+- Edición limitada a título y descripción, comprobación previa del contenido remoto (no atómica), conservación de cambios locales ante error y confirmación de descarte.
+
+<details>
+<summary>Historial de implementación y correcciones (estados históricos)</summary>
+
+
+- Validación previa comunicada: 1446/1446, cero errores y advertencias; diseñador sin asterisco confirmado por el usuario. La Issue de prueba #2 se creó correctamente con Markdown íntegro, pero solo apareció tras pulsar Consultar. Se conserva la respuesta del POST, se incorpora al listado aun si la consulta devuelve datos antiguos y se selecciona automáticamente; si falla la recarga se conserva la incidencia creada. Se reutiliza TextBoxMensajeCommit para normalizar también el pegado LF a CRLF, y el diálogo editable FrmConfirmacionJira recibe una variante temática para crear, guardar y descartar con Cancelar predeterminado. Tres pruebas adicionales (objetivo 1449); pendiente validar compilación, diseñador, pegado, recarga y ambos temas en Windows.
+
+
+- Validación comunicada en Windows: 1444/1444 pruebas, cero errores y advertencias; acceso directo y ambos temas visibles. Reaparece el asterisco. Según el precedente #34 (6438d06), se sustituye DockStyle.Fill del TextBox de una línea txtTitulo por anclaje horizontal; se normalizan alturas de campos de FrmGitHubIssues a 23 px y se retira el registro de iconos del constructor de diseño de FrmIssueGestion. Hipótesis pendiente de confirmar en Visual Studio; si persiste, seguir protocolo ComponentChanging y DiagnosticoDisenador.ps1.
+- Editar contenido pasa a una fila superior independiente en FrmIssueGestion, con altura suficiente; se conserva el acceso directo desde Herramientas. Se convierten saltos LF/CRLF a CRLF al presentar Markdown en TextBox y a LF al enviar a GitHub, conservando líneas vacías y comparación remota. Dos pruebas nuevas; objetivo 1446. Validación funcional, diseñador y CHM pendientes.
+
+- Validación anterior comunicada: 1438/1438 pruebas, cero errores y advertencias. Nuevo acceso directo Herramientas > GitHub — Gestión de Issues: listado de abiertas/cerradas, filtro local, búsqueda por número, creación Markdown, edición, gestión y comentarios. Usa exclusivamente la credencial habitual; no inicia un commit. Listado limitado a cinco páginas API, consulta por número disponible.
+- Editor con ajuste de línea, barra de formato en cuadrícula de 2 × 5 sin desplazamiento, geometría explícita en Designer.cs y registro de iconos únicamente en el constructor de ejecución. Pendiente comprobar si desaparece el asterisco involuntario en Visual Studio.
+- Seis pruebas adicionales de acceso, listado, creación y diseño (objetivo 1444). Pendientes compilación, ejecución de pruebas, comprobaciones funcionales de ambos formularios y recompilación CHM en Windows.
+
+- Editor de título y descripción desde Gestionar Issue > Editar contenido. Formulario independiente con Designer.cs y resx, barra de formato, texto fuente y vista previa local.
+- Markdown básico: negrita, cursiva, encabezados, código, listas, tareas, enlaces e imágenes mediante referencias. Vista previa aproximada, no motor GFM completo: no ejecuta HTML, no navega ni descarga imágenes.
+- PATCH limitado a título y descripción, confirmación explícita, comprobación previa del contenido remoto (no atómica), conservación de cambios locales ante error, confirmación al descartar. Usa el token habitual de la consulta.
+- Temas y catálogo de iconos existentes, ToolTips y seis pruebas nuevas. Compilación, pruebas completas, diseñador, validación de escritura real y recompilación CHM pendientes. No publicar ni cerrar #40 hasta validar.
+
+</details>
+
 ## 2026-12-12 — Issue #46, fase 2.6 (v1.0.13)
 
 - Release v1.0.13 publicada el 12 de diciembre de 2026; instalador, portable y singlefile con digest SHA-256 disponible en GitHub.

@@ -1,5 +1,5 @@
-AOUpdate · Manual de usuario
-Guía rápida | Versión 1.0.13 · 12 de diciembre de 2026
+﻿AOUpdate · Manual de usuario
+Guía rápida | Versión 1.0.14 · 14 de diciembre de 2026
 
 # 1. Primeros pasos
 AOUpdate permite trabajar con Git desde Windows sin memorizar comandos. Instala Git para Windows y asegúrate de que esté disponible en PATH. La distribución autónoma incluye .NET 10. Las operaciones locales no requieren un token; las integraciones remotas necesitan acceso al servicio correspondiente.
@@ -36,6 +36,8 @@ En Subir Cambios se carga el mismo PAT principal para consultar GitHub. Puedes i
 Desde Consultar Jira, en el diálogo de commit, introduce el sitio Jira Cloud, correo Atlassian, token y clave (por ejemplo PROY-123). Puedes consultar, buscar, crear y editar incidencias, gestionar estado, prioridad y asignación, comentarios y adjuntos según los permisos. Vincula la clave al commit cuando corresponda.
 
 GitHub Issues: en Commit > Ver abiertas > Detalles > Gestionar, los botones Seleccionar permiten consultar etiquetas (con color) o usuarios asignables. Aplicar selección solo actualiza el campo local. Guardar etiquetas o Guardar asignados aplica únicamente ese campo tras confirmación. Cancelar el selector conserva el campo. El buscador filtra por nombre sin perder las marcas ocultas; el contador informa de los elementos visibles y seleccionados. Los botones Aplicar selección y Cancelar admiten iconos personalizados desde Gestión de incidencias GitHub.
+
+GitHub Issues: abre Herramientas > GitHub — Gestión de Issues para consultar abiertas o cerradas, buscar por número, crear, editar, gestionar etiquetas/asignados/estado y comentarios sin iniciar un commit. Se usa el token habitual; el listado consulta hasta cinco páginas de la API. En Editar o Gestionar > Editar contenido, modifica el título y el Markdown. La barra inserta formatos y plantillas de enlaces e imágenes (sustituye la URL de ejemplo). La vista previa local no carga imágenes ni ejecuta HTML. Guardar cambios confirma y publica únicamente título y descripción. Al crear, la nueva incidencia se selecciona automáticamente; si falla la consulta posterior se conserva la respuesta de creación. El pegado conserva saltos de línea y las confirmaciones de edición siguen el tema activo. Cancelar permite descartar los cambios. Tras crear, no es necesario pulsar Consultar; puedes editar la incidencia seleccionada. Requiere Issues: Read and write.
 
 Subir cambios, selector de Issue, Detalles y Comentarios disponen de iconos predeterminados personalizables y ayudas en sus botones. El Gestor de iconos distingue cada destino; mostrar/ocultar el PAT conserva sus iconos de estado independientes.
 

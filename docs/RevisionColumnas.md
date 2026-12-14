@@ -8,6 +8,7 @@ Base validada en Windows: 1409 pruebas correctas, cero errores y advertencias (f
 |---|---|---|
 | Principal (FrmAOgodot) | Cambios, Historial | Rutina común; actividad incremental |
 | GitHub Actions | Workflows, Ejecuciones | Rutina común y rejilla temática |
+| GitHub Issues (v1.0.14, #40) | Incidencias | Rutina común; título extensible; validación pendiente |
 | GitHub Etiquetas | Etiquetas | Ajuste específico existente |
 | GitHub Releases y Tags | Inventario | Ajuste específico + última columna adaptable |
 | Git Tags | Tags locales | Ajuste específico existente |
@@ -26,7 +27,7 @@ Base validada en Windows: 1409 pruebas correctas, cero errores y advertencias (f
 | Analizador de código | Hallazgos | Rutina común y rejilla temática |
 | Gestor de iconos | Destinos personalizables | Rutina común; ubicación extensible |
 
-Total: 19 formularios, 21 listados/tablas de columnas. La galería de iconos (View.Tile), los TreeView, los ComboBox y otros controles sin columnas de datos mantienen su funcionamiento.
+Total: 20 formularios, 22 listados/tablas de columnas. La galería de iconos (View.Tile), los TreeView, los ComboBox y otros controles sin columnas de datos mantienen su funcionamiento.
 
 ## Criterios de la rutina común
 
