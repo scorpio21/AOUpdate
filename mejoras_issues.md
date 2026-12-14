@@ -1,3 +1,26 @@
+## v1.0.15 - En desarrollo
+
+### Mantenimiento — fase 3
+
+- Revisión estática de integración: los formularios no contienen llamadas directas a MessageBox.Show; permanecen dos avisos nativos en Program.cs antes de inicializar la configuración.
+- Diálogo común: escala de diseñador explícita, botones planos temáticos y resultado no afirmativo al cerrar preguntas con X/Escape. Ayuda contextual asociada al capítulo 10.
+- Publicación protegida: falla si falta Inno Setup, si el compilador devuelve error o si falta el instalador esperado; los tres artefactos de la versión son obligatorios.
+- Fuentes HTML del manual sincronizadas a v1.0.15; script `scripts/CompilarManualChm.ps1` para recompilación aislada en Windows, con comprobación del resultado y cabecera ITSF antes de sustituir el CHM anterior.
+- Tres pruebas de regresión adicionales; objetivo 1461 pruebas (pendiente de ejecución). Falta generar el CHM en Windows, validar diseñador, diálogos, pruebas y ejecución real de GitHub Actions. No se modifica la versión publicada.
+
+### Mantenimiento — fase 2
+
+- Diálogo común WinForms editable para 172 llamadas de 44 archivos; conserva resultados de aceptación, negativa y cancelación, y selecciona por defecto una opción no afirmativa. Texto largo desplazable, propietario explícito, tema heredado e iconos personalizables. Se mantienen los dos avisos de arranque anteriores a la configuración.
+- Tres casos de regresión adicionales: objetivo acumulado 1458 pruebas, pendientes de ejecución.
+- Pendiente validar compilación, ejecución, diseñador, GitHub Actions y recompilar CHM en Windows.
+
+### Mantenimiento — fase 1
+
+- Reutilización del diálogo temático existente para confirmar commit/push, revisión y caducidad de credencial y cambio de estado de Issue. El editor Markdown comparte el mismo ayudante. Propietario explícito, centrado y Cancelar predeterminado; controles del diseñador sin cambios.
+- GitHub Actions: checkout v5, setup-dotnet v5 y action-gh-release v3 (Node.js 24); ejecución real pendiente.
+- Inventario de llamadas restantes a MessageBox en `docs/AuditoriaDialogos.md`. Migración general, mensajes largos, pruebas Windows y recompilación CHM pendientes.
+- Seis casos de regresión nuevos; objetivo 1455 pruebas, sin ejecutar todavía.
+
 ## 2026-12-14 — v1.0.14 — Issue #40 (validación funcional completada)
 
 - Validación final en Windows comunicada por el usuario el 14 de diciembre de 2026: 1449/1449 pruebas correctas (17 adicionales respecto a v1.0.13), cero errores y advertencias.

@@ -37,7 +37,21 @@ namespace AOUpdate
             ayuda.SetToolTip(btnConfirmar, "Autoriza únicamente la operación indicada.", accion);
             ayuda.SetToolTip(btnCancelar, "Cancela sin realizar la operación.", "Cancelar");
             AcceptButton = btnCancelar;
+            var medida = TextRenderer.MeasureText(lblPregunta.Text, lblPregunta.Font,
+                new Size(System.Math.Max(100, ClientSize.Width - lblPregunta.Padding.Horizontal), 0),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            int alto = medida.Height + lblPregunta.Padding.Vertical + pie.Height + 12;
+            int limite = System.Math.Max(ClientSize.Height, Screen.FromControl(this).WorkingArea.Height - 100);
+            ClientSize = new Size(ClientSize.Width, System.Math.Min(limite, System.Math.Max(ClientSize.Height, alto)));
             Shown += (_, _) => { ActiveControl = btnCancelar; btnCancelar.Focus(); };
+        }
+
+        /// <summary>Confirmación temática con propietario explícito y cancelación predeterminada.</summary>
+        internal static bool Confirmar(Form propietario, string titulo, string pregunta, string accion, bool oscuro)
+        {
+            using var dialogo = new FrmConfirmacionJira(titulo, pregunta, accion, oscuro);
+            dialogo.StartPosition = FormStartPosition.CenterParent;
+            return dialogo.ShowDialog(propietario) == DialogResult.Yes;
         }
 
         public FrmConfirmacionJira(string titulo, string pregunta, bool peligro) : this()

@@ -35,13 +35,13 @@ namespace AOUpdate
             try
             {
                 Clipboard.SetText(txtToken.Text);
-                MessageBox.Show(this,
+                FrmDialogoTematico.Mostrar(this,
                     "Token copiado al portapapeles. Evita pegarlo en lugares públicos y borra el portapapeles cuando termines.",
                     "Token copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (System.Runtime.InteropServices.ExternalException)
             {
-                MessageBox.Show(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
+                FrmDialogoTematico.Mostrar(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
                     "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -157,7 +157,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or System.IO.IOException)
             {
-                MessageBox.Show(this, "No se pudo abrir Jira en el navegador.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "No se pudo abrir Jira en el navegador.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -205,7 +205,7 @@ namespace AOUpdate
                         ? TokenAuthDiagnostic.Clasificar(error, !string.IsNullOrWhiteSpace(txtToken.Text))
                         : TokenAuthDiagnostic.Problema.Ninguno;
                     if (problema != TokenAuthDiagnostic.Problema.Ninguno &&
-                        MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, "Jira Cloud"),
+                        FrmDialogoTematico.Mostrar(this, TokenAuthDiagnostic.Mensaje(problema, "Jira Cloud"),
                             "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                             MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                     {

@@ -298,7 +298,7 @@ namespace AOUpdate
                 AddLine("info", "Operación cancelada antes de empezar.");
                 return;
             }
-            if (MessageBox.Show(this,
+            if (FrmDialogoTematico.Mostrar(this,
                 "Se creará un repositorio remoto en GitHub y se publicará el contenido de:\n\n" + carpeta +
                 "\n\nCancelar después de la creación no eliminará el repositorio remoto. ¿Continuar?",
                 "Confirmar creación y publicación", MessageBoxButtons.YesNo,
@@ -392,7 +392,7 @@ namespace AOUpdate
                 bool crear = existe.ExitCode == 1;
                 if (crear)
                 {
-                    if (MessageBox.Show(this,
+                    if (FrmDialogoTematico.Mostrar(this,
                         "La rama '" + rama + "' no existe localmente.\n\n" +
                         "¿Quieres crearla desde la rama actual y cambiar a ella?",
                         "Crear nueva rama", MessageBoxButtons.YesNo,
@@ -541,7 +541,7 @@ namespace AOUpdate
 
                 // Los mensajes de vista previa identifican los archivos afectados.
                 // No ejecutar ninguna instrucción destructiva antes de confirmar.
-                var confirmacion = MessageBox.Show(this,
+                var confirmacion = FrmDialogoTematico.Mostrar(this,
                     "Vas a DESCARTAR cambios locales.\n\n" +
                     "Estado actual:\n" + vista + "\n\n" +
                     "git clean -fd eliminará:\n" + eliminables + "\n\n" +
@@ -819,7 +819,7 @@ namespace AOUpdate
                 rutasSeleccionadas = dialogo.ArchivosSeleccionados;
                 if (string.IsNullOrWhiteSpace(mensajeCommit))
                 {
-                    MessageBox.Show(this, "Escribe un mensaje para el commit.",
+                    FrmDialogoTematico.Mostrar(this, "Escribe un mensaje para el commit.",
                         "Mensaje necesario", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }

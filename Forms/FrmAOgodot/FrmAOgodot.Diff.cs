@@ -11,7 +11,7 @@ namespace AOUpdate
             if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath) ||
                 !Directory.Exists(Path.Combine(repoPath, ".git")) && !File.Exists(Path.Combine(repoPath, ".git")))
             {
-                MessageBox.Show(this, "Selecciona primero un repositorio Git válido.", "Ver diferencias",
+                FrmDialogoTematico.Mostrar(this, "Selecciona primero un repositorio Git válido.", "Ver diferencias",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }

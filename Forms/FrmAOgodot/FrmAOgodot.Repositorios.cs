@@ -148,12 +148,12 @@ namespace AOUpdate
         {
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "Espera a que termine la operación Git antes de cambiar de repositorio.", "Git en curso");
+                FrmDialogoTematico.Mostrar(this, "Espera a que termine la operación Git antes de cambiar de repositorio.", "Git en curso");
                 return;
             }
             if (!GitRepositoryCatalog.EsRepositorioLocal(ruta))
             {
-                MessageBox.Show(this, "Selecciona la raíz de un repositorio Git válido (con carpeta o archivo .git).", "Ruta no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "Selecciona la raíz de un repositorio Git válido (con carpeta o archivo .git).", "Ruta no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             config.Repositorios = GitRepositoryCatalog.Normalizar(config.Repositorios.Append(ruta));
@@ -168,7 +168,7 @@ namespace AOUpdate
             if (cambiandoRepositorio) return;
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "No se puede cambiar de repositorio durante una operación Git.", "Git en curso");
+                FrmDialogoTematico.Mostrar(this, "No se puede cambiar de repositorio durante una operación Git.", "Git en curso");
                 RefrescarRepositorios();
                 return;
             }
@@ -177,11 +177,11 @@ namespace AOUpdate
                 if (GitRepositoryCatalog.CarpetaAusenteEnUnidadDisponible(ruta))
                 {
                     QuitarRepositorio(ruta);
-                    MessageBox.Show(this, "El repositorio ya no existe y se ha quitado de la lista: " + ruta,
+                    FrmDialogoTematico.Mostrar(this, "El repositorio ya no existe y se ha quitado de la lista: " + ruta,
                         "Repositorio no disponible", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
-                if (MessageBox.Show(this, "El repositorio no está disponible o no contiene .git. ¿Quitar de la lista?\n" + ruta,
+                if (FrmDialogoTematico.Mostrar(this, "El repositorio no está disponible o no contiene .git. ¿Quitar de la lista?\n" + ruta,
                     "Repositorio no disponible", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                     == DialogResult.Yes) QuitarRepositorio(ruta);
                 RefrescarRepositorios();
@@ -234,7 +234,7 @@ namespace AOUpdate
         {
             if (operacionGitCts != null || listaRepositorios.SelectedIndex < 0) return;
             string ruta = config.Repositorios[listaRepositorios.SelectedIndex];
-            if (MessageBox.Show(this, "¿Quitar de la lista el repositorio " + ruta + "?\nNo se eliminarán sus archivos.",
+            if (FrmDialogoTematico.Mostrar(this, "¿Quitar de la lista el repositorio " + ruta + "?\nNo se eliminarán sus archivos.",
                     "Quitar repositorio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             QuitarRepositorio(ruta);
         }

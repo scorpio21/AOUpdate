@@ -10,12 +10,12 @@ namespace AOUpdate
         {
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "Termina primero la operación Git activa.", "Conflictos Git");
+                FrmDialogoTematico.Mostrar(this, "Termina primero la operación Git activa.", "Conflictos Git");
                 return;
             }
             if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath))
             {
-                MessageBox.Show(this, "Selecciona un repositorio Git válido.", "Conflictos Git");
+                FrmDialogoTematico.Mostrar(this, "Selecciona un repositorio Git válido.", "Conflictos Git");
                 return;
             }
             using var dialogo = new FrmResolverConflictos(repoPath, config.ModoOscuro);

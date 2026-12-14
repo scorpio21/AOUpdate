@@ -35,13 +35,13 @@ namespace AOUpdate
             try
             {
                 Clipboard.SetText(txtToken.Text);
-                MessageBox.Show(this,
+                FrmDialogoTematico.Mostrar(this,
                     "Token copiado al portapapeles. Evita pegarlo en lugares públicos y borra el portapapeles cuando termines.",
                     "Token copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (System.Runtime.InteropServices.ExternalException)
             {
-                MessageBox.Show(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
+                FrmDialogoTematico.Mostrar(this, "Windows no pudo acceder al portapapeles. Inténtalo otra vez.",
                     "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -394,13 +394,13 @@ namespace AOUpdate
                         UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or
                         System.Text.Json.JsonException or PlatformNotSupportedException)
                     {
-                        MessageBox.Show(this, "La consulta funcionó, pero no se pudo guardar el token: " + ex.Message,
+                        FrmDialogoTematico.Mostrar(this, "La consulta funcionó, pero no se pudo guardar el token: " + ex.Message,
                             "Credenciales", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 var avisoVencimiento = gitlab ? null :
                     recordatorioCaducidad.ObtenerAviso(fechaVencimientoGitHub, DateTimeOffset.UtcNow);
-                if (avisoVencimiento != null && MessageBox.Show(this,
+                if (avisoVencimiento != null && FrmDialogoTematico.Mostrar(this,
                     avisoVencimiento + "\n\n¿Quieres revisar y sustituir el token ahora?",
                     "Caducidad próxima del token GitHub", MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
@@ -419,7 +419,7 @@ namespace AOUpdate
                 if (problema != TokenAuthDiagnostic.Problema.Ninguno)
                 {
                     string proveedor = cboProveedor.SelectedIndex == 1 ? "GitLab" : "GitHub";
-                    if (MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, proveedor),
+                    if (FrmDialogoTematico.Mostrar(this, TokenAuthDiagnostic.Mensaje(problema, proveedor),
                         "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                         MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                     {
@@ -427,7 +427,7 @@ namespace AOUpdate
                         txtToken.SelectAll();
                     }
                 }
-                else MessageBox.Show(this, ex.Message, "Solicitudes de revisión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else FrmDialogoTematico.Mostrar(this, ex.Message, "Solicitudes de revisión", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -521,7 +521,7 @@ namespace AOUpdate
         private void btnOlvidarToken_Click(object sender, EventArgs e)
         {
             if (operacion != null || cboProveedor.SelectedIndex != 1) return;
-            if (MessageBox.Show(this, "¿Eliminar el token guardado para esta plataforma/servidor?",
+            if (FrmDialogoTematico.Mostrar(this, "¿Eliminar el token guardado para esta plataforma/servidor?",
                 "Eliminar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
                 MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             try
@@ -535,7 +535,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or System.IO.IOException or
                 System.UnauthorizedAccessException or System.Text.Json.JsonException)
             {
-                MessageBox.Show(this, ex.Message, "Eliminar credencial", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Eliminar credencial", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

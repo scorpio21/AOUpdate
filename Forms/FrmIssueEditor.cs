@@ -94,8 +94,7 @@ namespace AOUpdate
         }
         private bool Confirmar(string titulo, string pregunta, string accion)
         {
-            using var dialogo = new FrmConfirmacionJira(titulo, pregunta, accion, oscuro);
-            return dialogo.ShowDialog(this) == DialogResult.Yes;
+            return FrmConfirmacionJira.Confirmar(this, titulo, pregunta, accion, oscuro);
         }
         private void CancelarClick(object sender, EventArgs e) => Close();
         private void EditorCerrando(object sender, FormClosingEventArgs e)
@@ -125,7 +124,7 @@ namespace AOUpdate
                 HuboCambios = true;
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or HttpRequestException or OperationCanceledException or FormatException or System.Text.Json.JsonException)
-            { MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message, token) + (creando ? "\nConsulta las incidencias antes de repetir la creación." : ""), "No se pudo guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message, token) + (creando ? "\nConsulta las incidencias antes de repetir la creación." : ""), "No se pudo guardar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             finally
             {
                 guardando = false; btnCancelar.Enabled = barra.Enabled = true;

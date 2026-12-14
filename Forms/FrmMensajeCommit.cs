@@ -33,13 +33,13 @@ namespace AOUpdate
             try
             {
                 Clipboard.SetText(txtTokenIssue.Text);
-                MessageBox.Show(this,
+                FrmDialogoTematico.Mostrar(this,
                     "Token copiado. No lo compartas y limpia el portapapeles cuando termines.",
                     "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (System.Runtime.InteropServices.ExternalException)
             {
-                MessageBox.Show(this, "Windows no pudo acceder al portapapeles.",
+                FrmDialogoTematico.Mostrar(this, "Windows no pudo acceder al portapapeles.",
                     "Copiar token", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -138,9 +138,8 @@ namespace AOUpdate
             lblEstadoIssue.Text = error.Message;
             var problema = TokenAuthDiagnostic.Clasificar(error, !string.IsNullOrWhiteSpace(txtTokenIssue.Text));
             if (problema == TokenAuthDiagnostic.Problema.Ninguno) return;
-            if (MessageBox.Show(this, TokenAuthDiagnostic.Mensaje(problema, "GitHub"),
-                "Revisar credencial", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            if (FrmConfirmacionJira.Confirmar(this, "Revisar credencial",
+                TokenAuthDiagnostic.Mensaje(problema, "GitHub"), "Revisar", BackColor.GetBrightness() < 0.5f))
             {
                 txtTokenIssue.Focus();
                 txtTokenIssue.SelectAll();
@@ -155,10 +154,8 @@ namespace AOUpdate
             if (IsDisposed || Disposing) return;
             var aviso = recordatorioCaducidadIssue.ObtenerAviso(fecha, DateTimeOffset.UtcNow);
             if (aviso == null) return;
-            if (MessageBox.Show(this,
-                aviso + "\n\n¿Quieres revisar y sustituir el token ahora?",
-                "Caducidad próxima del token GitHub", MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            if (FrmConfirmacionJira.Confirmar(this, "Caducidad próxima del token GitHub",
+                aviso + "\n\n¿Quieres revisar y sustituir el token ahora?", "Revisar", BackColor.GetBrightness() < 0.5f))
             {
                 txtTokenIssue.Focus();
                 txtTokenIssue.SelectAll();
@@ -366,7 +363,7 @@ namespace AOUpdate
                         BackColor.GetBrightness() < 0.5f);
                     ReviewNavigation.Mostrar(dialogo, ventana);
                 }
-                catch (ArgumentException ex) { MessageBox.Show(dialogo, ex.Message, "GitHub Issues"); }
+                catch (ArgumentException ex) { FrmDialogoTematico.Mostrar(dialogo, ex.Message, "GitHub Issues"); }
             };
             var gestionar = new Button { Name = "btnGestionarDetalleIssue", Text = "Gestionar", FlatStyle = FlatStyle.Flat, Size = new Size(120, 30) };
             gestionar.Click += async (_, _) =>
@@ -389,7 +386,7 @@ namespace AOUpdate
                 catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or
                     FormatException or HttpRequestException or TaskCanceledException)
                 {
-                    if (!dialogo.IsDisposed) MessageBox.Show(dialogo, ex.Message, "GitHub Issues");
+                    if (!dialogo.IsDisposed) FrmDialogoTematico.Mostrar(dialogo, ex.Message, "GitHub Issues");
                 }
             };
             abrir.Click += (_, _) => AbrirEnGitHub(issue.Url);
@@ -423,7 +420,7 @@ namespace AOUpdate
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
-                MessageBox.Show(this, "No se pudo abrir GitHub: " + ex.Message,
+                FrmDialogoTematico.Mostrar(this, "No se pudo abrir GitHub: " + ex.Message,
                     "Issue de GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -453,16 +450,15 @@ namespace AOUpdate
                 int cantidad = ArchivosSeleccionados.Length;
                 if (cantidad == 0)
                     throw new ArgumentException("Selecciona al menos un archivo para el commit.");
-                if (MessageBox.Show(this,
+                if (FrmConfirmacionJira.Confirmar(this, "Confirmar commit y push",
                     $"Se creará un commit con {cantidad} archivo(s) seleccionado(s) y se intentará subir al remoto.\n\n¿Continuar?",
-                    "Confirmar commit y push", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    "Continuar", BackColor.GetBrightness() < 0.5f))
                     DialogResult = DialogResult.OK;
             }
             catch (ArgumentException ex)
             {
                 DialogResult = DialogResult.None;
-                MessageBox.Show(this, ex.Message, "Mensaje de commit", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Mensaje de commit", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

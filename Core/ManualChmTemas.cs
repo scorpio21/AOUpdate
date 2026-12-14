@@ -15,7 +15,7 @@ internal static class ManualChmTemas
         "FrmAnalizadorCodigo" or "FrmVisorCodigo" or "FrmVistaPreviaCorreccion" => "cap07.htm",
         "FrmGestorIconos" or "FrmEditorTema" or "FrmPlugins" or "FrmEstadisticas" or "FrmAuditoria" => "cap08.htm",
         "FrmConfiguracion" or "FrmBitbucketConfiguracion" or "FrmGitLab" => "cap09.htm",
-        "FrmAcercaDe" or "FrmActualizacion" or "FrmErrorGit" => "cap10.htm",
+        "FrmAcercaDe" or "FrmActualizacion" or "FrmErrorGit" or "FrmDialogoTematico" => "cap10.htm",
         _ => "index.htm"
     };
 }

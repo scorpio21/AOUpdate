@@ -10,13 +10,13 @@ namespace AOUpdate
         {
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "Finaliza primero la operación Git activa.", "Estadísticas Git");
+                FrmDialogoTematico.Mostrar(this, "Finaliza primero la operación Git activa.", "Estadísticas Git");
                 return;
             }
             if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath) ||
                 (!Directory.Exists(Path.Combine(repoPath, ".git")) && !File.Exists(Path.Combine(repoPath, ".git"))))
             {
-                MessageBox.Show(this, "Selecciona primero un repositorio Git válido.", "Estadísticas Git");
+                FrmDialogoTematico.Mostrar(this, "Selecciona primero un repositorio Git válido.", "Estadísticas Git");
                 return;
             }
             using var dialogo = new FrmEstadisticas(repoPath, config.ModoOscuro);

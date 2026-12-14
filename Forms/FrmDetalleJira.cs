@@ -124,7 +124,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or System.IO.IOException or ArgumentException)
             {
-                MessageBox.Show(this, "No se pudo abrir la incidencia en Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "No se pudo abrir la incidencia en Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }

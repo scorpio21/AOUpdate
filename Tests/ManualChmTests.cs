@@ -36,4 +36,9 @@ public class ManualChmTests
         Assert.Equal(new byte[] { 0, 0, 1, 0 }, File.ReadAllBytes(Path.Combine(carpeta, "AOUpdate.ico"))[..4]);
         Assert.Equal("BM", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(carpeta, "AOUpdateMenu.bmp")), 0, 2));
     }
+    [Fact]
+    public void DialogoComunTieneAyudaContextual()
+    {
+        Assert.Equal("cap10.htm", ManualChmTemas.ParaFormulario("FrmDialogoTematico"));
+    }
 }

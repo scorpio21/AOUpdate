@@ -189,11 +189,11 @@ namespace AOUpdate
                 try
                 {
                     string token = string.IsNullOrWhiteSpace(secreto.Text) ? actual : secreto.Text;
-                    if (string.IsNullOrWhiteSpace(token)) { MessageBox.Show(dialogo, "Introduce un PAT de GitHub."); return; }
+                    if (string.IsNullOrWhiteSpace(token)) { FrmDialogoTematico.Mostrar(dialogo, "Introduce un PAT de GitHub."); return; }
                     ConfigGit.GuardarTokenHabitual(token, nombre.Text);
                     dialogo.DialogResult = DialogResult.OK;
                 }
-                catch (Exception) { MessageBox.Show(dialogo, "No se pudo confirmar el guardado del PAT o su nombre. Comprueba los datos y vuelve a abrir Configuración para verificar el estado.", "GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception) { FrmDialogoTematico.Mostrar(dialogo, "No se pudo confirmar el guardado del PAT o su nombre. Comprueba los datos y vuelve a abrir Configuración para verificar el estado.", "GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             comprobar.Click += async (_, _) =>
             {
@@ -214,7 +214,7 @@ namespace AOUpdate
                     }
                     if (!dialogo.IsDisposed) MostrarResultadoCredencial(dialogo, "Comprobación de solo lectura", GitErrorDiagnostic.OcultarCredenciales(resultado, token) + "\nHuella SHA-256: " + GitHubCredentialMetadataStore.HuellaDiagnostica(token));
                 }
-                catch (Exception) { if (!dialogo.IsDisposed) MessageBox.Show(dialogo, "No se pudo comprobar el PAT o el repositorio."); }
+                catch (Exception) { if (!dialogo.IsDisposed) FrmDialogoTematico.Mostrar(dialogo, "No se pudo comprobar el PAT o el repositorio."); }
                 finally { if (!dialogo.IsDisposed) { escritura.Enabled = comprobar.Enabled = guardar.Enabled = cancelar.Enabled = nombre.Enabled = secreto.Enabled = true; dialogo.ControlBox = true; } }
             };
             dialogo.FormClosing += (_, e2) => { if (!comprobar.Enabled) e2.Cancel = true; };
@@ -293,7 +293,7 @@ namespace AOUpdate
         }
         private void QuitarMantenimiento_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, "¿Quitar el token separado local? No se revoca en GitHub.", "Mantenimiento GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, "¿Quitar el token separado local? No se revoca en GitHub.", "Mantenimiento GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             try { mantenimiento.Eliminar(); txtMantenimiento.Clear(); }
             catch (Exception) { lblMantenimientoEstado.Text = "No se pudo quitar el token."; return; }
             try { GitHubCredentialMetadataStore.Mantenimiento().Eliminar(); RefrescarMantenimiento(); }
@@ -372,32 +372,32 @@ namespace AOUpdate
 
         private void BtnActivarContexto_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this,
+            if (FrmDialogoTematico.Mostrar(this,
                 "Añadir 'Abrir con AOUpdate' al menú contextual de las carpetas de Windows para este usuario?",
                 "Integración con Windows", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             try
             {
                 WindowsContextMenuService.Activar(Application.ExecutablePath);
-                MessageBox.Show(this, "Integración activada. En Windows 11 puede aparecer en 'Mostrar más opciones'.",
+                FrmDialogoTematico.Mostrar(this, "Integración activada. En Windows 11 puede aparecer en 'Mostrar más opciones'.",
                     "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "No se pudo activar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "No se pudo activar", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             RefrescarEstadoContexto();
         }
 
         private void BtnDesactivarContexto_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, "¿Quitar 'Abrir con AOUpdate' del menú contextual de Windows?",
+            if (FrmDialogoTematico.Mostrar(this, "¿Quitar 'Abrir con AOUpdate' del menú contextual de Windows?",
                 "Integración con Windows", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             try { WindowsContextMenuService.Desactivar(); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "No se pudo desactivar", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "No se pudo desactivar", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             RefrescarEstadoContexto();
         }

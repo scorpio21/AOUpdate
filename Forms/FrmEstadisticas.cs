@@ -80,7 +80,7 @@ namespace AOUpdate
             catch (Exception ex)
             {
                 lblEstado.Text = "No se pudieron calcular las estadísticas.";
-                MessageBox.Show(this, ex.Message, "Estadísticas Git", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Estadísticas Git", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

@@ -55,7 +55,7 @@ namespace AOUpdate
         {
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "Espera a que termine la operación Git activa.", "Actualizaciones");
+                FrmDialogoTematico.Mostrar(this, "Espera a que termine la operación Git activa.", "Actualizaciones");
                 return;
             }
             consultaActualizacionInicio?.Cancel();

@@ -116,7 +116,7 @@ public partial class FrmBitbucketPullRequests : Form
         string titulo = txtTituloPR.Text.Trim(), origen = txtOrigen.Text.Trim(), destino = txtDestino.Text.Trim();
         if (titulo.Length == 0 || origen.Length == 0 || destino.Length == 0 || origen == destino)
         { lblEstado.Text = "Indica título y dos ramas diferentes."; return; }
-        if (MessageBox.Show(this, $"Crear PR en {grupo}/{repo} desde {origen} hacia {destino}?", "Confirmar creación", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        if (FrmDialogoTematico.Mostrar(this, $"Crear PR en {grupo}/{repo} desde {origen} hacia {destino}?", "Confirmar creación", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         await Escribir(ct => api.CrearPullRequestAsync(grupo, repo, titulo, origen, destino, ct), 0);
     }
     private async void FusionarClick(object sender, EventArgs e) => await Cambiar(true);
@@ -126,7 +126,7 @@ public partial class FrmBitbucketPullRequests : Form
         var pr = Seleccion;
         if (!api.PuedeCambiarPullRequest(pr)) return;
         string accion = fusionar ? "Fusionar" : "Rechazar";
-        if (MessageBox.Show(this, $"{accion} PR #{pr.Id} — {pr.Titulo} ({pr.Origen} → {pr.Destino})?", "Confirmar operación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        if (FrmDialogoTematico.Mostrar(this, $"{accion} PR #{pr.Id} — {pr.Titulo} ({pr.Origen} → {pr.Destino})?", "Confirmar operación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         await Escribir(ct => api.CambiarPullRequestAsync(grupo, repo, pr.Id, fusionar, ct, pr.Version), fusionar ? 1 : 2);
     }
     private async Task Escribir(Func<CancellationToken, Task> accion, int filtro)

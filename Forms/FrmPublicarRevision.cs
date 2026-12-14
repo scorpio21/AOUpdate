@@ -100,7 +100,7 @@ namespace AOUpdate
             try { ReviewWriteApi.CrearContenido(gitLab, accion, txtNuevoComentario.Text); }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
             {
-                MessageBox.Show(this, ex.Message, "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             string mensaje = accion switch
@@ -128,7 +128,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or HttpRequestException or TaskCanceledException)
             {
                 lblInformacion.Text = "No se confirmó la publicación. Comprueba el servidor antes de reintentar.";
-                MessageBox.Show(this, ex.Message + "\n\nComprueba la solicitud en la web antes de repetir la acción.",
+                FrmDialogoTematico.Mostrar(this, ex.Message + "\n\nComprueba la solicitud en la web antes de repetir la acción.",
                     "Publicación no confirmada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally

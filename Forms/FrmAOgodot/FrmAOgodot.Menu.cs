@@ -155,7 +155,7 @@ namespace AOUpdate
                     }
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
-                        MessageBox.Show(this, "No se pudo conservar el fondo: " + ex.Message,
+                        FrmDialogoTematico.Mostrar(this, "No se pudo conservar el fondo: " + ex.Message,
                             "Editor de temas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }

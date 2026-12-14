@@ -591,7 +591,7 @@ namespace AOUpdate
                     if (igual != null) { seleccion.Add(igual); omitidos++; continue; }
                     if (coincidencias.Length > 0)
                     {
-                        if (MessageBox.Show(this, $"Ya existe un icono llamado {nombre}. ¿Importar con otro nombre? (No: omitir)", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { omitidos++; continue; }
+                        if (FrmDialogoTematico.Mostrar(this, $"Ya existe un icono llamado {nombre}. ¿Importar con otro nombre? (No: omitir)", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { omitidos++; continue; }
                         nombre = IconosExportacion.NombreDisponible(nombre, n => catalogo.Keys.Any(k => string.Equals(NombreIcono(k), n, StringComparison.OrdinalIgnoreCase)));
                     }
                     string clave = IconosImportados.Guardar(IconosImportados.Carpeta, nombre + ".ico", datos);
@@ -624,8 +624,8 @@ namespace AOUpdate
         private void ExportarIconos(object sender, EventArgs e)
         {
             var claves = listaCatalogo.SelectedItems.Cast<ListViewItem>().Select(item => item.ImageKey).ToArray();
-            if (claves.Length == 0) { MessageBox.Show(this, "Selecciona uno o varios iconos del catálogo.", Text); return; }
-            var formato = MessageBox.Show(this, "¿Exportar como ICO multirresolución?\nSí: ICO original. No: PNG a partir del ICO. Cancelar: salir.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (claves.Length == 0) { FrmDialogoTematico.Mostrar(this, "Selecciona uno o varios iconos del catálogo.", Text); return; }
+            var formato = FrmDialogoTematico.Mostrar(this, "¿Exportar como ICO multirresolución?\nSí: ICO original. No: PNG a partir del ICO. Cancelar: salir.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (formato == DialogResult.Cancel) return;
             bool png = formato == DialogResult.No;
             using var carpeta = new FolderBrowserDialog { Description = "Selecciona la carpeta de exportación", UseDescriptionForTitle = true };
@@ -642,7 +642,7 @@ namespace AOUpdate
                     bool reemplazar = false;
                     if (File.Exists(archivo))
                     {
-                        var respuesta = MessageBox.Show(this, $"Ya existe {nombre + extension}.\nSí: reemplazar. No: renombrar. Cancelar: omitir este archivo.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                        var respuesta = FrmDialogoTematico.Mostrar(this, $"Ya existe {nombre + extension}.\nSí: reemplazar. No: renombrar. Cancelar: omitir este archivo.", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                         if (respuesta == DialogResult.Cancel) { omitidos++; continue; }
                         reemplazar = respuesta == DialogResult.Yes;
                         if (!reemplazar) archivo = Path.Combine(carpeta.SelectedPath, IconosExportacion.NombreDisponible(nombre, n => File.Exists(Path.Combine(carpeta.SelectedPath, n + extension))) + extension);
@@ -670,7 +670,7 @@ namespace AOUpdate
         private void ResumenLote(string accion, int correctos, int omitidos, List<string> errores)
         {
             lblEstado.Text = $"{accion}: {correctos}. Omitidos: {omitidos}. Rechazados: {errores.Count}.";
-            MessageBox.Show(this, lblEstado.Text + (errores.Count == 0 ? "" : "\n\n" + string.Join("\n", errores.Take(10)) + (errores.Count > 10 ? "\n…" : "")), Text, MessageBoxButtons.OK, errores.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            FrmDialogoTematico.Mostrar(this, lblEstado.Text + (errores.Count == 0 ? "" : "\n\n" + string.Join("\n", errores.Take(10)) + (errores.Count > 10 ? "\n…" : "")), Text, MessageBoxButtons.OK, errores.Count == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
         private void Filtrar(object sender, EventArgs e) => Refrescar();
@@ -699,7 +699,7 @@ namespace AOUpdate
 
         private void Restablecer(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, "¿Restaurar todos los iconos de las ubicaciones disponibles?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (FrmDialogoTematico.Mostrar(this, "¿Restaurar todos los iconos de las ubicaciones disponibles?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             foreach (var destino in destinos)
@@ -719,7 +719,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, "No se pudo guardar la configuración: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "No se pudo guardar la configuración: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
         }
@@ -736,7 +736,7 @@ namespace AOUpdate
             if (ruta != null && PreferenciasIconos.HayCambios(opcionesGuardadas, opciones) &&
                 e.CloseReason == CloseReason.UserClosing)
             {
-                var respuesta = MessageBox.Show(this, "Hay cambios de iconos sin guardar. ¿Deseas guardarlos?", Text,
+                var respuesta = FrmDialogoTematico.Mostrar(this, "Hay cambios de iconos sin guardar. ¿Deseas guardarlos?", Text,
                     MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
                 if (respuesta == DialogResult.Cancel || (respuesta == DialogResult.Yes && !GuardarCambios()))
                 {

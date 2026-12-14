@@ -142,7 +142,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or FormatException or HttpRequestException or System.Threading.Tasks.TaskCanceledException)
             {
                 lblEstado.Text = "No se pudieron consultar las entradas.";
-                MessageBox.Show(this, ex.Message, "Comentarios y revisiones", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Comentarios y revisiones", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -166,7 +166,7 @@ namespace AOUpdate
             if (operacion != null) return;
             if (string.IsNullOrWhiteSpace(token))
             {
-                MessageBox.Show(this, "Para publicar necesitas un token con permisos de escritura.\nVuelve a abrir el visor e introduce el token.",
+                FrmDialogoTematico.Mostrar(this, "Para publicar necesitas un token con permisos de escritura.\nVuelve a abrir el visor e introduce el token.",
                     "Autenticación requerida", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }

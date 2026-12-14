@@ -10,14 +10,14 @@ namespace AOUpdate
         {
             if (operacionGitCts != null)
             {
-                MessageBox.Show(this, "Termina primero la operación Git en curso.", "Git Stash",
+                FrmDialogoTematico.Mostrar(this, "Termina primero la operación Git en curso.", "Git Stash",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             if (string.IsNullOrWhiteSpace(repoPath) || !Directory.Exists(repoPath) ||
                 !Directory.Exists(Path.Combine(repoPath, ".git")) && !File.Exists(Path.Combine(repoPath, ".git")))
             {
-                MessageBox.Show(this, "Selecciona un repositorio Git válido.", "Git Stash",
+                FrmDialogoTematico.Mostrar(this, "Selecciona un repositorio Git válido.", "Git Stash",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }

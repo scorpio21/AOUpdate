@@ -244,7 +244,7 @@ namespace AOUpdate
             var estiloJson = chkEstiloJson.Checked;
             if (!Directory.Exists(carpeta))
             {
-                MessageBox.Show(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                FrmDialogoTematico.Mostrar(this, "Selecciona una carpeta válida.", "Análisis de código", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             resultadosValidos = false;
@@ -323,7 +323,7 @@ namespace AOUpdate
             {
                 if (IsDisposed || Disposing) return;
                 lblEstado.Text = "No se pudo completar el análisis.";
-                MessageBox.Show(this, ex.Message, "Error al analizar código", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Error al analizar código", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -413,7 +413,7 @@ namespace AOUpdate
         {
             var h = HallazgoIndividual();
             if (h == null) return;
-            MessageBox.Show(this, $"{h.Archivo}:{h.Linea} · {CorreccionCodigo.Gravedad(h.Regla)}\n\n{h.Descripcion}\n\n{CorreccionCodigo.Recomendacion(h.Regla)}",
+            FrmDialogoTematico.Mostrar(this, $"{h.Archivo}:{h.Linea} · {CorreccionCodigo.Gravedad(h.Regla)}\n\n{h.Descripcion}\n\n{CorreccionCodigo.Recomendacion(h.Regla)}",
                 "Recomendación", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -430,11 +430,11 @@ namespace AOUpdate
                 if (dialogo.ShowDialog(this) != DialogResult.OK) return;
                 ultimaCopia = CorreccionCodigo.Aplicar(previa);
                 ultimaCorreccion = previa;
-                MessageBox.Show(this, $"Corrección aplicada. Copia de seguridad:\n{ultimaCopia}", "Corrección", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                FrmDialogoTematico.Mostrar(this, $"Corrección aplicada. Copia de seguridad:\n{ultimaCopia}", "Corrección", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ReanalizarCarpeta();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
-            { MessageBox.Show(this, ex.Message, "No se pudo corregir", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "No se pudo corregir", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void ReanalizarCarpeta()
@@ -450,18 +450,18 @@ namespace AOUpdate
         private void btnRestaurar_Click(object sender, EventArgs e)
         {
             if (analizando || ultimaCorreccion == null) return;
-            if (MessageBox.Show(this, $"¿Restaurar la última corrección de {ultimaCorreccion.Relativa}?", "Restaurar copia", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, $"¿Restaurar la última corrección de {ultimaCorreccion.Relativa}?", "Restaurar copia", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             try
             {
                 var copiaActual = CorreccionCodigo.Restaurar(ultimaCorreccion, ultimaCopia);
                 var raiz = ultimaCorreccion.Raiz;
                 ultimaCorreccion = null; ultimaCopia = null;
-                MessageBox.Show(this, $"Archivo restaurado. Copia del estado anterior:\n{copiaActual}", "Restaurar copia", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                FrmDialogoTematico.Mostrar(this, $"Archivo restaurado. Copia del estado anterior:\n{copiaActual}", "Restaurar copia", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 carpetaAnalizada = raiz;
                 ReanalizarCarpeta();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-            { MessageBox.Show(this, ex.Message, "No se pudo restaurar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "No se pudo restaurar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void btnCopiar_Click(object sender, EventArgs e)
@@ -472,7 +472,7 @@ namespace AOUpdate
                 .Select(h => $"{h.Archivo}:{h.Linea} [{h.Regla}] {h.Descripcion}");
             try { Clipboard.SetText(string.Join(Environment.NewLine, lineas)); }
             catch (System.Runtime.InteropServices.ExternalException ex)
-            { MessageBox.Show(this, ex.Message, "Portapapeles ocupado", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Portapapeles ocupado", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void listaHallazgos_DoubleClick(object sender, EventArgs e)
@@ -485,7 +485,7 @@ namespace AOUpdate
                 var informacion = new FileInfo(ruta);
                 if (!informacion.Exists || informacion.Length > 1024 * 1024)
                 {
-                    MessageBox.Show(this, "El archivo no existe o supera el límite de lectura de 1 MB.",
+                    FrmDialogoTematico.Mostrar(this, "El archivo no existe o supera el límite de lectura de 1 MB.",
                         "Abrir hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -496,7 +496,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
             {
-                MessageBox.Show(this, ex.Message, "No se pudo abrir el hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "No se pudo abrir el hallazgo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -522,7 +522,7 @@ namespace AOUpdate
         private void btnResumen_Click(object sender, EventArgs e)
         {
             if (!resultadosValidos || analizando) return;
-            MessageBox.Show(this, hallazgos.Count == 0 ? "Sin hallazgos." : AnalizadorCodigoBasico.ResumirHallazgos(hallazgos), "Resumen por regla", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            FrmDialogoTematico.Mostrar(this, hallazgos.Count == 0 ? "Sin hallazgos." : AnalizadorCodigoBasico.ResumirHallazgos(hallazgos), "Resumen por regla", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnExportar_Click(object sender, EventArgs e)
@@ -532,7 +532,7 @@ namespace AOUpdate
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             try { File.WriteAllText(dialogo.FileName, AnalizadorCodigoBasico.ExportarCsv(hallazgos), new UTF8Encoding(true)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { MessageBox.Show(this, ex.Message, "Error al exportar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Error al exportar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void btnCerrar_Click(object sender, EventArgs e) => Close();

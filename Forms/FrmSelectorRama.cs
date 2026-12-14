@@ -63,7 +63,7 @@ namespace AOUpdate
             string nombre = cmbRamas.Text.Trim();
             if (nombre.Length == 0)
             {
-                MessageBox.Show(this, "Selecciona o escribe una rama.", "Cambiar rama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "Selecciona o escribe una rama.", "Cambiar rama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             RamaSeleccionada = nombre;

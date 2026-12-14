@@ -48,10 +48,10 @@ namespace AOUpdate
             if (operacion != null || carpeta.Length == 0) return;
             var seleccion = lista.CheckedItems.Cast<ListViewItem>().Select(i => i.Text).ToArray();
             if (seleccion.Length == 0 || string.IsNullOrWhiteSpace(txtMensaje.Text)) { lblEstado.Text = "Selecciona archivos e introduce un mensaje."; return; }
-            if (MessageBox.Show(this, $"¿Preparar y crear el primer commit local con {seleccion.Length} archivos? No se realizará push. Revisa posibles secretos.", "Primer commit", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, $"¿Preparar y crear el primer commit local con {seleccion.Length} archivos? No se realizará push. Revisa posibles secretos.", "Primer commit", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             using var fuente = new CancellationTokenSource(TimeSpan.FromMinutes(5));
             operacion = fuente; Activar(false);
-            try { await PrimerCommitProyecto.CommitAsync(carpeta, seleccion, txtMensaje.Text, fuente.Token); if (!IsDisposed && !Disposing) { MessageBox.Show(this,"Primer commit local completado."); Close(); } }
+            try { await PrimerCommitProyecto.CommitAsync(carpeta, seleccion, txtMensaje.Text, fuente.Token); if (!IsDisposed && !Disposing) { FrmDialogoTematico.Mostrar(this,"Primer commit local completado."); Close(); } }
             catch (Exception ex) { if (!IsDisposed && !Disposing) lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message) + " Revisa el índice y el historial antes de repetir."; }
             finally { operacion = null; if (!IsDisposed && !Disposing) Activar(true); }
         }

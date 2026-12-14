@@ -125,7 +125,7 @@ namespace AOUpdate
             {
                 if (retirado || IsDisposed) return;
                 lblEstado.Text = "Error al consultar Git.";
-                MessageBox.Show(this, ex.Message, "Gráfico de commits", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Gráfico de commits", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

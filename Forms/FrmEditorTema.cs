@@ -122,7 +122,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is OutOfMemoryException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, "Imagen no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Imagen no válida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
         private void RecargarPerfiles(string seleccionar = null)
@@ -135,7 +135,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
             {
-                MessageBox.Show(this, ex.Message, "Temas guardados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Temas guardados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
         private void cboPerfiles_SelectedIndexChanged(object sender, EventArgs e)
@@ -147,7 +147,7 @@ namespace AOUpdate
             try
             {
                 string nombre = txtNombrePerfil.Text.Trim();
-                if (cboPerfiles.Items.Contains(nombre) && MessageBox.Show(this,
+                if (cboPerfiles.Items.Contains(nombre) && FrmDialogoTematico.Mostrar(this,
                     "¿Sobrescribir el tema existente?", "Guardar tema", MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question) != DialogResult.Yes) return;
                 perfiles.Guardar(new ThemeProfile { Nombre = nombre, Acento = ColorSeleccionado,
@@ -156,7 +156,7 @@ namespace AOUpdate
                 lblAviso.Text = "Tema guardado: " + nombre + ". Pulsa Guardar para aplicarlo a AOUpdate.";
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException)
-            { MessageBox.Show(this, ex.Message, "Guardar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Guardar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnCargarPerfil_Click(object sender, EventArgs e)
         {
@@ -173,16 +173,16 @@ namespace AOUpdate
                 lblAviso.Text = "Tema cargado: " + nombre + ". Pulsa Guardar para aplicarlo.";
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidDataException)
-            { MessageBox.Show(this, ex.Message, "Cargar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Cargar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnEliminarPerfil_Click(object sender, EventArgs e)
         {
             if (cboPerfiles.SelectedItem is not string nombre) return;
-            if (MessageBox.Show(this, "¿Eliminar el tema '" + nombre + "'?", "Eliminar tema",
+            if (FrmDialogoTematico.Mostrar(this, "¿Eliminar el tema '" + nombre + "'?", "Eliminar tema",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             try { perfiles.Eliminar(nombre); RecargarPerfiles(); txtNombrePerfil.Clear(); }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
-            { MessageBox.Show(this, ex.Message, "Eliminar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Eliminar tema", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnQuitarImagen_Click(object sender, EventArgs e) { RutaImagen = ""; ActualizarMuestra(); }
         private void btnPredeterminado_Click(object sender, EventArgs e)

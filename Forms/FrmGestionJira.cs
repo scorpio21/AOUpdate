@@ -87,7 +87,7 @@ namespace AOUpdate
             if (guardada && !cerrando && !IsDisposed)
             {
                 await Actualizar();
-                MessageBox.Show(this, "Prioridad actualizada en Jira.", "Jira");
+                FrmDialogoTematico.Mostrar(this, "Prioridad actualizada en Jira.", "Jira");
             }
         }
 
@@ -99,7 +99,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or FormatException or System.Text.Json.JsonException)
             {
-                if (!cerrando && !IsDisposed) MessageBox.Show(this, ex.Message, "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!cerrando && !IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message, "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { if (!cerrando && !IsDisposed) Bloquear(false); }
         }
@@ -163,7 +163,7 @@ namespace AOUpdate
             await Ejecutar(async () =>
             {
                 await JiraIssueManagement.CambiarEstadoAsync(http, sitio, clave, correo, token, seleccion.Id, tokenCierre);
-                if (!cerrando && !IsDisposed) MessageBox.Show(this, "Estado actualizado en Jira.", "Jira");
+                if (!cerrando && !IsDisposed) FrmDialogoTematico.Mostrar(this, "Estado actualizado en Jira.", "Jira");
             });
             await Actualizar();
         }
@@ -175,14 +175,14 @@ namespace AOUpdate
             try { JiraIssueManagement.NormalizarEtiquetas(texto); }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(this, ex.Message, "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (!JiraModernUI.Confirmar(this, "Guardar etiquetas · Jira", "¿Reemplazar las etiquetas de " + clave + " por las indicadas? Un campo vacío quitará todas.")) return;
             await Ejecutar(async () =>
             {
                 await JiraIssueManagement.GuardarEtiquetasAsync(http, sitio, clave, correo, token, texto, tokenCierre);
-                if (!cerrando && !IsDisposed) MessageBox.Show(this, "Etiquetas actualizadas en Jira.", "Jira");
+                if (!cerrando && !IsDisposed) FrmDialogoTematico.Mostrar(this, "Etiquetas actualizadas en Jira.", "Jira");
             });
             await Actualizar();
         }
@@ -205,7 +205,7 @@ namespace AOUpdate
             await Ejecutar(async () =>
             {
                 await JiraIssueManagement.AsignarAsync(http, sitio, clave, correo, token, usuario?.CuentaId, tokenCierre);
-                if (!cerrando && !IsDisposed) MessageBox.Show(this, "Asignación actualizada en Jira.", "Jira");
+                if (!cerrando && !IsDisposed) FrmDialogoTematico.Mostrar(this, "Asignación actualizada en Jira.", "Jira");
             });
             await Actualizar();
         }

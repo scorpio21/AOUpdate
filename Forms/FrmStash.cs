@@ -131,7 +131,7 @@ namespace AOUpdate
             catch (Exception ex)
             {
                 lblEstado.Text = "Error de Git. Comprueba el repositorio.";
-                MessageBox.Show(this, ex.Message, "Git Stash", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Git Stash", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { EndOperation(); }
         }
@@ -241,7 +241,7 @@ namespace AOUpdate
                         "en otro stash (botón Guardar). Después selecciona el stash original.\n\n" +
                         "¿Quieres intentarlo de todas formas?";
                 }
-                if (MessageBox.Show(this, aviso, "Confirmar Git Stash", MessageBoxButtons.YesNo,
+                if (FrmDialogoTematico.Mostrar(this, aviso, "Confirmar Git Stash", MessageBoxButtons.YesNo,
                     operacionStash == "drop" || (operacionStash != "drop" && hayCambiosLocales)
                         ? MessageBoxIcon.Warning : MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -257,7 +257,7 @@ namespace AOUpdate
                     if (archivosProtegidos && operacionStash != "drop")
                     {
                         lblEstado.Text = "No se ha recuperado el stash: existen cambios locales incompatibles.";
-                        MessageBox.Show(this,
+                        FrmDialogoTematico.Mostrar(this,
                             "Git ha detenido la recuperación para proteger tus modificaciones locales.\n\n" +
                             "1. Pulsa Guardar para almacenar los cambios actuales en otro stash.\n" +
                             "2. Vuelve a seleccionar el stash que querías recuperar.\n" +
@@ -268,7 +268,7 @@ namespace AOUpdate
                     else
                     {
                         lblEstado.Text = "Git no pudo completar la operación. Revisa los posibles conflictos.";
-                        MessageBox.Show(this, detalle.Trim(), "Git Stash", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        FrmDialogoTematico.Mostrar(this, detalle.Trim(), "Git Stash", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 else lblEstado.Text = resultado.Output.Trim();

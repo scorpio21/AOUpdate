@@ -26,6 +26,7 @@ namespace AOUpdate.Core
             new("FrmGestionJira", "Gestión Jira", "IconoGestionJiraVentana"),
             new("FrmAdjuntosJira", "Adjuntos Jira", "IconoAdjuntosJiraVentana"),
             new("FrmComentariosJira", "Comentarios Jira", "IconoComentariosJiraVentana"),
+            new("FrmDialogoTematico", "Diálogo común", "IconoConfirmacionJiraVentana"),
             new("FrmConfirmacionJira", "Confirmación Jira", "IconoConfirmacionJiraVentana"),
             new("FrmPublicarProyecto", "Publicar proyecto", "IconoPublicarProyectoVentana"),
             new("FrmPrimerCommitProyecto", "Primer commit", "IconoPrimerCommitProyectoVentana"),

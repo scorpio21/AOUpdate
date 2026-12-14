@@ -84,7 +84,7 @@ namespace AOUpdate
                 Recargar();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { MessageBox.Show(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnAbrir_Click(object sender, EventArgs e)
         {
@@ -95,14 +95,14 @@ namespace AOUpdate
                 var plan = PluginActionPolicy.Preparar(p, rutaRepositorio);
                 if (plan.Tipo == PluginActionKind.AbrirEnlace)
                 {
-                    if (MessageBox.Show(this, $"¿Abrir este enlace externo?\n{plan.Valor}", "Complementos",
+                    if (FrmDialogoTematico.Mostrar(this, $"¿Abrir este enlace externo?\n{plan.Valor}", "Complementos",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                     Process.Start(new ProcessStartInfo(plan.Valor) { UseShellExecute = true });
                 }
                 else
                 {
                     var descripcion = plan.Tipo == PluginActionKind.CopiarTexto ? "el texto del complemento" : "la ruta del repositorio activo";
-                    if (MessageBox.Show(this, $"¿Copiar {descripcion} al portapapeles?\n\n{plan.Valor}", "Complementos",
+                    if (FrmDialogoTematico.Mostrar(this, $"¿Copiar {descripcion} al portapapeles?\n\n{plan.Valor}", "Complementos",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                     Clipboard.SetText(plan.Valor);
                     lblEstado.Text = "Copiado al portapapeles.";
@@ -110,7 +110,7 @@ namespace AOUpdate
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or
                 System.ComponentModel.Win32Exception or System.Runtime.InteropServices.ExternalException)
-            { MessageBox.Show(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnCarpeta_Click(object sender, EventArgs e)
         {
@@ -120,7 +120,7 @@ namespace AOUpdate
                 Process.Start(new ProcessStartInfo("explorer.exe", "\"" + PluginCatalog.Carpeta + "\"") { UseShellExecute = true });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-            { MessageBox.Show(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Complementos", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void btnCerrar_Click(object sender, EventArgs e) => Close();
     }

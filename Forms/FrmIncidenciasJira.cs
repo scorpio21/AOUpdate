@@ -75,7 +75,7 @@ namespace AOUpdate
                 if (clave == null) return;
                 try { Process.Start(new ProcessStartInfo(JiraIssueLookup.CrearUrlNavegador(sitio, clave).AbsoluteUri) { UseShellExecute = true }); }
                 catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or System.IO.IOException)
-                { MessageBox.Show(this, "No se pudo abrir Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                { FrmDialogoTematico.Mostrar(this, "No se pudo abrir Jira.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             tabla.SelectionChanged += (_, _) => ActualizarBotones();
             tabla.CellDoubleClick += async (_, e) => { if (e.RowIndex >= 0 && e.ColumnIndex >= 0) await MostrarSeleccionadoAsync(CrearDetalle, true); };

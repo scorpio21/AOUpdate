@@ -53,7 +53,7 @@ namespace AOUpdate
             e.Cancel = true;
             if (!operacionGitCts.IsCancellationRequested)
                 btnCancelarOperacion_Click(sender, EventArgs.Empty);
-            MessageBox.Show("Se ha solicitado cancelar Git. Cierra la ventana cuando termine.",
+            FrmDialogoTematico.Mostrar(this, "Se ha solicitado cancelar Git. Cierra la ventana cuando termine.",
                 "Operación en curso", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

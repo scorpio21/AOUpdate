@@ -56,7 +56,7 @@ namespace AOUpdate
         private async Task ActualizarAsync()
         {
             if (operacion != null) return;
-            if (cambiosEditor && MessageBox.Show(this, "Perderás la resolución aún no guardada. ¿Continuar?",
+            if (cambiosEditor && FrmDialogoTematico.Mostrar(this, "Perderás la resolución aún no guardada. ¿Continuar?",
                 "Resolver conflictos", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             using var cts = new CancellationTokenSource(); operacion = cts;
             btnRefrescar.Enabled = false; btnCancelar.Enabled = true; lblEstado.Text = "Buscando archivos en conflicto...";
@@ -93,7 +93,7 @@ namespace AOUpdate
                 // La selección se realiza tras liberar la operación Git actual.
             }
             catch (OperationCanceledException) { lblEstado.Text = "Operación cancelada."; }
-            catch (Exception e) { MessageBox.Show(this, e.Message, "Conflictos Git", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception e) { FrmDialogoTematico.Mostrar(this, e.Message, "Conflictos Git", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             finally { operacion = null; btnRefrescar.Enabled = true; btnCancelar.Enabled = false; }
             if (cmbArchivos.Items.Count > 0) cmbArchivos.SelectedIndex = 0;
         }
@@ -129,7 +129,7 @@ namespace AOUpdate
             {
                 archivo = null; hashOriginal = null;
                 lblEstado.Text = "No se puede resolver este archivo desde el editor.";
-                MessageBox.Show(this, e.Message, "Conflictos Git", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, e.Message, "Conflictos Git", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { cargando = false; operacion = null; btnRefrescar.Enabled = true; btnCancelar.Enabled = false; btnGuardar.Enabled = archivo != null; }
         }
@@ -137,7 +137,7 @@ namespace AOUpdate
         private async void cmbArchivos_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (cargando || cmbArchivos.SelectedItem is not string selected) return;
-            if (cambiosEditor && MessageBox.Show(this, "La resolución actual no está guardada. ¿Descartar los cambios del editor?",
+            if (cambiosEditor && FrmDialogoTematico.Mostrar(this, "La resolución actual no está guardada. ¿Descartar los cambios del editor?",
                 "Cambiar archivo", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             {
                 cargando = true; cmbArchivos.SelectedItem = archivo; cargando = false; return;
@@ -157,10 +157,10 @@ namespace AOUpdate
             if (operacion != null || archivo == null || hashOriginal == null) return;
             if (GitConflictService.ContainsConflictMarkers(txtResultado.Text))
             {
-                MessageBox.Show(this, "El resultado aún contiene marcadores de conflicto. Elimínalos antes de guardar.", "Resolver conflictos");
+                FrmDialogoTematico.Mostrar(this, "El resultado aún contiene marcadores de conflicto. Elimínalos antes de guardar.", "Resolver conflictos");
                 return;
             }
-            if (MessageBox.Show(this, $"Se sustituirá el contenido de:\n{archivo}\n\ny se marcará como resuelto con git add. ¿Continuar?",
+            if (FrmDialogoTematico.Mostrar(this, $"Se sustituirá el contenido de:\n{archivo}\n\ny se marcará como resuelto con git add. ¿Continuar?",
                 "Confirmar resolución", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             using var cts = new CancellationTokenSource(); operacion = cts;
             btnGuardar.Enabled = false; btnCancelar.Enabled = true;
@@ -186,14 +186,14 @@ namespace AOUpdate
                 archivo = null; hashOriginal = null;
             }
             catch (OperationCanceledException) { lblEstado.Text = "Cancelado. Comprueba el estado del archivo en Git."; }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Resolver conflictos", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex) { FrmDialogoTematico.Mostrar(this, ex.Message, "Resolver conflictos", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             finally { operacion = null; btnGuardar.Enabled = true; btnCancelar.Enabled = false; }
             if (archivo == null) await ActualizarAsync();
         }
         private void FrmResolverConflictos_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (operacion != null) { e.Cancel = true; operacion.Cancel(); return; }
-            if (cambiosEditor && MessageBox.Show(this, "Hay cambios en el editor sin guardar. ¿Cerrar?", "Resolver conflictos",
+            if (cambiosEditor && FrmDialogoTematico.Mostrar(this, "Hay cambios en el editor sin guardar. ¿Cerrar?", "Resolver conflictos",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) e.Cancel = true;
         }
     }

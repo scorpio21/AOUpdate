@@ -102,7 +102,7 @@ namespace AOUpdate
                         tipo.Id, txtResumen.Text, txtDescripcion.Text, cts.Token);
                     if (IsDisposed || cts.IsCancellationRequested) return;
                     ClaveCreada = clave;
-                    MessageBox.Show(this, $"Incidencia {clave} creada correctamente.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    FrmDialogoTematico.Mostrar(this, $"Incidencia {clave} creada correctamente.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
                 }

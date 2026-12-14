@@ -10,11 +10,11 @@
 		<GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
 		<ApplicationIcon>img\img_frm\aoupdate.ico</ApplicationIcon>
 
-		<AssemblyVersion>1.0.14.0</AssemblyVersion>
-		<FileVersion>1.0.14.0</FileVersion>
-		<AssemblyInformationalVersion>1.0.14</AssemblyInformationalVersion>
+		<AssemblyVersion>1.0.15.0</AssemblyVersion>
+		<FileVersion>1.0.15.0</FileVersion>
+		<AssemblyInformationalVersion>1.0.15</AssemblyInformationalVersion>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-		<Version>1.0.14</Version>
+		<Version>1.0.15</Version>
 		<Deterministic>true</Deterministic>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -76,6 +76,9 @@
 		<Compile Update="Forms\FrmConfiguracion.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmConfiguracion.Designer.cs"><DependentUpon>FrmConfiguracion.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmConfiguracion.resx"><DependentUpon>FrmConfiguracion.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
+		<Compile Update="Forms\FrmDialogoTematico.cs"><SubType>Form</SubType></Compile>
+		<Compile Update="Forms\FrmDialogoTematico.Designer.cs"><DependentUpon>FrmDialogoTematico.cs</DependentUpon></Compile>
+		<EmbeddedResource Update="Forms\FrmDialogoTematico.resx"><DependentUpon>FrmDialogoTematico.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>
 		<Compile Update="Forms\FrmConfirmacionJira.cs"><SubType>Form</SubType></Compile>
 		<Compile Update="Forms\FrmConfirmacionJira.Designer.cs"><DependentUpon>FrmConfirmacionJira.cs</DependentUpon></Compile>
 		<EmbeddedResource Update="Forms\FrmConfirmacionJira.resx"><DependentUpon>FrmConfirmacionJira.cs</DependentUpon><SubType>Designer</SubType></EmbeddedResource>

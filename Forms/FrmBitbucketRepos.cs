@@ -29,7 +29,7 @@ public partial class FrmBitbucketRepos : Form
     private bool ConfirmarGuardadoProyecto()
     {
         if (GuardarProyecto()) return true;
-        MessageBox.Show(this, "No se pudo guardar la clave del proyecto Cloud.", "Bitbucket", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        FrmDialogoTematico.Mostrar(this, "No se pudo guardar la clave del proyecto Cloud.", "Bitbucket", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }
     private CancellationTokenSource operacion;
@@ -162,7 +162,7 @@ public partial class FrmBitbucketRepos : Form
         string nombre = txtNombre.Text.Trim(); bool privado = chkPrivado.Checked; string grupo = Grupo.Id; string proyecto = ClaveProyecto;
         if (cloud && string.IsNullOrWhiteSpace(proyecto)) { lblEstado.Text = "Indica la clave del proyecto."; return; }
         if (!System.Text.RegularExpressions.Regex.IsMatch(nombre, @"\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}\z")) { lblEstado.Text = "Nombre no válido: usa letras ASCII, números, puntos, guiones o guiones bajos."; return; }
-        if (MessageBox.Show(this, $"¿Crear '{nombre}' en '{grupo}{(cloud ? "/" + proyecto : "")}' como {(privado ? "privado" : "público")}?", "Bitbucket", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        if (FrmDialogoTematico.Mostrar(this, $"¿Crear '{nombre}' en '{grupo}{(cloud ? "/" + proyecto : "")}' como {(privado ? "privado" : "público")}?", "Bitbucket", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         await Ejecutar(async ct => { var r = await api.CrearAsync(grupo, nombre, privado, ct, proyecto); txtNombre.Clear(); repos.Add(r); Mostrar(); lblEstado.Text = "Repositorio creado. Visibilidad devuelta: " + r.Visibilidad; });
     }
     private void btnCopiar_Click(object sender, EventArgs e) { if (!string.IsNullOrEmpty(Seleccion?.Git)) try { Clipboard.SetText(Seleccion.Git); lblEstado.Text = "URL Git copiada."; } catch { lblEstado.Text = "No se pudo copiar la URL."; } }

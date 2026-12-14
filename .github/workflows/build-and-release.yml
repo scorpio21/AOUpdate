@@ -16,10 +16,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
 
@@ -91,14 +91,18 @@ jobs:
           }
 
           if (-not (Test-Path $iscc)) {
-            Write-Host "##[warning] Inno Setup no encontrado. Saltando instalador."
-            exit 0
+            throw "Inno Setup no encontrado. No se publicará una Release incompleta."
           }
 
           $outputDir = Join-Path $env:GITHUB_WORKSPACE 'publish'
           $version = "${{ env.RELEASE_VERSION }}"
 
           & $iscc "/Sspawn=0" "/V=1" "/DMyAppVersion=$version" "/O$outputDir" "$env:GITHUB_WORKSPACE\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup devolvió $LASTEXITCODE." }
+          $setup = Join-Path $outputDir "AOUpdate_${version}_Setup.exe"
+          if (!(Test-Path -LiteralPath $setup -PathType Leaf) -or (Get-Item -LiteralPath $setup).Length -eq 0) {
+            throw "No se generó el instalador esperado: $setup"
+          }
 
       - name: Archive artifacts (zip)
         shell: pwsh
@@ -138,14 +142,15 @@ jobs:
           Set-Content -Path CHANGELOG_RELEASE.md -Value $slice
 
       - name: Create GitHub release (manual)
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.RELEASE_VERSION }}
           name: AOUpdate v${{ env.RELEASE_VERSION }}
           body_path: CHANGELOG_RELEASE.md
+          fail_on_unmatched_files: true
           files: |
-            publish/AOUpdate_*_win-x64_singlefile.zip
-            publish/AOUpdate_*_Portable.zip
-            publish/*.exe
+            publish/AOUpdate_${{ env.RELEASE_VERSION }}_win-x64_singlefile.zip
+            publish/AOUpdate_${{ env.RELEASE_VERSION }}_Portable.zip
+            publish/AOUpdate_${{ env.RELEASE_VERSION }}_Setup.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

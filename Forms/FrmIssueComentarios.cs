@@ -155,11 +155,11 @@ namespace AOUpdate
             if (ocupado || cierre.IsCancellationRequested) return;
             string texto;
             try { texto = GitHubIssueComments.ValidarTexto(nuevo.Text); }
-            catch (ArgumentException ex) { MessageBox.Show(this, ex.Message); return; }
+            catch (ArgumentException ex) { FrmDialogoTematico.Mostrar(this, ex.Message); return; }
             long? id = comentarioEditando;
             if (id.HasValue && !PuedeModificar(id.Value)) return;
             var pregunta = id.HasValue ? "¿Guardar los cambios de este comentario en GitHub?" : "¿Publicar este comentario en GitHub?";
-            if (MessageBox.Show(this, pregunta, "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, pregunta, "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             Ocupar(true);
             estado.Text = id.HasValue ? "Guardando cambios..." : "Publicando...";
             bool enviado = false;
@@ -192,7 +192,7 @@ namespace AOUpdate
         private async Task EliminarSeleccionadoAsync()
         {
             if (ocupado || cierre.IsCancellationRequested || Seleccionado is not { } comentario || !PuedeModificar(comentario.Id)) return;
-            if (MessageBox.Show(this, $"¿Eliminar definitivamente el comentario #{comentario.Id} de GitHub?",
+            if (FrmDialogoTematico.Mostrar(this, $"¿Eliminar definitivamente el comentario #{comentario.Id} de GitHub?",
                 "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             Ocupar(true);
             estado.Text = "Eliminando comentario...";

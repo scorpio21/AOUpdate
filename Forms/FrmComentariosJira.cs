@@ -126,7 +126,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or UnauthorizedAccessException)
             {
                 if (!cerrando && !IsDisposed)
-                    MessageBox.Show(this, ex.Message, "Error al editar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    FrmDialogoTematico.Mostrar(this, ex.Message, "Error al editar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             finally
@@ -159,7 +159,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or UnauthorizedAccessException)
             {
                 if (!cerrando && !IsDisposed)
-                    MessageBox.Show(this, ex.Message, "Error al eliminar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    FrmDialogoTematico.Mostrar(this, ex.Message, "Error al eliminar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             finally
@@ -211,14 +211,14 @@ namespace AOUpdate
             if (ocupado || cerrando) return;
             if (idEnEdicion.Length > 0)
             {
-                MessageBox.Show(this, "Termina o cancela la edición antes de publicar un comentario nuevo.",
+                FrmDialogoTematico.Mostrar(this, "Termina o cancela la edición antes de publicar un comentario nuevo.",
                     "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             string texto = nuevoComentario.Text;
             if (string.IsNullOrWhiteSpace(texto))
             {
-                MessageBox.Show(this, "Escribe un comentario antes de publicarlo.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                FrmDialogoTematico.Mostrar(this, "Escribe un comentario antes de publicarlo.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             if (!JiraModernUI.Confirmar(this, "Confirmar publicación", $"¿Publicar este comentario en Jira {clave}?")) return;
@@ -238,7 +238,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or HttpRequestException or FormatException)
             {
                 if (!cerrando && !IsDisposed)
-                    MessageBox.Show(this, ex.Message, "Error al publicar en Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    FrmDialogoTematico.Mostrar(this, ex.Message, "Error al publicar en Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             finally

@@ -65,7 +65,7 @@ namespace AOUpdate
                 Filtrar();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-            { MessageBox.Show(this, "No se pudo leer la auditoría: " + ex.Message, "Auditoría", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, "No se pudo leer la auditoría: " + ex.Message, "Auditoría", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void Filtrar()
         {
@@ -95,7 +95,7 @@ namespace AOUpdate
                 btnExportar.Enabled = visibles.Count > 0;
             }
             catch (ArgumentException ex)
-            { MessageBox.Show(this, ex.Message, "Filtro de fechas", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Filtro de fechas", MessageBoxButtons.OK, MessageBoxIcon.Information); }
         }
         private void btnAplicar_Click(object sender, EventArgs e) => Filtrar();
         private void btnActualizar_Click(object sender, EventArgs e) => Cargar();
@@ -107,7 +107,7 @@ namespace AOUpdate
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             try { GitAuditReport.ExportarCsv(dialogo.FileName, visibles); lblEstado.Text = $"Exportados {visibles.Count} registros."; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-            { MessageBox.Show(this, ex.Message, "Exportación fallida", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { FrmDialogoTematico.Mostrar(this, ex.Message, "Exportación fallida", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         private void chkOcultarSinUsuario_CheckedChanged(object sender, System.EventArgs e) => Filtrar();
 

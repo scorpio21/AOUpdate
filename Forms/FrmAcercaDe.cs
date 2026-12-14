@@ -49,10 +49,10 @@ namespace AOUpdate
             TemaControlesOscuro.AplicarNativos(this, oscuro);
         }
 
-        private static void Abrir(string url)
+        private void Abrir(string url)
         {
             try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
-            catch (Exception ex) { MessageBox.Show("No se pudo abrir el navegador: " + ex.Message, "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { FrmDialogoTematico.Mostrar(this, "No se pudo abrir el navegador: " + ex.Message, "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void btnGitHub_Click(object sender, EventArgs e) => Abrir("https://github.com/scorpio21/AOUpdate");

@@ -138,7 +138,7 @@ namespace AOUpdate
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             if (File.Exists(dialogo.FileName))
             {
-                MessageBox.Show(this, "El archivo ya existe. Elige un nombre diferente para no sobrescribirlo.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, "El archivo ya existe. Elige un nombre diferente para no sobrescribirlo.", "Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             ocupado = true; ActualizarBotones(); lblEstado.Text = "Descargando archivo...";
@@ -149,7 +149,7 @@ namespace AOUpdate
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or IOException or UnauthorizedAccessException)
-            { if (!IsDisposed) MessageBox.Show(this, ex.Message, "Descargar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            { if (!IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message, "Descargar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             finally { ocupado = false; if (!IsDisposed) ActualizarBotones(); }
         }
 
@@ -168,7 +168,7 @@ namespace AOUpdate
             try { JiraIssueAttachments.PrepararDescargaLote(seleccionados, dialogo.SelectedPath); }
             catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, "Descarga múltiple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Descarga múltiple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (!JiraModernUI.Confirmar(this, "Descargar adjuntos",
@@ -187,7 +187,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or IOException or ArgumentException or UnauthorizedAccessException)
             {
-                if (!IsDisposed) MessageBox.Show(this, ex.Message,
+                if (!IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message,
                     "Descarga múltiple", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { ocupado = false; if (!IsDisposed) ActualizarBotones(); }
@@ -220,7 +220,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException)
             {
-                if (!IsDisposed) MessageBox.Show(this, ex.Message, "Eliminar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message, "Eliminar adjunto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -243,7 +243,7 @@ namespace AOUpdate
             try { plan = JiraIssueAttachments.PrepararEliminacionLote(seleccionados); }
             catch (ArgumentException ex)
             {
-                MessageBox.Show(this, ex.Message, "Eliminar adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Eliminar adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             var nombres = new System.Text.StringBuilder();
@@ -272,7 +272,7 @@ namespace AOUpdate
             catch (HttpRequestException ex)
             {
                 refrescar = true;
-                if (!IsDisposed) MessageBox.Show(this, ex.Message, "Eliminar varios adjuntos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message, "Eliminar varios adjuntos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -300,7 +300,7 @@ namespace AOUpdate
             try { archivos = JiraIssueAttachments.ValidarLote(dialogo.FileNames); }
             catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, "Adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                FrmDialogoTematico.Mostrar(this, ex.Message, "Adjuntos Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -324,7 +324,7 @@ namespace AOUpdate
             catch (OperationCanceledException) { }
             catch (Exception ex) when (ex is HttpRequestException or ArgumentException or IOException or UnauthorizedAccessException)
             {
-                if (!IsDisposed) MessageBox.Show(this, ex.Message,
+                if (!IsDisposed) FrmDialogoTematico.Mostrar(this, ex.Message,
                     "Subir adjuntos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally

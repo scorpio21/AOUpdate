@@ -70,20 +70,20 @@ namespace AOUpdate
         {
             if (!Regex.IsMatch(NombreRepositorio, @"^[a-zA-Z0-9._-]+$"))
             {
-                MessageBox.Show(this, "Escribe un nombre válido (letras, números, punto, guion o guion bajo).",
+                FrmDialogoTematico.Mostrar(this, "Escribe un nombre válido (letras, números, punto, guion o guion bajo).",
                     "Nombre incorrecto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (string.IsNullOrWhiteSpace(TokenGitHub))
             {
-                MessageBox.Show(this, "Introduce tu token de GitHub.", "Token necesario",
+                FrmDialogoTematico.Mostrar(this, "Introduce tu token de GitHub.", "Token necesario",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             var almacen = GitHubCredentialMetadataStore.Habitual();
             string nombre = "";
             try { if (chkRecordar.Checked) nombre = GitHubCredentialMetadataStore.ValidarNombre(txtNombreToken.Text, TokenGitHub); }
-            catch (ArgumentException) { MessageBox.Show(this, "Introduce un nombre identificativo válido, nunca el token.", "Nombre del token", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            catch (ArgumentException) { FrmDialogoTematico.Mostrar(this, "Introduce un nombre identificativo válido, nunca el token.", "Nombre del token", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             string anterior = configuracion.ObtenerTokenHabitual();
             var fecha = string.Equals(anterior, TokenGitHub, StringComparison.Ordinal) ? almacen.Cargar(TokenGitHub)?.GuardadoUtc : DateTimeOffset.UtcNow;
             configuracion.RecordarToken = chkRecordar.Checked;
@@ -106,7 +106,7 @@ namespace AOUpdate
                     almacen.Eliminar();
                 }
             }
-            catch (Exception) { MessageBox.Show(this, "No se pudo confirmar el almacenamiento local del token o de su nombre. La operación actual puede continuar.", "Credenciales GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception) { FrmDialogoTematico.Mostrar(this, "No se pudo confirmar el almacenamiento local del token o de su nombre. La operación actual puede continuar.", "Credenciales GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             DialogResult = DialogResult.OK;
             Close();
         }

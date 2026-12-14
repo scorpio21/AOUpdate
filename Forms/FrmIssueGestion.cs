@@ -193,7 +193,7 @@ namespace AOUpdate
                         var elegidos = checks.Where(c => c.Control.Checked).Select(c => c.Nombre).ToArray();
                         if (elegidos.Any(n => n.Contains(',')) || elegidos.Length > 30)
                         {
-                            MessageBox.Show(selector, "El editor admite hasta 30 nombres sin comas.", "Selección", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            FrmDialogoTematico.Mostrar(selector, "El editor admite hasta 30 nombres sin comas.", "Selección", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         campo.Text = string.Join(", ", elegidos);
@@ -250,8 +250,8 @@ namespace AOUpdate
             if (trabajando || cargandoCatalogo) return;
             var nuevoEstado = estadoActual == "closed" ? "open" : "closed";
             var accion = nuevoEstado == "closed" ? "cerrar" : "reabrir";
-            if (MessageBox.Show(this, $"¿Quieres {accion} la Issue #{numero} en GitHub?",
-                "Confirmar cambio de estado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            if (!FrmConfirmacionJira.Confirmar(this, "Confirmar cambio de estado",
+                $"¿Quieres {accion} la Issue #{numero} en GitHub?", nuevoEstado == "closed" ? "Cerrar" : "Reabrir", modoOscuro))
                 return;
             try
             {
@@ -271,7 +271,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or HttpRequestException or TaskCanceledException)
             {
                 if (!IsDisposed && !Disposing)
-                    MessageBox.Show(this, ex.Message, "GitHub Issues", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    FrmDialogoTematico.Mostrar(this, ex.Message, "GitHub Issues", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -288,7 +288,7 @@ namespace AOUpdate
             try
             {
                 var nombres = GitHubIssueManagement.ParsearNombres(valor);
-                if (MessageBox.Show(this,
+                if (FrmDialogoTematico.Mostrar(this,
                     $"¿Reemplazar {tipo} de la Issue #{numero} por {(nombres.Length == 0 ? "ninguno" : string.Join(", ", nombres))}?",
                     "Confirmar cambio en GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 trabajando = true;
@@ -308,7 +308,7 @@ namespace AOUpdate
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or HttpRequestException or TaskCanceledException)
             {
                 if (!IsDisposed && !Disposing)
-                    MessageBox.Show(this, ex.Message, "GitHub Issues", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    FrmDialogoTematico.Mostrar(this, ex.Message, "GitHub Issues", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

@@ -200,19 +200,19 @@ namespace AOUpdate
         private void btnPlantilla_Click(object sender, EventArgs e)
         {
             if (!usoReal || cboPlantilla.SelectedItem == null) return;
-            if (txtGitignore.TextLength > 0 && MessageBox.Show(this, "¿Sustituir el texto de la vista previa?", "Plantilla", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (txtGitignore.TextLength > 0 && FrmDialogoTematico.Mostrar(this, "¿Sustituir el texto de la vista previa?", "Plantilla", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             txtGitignore.Text = PreparacionProyectoGit.Plantilla(cboPlantilla.SelectedItem.ToString()).Replace("\n", Environment.NewLine);
         }
 
         private async void btnInicializar_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, $"¿Inicializar Git en {txtCarpeta.Text} con rama {txtRama.Text}? No se realizará commit ni push.", "Inicializar Git", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, $"¿Inicializar Git en {txtCarpeta.Text} con rama {txtRama.Text}? No se realizará commit ni push.", "Inicializar Git", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             await EjecutarCambio(async token => { await PreparacionProyectoGit.InicializarAsync(txtCarpeta.Text, txtRama.Text, token); });
         }
 
         private async void btnGuardarGitignore_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, $"¿Crear .gitignore en {txtCarpeta.Text}? No se reemplazará un archivo existente.", "Crear .gitignore", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, $"¿Crear .gitignore en {txtCarpeta.Text}? No se reemplazará un archivo existente.", "Crear .gitignore", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             await EjecutarCambio(token => PreparacionProyectoGit.CrearGitignoreAsync(txtCarpeta.Text, txtGitignore.Text, token));
         }
 
@@ -231,11 +231,11 @@ namespace AOUpdate
             try
             {
                 await accion(fuente.Token);
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, "Operación local completada.", "Preparación", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, "Operación local completada.", "Preparación", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nInspecciona el estado antes de repetir la operación.", "Preparación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nInspecciona el estado antes de repetir la operación.", "Preparación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -256,7 +256,7 @@ namespace AOUpdate
         private async void btnRemoto_Click(object sender, EventArgs e)
         {
             if (!usoReal || inspeccion != null) return;
-            var opcion = MessageBox.Show(this, "¿Crear un repositorio nuevo?\r\nSí: crear. No: conectar uno existente vacío de tu cuenta. Cancelar: salir.", "Remoto GitHub", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            var opcion = FrmDialogoTematico.Mostrar(this, "¿Crear un repositorio nuevo?\r\nSí: crear. No: conectar uno existente vacío de tu cuenta. Cancelar: salir.", "Remoto GitHub", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (opcion == DialogResult.Cancel) return;
             bool crear = opcion == DialogResult.Yes;
             using var dialogo = new FrmCrearRepoGitHub(ConfigGit.Cargar(), temaOscuro, !crear);
@@ -282,7 +282,7 @@ namespace AOUpdate
                 if (IsDisposed || Disposing) return;
                 if (crear)
                 {
-                    if (MessageBox.Show(this, $"¿Crear {url} ({(privado ? "privado" : "público")}) vacío? No se enviarán archivos.", "Confirmar creación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                    if (FrmDialogoTematico.Mostrar(this, $"¿Crear {url} ({(privado ? "privado" : "público")}) vacío? No se enviarán archivos.", "Confirmar creación", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                     await RemotoProyectoGitHub.VerificarLocalAsync(carpeta, fuente.Token);
                     await servicio.CrearAsync(nombre, privado, fuente.Token);
                     if (IsDisposed || Disposing) return;
@@ -290,13 +290,13 @@ namespace AOUpdate
                 }
                 await servicio.VerificarVacioAsync(usuario, nombre, fuente.Token);
                 if (IsDisposed || Disposing) return;
-                if (MessageBox.Show(this, $"¿Añadir origin a {carpeta} apuntando a {url}? No se realizará push.", "Confirmar conexión", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                if (FrmDialogoTematico.Mostrar(this, $"¿Añadir origin a {carpeta} apuntando a {url}? No se realizará push.", "Confirmar conexión", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 await servicio.ConectarAsync(carpeta, usuario, nombre, fuente.Token);
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, "Remoto origin conectado. No se han enviado archivos.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, "Remoto origin conectado. No se han enviado archivos.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub y el estado local antes de repetir. Una creación remota podría haberse completado.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub y el estado local antes de repetir. Una creación remota podría haberse completado.", "Remoto GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -319,14 +319,14 @@ namespace AOUpdate
                 lblAviso.Text = "7. Comprobando el remoto y el commit...";
                 var plan = await PublicacionProyectoGit.PrepararAsync(txtCarpeta.Text, fuente.Token);
                 if (IsDisposed || Disposing) return;
-                if (MessageBox.Show(this, $"¿Publicar el commit {plan.Sha} y su historial alcanzable?\r\nRama: {plan.Rama}\r\nDestino: {plan.Url}\r\nRevisa que el historial no contenga secretos. Los archivos sin commit no se enviarán.", "Confirmar primer push", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                if (FrmDialogoTematico.Mostrar(this, $"¿Publicar el commit {plan.Sha} y su historial alcanzable?\r\nRama: {plan.Rama}\r\nDestino: {plan.Url}\r\nRevisa que el historial no contenga secretos. Los archivos sin commit no se enviarán.", "Confirmar primer push", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
                 lblAviso.Text = "7. Publicando y verificando GitHub...";
                 await PublicacionProyectoGit.PublicarAsync(plan, fuente.Token);
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, "Publicación verificada en GitHub.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, "Publicación verificada en GitHub.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                if (!IsDisposed && !Disposing) MessageBox.Show(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub antes de repetir; el push podría haberse completado.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (!IsDisposed && !Disposing) FrmDialogoTematico.Mostrar(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message) + "\r\nComprueba GitHub antes de repetir; el push podría haberse completado.", "Publicar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {

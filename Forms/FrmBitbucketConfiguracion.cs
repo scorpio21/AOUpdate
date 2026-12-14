@@ -52,7 +52,7 @@ namespace AOUpdate
             try
             {
                 Clipboard.SetText(txtToken.Text);
-                MessageBox.Show(this, "Token copiado. Evita compartirlo y borra el portapapeles cuando termines.",
+                FrmDialogoTematico.Mostrar(this, "Token copiado. Evita compartirlo y borra el portapapeles cuando termines.",
                     "Token copiado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (System.Runtime.InteropServices.ExternalException)
@@ -132,7 +132,7 @@ namespace AOUpdate
         }
         private void EliminarClick(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, "¿Eliminar las credenciales de Bitbucket guardadas?", "Bitbucket", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (FrmDialogoTematico.Mostrar(this, "¿Eliminar las credenciales de Bitbucket guardadas?", "Bitbucket", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             try { almacen.Eliminar(); txtToken.UseSystemPasswordChar = true; txtToken.Clear(); ActualizarIconoToken(); lblEstado.Text = "Credenciales eliminadas."; }
             catch (Exception) { lblEstado.Text = "No se pudieron eliminar las credenciales."; }
         }
