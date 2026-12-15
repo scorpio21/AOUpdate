@@ -10,8 +10,9 @@
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Versión preparada para publicar:** v1.0.17 (15-12-2026). CHANGELOG fechado y redactado para el usuario; el detalle de la validación está en `mejoras_issues.md`.
-- **Última versión publicada:** v1.0.16 (14-12-2026). Sus notas en GitHub todavía dicen «En desarrollo».
+- **Última versión publicada:** v1.0.17 (15-12-2026, tag sobre `926a6e1`), con instalador y ZIP portable y single-file. Es la latest.
+- **Siguiente versión:** v1.0.18 (sin empezar; subir `AOUpdate.csproj` e `installer.iss` y abrir la sección «En desarrollo» en el CHANGELOG al empezar).
+- Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, versión `1.0.17`) compila, genera instalador y ZIP, crea el tag `v1.0.17` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
 ## Fuentes de verdad (leer antes de trabajar)
@@ -46,7 +47,7 @@
 - **Verificado en Windows (15-12-2026):** `FrmActualizacion` abre en el diseñador; con token válido la búsqueda indica correctamente que v1.0.17 es posterior a la última Release (v1.0.16).
 - **Prueba real (15-12-2026):** token fine-grained de prueba guardado y revocado después. Como `scorpio21/AOUpdate` es privado, el reintento sin token recibe 404 y la ventana muestra el mensaje «HTTP 401: la credencial habitual… Renuévala en Configuración > Seguridad» en lugar de un 404 genérico. Correcto. El aviso sobre las notas solo aparece con Releases públicas (cubierto por pruebas). Temas claro y oscuro correctos.
   - Nota: para la prueba, el token se guarda antes de revocarlo, porque «Guardar» lo comprueba con GitHub; con «Nuevo PAT» vacío solo cambia el nombre local.
-- **Sin validar en la app:** el aviso automático al iniciar y la descarga del instalador con token caducado, que solo se ejecutan si existe una Release más nueva que la instalada (cubiertos por pruebas).
+- **Actualización real (15-12-2026):** instalación v1.0.15 en `C:\Users\sonsc\Desktop\AOUpdate` → v1.0.17. Aviso automático al iniciar, descarga con SHA-256 verificado, confirmación temática e instalación en la misma carpeta; tras actualizar, «Ya tienes la versión actual (última Release: v1.0.17)». Los 26 archivos de `Configuracion` quedaron idénticos. «Más tarde» vuelve a avisar en el siguiente arranque, y tras instalar AOUpdate se abre solo en la nueva versión, sin pedir reinicio (reapertura de v1.0.16 validada). Sin validar en la app: la descarga con token caducado (cubierta por pruebas).
 
 ### Issue #46 — Aviso de actualizaciones
 
