@@ -39,6 +39,19 @@ public sealed class ActualizacionesInicioTests
     }
 
     [Fact]
+    public void CredencialCaducadaSeNotificaEnConsultaDescargaEInicio()
+    {
+        var formulario = Fuente("ColumnFixtures", "FrmActualizacion");
+        var inicio = Fuente("ColumnFixtures", "FrmAOgodot.Actualizaciones");
+        Assert.Contains("GitHubReleaseClient.ObtenerUltimaConDiagnosticoAsync(token, operacion.Token)", formulario);
+        Assert.Contains("GitHubReleaseClient.EnviarConRespaldoAnonimoAsync(http,", formulario);
+        Assert.Contains("GitHubReleaseClient.AvisoCredencialRechazada", formulario);
+        Assert.Contains("credencialRechazada = false;", formulario);
+        Assert.Contains("GitHubReleaseClient.ObtenerUltimaConDiagnosticoAsync(token, cancelacion.Token)", inicio);
+        Assert.Contains("if (consulta.CredencialRechazada) ventana.MostrarAvisoCredencialRechazada();", inicio);
+    }
+
+    [Fact]
     public void PreferenciaSeCargaGuardaYEstaActivadaPorDefecto()
     {
         var modelo = Fuente("ButtonFixtures", "Configuracion");

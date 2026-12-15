@@ -19,6 +19,7 @@ namespace AOUpdate
         private GitHubReleaseAsset instalador;
         private CancellationTokenSource operacion;
         private AyudaEmergente ayuda;
+        private bool credencialRechazada;
 
         public FrmActualizacion(string versionActual, bool modoOscuro)
         {
@@ -56,14 +57,25 @@ namespace AOUpdate
             instalador = null;
             var hayNueva = GitHubReleaseUpdate.EsPosterior(versionActual, ultima.Version);
             lblEstado.Text = hayNueva ? $"Nueva versión disponible: v{ultima.Version}" : $"Ya tienes la versión actual (última Release: v{ultima.Version}).";
-            MostrarNotas(string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas);
+            string notas = string.IsNullOrWhiteSpace(ultima.Notas) ? "La Release no contiene notas." : ultima.Notas;
             if (hayNueva)
             {
                 instalador = GitHubReleaseUpdate.BuscarInstaladorSeguro(ultima);
                 if (instalador != null && instalador.Id <= 0) instalador = null;
                 if (instalador == null)
-                    MostrarNotas((ultima.Notas ?? "") + "\n\nNo hay instalador .exe con identificador y digest SHA-256 válidos. Abre GitHub para instalar manualmente.");
+                    notas += "\n\nNo hay instalador .exe con identificador y digest SHA-256 válidos. Abre GitHub para instalar manualmente.";
             }
+            // El aviso de credencial precede a las notas para que no quede oculto al desplazarse.
+            if (credencialRechazada)
+                notas = "**Aviso:** " + GitHubReleaseClient.AvisoCredencialRechazada + "\n\n" + notas;
+            MostrarNotas(notas);
+        }
+
+        // Aviso automático: la consulta de inicio se repitió sin credencial tras un HTTP 401.
+        internal void MostrarAvisoCredencialRechazada()
+        {
+            credencialRechazada = true;
+            if (ultima != null) PresentarRelease(ultima);
         }
 
         private bool ConfirmarInstalacion(string titulo, string detalle, string accion)
@@ -175,13 +187,16 @@ namespace AOUpdate
             operacion = new CancellationTokenSource();
             ultima = null;
             instalador = null;
+            credencialRechazada = false;
             Ocupado(true);
             lblEstado.Text = "Consultando Releases...";
             try
             {
                 var cfg = ConfigGit.Cargar();
                 string token = cfg.ObtenerTokenHabitual() ?? "";
-                PresentarRelease(await GitHubReleaseClient.ObtenerUltimaAsync(token, operacion.Token));
+                var consulta = await GitHubReleaseClient.ObtenerUltimaConDiagnosticoAsync(token, operacion.Token);
+                credencialRechazada = consulta.CredencialRechazada;
+                PresentarRelease(consulta.Release);
             }
             catch (OperationCanceledException) { lblEstado.Text = "Consulta cancelada."; }
             catch (Exception ex) { lblEstado.Text = "No se pudo comprobar la versión."; MostrarNotas(ex.Message); }
@@ -212,8 +227,10 @@ namespace AOUpdate
                     { Timeout = TimeSpan.FromMinutes(5) };
                 using var limite = CancellationTokenSource.CreateLinkedTokenSource(operacion.Token);
                 limite.CancelAfter(TimeSpan.FromMinutes(5));
-                using var response = await HttpRetryClient.EnviarGetAsync(http,
-                    () => GitHubReleaseClient.CrearSolicitudInstalador(instalador, token), limite.Token);
+                // Ante HTTP 401 se repite una sola vez sin credencial (Release pública).
+                var envio = await GitHubReleaseClient.EnviarConRespaldoAnonimoAsync(http,
+                    credencial => GitHubReleaseClient.CrearSolicitudInstalador(instalador, credencial), token, limite.Token);
+                using var response = envio.Respuesta;
                 GitHubReleaseClient.ValidarRespuestaInstalador(response);
                 using var entrada = await response.Content.ReadAsStreamAsync(limite.Token);
                 using (var salida = new FileStream(destino, FileMode.Create, FileAccess.Write, FileShare.None))

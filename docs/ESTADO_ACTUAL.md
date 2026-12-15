@@ -1,0 +1,76 @@
+# AOUpdate — Estado actual del proyecto
+
+> Punto de partida para retomar el trabajo en un chat nuevo. Actualizar al cerrar cada fase.
+> Si este archivo contradice a `CHANGELOG.md`, manda el CHANGELOG.
+
+**Última actualización:** 15-12-2026
+
+## Datos básicos
+
+- **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
+- **Carpeta local:** `K:\AOUpdate\AOUpdate`
+- **Repositorio:** https://github.com/scorpio21/AOUpdate
+- **Versión en desarrollo:** v1.0.17 (`AOUpdate.csproj` e `installer.iss`)
+- **Última versión publicada:** v1.0.16 (14-12-2026)
+
+## Fuentes de verdad (leer antes de trabajar)
+
+1. `CHANGELOG.md`, sección «v1.0.17 - En desarrollo»
+2. `mejoras_issues.md`, la misma sección y el historial de cada issue
+3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio
+4. `docs/AuditoriaDialogos.md`: diálogos temáticos
+
+## Trabajo en curso
+
+### Issue #37 — Centro GitHub: creación de releases
+
+- **Estado:** implementada. En Windows (15-12-2026): 1480/1480 pruebas, cero errores y advertencias en Debug y Release, y CHM recompilado sin avisos. Los 2 fallos de la primera ejecución ya no aparecen.
+- **Pendiente:**
+  - Abrir `FrmGitHubReleaseEditor` en el diseñador.
+  - Validar las operaciones en el repositorio de pruebas.
+  - Revisar visualmente el CHM (índice, búsqueda, F1).
+  - Cerrar la Issue #37.
+
+### Parche «credencial habitual caducada» (seguimiento de la Issue #46)
+
+- **Estado:** aplicado el 15-12-2026. Con HTTP 401, la consulta de la última Release y la descarga del instalador se repiten una vez sin token, y se muestra un aviso para renovar el token. HTTP 403 no activa el reintento.
+- **Archivos:**
+  - `Core/GitHubReleaseClient.cs`
+  - `Forms/FrmActualizacion.cs`
+  - `Forms/FrmAOgodot/FrmAOgodot.Actualizaciones.cs`
+  - `Tests/GitHubCredencialCaducadaTests.cs` (nuevo)
+  - `Tests/ActualizacionesInicioTests.cs`
+  - `docs/Manual.txt`
+  - `docs/ManualCHM/cap10.htm`
+- **Verificado fuera de Windows:** compila sin advertencias con nullable activado y desactivado, y las pruebas del actualizador pasan (28/28).
+- **Verificado en Windows (15-12-2026):** `dotnet build` y `dotnet test` completos, 1480/1480 sin advertencias; CHM recompilado.
+- **Pendiente en Windows:**
+  - Abrir `FrmActualizacion` en el diseñador.
+  - Prueba real con un token caducado o revocado, en tema claro y oscuro.
+
+### Issue #46 — Aviso de actualizaciones
+
+- La validación funcional se completó en v1.0.13 (12-12-2026).
+- Cerrada en GitHub (comprobado el 15-12-2026).
+
+## Mejoras propuestas, sin issue todavía
+
+1. **Opción «Omitir esta versión» en el aviso automático.** Ahora «Más tarde» vuelve a avisar en cada arranque.
+2. **Configuración en Program Files tras una ejecución elevada.** Si AOUpdate se ejecuta una vez como administrador, se crea `{app}\Configuracion`. En los arranques posteriores sin elevación, `ComprobarEscritura` falla y no se pasa a AppData (`Core/RutasConfiguracion.cs`, `Preparar`). Prioridad baja.
+
+## Normas de trabajo
+
+- Diseñador de Visual Studio operativo, con controles definidos en `*.Designer.cs`.
+- Temas claro y oscuro, iconos personalizables y ToolTips profesionales.
+- Diálogos temáticos con Cancelar como opción predeterminada; sin `MessageBox.Show` en los formularios.
+- Documentación actualizada en cada cambio: `CHANGELOG.md`, `mejoras_issues.md`, `docs/Manual.txt` y las fuentes del CHM en `docs/ManualCHM`.
+  - `Manual.txt` debe conservar exactamente 10 capítulos de nivel `# `.
+  - Las páginas `cap*.htm` están en codificación windows-1252.
+- Cero errores y advertencias en Debug y Release.
+- Entrega: cambios en la carpeta y ZIP de los archivos modificados.
+
+## Cómo retomar en un chat nuevo
+
+1. Abre el chat desde la app de escritorio de Claude y conecta la carpeta `K:\AOUpdate\AOUpdate`.
+2. Escribe: «Lee `docs/ESTADO_ACTUAL.md` y continúa con [tarea]».
+3. Incluye los últimos resultados de Windows: número de pruebas, advertencias y qué fallos aparecen.

@@ -1,4 +1,22 @@
-## v1.0.16 - En desarrollo
+## v1.0.17 - En desarrollo
+
+### Issue #37 — Centro GitHub: creación de releases
+
+- Nuevo editor WinForms accesible desde Herramientas > GitHub — Releases y tags > Crear release. Tag existente o nuevo, rama/SHA editable, título, descripción Markdown con vista previa local, selección y retirada de adjuntos, borrador/preliminar/estable.
+- Usa el token habitual (Contents: Write), sin alternar credenciales; consulta el inventario paginado para evitar duplicados. Crea primero un borrador, confirma los adjuntos mediante estado y tamaño, y publica únicamente si la operación anterior ha terminado correctamente. No marca la release como latest ni altera protecciones de borrado existentes. Si falla, no borra automáticamente el borrador ni reintenta escrituras; consultar GitHub antes de repetir. La comprobación no es atómica ante cambios externos simultáneos.
+- Registro local de inicio, ID conocido, adjuntos y resultado; no se registran secretos. Controles definidos en Designer.cs, iconos personalizables, ToolTips, ambos temas y ayuda F1. Catálogos de ramas/tags limitados a 10 páginas cada uno, entrada manual disponible; SHA se introduce manualmente.
+- Base v1.0.16 publicada: 1464 pruebas correctas, cero errores y advertencias, CHM recompilado; reapertura automática todavía pendiente de prueba real. Ocho casos de regresión nuevos: objetivo 1472, pendientes de ejecución en Windows. Recompilar CHM y validar diseñador y operaciones en repositorio de pruebas antes del cierre de #37.
+- Corrección de validación: conservar la longitud del adjunto antes de enviar la petición HTTP (su contenido se libera al terminar); integrar la creación de releases como subsección del capítulo 6 del manual, conservando los diez capítulos. Pruebas iniciales en Windows: 1470/1472, sin advertencias; pendiente repetir tras corregir ambos fallos.
+- Validación en Windows (15-12-2026): suite completa 1480/1480 (incluye las 8 pruebas del actualizador), cero errores y advertencias en Debug y Release; CHM recompilado sin errores ni advertencias (22 temas). Pendiente: validar diseñador (`FrmGitHubReleaseEditor`) y operaciones en el repositorio de pruebas antes del cierre de #37.
+
+### Actualizador — credencial habitual caducada (seguimiento de Issue #46)
+
+- Si GitHub rechaza el token habitual con HTTP 401 (caducado o revocado), la consulta de la última Release y la descarga del instalador se repiten una sola vez sin credencial, válido para las Releases públicas de AOUpdate. Antes, el aviso automático al iniciar fallaba en silencio y la búsqueda manual mostraba un error técnico.
+- La ventana de actualización antepone a las notas un aviso para renovar el token en Configuración > Seguridad, tanto en la búsqueda manual como en el aviso automático. Si la Release tampoco es accesible sin credencial, se informa del HTTP 401 en lugar de un 404 genérico.
+- Sin cambios en la verificación SHA-256, las confirmaciones, DPAPI ni el diseñador. No se usa ninguna otra credencial guardada, y HTTP 403 (permisos o límites) no activa el reintento. Manual (capítulo 10, Manual.txt y cap10.htm) actualizado.
+- Ocho pruebas nuevas: siete de comportamiento HTTP con un manejador simulado (401 con y sin token, token válido, 403, repositorio inaccesible, descarga y cabeceras) y una de inspección del cableado en formulario e inicio. Compiladas sin advertencias con nullable activado y desactivado, y verificadas de forma aislada fuera de Windows (28/28 junto con las pruebas existentes del actualizador). Objetivo acumulado: 1480 pruebas. Suite completa en Windows: 1480/1480, sin advertencias; CHM recompilado (15-12-2026). Pendiente: abrir `FrmActualizacion` en el diseñador y una prueba real con un token caducado o revocado, en tema claro y oscuro.
+
+## v1.0.16 - 2026-12-14
 
 ### Reapertura tras actualizar
 

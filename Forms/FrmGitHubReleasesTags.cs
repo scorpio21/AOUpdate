@@ -80,6 +80,8 @@ public partial class FrmGitHubReleasesTags : Form
         btnCancelar.Click += (_, _) => operacion?.Cancel();
         btnCargarRepos.Click += async (_, _) => await CargarRepositorios();
         Shown += async (_, _) => await CargarRepositorios();
+        ayuda.SetToolTip(btnCrearRelease, "Crea una release con Markdown y adjuntos usando el token habitual.");
+        btnCrearRelease.Click += async (_, _) => await CrearRelease();
         btnHistorial.Click += (_, _) => MostrarHistorial();
         txtRepo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
         txtRepo.AutoCompleteSource = AutoCompleteSource.ListItems;
@@ -137,6 +139,7 @@ public partial class FrmGitHubReleasesTags : Form
         }
         cmbTipo.Enabled = btnConsultar.Enabled = btnCargarRepos.Enabled = libre;
         btnCancelar.Enabled = !libre;
+        btnCrearRelease.Enabled = libre;
         // Mantener el ListView habilitado evita el fondo nativo blanco.
         // La selección es inocua: todas las acciones remotas siguen bloqueadas
         // durante la operación y el borrado utiliza la release capturada previamente.
@@ -167,6 +170,21 @@ public partial class FrmGitHubReleasesTags : Form
         catch (InvalidOperationException ex) { lblEstado.Text = GitErrorDiagnostic.OcultarCredenciales(ex.Message, token); }
         catch (Exception) { lblEstado.Text = "No se pudo consultar GitHub. Revisa conexión y permisos."; }
         finally { operacion = null; if (!IsDisposed) Actualizar(); }
+    }
+    private async Task CrearRelease()
+    {
+        if (operacion != null) return;
+        string repo;
+        string token;
+        try { repo = GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(txtRepo.Text); token = ConfigGit.CargarTokenHabitual(); if (string.IsNullOrWhiteSpace(token)) throw new InvalidOperationException(); }
+        catch (Exception) { lblEstado.Text = "Comprueba el repositorio y el token habitual."; return; }
+        string tag = lista.SelectedItems.Count == 1 && lista.SelectedItems[0].Tag is GitHubReleasesTagsReader.Tag t ? t.Nombre : "";
+        using var editor = new FrmGitHubReleaseEditor(repo, token, temaOscuro, tag);
+        if (ReviewNavigation.Mostrar(this, editor) != DialogResult.OK) return;
+        cmbTipo.SelectedIndex = 0;
+        await Consultar(1);
+        foreach (ListViewItem fila in lista.Items)
+            if (fila.Tag is GitHubReleasesTagsReader.Release r && r.Id == editor.ReleaseId) { fila.Selected = true; fila.EnsureVisible(); break; }
     }
     private Task Consultar(int numero) => Ejecutar((token, ct) =>
         CargarInventario(GitHubMaintenanceRepositoryCheck.NormalizarRepositorio(txtRepo.Text), token, numero, ct));

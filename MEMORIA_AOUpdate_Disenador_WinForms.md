@@ -1,3 +1,12 @@
+## v1.0.17 - En desarrollo
+
+### Issue #37 — Centro GitHub: creación de releases
+
+- Nuevo editor WinForms accesible desde Herramientas > GitHub — Releases y tags > Crear release. Tag existente o nuevo, rama/SHA editable, título, descripción Markdown con vista previa local, selección y retirada de adjuntos, borrador/preliminar/estable.
+- Usa el token habitual (Contents: Write), sin alternar credenciales; consulta el inventario paginado para evitar duplicados. Crea primero un borrador, confirma los adjuntos mediante estado y tamaño, y publica únicamente si la operación anterior ha terminado correctamente. No marca la release como latest ni altera protecciones de borrado existentes. Si falla, no borra automáticamente el borrador ni reintenta escrituras; consultar GitHub antes de repetir. La comprobación no es atómica ante cambios externos simultáneos.
+- Registro local de inicio, ID conocido, adjuntos y resultado; no se registran secretos. Controles definidos en Designer.cs, iconos personalizables, ToolTips, ambos temas y ayuda F1. Catálogos de ramas/tags limitados a 10 páginas cada uno, entrada manual disponible; SHA se introduce manualmente.
+- Base v1.0.16 publicada: 1464 pruebas correctas, cero errores y advertencias, CHM recompilado; reapertura automática todavía pendiente de prueba real. Ocho casos de regresión nuevos: objetivo 1472, pendientes de ejecución en Windows. Recompilar CHM y validar diseñador y operaciones en repositorio de pruebas antes del cierre de #37.
+
 ## v1.0.16 - En desarrollo
 
 ### Reapertura tras actualizar

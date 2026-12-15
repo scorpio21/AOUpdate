@@ -2,7 +2,7 @@
 
 Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms. Centraliza la gestión de repositorios, la revisión de código y las integraciones con plataformas de desarrollo.
 
-**Versión en desarrollo:** v1.0.16 · **Última publicada:** v1.0.15 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
+**Versión en desarrollo:** v1.0.17 · **Última publicada:** v1.0.16 · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -41,7 +41,7 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj --framework net10.0
 ```
 
-Última validación en Windows comunicada: **1461 pruebas correctas**, cero errores y advertencias (14 de diciembre de 2026, v1.0.15). CHM recompilado y publicación completada sin aviso de Node.js. Para v1.0.16, recompilar CHM y validar 1464 pruebas y reapertura automática.
+Última validación en Windows comunicada: **1464 pruebas correctas**, cero errores y advertencias (14 de diciembre de 2026, v1.0.16). La reapertura automática sigue pendiente de prueba real. Objetivo v1.0.17: 1472 pruebas, diseñador y creación de releases por validar.
 
 Editor Markdown de GitHub (#40): desde Herramientas > GitHub — Gestión de Issues, o desde Gestionar Issue > Editar contenido. Vista previa local sin HTML activo ni carga remota; creación, edición, pegado, refresco automático y ambos temas validados en Windows.
 
@@ -52,3 +52,5 @@ Editor Markdown de GitHub (#40): desde Herramientas > GitHub — Gestión de Iss
 - [Historial de versiones](CHANGELOG.md).
 - [Mejoras e issues](mejoras_issues.md) — registro técnico y validaciones.
 - [Incidencias y sugerencias](https://github.com/scorpio21/AOUpdate/issues).
+
+La v1.0.17 incorpora la creación de releases con Markdown y adjuntos desde Herramientas > GitHub — Releases y tags; empieza como borrador para evitar publicaciones incompletas.

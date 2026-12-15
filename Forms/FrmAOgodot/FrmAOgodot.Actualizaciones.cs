@@ -24,7 +24,9 @@ namespace AOUpdate
             {
                 var cfg = ConfigGit.Cargar();
                 string token = cfg.ObtenerTokenHabitual() ?? "";
-                var ultima = await GitHubReleaseClient.ObtenerUltimaAsync(token, cancelacion.Token);
+                // Si la credencial habitual está caducada (HTTP 401), la consulta se repite sin ella.
+                var consulta = await GitHubReleaseClient.ObtenerUltimaConDiagnosticoAsync(token, cancelacion.Token);
+                var ultima = consulta.Release;
                 if (!GitHubReleaseUpdate.EsPosterior(Version, ultima.Version)) return;
                 // No interrumpir una operación Git ni superponer otro diálogo modal.
                 while (!cancelacion.IsCancellationRequested && !IsDisposed && !Disposing && config.BuscarActualizacionesAlIniciar)
@@ -33,6 +35,7 @@ namespace AOUpdate
                         Form.ActiveForm == this && operacionGitCts == null)
                     {
                         using var ventana = new FrmActualizacion(Version, config.ModoOscuro, ultima);
+                        if (consulta.CredencialRechazada) ventana.MostrarAvisoCredencialRechazada();
                         ventana.ShowDialog(this);
                         return;
                     }

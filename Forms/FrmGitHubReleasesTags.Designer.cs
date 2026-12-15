@@ -6,7 +6,7 @@ partial class FrmGitHubReleasesTags
     private Label lblRepo, lblTipo, lblEstado;
     private ComboBox txtRepo, cmbTipo;
     private ListView lista;
-    private Button btnConsultar, btnCargarRepos, btnAnterior, btnSiguiente, btnCancelar, btnCerrar, btnBorrarRelease, btnHistorial;
+    private Button btnConsultar, btnCargarRepos, btnAnterior, btnSiguiente, btnCancelar, btnCerrar, btnBorrarRelease, btnHistorial, btnCrearRelease;
     private void InitializeComponent()
     {
         SuspendLayout();
@@ -68,6 +68,14 @@ partial class FrmGitHubReleasesTags
         btnCancelar.Enabled = false;
         btnCancelar.TabIndex = 6;
         Controls.Add(btnCancelar);
+        btnCrearRelease = new Button();
+        btnCrearRelease.Name = "btnCrearRelease";
+        btnCrearRelease.Location = new Point(604, 52);
+        btnCrearRelease.Size = new Size(180, 30);
+        btnCrearRelease.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnCrearRelease.Text = "Crear release...";
+        btnCrearRelease.TabIndex = 14;
+        Controls.Add(btnCrearRelease);
         lista = new ListView();
         lista.Name = "lista";
         lista.Location = new Point(16, 96);

@@ -14,6 +14,7 @@ namespace AOUpdate.Core
             new("FrmAOgodot", "Ventana principal", "IconoPrincipalVentana"),
             new("FrmMensajeCommit", "Subir cambios", "IconoCommitPushVentana"),
             new("FrmGitHubIssues", "Gestión de Issues GitHub", "IconoGestionIssuesVentana"),
+            new("FrmGitHubReleaseEditor", "Editor de releases GitHub", "IconoRemotoGitHubVentana"),
             new("FrmIssueEditor", "Editor Markdown de GitHub", "IconoGestionIssuesVentana"),
             new("FrmIssueGestion", "Gestión de incidencias GitHub", "IconoGestionIssuesVentana"),
             new("FrmIssueComentarios", "Comentarios de incidencia GitHub", "IconoComentariosIssueVentana"),
