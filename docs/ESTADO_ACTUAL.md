@@ -26,9 +26,8 @@
 
 - **Estado:** implementada. En Windows (15-12-2026): 1480/1480 pruebas, cero errores y advertencias en Debug y Release, y CHM recompilado sin avisos. Los 2 fallos de la primera ejecución ya no aparecen.
 - **Validación completa (15-12-2026):** diseñador abierto; release preliminar `v0.0.3-prueba-37` creada en `scorpio21/pruebas` con adjunto, sin tocar la latest. El tag duplicado se rechaza sin escribir, con aviso «Release no creada» y el editor abierto. El tema oscuro se conserva durante la creación. CHM revisado: F1, búsqueda e índice funcionan.
-- **Pendiente:**
-  - Cerrar la Issue #37 en GitHub.
-  - Opcional: borrar la release de prueba `v0.0.3-prueba-37`.
+- **Cerrada en GitHub** el 15-12-2026, con un comentario que resume la validación.
+- **Opcional:** borrar la release de prueba `v0.0.3-prueba-37` en `scorpio21/pruebas`.
 
 ### Parche «credencial habitual caducada» (seguimiento de la Issue #46)
 
@@ -44,8 +43,9 @@
 - **Verificado fuera de Windows:** compila sin advertencias con nullable activado y desactivado, y las pruebas del actualizador pasan (28/28).
 - **Verificado en Windows (15-12-2026):** `dotnet build` y `dotnet test` completos, 1480/1480 sin advertencias; CHM recompilado.
 - **Verificado en Windows (15-12-2026):** `FrmActualizacion` abre en el diseñador; con token válido la búsqueda indica correctamente que v1.0.17 es posterior a la última Release (v1.0.16).
-- **Pendiente en Windows:**
-  - Prueba real con un token caducado o revocado, en tema claro y oscuro.
+- **Prueba real (15-12-2026):** token fine-grained de prueba guardado y revocado después. Como `scorpio21/AOUpdate` es privado, el reintento sin token recibe 404 y la ventana muestra el mensaje «HTTP 401: la credencial habitual… Renuévala en Configuración > Seguridad» en lugar de un 404 genérico. Correcto. El aviso sobre las notas solo aparece con Releases públicas (cubierto por pruebas). Temas claro y oscuro correctos.
+  - Nota: para la prueba, el token se guarda antes de revocarlo, porque «Guardar» lo comprueba con GitHub; con «Nuevo PAT» vacío solo cambia el nombre local.
+- **Sin validar en la app:** el aviso automático al iniciar y la descarga del instalador con token caducado, que solo se ejecutan si existe una Release más nueva que la instalada (cubiertos por pruebas).
 
 ### Issue #46 — Aviso de actualizaciones
 
