@@ -1,5 +1,5 @@
 AOUpdate · Manual de usuario
-Guía rápida | Versión 1.0.17 en desarrollo · 14 de diciembre de 2026
+Guía rápida | Versión 1.0.17 · 15 de diciembre de 2026
 
 # 1. Primeros pasos
 AOUpdate permite trabajar con Git desde Windows sin memorizar comandos. Instala Git para Windows y asegúrate de que esté disponible en PATH. La distribución autónoma incluye .NET 10. Las operaciones locales no requieren un token; las integraciones remotas necesitan acceso al servicio correspondiente.

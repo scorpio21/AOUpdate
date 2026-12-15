@@ -1,4 +1,4 @@
-## v1.0.17 - En desarrollo
+## v1.0.17 - 2026-12-15
 
 ### Issue #37 — Centro GitHub: creación de releases
 

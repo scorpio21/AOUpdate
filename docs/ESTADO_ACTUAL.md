@@ -10,8 +10,9 @@
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Versión en desarrollo:** v1.0.17 (`AOUpdate.csproj` e `installer.iss`)
-- **Última versión publicada:** v1.0.16 (14-12-2026)
+- **Versión preparada para publicar:** v1.0.17 (15-12-2026). CHANGELOG fechado y redactado para el usuario; el detalle de la validación está en `mejoras_issues.md`.
+- **Última versión publicada:** v1.0.16 (14-12-2026). Sus notas en GitHub todavía dicen «En desarrollo».
+- **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, versión `1.0.17`) compila, genera instalador y ZIP, crea el tag `v1.0.17` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
 ## Fuentes de verdad (leer antes de trabajar)
 
