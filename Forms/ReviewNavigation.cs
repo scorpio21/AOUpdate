@@ -14,7 +14,14 @@ namespace AOUpdate
             if (anterior == null) throw new ArgumentNullException(nameof(anterior));
             if (siguiente == null) throw new ArgumentNullException(nameof(siguiente));
             bool estabaVisible = anterior.Visible;
-            if (estabaVisible) anterior.Hide();
+            if (estabaVisible)
+            {
+                anterior.Hide();
+                // Issue #45: la siguiente hereda el botón de la barra de tareas de la anterior oculta,
+                // aunque esté diseñada como diálogo (ShowInTaskbar = false). Si la anterior no tenía
+                // botón (diálogo interno sobre una ventana visible), no se añade otro.
+                if (anterior.ShowInTaskbar) siguiente.ShowInTaskbar = true;
+            }
             try
             {
                 // Sin propietario oculto: garantiza que la hija pueda recibir foco.

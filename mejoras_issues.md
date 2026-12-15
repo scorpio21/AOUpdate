@@ -1,3 +1,11 @@
+## v1.0.18 - En desarrollo
+
+### Icono en la barra de tareas (Issue #45)
+
+- Causa: `ReviewNavigation.Mostrar` oculta a propósito la ventana anterior (también la principal) mientras la siguiente está abierta. Si la siguiente estaba diseñada como diálogo (`ShowInTaskbar = false`), AOUpdate se quedaba sin ningún botón en la barra de tareas. Afectaba a Commit + Push, Cambiar rama, Configuración, Acerca de, Publicar proyecto y Crear repositorio en GitHub.
+- Corrección: la ventana siguiente hereda el botón de la anterior oculta. Se conserva la ocultación; si la anterior no tenía botón (diálogo interno sobre una ventana visible) no se añade otro, así que no hay botones duplicados. Cada ventana muestra su icono personalizado. Mismo criterio que ya aplicaba el Gestor de iconos.
+- Una prueba de regresión nueva (1481 pruebas), cero errores y advertencias en Debug y Release. Validado en Windows (15-12-2026): las seis ventanas mantienen un único botón con su propio icono; los diálogos internos de Commit + Push no añaden otro botón, Releases y tags sigue con uno solo y tras Windows + D la ventana se recupera desde la barra de tareas.
+
 ## v1.0.17 - 2026-12-15
 
 ### Issue #37 — Centro GitHub: creación de releases
