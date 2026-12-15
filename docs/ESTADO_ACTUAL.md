@@ -71,7 +71,7 @@
 ## Mejoras propuestas, sin issue todavía
 
 1. **Opción «Omitir esta versión» en el aviso automático.** Ahora «Más tarde» vuelve a avisar en cada arranque.
-2. **Configuración en Program Files tras una ejecución elevada.** Si AOUpdate se ejecuta una vez como administrador, se crea `{app}\Configuracion`. En los arranques posteriores sin elevación, `ComprobarEscritura` falla y no se pasa a AppData (`Core/RutasConfiguracion.cs`, `Preparar`). Prioridad baja.
+2. ~~**Configuración en Program Files tras una ejecución elevada.**~~ Corregido en v1.0.18 (`Preparar`, parámetro `elevado` = `Environment.IsPrivilegedProcess`): como administrador no se crea una carpeta portable nueva; una carpeta existente sin escritura con AppData marcada vuelve a AppData y recupera lo que falte. En realidad el fallo impedía arrancar. Pendiente: prueba real con una instalación en Program Files. Observación: con instalación en Program Files, el aviso «No se puede escribir junto al ejecutable…» de `Program.cs` sale en cada arranque (ya ocurría antes).
 
 ## Normas de trabajo
 

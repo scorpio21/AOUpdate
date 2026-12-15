@@ -114,5 +114,69 @@ public sealed class RutasConfiguracionTests : IDisposable
         RutasConfiguracion.UnificarDesarrollo(compartida, raiz, release);
         Assert.False(File.Exists(Path.Combine(compartida, "github_maintenance.dat")));
     }
+    // Simula la carpeta que dejó una ejecución como administrador en Program Files:
+    // existe y se puede leer, pero el usuario normal no puede escribir en ella.
+    private static void DenegarEscritura(string carpeta, bool denegar)
+    {
+        var icacls = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("icacls",
+            // Solo derechos de escritura: (W) incluiría SYNCHRONIZE e impediría también leer.
+            denegar ? $"\"{carpeta}\" /deny *S-1-1-0:(WD,AD,WEA,WA)" : $"\"{carpeta}\" /remove:d *S-1-1-0")
+            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
+        icacls.StandardOutput.ReadToEnd();
+        icacls.WaitForExit();
+        Assert.Equal(0, icacls.ExitCode);
+    }
+
+    [Fact]
+    public void ComoAdministradorNoCreaCarpetaPortableNueva()
+    {
+        Escribir(Antigua, "config.json", "appdata");
+        Assert.False(RutasConfiguracion.Preparar(Destino, Antigua, Json, elevado: true));
+        Assert.False(Directory.Exists(Destino));
+        Assert.Equal("appdata", File.ReadAllText(Path.Combine(Antigua, "config.json")));
+        // El siguiente arranque normal crea la carpeta portable con los datos de AppData.
+        Assert.True(RutasConfiguracion.Preparar(Destino, Antigua, Json));
+        Assert.Equal("appdata", File.ReadAllText(Path.Combine(Destino, "config.json")));
+    }
+
+    [Fact]
+    public void ComoAdministradorUsaCarpetaPortableExistente()
+    {
+        Escribir(Destino, "config.json", "portable");
+        Assert.True(RutasConfiguracion.Preparar(Destino, Antigua, Json, elevado: true));
+    }
+
+    [Fact]
+    public void CarpetaSinEscrituraTrasUsarAppDataVuelveAAppDataYRecupera()
+    {
+        // AppData ya era el almacén alternativo (tiene la marca de migración).
+        Escribir(Antigua, "config.json", "appdata");
+        RutasConfiguracion.Migrar(Antigua, Antigua, Json);
+        // La sesión elevada dejó en la carpeta portable un archivo nuevo y otro modificado.
+        Escribir(Destino, "config.json", "elevada");
+        Escribir(Destino, "temas/nuevo.json", "tema elevado");
+        DenegarEscritura(Destino, true);
+        try
+        {
+            Assert.False(RutasConfiguracion.Preparar(Destino, Antigua, Json));
+        }
+        finally { DenegarEscritura(Destino, false); }
+        Assert.Equal("appdata", File.ReadAllText(Path.Combine(Antigua, "config.json")));
+        Assert.Equal("tema elevado", File.ReadAllText(Path.Combine(Antigua, "temas/nuevo.json")));
+    }
+
+    [Fact]
+    public void PortableSinEscrituraYSinAppDataPreviaDetieneArranque()
+    {
+        Escribir(Destino, "config.json", "portable");
+        DenegarEscritura(Destino, true);
+        try
+        {
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => RutasConfiguracion.Preparar(Destino, Antigua, Json));
+        }
+        finally { DenegarEscritura(Destino, false); }
+        Assert.False(File.Exists(Path.Combine(Antigua, "config.json")));
+    }
+
     public void Dispose() { if (Directory.Exists(raiz)) Directory.Delete(raiz, true); }
 }

@@ -45,7 +45,8 @@ namespace AOUpdate.Core
                     return false;
                 }
             }
-            bool portable = Preparar(destino, Antigua, Path.Combine(AppContext.BaseDirectory, "Json"));
+            bool portable = Preparar(destino, Antigua, Path.Combine(AppContext.BaseDirectory, "Json"),
+                Environment.IsPrivilegedProcess);
             directorio = portable ? destino : Antigua;
             return portable;
         }
@@ -91,24 +92,49 @@ namespace AOUpdate.Core
             File.WriteAllText(Path.Combine(destino, ".migracion-desarrollo-v1"), "1");
         }
 
-        internal static bool Preparar(string destino, string anterior, string jsonAnterior)
+        internal static bool Preparar(string destino, string anterior, string jsonAnterior, bool elevado = false)
         {
             // Una instalación portable ya existente nunca cambia silenciosamente de ubicación.
             bool existia = Directory.Exists(destino);
+            if (!existia && elevado)
+            {
+                // Como administrador se podría crear la carpeta en Program Files, pero los
+                // arranques normales no podrían escribir en ella: se usa AppData. Una instalación
+                // portable real la crea en el siguiente arranque normal, migrando desde AppData.
+                UsarAnterior(anterior, jsonAnterior);
+                return false;
+            }
             try
             {
                 Directory.CreateDirectory(destino);
             }
             catch (Exception ex) when (!existia && (ex is IOException || ex is UnauthorizedAccessException))
             {
-                Directory.CreateDirectory(anterior);
-                ComprobarEscritura(anterior);
-                Migrar(anterior, anterior, jsonAnterior);
+                UsarAnterior(anterior, jsonAnterior);
                 return false;
             }
-            ComprobarEscritura(destino);
+            try
+            {
+                ComprobarEscritura(destino);
+            }
+            catch (Exception ex) when (existia && (ex is IOException || ex is UnauthorizedAccessException) &&
+                                       File.Exists(Path.Combine(anterior, Marca)))
+            {
+                // Carpeta creada por una ejecución elevada cuando AppData ya era el almacén: se vuelve
+                // a AppData y se recuperan solo los archivos que falten, sin sobrescribir ninguno.
+                ComprobarEscritura(anterior);
+                CopiarCarpeta(destino, anterior);
+                return false;
+            }
             Migrar(destino, anterior, jsonAnterior);
             return true;
+        }
+
+        private static void UsarAnterior(string anterior, string jsonAnterior)
+        {
+            Directory.CreateDirectory(anterior);
+            ComprobarEscritura(anterior);
+            Migrar(anterior, anterior, jsonAnterior);
         }
 
         private static void ComprobarEscritura(string carpeta)

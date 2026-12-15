@@ -6,6 +6,13 @@
 - Corrección: la ventana siguiente hereda el botón de la anterior oculta. Se conserva la ocultación; si la anterior no tenía botón (diálogo interno sobre una ventana visible) no se añade otro, así que no hay botones duplicados. Cada ventana muestra su icono personalizado. Mismo criterio que ya aplicaba el Gestor de iconos.
 - Una prueba de regresión nueva (1481 pruebas), cero errores y advertencias en Debug y Release. Validado en Windows (15-12-2026): las seis ventanas mantienen un único botón con su propio icono; los diálogos internos de Commit + Push no añaden otro botón, Releases y tags sigue con uno solo y tras Windows + D la ventana se recupera desde la barra de tareas.
 
+### Configuración tras ejecutar como administrador
+
+- Antes, si AOUpdate instalado en Program Files se abría una vez como administrador, creaba `Configuracion` junto al ejecutable; en los arranques normales no podía escribir en ella y no llegaba a iniciarse («No se pudo preparar la configuración»). Lo cambiado en la sesión elevada quedaba solo en esa carpeta.
+- Ahora, como administrador, no se crea una carpeta portable nueva: se usa AppData, y una instalación portable real la crea en el siguiente arranque normal migrando desde AppData.
+- Si la carpeta ya existe sin permiso de escritura y AppData era el almacén alternativo (marca `.migracion-v1`), AOUpdate vuelve a AppData y copia los archivos que falten, sin sobrescribir los existentes. Una instalación portable real en solo lectura sin AppData previa sigue deteniendo el arranque.
+- Cuatro pruebas nuevas con carpetas sin permiso de escritura: 1494 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 9) actualizado.
+
 ### Aviso de actualización: «Omitir esta versión»
 
 - Nuevo botón en el aviso automático al iniciar. Guarda esa versión en la configuración (`VersionOmitida`) y deja de avisar de ella en los siguientes arranques; si se publica una posterior, el aviso vuelve. «Más tarde» sigue avisando en el siguiente inicio.
