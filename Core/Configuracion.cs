@@ -14,6 +14,8 @@ namespace AOUpdate
         public bool AutoScroll { get; set; } = true;
         public bool ConfirmarDestructivos { get; set; } = true;
         public bool BuscarActualizacionesAlIniciar { get; set; } = true;
+        // Versión que el usuario pidió no volver a anunciar en el aviso automático (vacío: ninguna).
+        public string VersionOmitida { get; set; } = "";
 
         // Editar preferencias sin perder otras propiedades ni modificar el original al cancelar.
         internal Configuracion CopiaParaEdicion()

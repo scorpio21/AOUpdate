@@ -62,6 +62,35 @@ public sealed class ActualizacionesInicioTests
         Assert.Contains("configActual.CopiaParaEdicion()", formulario);
     }
     [Fact]
+    public void OmitirVersionSoloAfectaAlAvisoAutomatico()
+    {
+        var inicio = Fuente("ColumnFixtures", "FrmAOgodot.Actualizaciones");
+        var formulario = Fuente("ColumnFixtures", "FrmActualizacion");
+        var disenador = Fuente("ButtonFixtures", "FrmActualizacion.Designer");
+        // El aviso de inicio descarta la versión omitida y la guarda al pulsar el botón.
+        Assert.Contains("if (GitHubReleaseUpdate.EsVersionOmitida(ultima.Version, config.VersionOmitida)) return;", inicio);
+        Assert.Contains("config.VersionOmitida = ventana.VersionOmitidaSolicitada;", inicio);
+        Assert.Contains("VersionOmitidaSolicitada = ultima?.Version", formulario);
+        // La búsqueda manual no consulta la versión omitida.
+        int manual = inicio.IndexOf("buscarActualizacionesToolStripMenuItem_Click", StringComparison.Ordinal);
+        Assert.DoesNotContain("VersionOmitida", inicio[manual..]);
+        // Botón definido en el diseñador, oculto salvo en el aviso automático y durante descargas.
+        Assert.Contains("btnOmitir.Visible = false;", disenador);
+        Assert.Contains("btnOmitir.Visible = modoAviso && !busy;", formulario);
+    }
+
+    [Fact]
+    public void VersionOmitidaVaciaEnConfiguracionAnteriorYSobreviveCopia()
+    {
+        var anterior = JsonSerializer.Deserialize<Configuracion>("{\"ModoOscuro\":false}");
+        Assert.NotNull(anterior);
+        Assert.Equal("", anterior.VersionOmitida);
+        var config = new Configuracion { VersionOmitida = "1.0.18" };
+        Assert.Equal("1.0.18", config.CopiaParaEdicion().VersionOmitida);
+        Assert.Equal("1.0.18", JsonSerializer.Deserialize<Configuracion>(JsonSerializer.Serialize(config))!.VersionOmitida);
+    }
+
+    [Fact]
     public void ConfiguracionAnteriorActivaLaBusquedaPorDefecto()
     {
         var config = JsonSerializer.Deserialize<Configuracion>("{\"ModoOscuro\":false}");

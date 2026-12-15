@@ -28,6 +28,8 @@ namespace AOUpdate
                 var consulta = await GitHubReleaseClient.ObtenerUltimaConDiagnosticoAsync(token, cancelacion.Token);
                 var ultima = consulta.Release;
                 if (!GitHubReleaseUpdate.EsPosterior(Version, ultima.Version)) return;
+                // «Omitir esta versión»: solo silencia esa versión; una posterior vuelve a avisar.
+                if (GitHubReleaseUpdate.EsVersionOmitida(ultima.Version, config.VersionOmitida)) return;
                 // No interrumpir una operación Git ni superponer otro diálogo modal.
                 while (!cancelacion.IsCancellationRequested && !IsDisposed && !Disposing && config.BuscarActualizacionesAlIniciar)
                 {
@@ -37,6 +39,11 @@ namespace AOUpdate
                         using var ventana = new FrmActualizacion(Version, config.ModoOscuro, ultima);
                         if (consulta.CredencialRechazada) ventana.MostrarAvisoCredencialRechazada();
                         ventana.ShowDialog(this);
+                        if (!string.IsNullOrWhiteSpace(ventana.VersionOmitidaSolicitada))
+                        {
+                            config.VersionOmitida = ventana.VersionOmitidaSolicitada;
+                            GuardarConfig();
+                        }
                         return;
                     }
                     await Task.Delay(1000, cancelacion.Token);

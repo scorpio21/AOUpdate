@@ -20,6 +20,10 @@ namespace AOUpdate
         private CancellationTokenSource operacion;
         private AyudaEmergente ayuda;
         private bool credencialRechazada;
+        private bool modoAviso;
+
+        // Versión mostrada al pulsar «Omitir esta versión»; el aviso automático la guarda al cerrarse.
+        internal string VersionOmitidaSolicitada { get; private set; } = "";
 
         public FrmActualizacion(string versionActual, bool modoOscuro)
         {
@@ -37,11 +41,13 @@ namespace AOUpdate
             ayuda.SetToolTip(btnVerRelease, "Abre la release en GitHub.");
             ayuda.SetToolTip(btnCancelar, "Cancela la consulta o descarga en curso.");
             ayuda.SetToolTip(btnCerrar, "Cierra la ventana sin instalar.");
+            ayuda.SetToolTip(btnOmitir, "No vuelve a avisar de esta versión al iniciar. Ayuda > Buscar actualizaciones la sigue mostrando.");
         }
 
         internal FrmActualizacion(string versionActual, bool modoOscuro, GitHubReleaseInfo release)
             : this(versionActual, modoOscuro)
         {
+            modoAviso = true;
             PresentarRelease(release);
             Text = "AOUpdate · Nueva versión disponible";
             btnCerrar.Text = "Más tarde";
@@ -177,6 +183,8 @@ namespace AOUpdate
             btnInstalar.Enabled = !busy && instalador != null;
             btnCerrar.Enabled = !busy;
             btnCancelar.Visible = busy;
+            // Se oculta durante la descarga para dejar sitio a Cancelar.
+            btnOmitir.Visible = modoAviso && !busy;
             barraProgreso.Visible = busy;
             barraProgreso.Style = ProgressBarStyle.Marquee;
         }
@@ -275,6 +283,11 @@ namespace AOUpdate
         }
         private void btnCancelar_Click(object sender, EventArgs e) => operacion?.Cancel();
         private void btnCerrar_Click(object sender, EventArgs e) => Close();
+        private void btnOmitir_Click(object sender, EventArgs e)
+        {
+            VersionOmitidaSolicitada = ultima?.Version ?? "";
+            Close();
+        }
         private void FrmActualizacion_FormClosing(object sender, FormClosingEventArgs e)
         {
             if (operacion != null) { operacion.Cancel(); e.Cancel = true; }

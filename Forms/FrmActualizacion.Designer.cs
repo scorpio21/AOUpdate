@@ -17,6 +17,7 @@ namespace AOUpdate
         private Button btnInstalar;
         private Button btnVerRelease;
         private Button btnCancelar;
+        private Button btnOmitir;
         private Button btnCerrar;
 
         protected override void Dispose(bool disposing)
@@ -39,6 +40,7 @@ namespace AOUpdate
             btnInstalar = new Button(); btnInstalar.Name = "btnInstalar";
             btnVerRelease = new Button(); btnVerRelease.Name = "btnVerRelease";
             btnCancelar = new Button(); btnCancelar.Name = "btnCancelar";
+            btnOmitir = new Button(); btnOmitir.Name = "btnOmitir";
             btnCerrar = new Button(); btnCerrar.Name = "btnCerrar";
             layoutPrincipal.SuspendLayout();
             panelBotones.SuspendLayout();
@@ -94,7 +96,7 @@ namespace AOUpdate
             panelBotones.Dock = DockStyle.Fill;
             panelBotones.FlowDirection = FlowDirection.LeftToRight;
             panelBotones.WrapContents = false;
-            panelBotones.Controls.AddRange(new Control[] { btnBuscar, btnInstalar, btnVerRelease, btnCancelar, btnCerrar });
+            panelBotones.Controls.AddRange(new Control[] { btnBuscar, btnInstalar, btnVerRelease, btnCancelar, btnOmitir, btnCerrar });
             // btnBuscar
             btnBuscar.Size = new Size(108, 32);
             btnBuscar.Text = "Buscar";
@@ -113,6 +115,11 @@ namespace AOUpdate
             btnCancelar.Text = "Cancelar";
             btnCancelar.Visible = false;
             btnCancelar.Click += btnCancelar_Click;
+            // btnOmitir: solo visible en el aviso automático de inicio
+            btnOmitir.Size = new Size(150, 32);
+            btnOmitir.Text = "Omitir esta versión";
+            btnOmitir.Visible = false;
+            btnOmitir.Click += btnOmitir_Click;
             // btnCerrar
             btnCerrar.Size = new Size(90, 32);
             btnCerrar.Text = "Cerrar";

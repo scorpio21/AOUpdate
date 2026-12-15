@@ -6,6 +6,13 @@
 - Corrección: la ventana siguiente hereda el botón de la anterior oculta. Se conserva la ocultación; si la anterior no tenía botón (diálogo interno sobre una ventana visible) no se añade otro, así que no hay botones duplicados. Cada ventana muestra su icono personalizado. Mismo criterio que ya aplicaba el Gestor de iconos.
 - Una prueba de regresión nueva (1481 pruebas), cero errores y advertencias en Debug y Release. Validado en Windows (15-12-2026): las seis ventanas mantienen un único botón con su propio icono; los diálogos internos de Commit + Push no añaden otro botón, Releases y tags sigue con uno solo y tras Windows + D la ventana se recupera desde la barra de tareas.
 
+### Aviso de actualización: «Omitir esta versión»
+
+- Nuevo botón en el aviso automático al iniciar. Guarda esa versión en la configuración (`VersionOmitida`) y deja de avisar de ella en los siguientes arranques; si se publica una posterior, el aviso vuelve. «Más tarde» sigue avisando en el siguiente inicio.
+- Ayuda > Buscar actualizaciones no tiene en cuenta la versión omitida: siempre muestra la última y permite instalarla.
+- Botón definido en el diseñador, oculto fuera del aviso automático y durante la descarga; icono personalizable, ToolTip y ambos temas. Las configuraciones anteriores empiezan sin versión omitida.
+- Nueve pruebas nuevas (comparación de versiones, compatibilidad de la configuración y cableado del aviso): 1490 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 10) actualizado. Validado en Windows (15-12-2026): el aviso muestra el botón, tras omitir la v1.0.17 no vuelve a avisar al iniciar y Ayuda > Buscar actualizaciones la sigue ofreciendo sin el botón.
+
 ## v1.0.17 - 2026-12-15
 
 ### Centro GitHub: creación de releases (Issue #37)

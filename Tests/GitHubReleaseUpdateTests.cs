@@ -16,6 +16,17 @@ namespace AOUpdate.Tests
         public void CompararVersiones(string actual, string publicada, bool esNueva)
             => Assert.Equal(esNueva, GitHubReleaseUpdate.EsPosterior(actual, publicada));
 
+        [Theory]
+        [InlineData("1.0.18", "1.0.18", true)]
+        [InlineData("1.0.18", "v1.0.18", true)]
+        [InlineData("V1.0.18", " 1.0.18 ", true)]
+        [InlineData("1.0.19", "1.0.18", false)]
+        [InlineData("1.0.18", "", false)]
+        [InlineData("1.0.18", null, false)]
+        [InlineData("", "", false)]
+        public void VersionOmitidaSoloCoincideConLaMisma(string publicada, string? omitida, bool omitir)
+            => Assert.Equal(omitir, GitHubReleaseUpdate.EsVersionOmitida(publicada, omitida));
+
         [Fact]
         public void Parsear_LeeDatosDeRelease()
         {

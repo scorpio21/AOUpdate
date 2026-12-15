@@ -29,7 +29,12 @@
 - **Causa:** `Forms/ReviewNavigation.cs` oculta a propósito la ventana anterior; si la siguiente tenía `ShowInTaskbar = false`, no quedaba ningún botón. Afectaba a Commit + Push, Cambiar rama, Configuración, Acerca de, Publicar proyecto y Crear repositorio en GitHub.
 - **Corrección aplicada (15-12-2026):** la siguiente hereda el botón si la anterior lo tenía (`if (anterior.ShowInTaskbar) siguiente.ShowInTaskbar = true;`). Ocultación conservada y sin duplicados. Prueba `NavegacionBarraTareasTests`; 1481/1481, cero advertencias.
 - **Validado en Windows (15-12-2026):** las seis ventanas mantienen un único botón con su icono; sin duplicados en diálogos internos ni en ventanas que ya tenían botón; recuperación tras Windows + D. «Subir cambios» no tiene botón de minimizar (diálogo), sin cambios en eso.
-- **Pendiente:** cerrar la Issue #45 en GitHub.
+- **Cerrada en GitHub** el 15-12-2026, con un comentario que resume la causa y la corrección.
+
+### «Omitir esta versión» en el aviso automático (v1.0.18, sin issue)
+
+- **Implementado (15-12-2026):** botón `btnOmitir` en `FrmActualizacion` (solo en el aviso automático, oculto durante la descarga). Guarda `Configuracion.VersionOmitida`; el aviso de inicio la descarta con `GitHubReleaseUpdate.EsVersionOmitida`. La búsqueda manual la ignora. 1490/1490 pruebas, cero advertencias.
+- **Validado en Windows (15-12-2026)** compilando con `<Version>1.0.16</Version>` temporal: botón visible en el aviso, `VersionOmitida = 1.0.17` guardada, sin aviso al reiniciar y la búsqueda manual sigue ofreciendo la v1.0.17 sin el botón. Para simular una versión antigua hay que cambiar `<Version>`; `AssemblyInformationalVersion` no basta.
 
 ## Trabajo cerrado de v1.0.17
 

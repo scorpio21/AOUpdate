@@ -36,6 +36,14 @@ namespace AOUpdate.Core
                    TryParseVersion(instalada, out var actual) && ultima > actual;
         }
 
+        // «Omitir esta versión»: solo silencia exactamente esa versión; una posterior vuelve a avisar.
+        public static bool EsVersionOmitida(string publicada, string? omitida)
+        {
+            if (string.IsNullOrWhiteSpace(publicada) || string.IsNullOrWhiteSpace(omitida)) return false;
+            static string Normalizar(string v) => v.Trim().TrimStart('v', 'V');
+            return string.Equals(Normalizar(publicada), Normalizar(omitida), StringComparison.OrdinalIgnoreCase);
+        }
+
         public static bool TryParseVersion(string texto, out Version version)
         {
             version = new Version(0, 0);
