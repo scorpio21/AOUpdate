@@ -165,6 +165,14 @@ namespace AOUpdate
                 ReleaseId = resultado.Id;
                 FrmDialogoTematico.Mostrar(this, "Release creada correctamente." + (auditoriaCompleta ? "" : " Auditoría local incompleta."), "GitHub", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (GitHubReleaseCreation.SinEscrituraException ex)
+            {
+                // Rechazo antes de escribir: nada que revisar en GitHub; el editor sigue abierto para corregir los datos.
+                Registrar(0, "Rechazada sin escritura: " + ex.Message);
+                intento = false;
+                FrmDialogoTematico.Mostrar(this, ex.Message + "\nNo se ha enviado ninguna escritura a GitHub. Cambia el tag y vuelve a intentarlo." + (auditoriaCompleta ? "" : " Auditoría local incompleta."), "Release no creada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             catch (Exception ex)
             {
                 Registrar(ReleaseId, "Resultado no confirmado");

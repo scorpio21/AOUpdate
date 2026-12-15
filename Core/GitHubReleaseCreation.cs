@@ -16,6 +16,8 @@ public sealed class GitHubReleaseCreation(HttpClient http)
 {
     public sealed record Solicitud(string Tag, string Destino, string Nombre, string Cuerpo, bool Borrador, bool Previa);
     public sealed record Resultado(long Id, bool Borrador);
+    /// <summary>Rechazo previo a cualquier escritura en GitHub: no puede quedar nada parcial.</summary>
+    public sealed class SinEscrituraException(string mensaje) : InvalidOperationException(mensaje);
     public static void Validar(Solicitud s, IReadOnlyList<string> archivos)
     {
         if (string.IsNullOrWhiteSpace(s.Tag) || s.Tag.Length > 255 || s.Tag.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)) || string.IsNullOrWhiteSpace(s.Destino) || s.Destino.Any(char.IsControl) || string.IsNullOrWhiteSpace(s.Nombre) || s.Nombre.Length > 256 || s.Cuerpo.Length > 65536)
@@ -52,9 +54,10 @@ public sealed class GitHubReleaseCreation(HttpClient http)
         for (int p = 1; ; p++)
         {
             var lista = await lector.ReleasesAsync(repo, token, p, ct).ConfigureAwait(false);
-            if (lista.Elementos.Any(r => string.Equals(r.Tag, s.Tag, StringComparison.Ordinal))) throw new InvalidOperationException("Ya existe una release para este tag.");
+            var existente = lista.Elementos.FirstOrDefault(r => string.Equals(r.Tag, s.Tag, StringComparison.Ordinal));
+            if (existente != null) throw new SinEscrituraException($"Ya existe una release para el tag {s.Tag} (ID {existente.Id}).");
             if (!lista.HaySiguiente) break;
-            if (p >= 100) throw new InvalidOperationException("Inventario demasiado extenso; no se puede descartar un duplicado.");
+            if (p >= 100) throw new SinEscrituraException("Inventario demasiado extenso; no se puede descartar un duplicado.");
         }
         // Primero borrador: no exponer una publicación incompleta ni marcarla latest.
         using var creada = await Enviar(HttpMethod.Post, raiz + "/releases", token, Json(new { tag_name = s.Tag, target_commitish = s.Destino, name = s.Nombre, body = s.Cuerpo, draft = true, prerelease = s.Previa, make_latest = "false" }), ct).ConfigureAwait(false);

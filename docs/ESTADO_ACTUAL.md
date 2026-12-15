@@ -25,11 +25,12 @@
 ### Issue #37 — Centro GitHub: creación de releases
 
 - **Estado:** implementada. En Windows (15-12-2026): 1480/1480 pruebas, cero errores y advertencias en Debug y Release, y CHM recompilado sin avisos. Los 2 fallos de la primera ejecución ya no aparecen.
+- **Validado (15-12-2026):** diseñador abierto; release preliminar `v0.0.3-prueba-37` creada en `scorpio21/pruebas` con adjunto, sin tocar la latest. El tag duplicado se rechaza sin escribir; su mensaje se corrigió para no hablar de borrador parcial y dejar el editor abierto (pendiente de comprobarlo en la app).
 - **Pendiente:**
-  - Abrir `FrmGitHubReleaseEditor` en el diseñador.
-  - Validar las operaciones en el repositorio de pruebas.
+  - Comprobar en la app el nuevo mensaje de tag duplicado.
   - Revisar visualmente el CHM (índice, búsqueda, F1).
   - Cerrar la Issue #37.
+  - Opcional: borrar la release de prueba `v0.0.3-prueba-37`.
 
 ### Parche «credencial habitual caducada» (seguimiento de la Issue #46)
 
@@ -44,8 +45,8 @@
   - `docs/ManualCHM/cap10.htm`
 - **Verificado fuera de Windows:** compila sin advertencias con nullable activado y desactivado, y las pruebas del actualizador pasan (28/28).
 - **Verificado en Windows (15-12-2026):** `dotnet build` y `dotnet test` completos, 1480/1480 sin advertencias; CHM recompilado.
+- **Verificado en Windows (15-12-2026):** `FrmActualizacion` abre en el diseñador; con token válido la búsqueda indica correctamente que v1.0.17 es posterior a la última Release (v1.0.16).
 - **Pendiente en Windows:**
-  - Abrir `FrmActualizacion` en el diseñador.
   - Prueba real con un token caducado o revocado, en tema claro y oscuro.
 
 ### Issue #46 — Aviso de actualizaciones

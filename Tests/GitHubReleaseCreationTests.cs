@@ -42,7 +42,8 @@ public class GitHubReleaseCreationTests
     public async Task DuplicadoNoEscribe()
     {
         using var h = new Handler("[{\"id\":1,\"tag_name\":\"v1\",\"draft\":true,\"prerelease\":false,\"assets\":[]}]"); using var http = new HttpClient(h);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => new GitHubReleaseCreation(http).CrearAsync("owner/repo", "token", Solicitud(), Array.Empty<string>(), (_, _) => { }));
+        var ex = await Assert.ThrowsAsync<GitHubReleaseCreation.SinEscrituraException>(() => new GitHubReleaseCreation(http).CrearAsync("owner/repo", "token", Solicitud(), Array.Empty<string>(), (_, _) => { }));
+        Assert.Contains("ID 1", ex.Message);
         Assert.Equal("GET", Assert.Single(h.Metodos));
     }
     [Fact]
