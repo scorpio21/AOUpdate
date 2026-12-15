@@ -14,7 +14,7 @@ namespace AOUpdate
     public partial class FrmGitHubReleaseEditor : Form
     {
         private string repo = "", token = "";
-        private bool listo, guardando, oscuro, intento;
+        private bool listo, guardando, oscuro, intento, bloqueado;
         private CancellationTokenSource? consulta;
         private string[] archivos = Array.Empty<string>();
         public long ReleaseId { get; private set; }
@@ -137,6 +137,20 @@ namespace AOUpdate
             txtFuente.Focus();
         }
         private void CancelarClick(object sender, EventArgs e) => Close();
+        // Etiquetas, cuadros de texto, combos editables y RichTextBox desactivados ignoran el tema oscuro
+        // (texto gris oscuro o fondo blanco). Solo se desactivan botones y la lista no editable;
+        // los textos pasan a solo lectura y los combos editables ignoran el teclado mientras dure el bloqueo.
+        private void BloquearEdicion(bool bloquear)
+        {
+            bloqueado = bloquear;
+            foreach (Control c in new Control[] { barra, cmbModo, btnAdjuntos, btnQuitarAdjuntos, btnGuardar, btnCancelar }) c.Enabled = !bloquear;
+            txtTitulo.ReadOnly = txtFuente.ReadOnly = bloquear;
+            if (!bloquear) ContenidoCambiado(this, EventArgs.Empty); // «Crear release» depende de los datos.
+        }
+        private void ComboTeclaPulsada(object sender, KeyEventArgs e)
+        {
+            if (bloqueado) e.SuppressKeyPress = e.Handled = true;
+        }
         private void EditorCerrando(object sender, FormClosingEventArgs e)
         {
             if (guardando) { consulta?.Cancel(); e.Cancel = true; }
@@ -149,7 +163,7 @@ namespace AOUpdate
             try { GitHubReleaseCreation.Validar(s, archivos); }
             catch (ArgumentException ex) { FrmDialogoTematico.Mostrar(this, ex.Message, "Revisar datos", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             if (!FrmConfirmacionJira.Confirmar(this, "Confirmar release", $"Repositorio: {repo}\nTag: {s.Tag}\nDestino: {s.Destino}\nTipo: {cmbModo.Text}\nAdjuntos: {archivos.Length}\nNo se marcará como latest. ¿Continuar?", "Crear", oscuro)) return;
-            intento = guardando = true; panel.Enabled = false;
+            intento = guardando = true; BloquearEdicion(true);
             bool auditoriaCompleta = true;
             void Registrar(long id, string estado)
             {
@@ -178,7 +192,7 @@ namespace AOUpdate
                 Registrar(ReleaseId, "Resultado no confirmado");
                 FrmDialogoTematico.Mostrar(this, GitErrorDiagnostic.OcultarCredenciales(ex.Message, token) + $"\nID conocido: {ReleaseId}. Puede quedar un borrador parcial. Consulta GitHub antes de repetir; no se ha borrado nada." + (auditoriaCompleta ? "" : " Auditoría local incompleta."), "Resultado no confirmado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            finally { guardando = false; panel.Enabled = true; }
+            finally { guardando = false; BloquearEdicion(false); }
             DialogResult = DialogResult.OK; Close();
         }
     }

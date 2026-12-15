@@ -280,8 +280,8 @@ namespace AOUpdate
             panel.Controls.Add(btnGuardar, 1, 11);
             lblTag.Name = "lblTag"; lblTag.Text = "Tag existente o nuevo"; lblTag.Dock = DockStyle.Fill;
             lblDestino.Name = "lblDestino"; lblDestino.Text = "Rama o SHA de destino (para tag nuevo)"; lblDestino.Dock = DockStyle.Fill;
-            txtTag.Name = "txtTag"; txtTag.Anchor = AnchorStyles.Left | AnchorStyles.Right; txtTag.MaxLength = 255; txtTag.TextChanged += ContenidoCambiado;
-            txtDestino.Name = "txtDestino"; txtDestino.Anchor = AnchorStyles.Left | AnchorStyles.Right; txtDestino.TextChanged += ContenidoCambiado;
+            txtTag.Name = "txtTag"; txtTag.Anchor = AnchorStyles.Left | AnchorStyles.Right; txtTag.MaxLength = 255; txtTag.TextChanged += ContenidoCambiado; txtTag.KeyDown += ComboTeclaPulsada;
+            txtDestino.Name = "txtDestino"; txtDestino.Anchor = AnchorStyles.Left | AnchorStyles.Right; txtDestino.TextChanged += ContenidoCambiado; txtDestino.KeyDown += ComboTeclaPulsada;
             lblModo.Name = "lblModo"; lblModo.Text = "Tipo de publicación"; lblModo.Dock = DockStyle.Fill;
             cmbModo.Name = "cmbModo"; cmbModo.DropDownStyle = ComboBoxStyle.DropDownList; cmbModo.Items.AddRange(new object[] { "Borrador", "Preliminar", "Estable" }); cmbModo.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             btnAdjuntos.Name = "btnAdjuntos"; btnAdjuntos.Text = "Adjuntos..."; btnAdjuntos.Dock = DockStyle.Fill; btnAdjuntos.FlatStyle = FlatStyle.Flat; btnAdjuntos.Click += AdjuntosClick;

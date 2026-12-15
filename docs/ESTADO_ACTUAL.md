@@ -25,11 +25,9 @@
 ### Issue #37 — Centro GitHub: creación de releases
 
 - **Estado:** implementada. En Windows (15-12-2026): 1480/1480 pruebas, cero errores y advertencias en Debug y Release, y CHM recompilado sin avisos. Los 2 fallos de la primera ejecución ya no aparecen.
-- **Validado (15-12-2026):** diseñador abierto; release preliminar `v0.0.3-prueba-37` creada en `scorpio21/pruebas` con adjunto, sin tocar la latest. El tag duplicado se rechaza sin escribir; su mensaje se corrigió para no hablar de borrador parcial y dejar el editor abierto (pendiente de comprobarlo en la app).
+- **Validación completa (15-12-2026):** diseñador abierto; release preliminar `v0.0.3-prueba-37` creada en `scorpio21/pruebas` con adjunto, sin tocar la latest. El tag duplicado se rechaza sin escribir, con aviso «Release no creada» y el editor abierto. El tema oscuro se conserva durante la creación. CHM revisado: F1, búsqueda e índice funcionan.
 - **Pendiente:**
-  - Comprobar en la app el nuevo mensaje de tag duplicado.
-  - Revisar visualmente el CHM (índice, búsqueda, F1).
-  - Cerrar la Issue #37.
+  - Cerrar la Issue #37 en GitHub.
   - Opcional: borrar la release de prueba `v0.0.3-prueba-37`.
 
 ### Parche «credencial habitual caducada» (seguimiento de la Issue #46)
