@@ -22,6 +22,7 @@
 <li><object type="text/sitemap"><param name="Name" value="GitLab"><param name="Local" value="cap04.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="HTTP 403"><param name="Local" value="cap06.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Iconos"><param name="Local" value="cap08.htm"></object>
+<li><object type="text/sitemap"><param name="Name" value="Inicializar Git"><param name="Local" value="cap04.htm#proyecto-sin-git"></object>
 <li><object type="text/sitemap"><param name="Name" value="Instalación"><param name="Local" value="cap01.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Issues"><param name="Local" value="cap05.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="JavaScript"><param name="Local" value="cap07.htm"></object>
@@ -30,6 +31,7 @@
 <li><object type="text/sitemap"><param name="Name" value="PAT"><param name="Local" value="cap09.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="PHP"><param name="Local" value="cap07.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Protección"><param name="Local" value="cap06.htm"></object>
+<li><object type="text/sitemap"><param name="Name" value="Proyecto nuevo sin Git"><param name="Local" value="cap04.htm#proyecto-sin-git"></object>
 <li><object type="text/sitemap"><param name="Name" value="Pull"><param name="Local" value="cap02.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Pull Requests"><param name="Local" value="cap05.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Push"><param name="Local" value="cap02.htm"></object>

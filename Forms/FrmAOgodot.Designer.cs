@@ -55,6 +55,8 @@ namespace AOUpdate
             txtConsola = new TextBox();
             menuActividad = new ContextMenuStrip(components);
             menuDesacoplarConsola = new ToolStripMenuItem();
+            menuRepositorios = new ContextMenuStrip(components);
+            menuAbrirCarpetaRepositorio = new ToolStripMenuItem();
             menuStrip1 = new MenuStrip();
             archivoToolStripMenuItem = new ToolStripMenuItem();
             abrirCarpetaDelRepoToolStripMenuItem = new ToolStripMenuItem();
@@ -146,6 +148,7 @@ namespace AOUpdate
             tabHistorial.SuspendLayout();
             tabConsola.SuspendLayout();
             menuActividad.SuspendLayout();
+            menuRepositorios.SuspendLayout();
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
             panelToast.SuspendLayout();
@@ -386,7 +389,22 @@ namespace AOUpdate
             menuDesacoplarConsola.Size = new Size(196, 22);
             menuDesacoplarConsola.Text = "Desacoplar Consola Git";
             menuDesacoplarConsola.Click += menuDesacoplarConsola_Click;
-            // 
+            //
+            // menuRepositorios
+            //
+            menuRepositorios.Items.AddRange(new ToolStripItem[] { menuAbrirCarpetaRepositorio });
+            menuRepositorios.Name = "menuRepositorios";
+            menuRepositorios.Size = new Size(181, 26);
+            menuRepositorios.Opening += menuRepositorios_Opening;
+            //
+            // menuAbrirCarpetaRepositorio
+            //
+            menuAbrirCarpetaRepositorio.Name = "menuAbrirCarpetaRepositorio";
+            menuAbrirCarpetaRepositorio.Size = new Size(180, 22);
+            menuAbrirCarpetaRepositorio.Text = "Ir a la carpeta";
+            menuAbrirCarpetaRepositorio.ToolTipText = "Abre la carpeta de este repositorio en el Explorador de Windows sin cambiar el repositorio activo.";
+            menuAbrirCarpetaRepositorio.Click += menuAbrirCarpetaRepositorio_Click;
+            //
             // menuStrip1
             // 
             menuStrip1.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gitToolStripMenuItem, herramientasToolStripMenuItem, aparienciaToolStripMenuItem, ayudaToolStripMenuItem, toolStripSeparator2, cambiarTemaRapidoToolStripMenuItem, comfiguraciònAvanzadaToolStripMenuItem });
@@ -997,6 +1015,7 @@ namespace AOUpdate
             // listaRepositorios
             // 
             listaRepositorios.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            listaRepositorios.ContextMenuStrip = menuRepositorios;
             listaRepositorios.FormattingEnabled = true;
             listaRepositorios.IntegralHeight = false;
             listaRepositorios.ItemHeight = 15;
@@ -1143,6 +1162,7 @@ namespace AOUpdate
             tabConsola.ResumeLayout(false);
             tabConsola.PerformLayout();
             menuActividad.ResumeLayout(false);
+            menuRepositorios.ResumeLayout(false);
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             statusStrip1.ResumeLayout(false);
@@ -1189,6 +1209,8 @@ namespace AOUpdate
         private TextBox txtConsola;
         private ContextMenuStrip menuActividad;
         private ToolStripMenuItem menuDesacoplarConsola;
+        private ContextMenuStrip menuRepositorios;
+        private ToolStripMenuItem menuAbrirCarpetaRepositorio;
         private System.Windows.Forms.ListView lvCambios;
         private System.Windows.Forms.ColumnHeader columnHeader1;
         private System.Windows.Forms.ImageList imageList1;

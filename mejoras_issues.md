@@ -1,3 +1,24 @@
+## v1.0.19 - En desarrollo
+
+### Carpeta sin Git al añadir un repositorio
+
+- Si con Añadir o Archivo > Elegir ruta del repo se elige una carpeta que todavía no tiene Git, AOUpdate ya no se limita a rechazarla: pregunta si se quiere abrir el asistente Publicar proyecto con esa carpeta (No es la respuesta predeterminada).
+- El asistente se abre con la carpeta elegida, aunque recordara otra de un uso anterior. Al cerrarlo, la carpeta se añade a la lista si ya tiene Git.
+- Tres pruebas nuevas: 1499 pruebas, cero errores y advertencias en Debug y Release. Pendiente de probar en Windows.
+
+### Lista de repositorios: «Ir a la carpeta»
+
+- Clic derecho sobre un repositorio de la lista > «Ir a la carpeta» abre su carpeta en el Explorador sin cambiar el repositorio activo. Si la carpeta ya no existe, la opción aparece desactivada.
+- Menú definido en el diseñador, con ToolTip, icono de carpeta y tema claro u oscuro. Dos pruebas nuevas: 1501 pruebas, cero errores y advertencias. Pendiente de probar en Windows.
+### Publicación de versiones
+
+- El workflow `build-and-release` comprueba antes de compilar que la cabecera de la versión en el CHANGELOG lleva fecha (`## vX.Y.Z - AAAA-MM-DD`); si dice «En desarrollo», se detiene sin publicar nada.
+- La sección de notas se busca por coincidencia exacta (antes «v1.0.1» podía encontrar «v1.0.18»).
+- Se publica un solo ZIP portable: el antiguo `win-x64_singlefile.zip` era idéntico a `Portable.zip`.
+
+### Manual
+
+- Capítulo 4: nueva sección «Proyecto nuevo sin Git» con los siete pasos del asistente. Capítulo 1: remite a ella al añadir una carpeta sin Git. Índice y contenido del CHM actualizados.
 ## v1.0.18 - 2026-12-16
 
 ### Icono en la barra de tareas (Issue #45)

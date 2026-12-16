@@ -51,6 +51,18 @@ jobs:
           }
           "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
+      - name: Comprobar entrada del CHANGELOG
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Las notas de la Release salen tal cual de esta sección: debe estar cerrada con fecha.
+          $version = [regex]::Escape("${{ env.RELEASE_VERSION }}")
+          $cabecera = Get-Content CHANGELOG.md -Encoding utf8 | Where-Object { $_ -match "^##\s+v$version(\s|$)" } | Select-Object -First 1
+          if (-not $cabecera) { throw "No hay sección para v${{ env.RELEASE_VERSION }} en CHANGELOG.md." }
+          if ($cabecera -notmatch "^##\s+v$version - \d{4}-\d{2}-\d{2}\s*$") {
+            throw "La cabecera '$cabecera' debe tener la forma '## v${{ env.RELEASE_VERSION }} - AAAA-MM-DD' antes de publicar."
+          }
+
       - name: Install Inno Setup (Chocolatey)
         shell: pwsh
         run: |
@@ -112,10 +124,7 @@ jobs:
           New-Item -Force -ItemType Directory -Path publish | Out-Null
           $version = "${{ env.RELEASE_VERSION }}"
 
-          $zipSingle = "publish/AOUpdate_${version}_win-x64_singlefile.zip"
-          if (Test-Path $zipSingle) { Remove-Item $zipSingle -Force }
-          Compress-Archive -Force -Path publish/win-x64-singlefile/* -DestinationPath $zipSingle
-
+          # Un único ZIP portable: el ejecutable single-file guarda la configuración junto a él.
           $zipPortable = "publish/AOUpdate_${version}_Portable.zip"
           if (Test-Path $zipPortable) { Remove-Item $zipPortable -Force }
           Compress-Archive -Force -Path publish/win-x64-singlefile/* -DestinationPath $zipPortable
@@ -124,8 +133,9 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ env.RELEASE_VERSION }}"
-          $changelog = Get-Content CHANGELOG.md
-          $match = $changelog | Select-String "## v$version" -SimpleMatch | Select-Object -First 1
+          $changelog = Get-Content CHANGELOG.md -Encoding utf8
+          # Coincidencia exacta: "## v1.0.1" no debe encontrar "## v1.0.18".
+          $match = $changelog | Select-String ("^##\s+v" + [regex]::Escape($version) + "(\s|$)") | Select-Object -First 1
           if (-not $match) { throw "No se encontró entrada para v$version en CHANGELOG.md" }
 
           $start = $match.LineNumber - 1
@@ -149,7 +159,6 @@ jobs:
           body_path: CHANGELOG_RELEASE.md
           fail_on_unmatched_files: true
           files: |
-            publish/AOUpdate_${{ env.RELEASE_VERSION }}_win-x64_singlefile.zip
             publish/AOUpdate_${{ env.RELEASE_VERSION }}_Portable.zip
             publish/AOUpdate_${{ env.RELEASE_VERSION }}_Setup.exe
         env:

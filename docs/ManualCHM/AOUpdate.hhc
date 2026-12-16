@@ -21,6 +21,7 @@
 </li>
 <li><object type="text/sitemap"><param name="Name" value="4. Repositorios remotos y publicación"><param name="Local" value="cap04.htm"><param name="ImageNumber" value="16"></object>
 <ul>
+<li><object type="text/sitemap"><param name="Name" value="Proyecto nuevo sin Git"><param name="Local" value="cap04.htm#proyecto-sin-git"><param name="ImageNumber" value="30"></object></li>
 <li><object type="text/sitemap"><param name="Name" value="Crear, editar y eliminar etiquetas"><param name="Local" value="cap04.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
 </ul>
 </li>

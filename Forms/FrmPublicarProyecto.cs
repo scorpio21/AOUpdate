@@ -54,13 +54,14 @@ namespace AOUpdate
             ActualizarAspecto();
         }
         public FrmPublicarProyecto() { InitializeComponent(); IconosPersonalizadosVentana.Registrar(this); }
-        public FrmPublicarProyecto(string carpeta, bool oscuro) : this()
+        // usarCarpeta: la carpeta viene elegida por el usuario (p. ej. al añadir una sin Git) y tiene prioridad sobre la recordada.
+        public FrmPublicarProyecto(string carpeta, bool oscuro, bool usarCarpeta = false) : this()
         {
             Icon = IconosAplicacion.PublicarProyecto;
             usoReal = true;
             temaOscuro = oscuro;
             cboPlantilla.SelectedIndex = 0;
-            txtCarpeta.Text = PublicacionProyectoGit.RecuperarCarpeta(carpeta);
+            txtCarpeta.Text = usarCarpeta && Directory.Exists(carpeta) ? carpeta : PublicacionProyectoGit.RecuperarCarpeta(carpeta);
             txtCarpeta_TextChanged(this, EventArgs.Empty);
             BackColor = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
             ForeColor = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);

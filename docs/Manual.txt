@@ -3,7 +3,7 @@ Guía rápida | Versión 1.0.18 · 16 de diciembre de 2026
 
 # 1. Primeros pasos
 AOUpdate permite trabajar con Git desde Windows sin memorizar comandos. Instala Git para Windows y asegúrate de que esté disponible en PATH. La distribución autónoma incluye .NET 10. Las operaciones locales no requieren un token; las integraciones remotas necesitan acceso al servicio correspondiente.
-Abre Archivo > Elegir ruta del repo o pulsa Añadir en la lista de repositorios. Selecciona la carpeta de un repositorio Git local. Cambia de proyecto desde esa lista; la cabecera indica el repositorio y la rama activos. Quitar un registro no borra los archivos del disco. Abrir carpeta del repo muestra su contenido en el Explorador.
+Abre Archivo > Elegir ruta del repo o pulsa Añadir en la lista de repositorios. Selecciona la carpeta de un repositorio Git local; si la carpeta aún no tiene Git, AOUpdate ofrece prepararla con el asistente de publicación (capítulo 4). Cambia de proyecto desde esa lista; la cabecera indica el repositorio y la rama activos. Quitar un registro no borra los archivos del disco. Con clic derecho sobre un repositorio de la lista, Ir a la carpeta abre su carpeta en el Explorador sin cambiar el repositorio activo. Abrir carpeta del repo muestra su contenido en el Explorador.
 
 # 2. Trabajo diario con Git
 • Comprobar Cambios: consulta el remoto (fetch) y muestra el estado. No integra cambios remotos en tus archivos.
@@ -27,6 +27,16 @@ Estadísticas del repositorio ofrece un resumen de actividad del proyecto.
 Herramientas > GitHub — Etiquetas permite cargar repositorios con el token principal, consultar etiquetas, elegir un color y crear una nueva etiqueta con nombre y descripción. Selecciona una fila para editar o eliminar la etiqueta; el borrado afecta a las incidencias y PR que la utilizan y requiere confirmación. Requiere acceso al repositorio y permiso de escritura de Issues o Pull requests para crear. El token de respaldo no se utiliza automáticamente. Para editar, selecciona una etiqueta, pulsa Editar…, modifica los campos y guarda. Para borrar, pulsa Eliminar… y verifica el repositorio y el nombre antes de confirmar. El listado se recarga tras la operación. Si la escritura o la recarga no se confirma, consulta antes de repetir; la comprobación previa no garantiza atomicidad frente a cambios remotos simultáneos.
 
 Git > Crear repo en GitHub permite crear un repositorio público o privado y publicar el contenido local con los permisos adecuados. Publicar proyecto existente en GitHub guía paso a paso la preparación de una carpeta, selección de archivos, .gitignore, primer commit y conexión/publicación remota. Revisa siempre los archivos y evita incluir secretos, credenciales o datos privados.
+## Proyecto nuevo sin Git
+Para empezar a usar Git en una carpeta que todavía no lo tiene, abre Git > Publicar proyecto existente en GitHub... Si eliges esa carpeta con Añadir o con Archivo > Elegir ruta del repo, AOUpdate pregunta si quieres abrir el asistente con ella; la respuesta predeterminada es No. Los botones del asistente están numerados en orden:
+1. Carpeta: pulsa Examinar... y elige la carpeta del proyecto.
+2. Inspeccionar: comprueba el contenido y si ya tiene Git.
+3. Inicializar Git: crea el repositorio local en la rama indicada (main por defecto). No hace commit ni push.
+4. Crear .gitignore: elige una plantilla con Cargar plantilla y revísala. No reemplaza un .gitignore existente.
+5. Primer commit...: selecciona los archivos y escribe el mensaje. Comprueba que no incluyes contraseñas, tokens ni datos privados.
+6. Remoto GitHub...: crea un repositorio nuevo en GitHub, público o privado, o conecta uno existente y vacío de tu cuenta. Necesita el token principal con permiso para crear repositorios.
+7. Publicar (Push): sube el primer commit a GitHub.
+Los pasos 1 a 5 son locales y no necesitan token. Si abriste el asistente desde Añadir o Elegir ruta del repo, al cerrarlo la carpeta se añade a la lista de repositorios cuando ya tiene Git.
 Git > GitLab — Proyectos permite consultar y crear proyectos y copiar su URL Git, sin cambiar origin ni publicar automáticamente. Introduce el servidor y token cuando corresponda.
 Git > Bitbucket — Repositorios permite consultar espacios o proyectos, crear repositorios, copiar su URL HTTPS y abrirlos en la web. Configura primero Bitbucket en engranaje Configurar AOUpdate (barra superior derecha) > Integraciones. Cloud admite consulta, creación, fusión y rechazo de Pull Requests desde el repositorio seleccionado. Hay soporte de Server / Data Center, pero su funcionamiento en un servidor real aún no se ha validado.
 

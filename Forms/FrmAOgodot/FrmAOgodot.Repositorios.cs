@@ -228,7 +228,64 @@ namespace AOUpdate
                 SelectedPath = Directory.Exists(repoPath) ? repoPath : ""
             };
             if (selector.ShowDialog(this) == DialogResult.OK)
-                RegistrarRepositorio(selector.SelectedPath);
+                AgregarCarpetaElegida(selector.SelectedPath);
+        }
+
+        // Ruta bajo el clic derecho; no cambia la selección para no activar ese repositorio.
+        private string? rutaMenuRepositorio;
+
+        private void menuRepositorios_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            int indice = listaRepositorios.IndexFromPoint(listaRepositorios.PointToClient(Cursor.Position));
+            rutaMenuRepositorio = indice >= 0 && indice < config.Repositorios.Count ? config.Repositorios[indice] : null;
+            if (rutaMenuRepositorio == null) { e.Cancel = true; return; }
+            bool existe = Directory.Exists(rutaMenuRepositorio);
+            menuAbrirCarpetaRepositorio.Enabled = existe;
+            menuAbrirCarpetaRepositorio.Text = existe ? "Ir a la carpeta" : "Ir a la carpeta (no existe)";
+            menuRepositorios.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(config.ModoOscuro));
+            // El renderizador solo pinta fondos: el texto toma el color que el tema dio al menú Archivo.
+            menuRepositorios.ForeColor = menuAbrirCarpetaRepositorio.ForeColor = abrirCarpetaDelRepoToolStripMenuItem.ForeColor;
+            menuRepositorios.ImageList = menuStrip1.ImageList;
+            menuAbrirCarpetaRepositorio.ImageKey = "folder";
+        }
+
+        private void menuAbrirCarpetaRepositorio_Click(object sender, EventArgs e)
+        {
+            string? ruta = rutaMenuRepositorio;
+            if (ruta == null) return;
+            if (!Directory.Exists(ruta))
+            {
+                AddLine("error", "ERROR: La carpeta no existe: " + ruta);
+                return;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = ruta.TrimEnd('\\'), UseShellExecute = true });
+                AddLine("folder", " Carpeta abierta: " + ruta);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
+            {
+                AddLine("error", "ERROR al abrir la carpeta: " + ex.Message);
+            }
+        }
+
+        // Carpeta elegida a mano: si aún no tiene Git, ofrece prepararla con el asistente de publicación.
+        private void AgregarCarpetaElegida(string ruta)
+        {
+            if (GitRepositoryCatalog.EsRepositorioLocal(ruta) || !Directory.Exists(ruta) || operacionGitCts != null)
+            {
+                RegistrarRepositorio(ruta);
+                return;
+            }
+            if (FrmDialogoTematico.Mostrar(this,
+                    "La carpeta " + ruta + " todavía no tiene Git.\n\n" +
+                    "¿Abrir el asistente Publicar proyecto para inicializarlo, crear el .gitignore y hacer el primer commit?\n" +
+                    "Al cerrarlo, la carpeta se añadirá a la lista si ya tiene Git.",
+                    "Carpeta sin Git", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+            using (var ventana = new FrmPublicarProyecto(ruta, config.ModoOscuro, usarCarpeta: true))
+                ReviewNavigation.Mostrar(this, ventana);
+            if (GitRepositoryCatalog.EsRepositorioLocal(ruta)) RegistrarRepositorio(ruta);
         }
         private void btnQuitarRepositorio_Click(object sender, EventArgs e)
         {

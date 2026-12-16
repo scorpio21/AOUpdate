@@ -32,7 +32,7 @@ namespace AOUpdate
                     return;
                 }
 
-                RegistrarRepositorio(fbd.SelectedPath);
+                AgregarCarpetaElegida(fbd.SelectedPath);
                 if (!string.Equals(repoPath, fbd.SelectedPath, StringComparison.OrdinalIgnoreCase)) return;
                 AddLine("success", "Ruta del repositorio actualizada.");
                 AddLine("info", repoPath);
