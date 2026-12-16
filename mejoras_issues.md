@@ -1,4 +1,4 @@
-## v1.0.18 - En desarrollo
+## v1.0.18 - 2026-12-16
 
 ### Icono en la barra de tareas (Issue #45)
 

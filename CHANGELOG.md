@@ -1,26 +1,25 @@
-## v1.0.18 - En desarrollo
+## v1.0.18 - 2026-12-16
 
 ### Icono en la barra de tareas (Issue #45)
 
-- Causa: `ReviewNavigation.Mostrar` oculta a propósito la ventana anterior (también la principal) mientras la siguiente está abierta. Si la siguiente estaba diseñada como diálogo (`ShowInTaskbar = false`), AOUpdate se quedaba sin ningún botón en la barra de tareas. Afectaba a Commit + Push, Cambiar rama, Configuración, Acerca de, Publicar proyecto y Crear repositorio en GitHub.
-- Corrección: la ventana siguiente hereda el botón de la anterior oculta. Se conserva la ocultación; si la anterior no tenía botón (diálogo interno sobre una ventana visible) no se añade otro, así que no hay botones duplicados. Cada ventana muestra su icono personalizado. Mismo criterio que ya aplicaba el Gestor de iconos.
-- Una prueba de regresión nueva (1481 pruebas), cero errores y advertencias en Debug y Release. Validado en Windows (15-12-2026): las seis ventanas mantienen un único botón con su propio icono; los diálogos internos de Commit + Push no añaden otro botón, Releases y tags sigue con uno solo y tras Windows + D la ventana se recupera desde la barra de tareas.
-
-### Configuración tras ejecutar como administrador
-
-- Antes, si AOUpdate instalado en Program Files se abría una vez como administrador, creaba `Configuracion` junto al ejecutable; en los arranques normales no podía escribir en ella y no llegaba a iniciarse («No se pudo preparar la configuración»). Lo cambiado en la sesión elevada quedaba solo en esa carpeta.
-- Ahora, como administrador, no se crea una carpeta portable nueva: se usa AppData, y una instalación portable real la crea en el siguiente arranque normal migrando desde AppData.
-- Si la carpeta ya existe sin permiso de escritura y AppData era el almacén alternativo (marca `.migracion-v1`), AOUpdate vuelve a AppData y copia los archivos que falten, sin sobrescribir los existentes. Una instalación portable real en solo lectura sin AppData previa sigue deteniendo el arranque.
-- El aviso «No se puede escribir junto al ejecutable…» solo se muestra la primera vez (marca `.aviso-appdata-v1` en AppData); antes salía en cada arranque con la instalación en Program Files.
-- Seis pruebas nuevas, cuatro de ellas con carpetas sin permiso de escritura: 1496 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 9) actualizado y quitada la marca «en validación» de «Diálogos comunes».
+- Commit + Push, Cambiar rama, Configuración, Acerca de, Publicar proyecto y Crear repositorio en GitHub ya muestran su propio botón en la barra de tareas mientras la ventana principal está oculta. Antes AOUpdate se quedaba sin ningún botón y no se podía recuperar la ventana tras minimizar o cambiar de aplicación.
+- Sin botones duplicados: los diálogos internos que se abren sobre una ventana visible no añaden otro.
 
 ### Aviso de actualización: «Omitir esta versión»
 
-- Nuevo botón en el aviso automático al iniciar. Guarda esa versión en la configuración (`VersionOmitida`) y deja de avisar de ella en los siguientes arranques; si se publica una posterior, el aviso vuelve. «Más tarde» sigue avisando en el siguiente inicio.
+- Nuevo botón en el aviso automático al iniciar. Deja de avisar de esa versión en los siguientes arranques; si se publica una posterior, el aviso vuelve. «Más tarde» sigue avisando en el siguiente inicio.
 - Ayuda > Buscar actualizaciones no tiene en cuenta la versión omitida: siempre muestra la última y permite instalarla.
-- Botón definido en el diseñador, oculto fuera del aviso automático y durante la descarga; icono personalizable, ToolTip y ambos temas. Las configuraciones anteriores empiezan sin versión omitida.
-- Nueve pruebas nuevas (comparación de versiones, compatibilidad de la configuración y cableado del aviso): 1490 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 10) actualizado. Validado en Windows (15-12-2026): el aviso muestra el botón, tras omitir la v1.0.17 no vuelve a avisar al iniciar y Ayuda > Buscar actualizaciones la sigue ofreciendo sin el botón.
 
+### Configuración tras ejecutar como administrador
+
+- Instalado en Program Files, abrir AOUpdate una vez como administrador ya no impide los arranques normales. Antes se creaba la configuración junto al ejecutable y después AOUpdate no se iniciaba («No se pudo preparar la configuración»).
+- Quien ya tenía el problema recupera el arranque automáticamente: AOUpdate vuelve a la configuración de AppData y copia los archivos que falten, sin sobrescribir ninguno.
+- El aviso «No se puede escribir junto al ejecutable…» solo se muestra la primera vez.
+
+### Manual y calidad
+
+- Manual (texto y CHM) actualizado: capítulo 9 (configuración) y capítulo 10 (aviso de actualización).
+- 1496 pruebas correctas, cero errores y advertencias en Debug y Release. Validado en Windows.
 ## v1.0.17 - 2026-12-15
 
 ### Centro GitHub: creación de releases (Issue #37)

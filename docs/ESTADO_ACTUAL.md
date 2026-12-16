@@ -11,13 +11,13 @@
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
 - **Última versión publicada:** v1.0.17 (15-12-2026, tag sobre `926a6e1`), con instalador y ZIP portable y single-file. Es la latest.
-- **Versión en desarrollo:** v1.0.18 (`AOUpdate.csproj` e `installer.iss`; sección «En desarrollo» abierta en el CHANGELOG).
+- **Versión preparada para publicar:** v1.0.18 (16-12-2026). CHANGELOG cerrado con fecha y notas para el usuario; README, `Manual.txt` y CHM en v1.0.18. Falta lanzar el workflow con la versión `1.0.18`.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
-- **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, versión `1.0.17`) compila, genera instalador y ZIP, crea el tag `v1.0.17` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
+- **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
 ## Fuentes de verdad (leer antes de trabajar)
 
-1. `CHANGELOG.md`, sección «v1.0.18 - En desarrollo»
+1. `CHANGELOG.md`, sección «v1.0.18 - 2026-12-16»
 2. `mejoras_issues.md`, la misma sección y el historial de cada issue
 3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio
 4. `docs/AuditoriaDialogos.md`: diálogos temáticos
@@ -70,8 +70,12 @@
 
 ## Mejoras propuestas, sin issue todavía
 
-1. **Opción «Omitir esta versión» en el aviso automático.** Ahora «Más tarde» vuelve a avisar en cada arranque.
+1. ~~**Opción «Omitir esta versión» en el aviso automático.**~~ Hecho en v1.0.18.
 2. ~~**Configuración en Program Files tras una ejecución elevada.**~~ Corregido en v1.0.18 (`Preparar`, parámetro `elevado` = `Environment.IsPrivilegedProcess`): como administrador no se crea una carpeta portable nueva; una carpeta existente sin escritura con AppData marcada vuelve a AppData y recupera lo que falte. En realidad el fallo impedía arrancar. Pendiente: prueba real con una instalación en Program Files. El aviso «No se puede escribir junto al ejecutable…» de `Program.cs` ya solo sale la primera vez (`RegistrarAvisoAppData`, marca `.aviso-appdata-v1` en AppData).
+
+## Issues en GitHub
+
+- Sin issues abiertas (16-12-2026). #44 (botones LaVolpe) y #24 (Windows Hello) cerradas como no planificadas por decisión del usuario; #24 se puede reabrir si AOUpdate pasa a usarse en equipos compartidos.
 
 ## Normas de trabajo
 

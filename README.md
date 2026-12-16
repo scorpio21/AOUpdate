@@ -2,7 +2,7 @@
 
 Cliente gráfico de Git para Windows, desarrollado en C# con .NET 10 y WinForms. Centraliza la gestión de repositorios, la revisión de código y las integraciones con plataformas de desarrollo.
 
-**Versión actual:** v1.0.17 (15 de diciembre de 2026) · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
+**Versión actual:** v1.0.18 (16 de diciembre de 2026) · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases)
 
 <p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
@@ -41,7 +41,7 @@ dotnet build AOUpdate.csproj
 dotnet test Tests/AOUpdate.Tests.csproj --framework net10.0
 ```
 
-Última validación en Windows: **1480 pruebas correctas**, cero errores y advertencias en Debug y Release (15 de diciembre de 2026, v1.0.17). Diseñador, creación de releases y aviso de token caducado validados en Windows.
+Última validación en Windows: **1496 pruebas correctas**, cero errores y advertencias en Debug y Release (16 de diciembre de 2026, v1.0.18). Botón en la barra de tareas, «Omitir esta versión» y actualización real validados en Windows.
 
 Editor Markdown de GitHub (#40): desde Herramientas > GitHub — Gestión de Issues, o desde Gestionar Issue > Editar contenido. Vista previa local sin HTML activo ni carga remota; creación, edición, pegado, refresco automático y ambos temas validados en Windows.
 
@@ -53,4 +53,4 @@ Editor Markdown de GitHub (#40): desde Herramientas > GitHub — Gestión de Iss
 - [Mejoras e issues](mejoras_issues.md) — registro técnico y validaciones.
 - [Incidencias y sugerencias](https://github.com/scorpio21/AOUpdate/issues).
 
-La v1.0.17 incorpora la creación de releases con Markdown y adjuntos desde Herramientas > GitHub — Releases y tags; empieza como borrador para evitar publicaciones incompletas.
+La v1.0.18 mantiene el botón de AOUpdate en la barra de tareas en todas las ventanas, añade «Omitir esta versión» al aviso de actualización y evita que una ejecución como administrador bloquee los arranques normales.
