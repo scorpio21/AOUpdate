@@ -22,6 +22,10 @@
 - Con la opción activa, **Generar** envía a Ollama el borrador sin IA, el `git diff` de los archivos marcados (recortado a 12.000 caracteres) y el principio de los archivos nuevos, y muestra el mensaje redactado. El botón pasa a **Cancelar** mientras genera; límite de 3 minutos. Si Ollama falla (cerrado, modelo ausente, tiempo agotado), avisa del motivo y deja el borrador sin IA.
 - Probado con Ollama real y `qwen2.5:7b` en este equipo. Manual: sección «Generar con IA local (Ollama)» del capítulo 2 con los pasos de instalación, configuración, uso y problemas, y dos capturas; capítulo 9 la enlaza. Índice y contenido del CHM actualizados.
 - Veintidós pruebas nuevas (cliente de Ollama, sección del diseñador y flujo de cancelación): 1539 pruebas, cero errores y advertencias.
+### Tema oscuro: botones desactivados legibles
+
+- Durante una operación Git (por ejemplo al subir un commit) los botones de la barra principal se desactivan. Como llevan icono, el repintado del tema los saltaba y Windows pintaba su texto en gris oscuro, ilegible en tema oscuro. Ahora el tema también repinta los botones con el icono antes del texto: icono atenuado y texto al 60 % del color del tema, legible en claro y oscuro. Dos pruebas nuevas.
+
 ### Publicación de versiones
 
 - El workflow `build-and-release` comprueba antes de compilar que la cabecera de la versión en el CHANGELOG lleva fecha (`## vX.Y.Z - AAAA-MM-DD`); si dice «En desarrollo», se detiene sin publicar nada.

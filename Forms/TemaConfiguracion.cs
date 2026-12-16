@@ -196,12 +196,43 @@ namespace AOUpdate
         private static void PintarDeshabilitado(object sender, PaintEventArgs e)
         {
             var boton = (Button)sender;
-            if (boton.Enabled || boton.Image != null || boton.ImageList != null || SystemInformation.HighContrast) return;
+            if (boton.Enabled || boton.ImageList != null || SystemInformation.HighContrast) return;
+            // Con icono solo se sabe repetir la disposición «icono antes del texto» (barra principal);
+            // en otros casos se deja el dibujo de Windows.
+            if (boton.Image != null && boton.TextImageRelation != TextImageRelation.ImageBeforeText) return;
             var area = Rectangle.Inflate(boton.ClientRectangle, -2, -2);
             if (area.Width <= 0 || area.Height <= 0) return;
             using var fondo = new SolidBrush(boton.BackColor);
             e.Graphics.FillRectangle(fondo, area);
-            TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, area, boton.ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis);
+            // Windows pinta el texto desactivado con un gris oscuro que no se lee en tema oscuro.
+            Color texto = ColorDeshabilitado(boton.ForeColor, boton.BackColor);
+            const TextFormatFlags formato = TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine;
+            if (boton.Image == null)
+            {
+                TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, area, texto, formato);
+                return;
+            }
+            var imagen = boton.Image;
+            int separacion = Math.Max(2, (int)Math.Round(4 * boton.DeviceDpi / 96.0));
+            Size medida = TextRenderer.MeasureText(e.Graphics, boton.Text, boton.Font, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            int ancho = Math.Min(area.Width, imagen.Width + separacion + medida.Width);
+            int x = area.X + (area.Width - ancho) / 2;
+            int y = area.Y + (area.Height - imagen.Height) / 2;
+            using (var atributos = new System.Drawing.Imaging.ImageAttributes())
+            {
+                atributos.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.5f });
+                e.Graphics.DrawImage(imagen, new Rectangle(x, y, imagen.Width, imagen.Height), 0, 0, imagen.Width, imagen.Height, GraphicsUnit.Pixel, atributos);
+            }
+            var zonaTexto = Rectangle.FromLTRB(x + imagen.Width + separacion, area.Top, area.Right, area.Bottom);
+            if (zonaTexto.Width > 0)
+                TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, zonaTexto, texto,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
         }
+
+        /// <summary>Texto atenuado que sigue siendo legible: 60 % del color del texto sobre el fondo.</summary>
+        internal static Color ColorDeshabilitado(Color texto, Color fondo) => Color.FromArgb(
+            fondo.R + (int)((texto.R - fondo.R) * 0.6f),
+            fondo.G + (int)((texto.G - fondo.G) * 0.6f),
+            fondo.B + (int)((texto.B - fondo.B) * 0.6f));
     }
 }
