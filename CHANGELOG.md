@@ -1,40 +1,29 @@
-## v1.0.19 - En desarrollo
+## v1.0.19 - 2026-12-16
 
-### Carpeta sin Git al añadir un repositorio
+### Subir cambios: botón «Generar»
 
-- Si con Añadir o Archivo > Elegir ruta del repo se elige una carpeta que todavía no tiene Git, AOUpdate ya no se limita a rechazarla: pregunta si se quiere abrir el asistente Publicar proyecto con esa carpeta (No es la respuesta predeterminada).
-- El asistente se abre con la carpeta elegida, aunque recordara otra de un uso anterior. Al cerrarlo, la carpeta se añade a la lista si ya tiene Git.
-- Tres pruebas nuevas: 1499 pruebas, cero errores y advertencias en Debug y Release. Pendiente de probar en Windows.
+- Nuevo botón junto al mensaje del commit que propone un borrador a partir de los archivos marcados y de las líneas cambiadas (git diff): tipo (feat, fix, docs, test o chore), título y lista de archivos nuevos, modificados, renombrados y eliminados.
+- Opcional, con IA local: en Configurar AOUpdate > IA local puedes activar Ollama para que redacte el mensaje con un modelo de tu propio equipo (recomendado `qwen2.5:7b`). El código no sale del PC. Mientras genera, el botón permite cancelar; si Ollama no responde, se usa el borrador sin IA.
+- Si ya hay un mensaje escrito, pide confirmación antes de reemplazarlo.
+
+### Proyectos nuevos sin Git
+
+- Al elegir con Añadir (o Archivo > Elegir ruta del repo) una carpeta que todavía no tiene Git, AOUpdate ofrece abrir el asistente Publicar proyecto con esa carpeta. Al cerrarlo, la carpeta se añade a la lista si ya tiene Git.
 
 ### Lista de repositorios: «Ir a la carpeta»
 
-- Clic derecho sobre un repositorio de la lista > «Ir a la carpeta» abre su carpeta en el Explorador sin cambiar el repositorio activo. Si la carpeta ya no existe, la opción aparece desactivada.
-- Menú definido en el diseñador, con ToolTip, icono de carpeta y tema claro u oscuro. Dos pruebas nuevas: 1501 pruebas, cero errores y advertencias. Pendiente de probar en Windows.
-### Subir cambios: botón «Generar»
+- Clic derecho sobre un repositorio > «Ir a la carpeta» abre su carpeta en el Explorador sin cambiar el repositorio activo. Si la carpeta ya no existe, la opción aparece desactivada.
 
-- Nuevo botón junto al mensaje del commit. Propone un borrador sin IA a partir de los archivos marcados y de `git diff --numstat`: tipo (feat, fix, docs, test o chore) según los archivos, un título con los archivos de código más cambiados y la lista de archivos nuevos, modificados, renombrados y eliminados con sus líneas (+/-).
-- No envía nada fuera del equipo. Si ya hay un mensaje escrito, pide confirmación (No por defecto) antes de reemplazarlo. El título queda seleccionado para retocarlo.
-- Un formulario y su `.Designer` cuentan como uno solo en el título, y los archivos nuevos sin seguimiento cuentan sus líneas leyéndolas del disco (texto de hasta 1 MB), ya que `git diff` no los incluye.
-- Definido en el diseñador, con icono personalizable, ToolTip y ambos temas. Quince pruebas nuevas: 1516 pruebas, cero errores y advertencias. Probado en Windows.
-### Subir cambios: «Generar» con IA local (Ollama)
+### Tema oscuro
 
-- Nueva sección **Configurar AOUpdate > IA local**: interruptor «Usar Ollama al pulsar Generar», servidor (por defecto `http://127.0.0.1:11434`; solo se admiten direcciones de este equipo), modelo con **Cargar modelos** (consulta `/api/tags` y propone `qwen2.5:7b`) y **Probar**. Desactivada por defecto.
-- Con la opción activa, **Generar** envía a Ollama el borrador sin IA, el `git diff` de los archivos marcados (recortado a 12.000 caracteres) y el principio de los archivos nuevos, y muestra el mensaje redactado. El botón pasa a **Cancelar** mientras genera; límite de 3 minutos. Si Ollama falla (cerrado, modelo ausente, tiempo agotado), avisa del motivo y deja el borrador sin IA.
-- Probado con Ollama real y `qwen2.5:7b` en este equipo. Manual: sección «Generar con IA local (Ollama)» del capítulo 2 con los pasos de instalación, configuración, uso y problemas, y dos capturas; capítulo 9 la enlaza. Índice y contenido del CHM actualizados.
-- Veintidós pruebas nuevas (cliente de Ollama, sección del diseñador y flujo de cancelación): 1539 pruebas, cero errores y advertencias.
-### Tema oscuro: botones desactivados legibles
+- Los botones de la barra principal se leen bien mientras dura una operación Git (por ejemplo al subir un commit); antes su texto salía en negro.
 
-- Durante una operación Git (por ejemplo al subir un commit) los botones de la barra principal se desactivan. Como llevan icono, el repintado del tema los saltaba y Windows pintaba su texto en gris oscuro, ilegible en tema oscuro. Ahora el tema también repinta los botones con el icono antes del texto: icono atenuado y texto al 60 % del color del tema, legible en claro y oscuro. Dos pruebas nuevas.
+### Publicación y manual
 
-### Publicación de versiones
+- Las descargas incluyen un solo ZIP portable (el segundo ZIP era idéntico).
+- Manual (texto y CHM): «Proyecto nuevo sin Git» (capítulo 4), «Generar mensaje de commit» y «Generar con IA local (Ollama)» con capturas (capítulo 2), y el menú «Ir a la carpeta» (capítulo 1).
+- 1541 pruebas correctas, cero errores y advertencias en Debug y Release.
 
-- El workflow `build-and-release` comprueba antes de compilar que la cabecera de la versión en el CHANGELOG lleva fecha (`## vX.Y.Z - AAAA-MM-DD`); si dice «En desarrollo», se detiene sin publicar nada.
-- La sección de notas se busca por coincidencia exacta (antes «v1.0.1» podía encontrar «v1.0.18»).
-- Se publica un solo ZIP portable: el antiguo `win-x64_singlefile.zip` era idéntico a `Portable.zip`.
-
-### Manual
-
-- Capítulo 4: nueva sección «Proyecto nuevo sin Git» con los siete pasos del asistente. Capítulo 1: remite a ella al añadir una carpeta sin Git. Capítulo 2: nueva sección «Generar mensaje de commit» que explica cómo se construye el borrador. Índice y contenido del CHM actualizados.
 ## v1.0.18 - 2026-12-16
 
 ### Icono en la barra de tareas (Issue #45)

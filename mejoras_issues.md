@@ -1,4 +1,4 @@
-## v1.0.19 - En desarrollo
+## v1.0.19 - 2026-12-16
 
 ### Carpeta sin Git al añadir un repositorio
 
@@ -24,7 +24,7 @@
 - Veintidós pruebas nuevas (cliente de Ollama, sección del diseñador y flujo de cancelación): 1539 pruebas, cero errores y advertencias.
 ### Tema oscuro: botones desactivados legibles
 
-- Durante una operación Git (por ejemplo al subir un commit) los botones de la barra principal se desactivan. Como llevan icono, el repintado del tema los saltaba y Windows pintaba su texto en gris oscuro, ilegible en tema oscuro. Ahora el tema también repinta los botones con el icono antes del texto: icono atenuado y texto al 60 % del color del tema, legible en claro y oscuro. Dos pruebas nuevas.
+- Durante una operación Git (por ejemplo al subir un commit) los botones de la barra principal se desactivan. Como llevan icono, el repintado del tema los saltaba y Windows pintaba su texto en gris oscuro, ilegible en tema oscuro. Ahora el tema también repinta los botones con el icono antes del texto: icono atenuado y texto al 60 % del color del tema, legible en claro y oscuro. Dos pruebas nuevas. Probado en Windows al subir un commit.
 
 ### Publicación de versiones
 

@@ -10,14 +10,14 @@
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Última versión publicada:** v1.0.18 (16-12-2026, tag sobre `f69dc99`), con instalador y ZIP portable y single-file. Es la latest.
-- **Versión en desarrollo:** v1.0.19 (`AOUpdate.csproj` e `installer.iss`; sección «En desarrollo» abierta en el CHANGELOG). Hecho: aviso para carpetas sin Git que abre el asistente Publicar proyecto, comprobación de la cabecera del CHANGELOG en el workflow, un solo ZIP portable sección «Proyecto nuevo sin Git» en el capítulo 4 «Ir a la carpeta» con clic derecho en la lista de repositorios y botón «Generar» (mensaje de commit sin IA desde git diff, u Ollama local opcional en Configurar AOUpdate > IA local) en Subir cambios. Pendiente: probar en Windows la carpeta sin Git, el menú contextual y el botón Generar.
+- **Última versión publicada:** v1.0.18 (16-12-2026, tag sobre `f69dc99`). Es la latest.
+- **Versión preparada para publicar:** v1.0.19 (16-12-2026; cabecera con fecha en el CHANGELOG). Incluye: botón «Generar» en Subir cambios (sin IA desde git diff, u Ollama local opcional en Configurar AOUpdate > IA local), aviso para carpetas sin Git que abre el asistente Publicar proyecto, «Ir a la carpeta» con clic derecho en la lista de repositorios, botones legibles en tema oscuro durante las operaciones, comprobación de la cabecera del CHANGELOG en el workflow y un solo ZIP portable. 1541 pruebas, cero advertencias.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
 ## Fuentes de verdad (leer antes de trabajar)
 
-1. `CHANGELOG.md`, sección «v1.0.19 - En desarrollo»
+1. `CHANGELOG.md`, sección «v1.0.19 - 2026-12-16»
 2. `mejoras_issues.md`, la misma sección y el historial de cada issue
 3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio
 4. `docs/AuditoriaDialogos.md`: diálogos temáticos
