@@ -10,6 +10,12 @@
 
 - Clic derecho sobre un repositorio de la lista > «Ir a la carpeta» abre su carpeta en el Explorador sin cambiar el repositorio activo. Si la carpeta ya no existe, la opción aparece desactivada.
 - Menú definido en el diseñador, con ToolTip, icono de carpeta y tema claro u oscuro. Dos pruebas nuevas: 1501 pruebas, cero errores y advertencias. Pendiente de probar en Windows.
+### Subir cambios: botón «Generar»
+
+- Nuevo botón junto al mensaje del commit. Propone un borrador sin IA a partir de los archivos marcados y de `git diff --numstat`: tipo (feat, fix, docs, test o chore) según los archivos, un título con los archivos de código más cambiados y la lista de archivos nuevos, modificados, renombrados y eliminados con sus líneas (+/-).
+- No envía nada fuera del equipo. Si ya hay un mensaje escrito, pide confirmación (No por defecto) antes de reemplazarlo. El título queda seleccionado para retocarlo.
+- Un formulario y su `.Designer` cuentan como uno solo en el título, y los archivos nuevos sin seguimiento cuentan sus líneas leyéndolas del disco (texto de hasta 1 MB), ya que `git diff` no los incluye.
+- Definido en el diseñador, con icono personalizable, ToolTip y ambos temas. Quince pruebas nuevas: 1516 pruebas, cero errores y advertencias. Probado en Windows.
 ### Publicación de versiones
 
 - El workflow `build-and-release` comprueba antes de compilar que la cabecera de la versión en el CHANGELOG lleva fecha (`## vX.Y.Z - AAAA-MM-DD`); si dice «En desarrollo», se detiene sin publicar nada.
@@ -18,7 +24,7 @@
 
 ### Manual
 
-- Capítulo 4: nueva sección «Proyecto nuevo sin Git» con los siete pasos del asistente. Capítulo 1: remite a ella al añadir una carpeta sin Git. Índice y contenido del CHM actualizados.
+- Capítulo 4: nueva sección «Proyecto nuevo sin Git» con los siete pasos del asistente. Capítulo 1: remite a ella al añadir una carpeta sin Git. Capítulo 2: nueva sección «Generar mensaje de commit» que explica cómo se construye el borrador. Índice y contenido del CHM actualizados.
 ## v1.0.18 - 2026-12-16
 
 ### Icono en la barra de tareas (Issue #45)

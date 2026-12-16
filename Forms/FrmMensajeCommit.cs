@@ -56,12 +56,17 @@ namespace AOUpdate
         public string[] ArchivosSeleccionados => GitCommitFileSelection.RutasSeleccionadas(
             listaArchivos.CheckedItems.Cast<GitCommitFileSelection.Item>());
 
-        public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "")
+        private readonly string carpetaRepositorio;
+        private CancellationTokenSource generarCts;
+
+        public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "",
+            string carpetaRepositorio = "")
         {
             InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoTokenIssue();
             Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
             this.remoteGitHub = remoteGitHub;
+            this.carpetaRepositorio = carpetaRepositorio;
             // El PAT de Configuración es el predeterminado; cualquier edición aquí es temporal.
             // Nunca se registra, se exporta ni se añade al mensaje de commit.
             try { txtTokenIssue.Text = ConfigGit.CargarTokenHabitual() ?? ""; }
@@ -87,6 +92,7 @@ namespace AOUpdate
             };
             FormClosed += (_, _) =>
             {
+                generarCts?.Cancel();
                 CancelarConsultaPendiente();
                 clienteIssues.Dispose();
             };
@@ -111,15 +117,65 @@ namespace AOUpdate
             ayuda.SetToolTip(btnDetallesIssue, "Muestra los detalles de la incidencia consultada.", "Detalles");
             ayuda.SetToolTip(btnAbrirIssue, "Abre la incidencia consultada en el navegador.", "Abrir GitHub");
             ayuda.SetToolTip(btnConsultarJira, "Abre la consulta de incidencias de Jira.", "Consultar Jira");
+            ayuda.SetToolTip(btnGenerarMensaje, "Propone un mensaje a partir de los archivos marcados y las líneas cambiadas (git diff), sin IA. Revisa y ajusta el título antes de subir.", "Generar mensaje");
             ayuda.SetToolTip(btnSubir, "Valida el mensaje y los archivos seleccionados antes de confirmar el commit y push.", "Subir");
             ayuda.SetToolTip(btnCancelar, "Cierra sin realizar commit ni push.", "Cancelar");
             Disposed += (_, _) => ayuda.Dispose();
-            foreach (var boton in new[] { btnConsultarIssue, btnListarIssues, btnCopiarTokenIssue, btnVerTokenIssue, btnDetallesIssue, btnAbrirIssue, btnConsultarJira, btnSubir, btnCancelar })
+            foreach (var boton in new[] { btnGenerarMensaje, btnConsultarIssue, btnListarIssues, btnCopiarTokenIssue, btnVerTokenIssue, btnDetallesIssue, btnAbrirIssue, btnConsultarJira, btnSubir, btnCancelar })
                 boton.FlatStyle = FlatStyle.Flat;
             TemaConfiguracion.Aplicar(this, modoOscuro);
             IconosBotonesSecundarios.Aplicar(this, PreferenciasIconos.Cargar(IconosPersonalizadosVentana.Ruta));
             ActualizarIconoTokenIssue();
             btnSubir.Click += ValidarAntesDeSubir;
+        }
+
+        // Borrador sin IA: archivos marcados + git diff --numstat. Nunca sustituye un mensaje escrito sin confirmación.
+        private async void btnGenerarMensaje_Click(object sender, EventArgs e)
+        {
+            var marcados = listaArchivos.CheckedItems.Cast<GitCommitFileSelection.Item>().ToList();
+            if (marcados.Count == 0)
+            {
+                FrmDialogoTematico.Mostrar(this, "Marca al menos un archivo para generar el mensaje.", "Generar mensaje",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!string.IsNullOrWhiteSpace(txtMensaje.Text) &&
+                FrmDialogoTematico.Mostrar(this, "¿Reemplazar el mensaje escrito por uno generado?", "Generar mensaje",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            IReadOnlyDictionary<string, GitCommitMessageGenerator.Lineas> lineas = new Dictionary<string, GitCommitMessageGenerator.Lineas>();
+            if (System.IO.Directory.Exists(carpetaRepositorio))
+            {
+                generarCts?.Cancel();
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                generarCts = cts;
+                btnGenerarMensaje.Enabled = false;
+                try
+                {
+                    var args = new List<string> { "diff", "--numstat", "--no-renames", "HEAD", "--" };
+                    args.AddRange(GitCommitFileSelection.RutasSeleccionadas(marcados));
+                    var r = await GitProcessRunner.RunAsync(carpetaRepositorio, cts.Token, args.ToArray());
+                    // Sin HEAD (primer commit) o con error, se genera sin recuento de líneas.
+                    if (r.ExitCode == 0) lineas = GitCommitMessageGenerator.ParsearNumstat(r.Output);
+                }
+                catch (OperationCanceledException) { if (IsDisposed) return; }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { }
+                finally
+                {
+                    if (ReferenceEquals(generarCts, cts)) generarCts = null;
+                    if (!IsDisposed) btnGenerarMensaje.Enabled = true;
+                }
+            }
+            if (IsDisposed) return;
+            var todas = GitCommitMessageGenerator.ContarLineasNuevas(carpetaRepositorio, marcados);
+            foreach (var par in lineas) todas[par.Key] = par.Value;
+            lineas = todas;
+            txtMensaje.Text = GitCommitMessageGenerator.Generar(marcados, lineas);
+            txtMensaje.Focus();
+            // Selecciona el título para retocarlo directamente.
+            int fin = txtMensaje.Text.IndexOf('\r');
+            txtMensaje.Select(0, fin < 0 ? txtMensaje.TextLength : fin);
         }
 
         // No conservar una referencia a CancellationTokenSource una vez liberado.

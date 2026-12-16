@@ -7,6 +7,8 @@ namespace AOUpdate
     {
         private System.ComponentModel.IContainer components = null;
         private Label lblMensaje;
+        private Button btnGenerarMensaje;
+        private Panel panelMensaje;
         private TextBoxMensajeCommit txtMensaje;
         private Label lblArchivos;
         private CheckedListBox listaArchivos;
@@ -43,6 +45,8 @@ namespace AOUpdate
         private void InitializeComponent()
         {
             lblMensaje = new Label();
+            btnGenerarMensaje = new Button();
+            panelMensaje = new Panel();
             txtMensaje = new TextBoxMensajeCommit();
             lblArchivos = new Label();
             listaArchivos = new CheckedListBox();
@@ -69,15 +73,34 @@ namespace AOUpdate
             btnCancelar = new Button();
             tabla = new TableLayoutPanel();
             botones = new FlowLayoutPanel();
+            panelMensaje.SuspendLayout();
             tabla.SuspendLayout();
             botones.SuspendLayout();
             SuspendLayout();
             //
             // lblMensaje
             //
-            lblMensaje.AutoSize = true;
+            lblMensaje.AutoSize = false;
+            lblMensaje.Dock = DockStyle.Fill;
+            lblMensaje.Name = "lblMensaje";
             lblMensaje.Text = "Mensaje del commit (Enter: nueva línea; Ctrl+Enter: confirmar subida):";
-            lblMensaje.Anchor = AnchorStyles.Left;
+            lblMensaje.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // btnGenerarMensaje: borrador sin IA a partir de los archivos marcados y git diff
+            //
+            btnGenerarMensaje.Dock = DockStyle.Right;
+            btnGenerarMensaje.Name = "btnGenerarMensaje";
+            btnGenerarMensaje.Size = new Size(100, 28);
+            btnGenerarMensaje.Text = "Generar";
+            btnGenerarMensaje.Click += btnGenerarMensaje_Click;
+            //
+            // panelMensaje
+            //
+            panelMensaje.Dock = DockStyle.Fill;
+            panelMensaje.Margin = new Padding(0);
+            panelMensaje.Name = "panelMensaje";
+            panelMensaje.Controls.Add(lblMensaje);
+            panelMensaje.Controls.Add(btnGenerarMensaje);
             //
             // txtMensaje
             //
@@ -217,7 +240,7 @@ namespace AOUpdate
             tabla.Dock = DockStyle.Fill;
             tabla.Padding = new Padding(12);
             tabla.RowCount = 10;
-            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
+            tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
@@ -227,7 +250,7 @@ namespace AOUpdate
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
             tabla.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
-            tabla.Controls.Add(lblMensaje, 0, 0);
+            tabla.Controls.Add(panelMensaje, 0, 0);
             tabla.Controls.Add(txtMensaje, 0, 1);
             tabla.Controls.Add(lblArchivos, 0, 2);
             tabla.Controls.Add(listaArchivos, 0, 3);
@@ -251,6 +274,7 @@ namespace AOUpdate
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Text = "Subir cambios";
+            panelMensaje.ResumeLayout(false);
             tabla.ResumeLayout(false);
             tabla.PerformLayout();
             botones.ResumeLayout(false);

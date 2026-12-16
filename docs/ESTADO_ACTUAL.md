@@ -11,7 +11,7 @@
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
 - **Última versión publicada:** v1.0.18 (16-12-2026, tag sobre `f69dc99`), con instalador y ZIP portable y single-file. Es la latest.
-- **Versión en desarrollo:** v1.0.19 (`AOUpdate.csproj` e `installer.iss`; sección «En desarrollo» abierta en el CHANGELOG). Hecho: aviso para carpetas sin Git que abre el asistente Publicar proyecto, comprobación de la cabecera del CHANGELOG en el workflow, un solo ZIP portable sección «Proyecto nuevo sin Git» en el capítulo 4 y «Ir a la carpeta» con clic derecho en la lista de repositorios. Pendiente: probar en Windows la carpeta sin Git y el menú contextual.
+- **Versión en desarrollo:** v1.0.19 (`AOUpdate.csproj` e `installer.iss`; sección «En desarrollo» abierta en el CHANGELOG). Hecho: aviso para carpetas sin Git que abre el asistente Publicar proyecto, comprobación de la cabecera del CHANGELOG en el workflow, un solo ZIP portable sección «Proyecto nuevo sin Git» en el capítulo 4 «Ir a la carpeta» con clic derecho en la lista de repositorios y botón «Generar» (mensaje de commit sin IA desde git diff) en Subir cambios. Pendiente: probar en Windows la carpeta sin Git, el menú contextual y el botón Generar.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 

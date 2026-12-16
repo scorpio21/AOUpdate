@@ -11,6 +11,7 @@
 </li>
 <li><object type="text/sitemap"><param name="Name" value="2. Trabajo diario con Git"><param name="Local" value="cap02.htm"><param name="ImageNumber" value="12"></object>
 <ul>
+<li><object type="text/sitemap"><param name="Name" value="Generar mensaje de commit"><param name="Local" value="cap02.htm#generar-mensaje"><param name="ImageNumber" value="30"></object></li>
 <li><object type="text/sitemap"><param name="Name" value="Comprobar, actualizar y publicar"><param name="Local" value="cap02.htm#referencia-visual"><param name="ImageNumber" value="30"></object></li>
 </ul>
 </li>

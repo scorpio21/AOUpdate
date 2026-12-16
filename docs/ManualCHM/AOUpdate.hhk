@@ -19,6 +19,7 @@
 <li><object type="text/sitemap"><param name="Name" value="Errores"><param name="Local" value="cap10.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Etiquetas GitHub"><param name="Local" value="cap04.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Fetch"><param name="Local" value="cap02.htm"></object>
+<li><object type="text/sitemap"><param name="Name" value="Generar mensaje de commit"><param name="Local" value="cap02.htm#generar-mensaje"></object>
 <li><object type="text/sitemap"><param name="Name" value="GitLab"><param name="Local" value="cap04.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="HTTP 403"><param name="Local" value="cap06.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Iconos"><param name="Local" value="cap08.htm"></object>
@@ -27,6 +28,7 @@
 <li><object type="text/sitemap"><param name="Name" value="Issues"><param name="Local" value="cap05.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="JavaScript"><param name="Local" value="cap07.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="Jira"><param name="Local" value="cap05.htm"></object>
+<li><object type="text/sitemap"><param name="Name" value="Mensaje de commit"><param name="Local" value="cap02.htm#generar-mensaje"></object>
 <li><object type="text/sitemap"><param name="Name" value="Merge Requests"><param name="Local" value="cap05.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="PAT"><param name="Local" value="cap09.htm"></object>
 <li><object type="text/sitemap"><param name="Name" value="PHP"><param name="Local" value="cap07.htm"></object>

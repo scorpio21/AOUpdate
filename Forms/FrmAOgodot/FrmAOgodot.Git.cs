@@ -808,7 +808,7 @@ namespace AOUpdate
             string[] rutasSeleccionadas;
             var remoto = EjecutarGit(repoPath, "remote", "get-url", "origin");
             using (var dialogo = new FrmMensajeCommit(archivos, config.ModoOscuro,
-                remoto.ExitCode == 0 ? remoto.Output.Trim() : ""))
+                remoto.ExitCode == 0 ? remoto.Output.Trim() : "", repoPath))
             {
                 if (ReviewNavigation.Mostrar(this, dialogo) != DialogResult.OK)
                 {
