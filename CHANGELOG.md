@@ -16,6 +16,12 @@
 - No envía nada fuera del equipo. Si ya hay un mensaje escrito, pide confirmación (No por defecto) antes de reemplazarlo. El título queda seleccionado para retocarlo.
 - Un formulario y su `.Designer` cuentan como uno solo en el título, y los archivos nuevos sin seguimiento cuentan sus líneas leyéndolas del disco (texto de hasta 1 MB), ya que `git diff` no los incluye.
 - Definido en el diseñador, con icono personalizable, ToolTip y ambos temas. Quince pruebas nuevas: 1516 pruebas, cero errores y advertencias. Probado en Windows.
+### Subir cambios: «Generar» con IA local (Ollama)
+
+- Nueva sección **Configurar AOUpdate > IA local**: interruptor «Usar Ollama al pulsar Generar», servidor (por defecto `http://127.0.0.1:11434`; solo se admiten direcciones de este equipo), modelo con **Cargar modelos** (consulta `/api/tags` y propone `qwen2.5:7b`) y **Probar**. Desactivada por defecto.
+- Con la opción activa, **Generar** envía a Ollama el borrador sin IA, el `git diff` de los archivos marcados (recortado a 12.000 caracteres) y el principio de los archivos nuevos, y muestra el mensaje redactado. El botón pasa a **Cancelar** mientras genera; límite de 3 minutos. Si Ollama falla (cerrado, modelo ausente, tiempo agotado), avisa del motivo y deja el borrador sin IA.
+- Probado con Ollama real y `qwen2.5:7b` en este equipo. Manual: sección «Generar con IA local (Ollama)» del capítulo 2 con los pasos de instalación, configuración, uso y problemas, y dos capturas; capítulo 9 la enlaza. Índice y contenido del CHM actualizados.
+- Veintidós pruebas nuevas (cliente de Ollama, sección del diseñador y flujo de cancelación): 1539 pruebas, cero errores y advertencias.
 ### Publicación de versiones
 
 - El workflow `build-and-release` comprueba antes de compilar que la cabecera de la versión en el CHANGELOG lleva fecha (`## vX.Y.Z - AAAA-MM-DD`); si dice «En desarrollo», se detiene sin publicar nada.

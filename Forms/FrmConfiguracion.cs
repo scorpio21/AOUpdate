@@ -38,7 +38,13 @@ namespace AOUpdate
             lstSecciones.SelectedIndex = 0;
             txtRutaRepo.TextChanged += (_, _) => ActualizarCambios();
             cmbRamaPorDefecto.TextChanged += (_, _) => ActualizarCambios();
-            foreach (var opcion in new[] { chkModoOscuro, chkIconosModernos, chkLogsEnTiempoReal, chkAutoScroll, chkConfirmarDestructivos, chkBuscarActualizacionesAlIniciar })
+            txtOllamaServidor.TextChanged += (_, _) => ActualizarCambios();
+            cmbOllamaModelo.TextChanged += (_, _) => ActualizarCambios();
+            ayudaCredenciales.SetToolTip(chkOllamaActivo, "Con la opción activada, Generar redacta el mensaje con el modelo local. Si falla, usa el borrador sin IA.");
+            ayudaCredenciales.SetToolTip(txtOllamaServidor, "Dirección de Ollama en este equipo. Solo se admiten localhost, 127.0.0.1 o ::1.");
+            ayudaCredenciales.SetToolTip(btnOllamaCargar, "Consulta a Ollama los modelos instalados en este equipo.");
+            ayudaCredenciales.SetToolTip(btnOllamaProbar, "Comprueba que Ollama responde y que el modelo elegido está instalado.");
+            foreach (var opcion in new[] { chkModoOscuro, chkIconosModernos, chkLogsEnTiempoReal, chkAutoScroll, chkConfirmarDestructivos, chkBuscarActualizacionesAlIniciar, chkOllamaActivo })
                 opcion.CheckedChanged += (_, _) => ActualizarCambios();
         }
 
@@ -57,7 +63,7 @@ namespace AOUpdate
 
         private void SeccionChanged(object sender, EventArgs e)
         {
-            var secciones = new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad, grpIntegraciones, grpExplorador };
+            var secciones = new[] { grpRepositorio, grpApariencia, grpRegistro, grpSeguridad, grpIntegraciones, grpOllama, grpExplorador };
             for (int i = 0; i < secciones.Length; i++) secciones[i].Visible = i == lstSecciones.SelectedIndex;
             if (lstSecciones.SelectedIndex >= 0) secciones[lstSecciones.SelectedIndex].BringToFront();
         }
@@ -81,7 +87,7 @@ namespace AOUpdate
                 e.Graphics.FillRectangle(marca, fila.X, fila.Y + 8, 3, Math.Max(1, fila.Height - 16));
             }
             Color texto = seleccionado && altoContraste ? SystemColors.HighlightText : lstSecciones.ForeColor;
-            string[] simbolos = { "\uE8B7", "\uE790", "\uE9D9", "\uE72E", "\uE774", "\uE770" };
+            string[] simbolos = { "\uE8B7", "\uE790", "\uE9D9", "\uE72E", "\uE774", "\uE99A", "\uE770" };
             using var iconFont = new Font("Segoe Fluent Icons", 15F);
             if (iconFont.Name != "Segoe Fluent Icons")
             {
@@ -100,7 +106,9 @@ namespace AOUpdate
                 chkModoOscuro.Checked != config.ModoOscuro || chkIconosModernos.Checked != config.IconosModernos ||
                 chkLogsEnTiempoReal.Checked != config.LogsEnTiempoReal || chkAutoScroll.Checked != config.AutoScroll ||
                 chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos ||
-                chkBuscarActualizacionesAlIniciar.Checked != config.BuscarActualizacionesAlIniciar;
+                chkBuscarActualizacionesAlIniciar.Checked != config.BuscarActualizacionesAlIniciar ||
+                chkOllamaActivo.Checked != config.OllamaActivo || txtOllamaServidor.Text != (config.OllamaServidor ?? "") ||
+                cmbOllamaModelo.Text != (config.OllamaModelo ?? "");
             lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
         }
 
@@ -414,6 +422,9 @@ namespace AOUpdate
             chkAutoScroll.Checked = config.AutoScroll;
             chkConfirmarDestructivos.Checked = config.ConfirmarDestructivos;
             chkBuscarActualizacionesAlIniciar.Checked = config.BuscarActualizacionesAlIniciar;
+            chkOllamaActivo.Checked = config.OllamaActivo;
+            txtOllamaServidor.Text = string.IsNullOrWhiteSpace(config.OllamaServidor) ? OllamaCommitClient.ServidorPredeterminado : config.OllamaServidor;
+            cmbOllamaModelo.Text = config.OllamaModelo ?? "";
         }
 
         private void BtnExaminar_Click(object sender, EventArgs e)
@@ -429,8 +440,63 @@ namespace AOUpdate
             }
         }
 
+        private async void BtnOllamaCargar_Click(object sender, EventArgs e)
+        {
+            btnOllamaCargar.Enabled = false;
+            lblOllamaEstado.Text = "Consultando a Ollama…";
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var modelos = await OllamaCommitClient.ListarModelosAsync(txtOllamaServidor.Text, cts.Token);
+                if (IsDisposed) return;
+                string elegido = cmbOllamaModelo.Text;
+                cmbOllamaModelo.Items.Clear();
+                foreach (var m in modelos) cmbOllamaModelo.Items.Add(m);
+                if (elegido.Length == 0 && modelos.Contains(OllamaCommitClient.ModeloRecomendado)) elegido = OllamaCommitClient.ModeloRecomendado;
+                cmbOllamaModelo.Text = elegido;
+                lblOllamaEstado.Text = modelos.Count == 0
+                    ? "Ollama responde, pero no tiene modelos. Instala uno con: ollama pull " + OllamaCommitClient.ModeloRecomendado
+                    : "Ollama responde: " + modelos.Count + (modelos.Count == 1 ? " modelo instalado." : " modelos instalados.");
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is InvalidOperationException || ex is System.Text.Json.JsonException)
+            {
+                if (!IsDisposed) lblOllamaEstado.Text = "Error: " + OllamaCommitClient.Motivo(ex);
+            }
+            finally { if (!IsDisposed) btnOllamaCargar.Enabled = true; }
+        }
+
+        private async void BtnOllamaProbar_Click(object sender, EventArgs e)
+        {
+            string modelo = cmbOllamaModelo.Text.Trim();
+            btnOllamaProbar.Enabled = false;
+            lblOllamaEstado.Text = "Comprobando…";
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var modelos = await OllamaCommitClient.ListarModelosAsync(txtOllamaServidor.Text, cts.Token);
+                if (IsDisposed) return;
+                lblOllamaEstado.Text = modelo.Length == 0 ? "Ollama responde. Elige un modelo (Cargar modelos)."
+                    : modelos.Any(m => string.Equals(m, modelo, StringComparison.OrdinalIgnoreCase))
+                        ? "Correcto: Ollama responde y «" + modelo + "» está instalado."
+                        : "Ollama responde, pero «" + modelo + "» no está instalado.";
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is InvalidOperationException || ex is System.Text.Json.JsonException)
+            {
+                if (!IsDisposed) lblOllamaEstado.Text = "Error: " + OllamaCommitClient.Motivo(ex);
+            }
+            finally { if (!IsDisposed) btnOllamaProbar.Enabled = true; }
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (this.DialogResult == DialogResult.OK && chkOllamaActivo.Checked && OllamaCommitClient.ValidarServidor(txtOllamaServidor.Text) == null)
+            {
+                FrmDialogoTematico.Mostrar(this, "El servidor de Ollama debe ser una dirección de este equipo (por ejemplo " +
+                    OllamaCommitClient.ServidorPredeterminado + ").", "IA local", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                lstSecciones.SelectedIndex = 5;
+                e.Cancel = true;
+                return;
+            }
             if (this.DialogResult == DialogResult.OK)
             {
                 config.RutaRepo = txtRutaRepo.Text;
@@ -442,6 +508,9 @@ namespace AOUpdate
                 config.ConfirmarDestructivos = chkConfirmarDestructivos.Checked;
                 config.BuscarActualizacionesAlIniciar = chkBuscarActualizacionesAlIniciar.Checked;
                 config.Tema = chkModoOscuro.Checked ? "oscuro" : "claro";
+                config.OllamaActivo = chkOllamaActivo.Checked;
+                config.OllamaServidor = txtOllamaServidor.Text.Trim();
+                config.OllamaModelo = cmbOllamaModelo.Text.Trim();
             }
             base.OnFormClosing(e);
         }

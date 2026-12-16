@@ -26,6 +26,31 @@ public sealed class GenerarMensajeCommitTests
         Assert.Contains("\"diff\", \"--numstat\", \"--no-renames\", \"HEAD\", \"--\"", fuente);
         Assert.Contains("GitCommitMessageGenerator.Generar(marcados, lineas)", fuente);
         Assert.Contains("ayuda.SetToolTip(btnGenerarMensaje,", fuente);
-        Assert.Contains("remoto.Output.Trim() : \"\", repoPath))", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
+        Assert.Contains("remoto.Output.Trim() : \"\", repoPath,", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
+        Assert.Contains("config.OllamaActivo ? new OllamaAjustes(config.OllamaServidor, config.OllamaModelo) : null", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
+    }
+
+    [Fact]
+    public void ConOllamaPermiteCancelarYVuelveAlBorradorSinIa()
+    {
+        var fuente = Fuente("ColumnFixtures", "FrmMensajeCommit");
+        Assert.Contains("if (generandoConIa)", fuente);
+        Assert.Contains("btnGenerarMensaje.Text = \"Cancelar\";", fuente);
+        Assert.Contains("OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token)", fuente);
+        Assert.Contains("Se ha generado el borrador sin IA.", fuente);
+        Assert.Contains("\"diff\", \"--no-color\", \"--no-ext-diff\", \"HEAD\", \"--\"", fuente);
+    }
+
+    [Fact]
+    public void ConfiguracionTieneSeccionIaLocalEnElDisenador()
+    {
+        var disenador = Fuente("ButtonFixtures", "FrmConfiguracion.Designer");
+        Assert.Contains("\"IA local\"", disenador);
+        Assert.Contains("grpOllama.Controls.Add(chkOllamaActivo);", disenador);
+        Assert.Contains("btnOllamaProbar.Click += BtnOllamaProbar_Click;", disenador);
+        var codigo = Fuente("ColumnFixtures", "FrmConfiguracion");
+        Assert.Contains("grpIntegraciones, grpOllama, grpExplorador", codigo);
+        Assert.Contains("OllamaCommitClient.ValidarServidor(txtOllamaServidor.Text) == null", codigo);
+        Assert.Contains("config.OllamaModelo = cmbOllamaModelo.Text.Trim();", codigo);
     }
 }

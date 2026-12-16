@@ -58,10 +58,15 @@ namespace AOUpdate
 
         private readonly string carpetaRepositorio;
         private CancellationTokenSource generarCts;
+        // Ajustes de Ollama (null: Generar crea solo el borrador sin IA).
+        private readonly OllamaAjustes ollama;
+        private bool generandoConIa;
+        private bool generacionCanceladaPorUsuario;
 
         public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "",
-            string carpetaRepositorio = "")
+            string carpetaRepositorio = "", OllamaAjustes ollama = null)
         {
+            this.ollama = ollama;
             InitializeComponent(); IconosPersonalizadosVentana.Registrar(this);
             ActualizarIconoTokenIssue();
             Icon = AOUpdate.Core.IconosAplicacion.CommitPush;
@@ -117,7 +122,10 @@ namespace AOUpdate
             ayuda.SetToolTip(btnDetallesIssue, "Muestra los detalles de la incidencia consultada.", "Detalles");
             ayuda.SetToolTip(btnAbrirIssue, "Abre la incidencia consultada en el navegador.", "Abrir GitHub");
             ayuda.SetToolTip(btnConsultarJira, "Abre la consulta de incidencias de Jira.", "Consultar Jira");
-            ayuda.SetToolTip(btnGenerarMensaje, "Propone un mensaje a partir de los archivos marcados y las líneas cambiadas (git diff), sin IA. Revisa y ajusta el título antes de subir.", "Generar mensaje");
+            ayuda.SetToolTip(btnGenerarMensaje, ollama == null
+                ? "Propone un mensaje a partir de los archivos marcados y las líneas cambiadas (git diff), sin IA. Revisa y ajusta el título antes de subir."
+                : "Redacta el mensaje con Ollama en este equipo (modelo " + ollama.Modelo + ") a partir del diff de los archivos marcados. Mientras genera, pulsa de nuevo para cancelar. Si Ollama falla, usa el borrador sin IA.",
+                "Generar mensaje");
             ayuda.SetToolTip(btnSubir, "Valida el mensaje y los archivos seleccionados antes de confirmar el commit y push.", "Subir");
             ayuda.SetToolTip(btnCancelar, "Cierra sin realizar commit ni push.", "Cancelar");
             Disposed += (_, _) => ayuda.Dispose();
@@ -132,6 +140,13 @@ namespace AOUpdate
         // Borrador sin IA: archivos marcados + git diff --numstat. Nunca sustituye un mensaje escrito sin confirmación.
         private async void btnGenerarMensaje_Click(object sender, EventArgs e)
         {
+            // Mientras Ollama redacta, el botón muestra «Cancelar».
+            if (generandoConIa)
+            {
+                generacionCanceladaPorUsuario = true;
+                generarCts?.Cancel();
+                return;
+            }
             var marcados = listaArchivos.CheckedItems.Cast<GitCommitFileSelection.Item>().ToList();
             if (marcados.Count == 0)
             {
@@ -171,11 +186,65 @@ namespace AOUpdate
             var todas = GitCommitMessageGenerator.ContarLineasNuevas(carpetaRepositorio, marcados);
             foreach (var par in lineas) todas[par.Key] = par.Value;
             lineas = todas;
-            txtMensaje.Text = GitCommitMessageGenerator.Generar(marcados, lineas);
+            string borrador = GitCommitMessageGenerator.Generar(marcados, lineas);
+            string motivoSinIa = null;
+            if (ollama != null)
+            {
+                var (mensajeIa, motivo) = await GenerarConOllamaAsync(marcados, borrador);
+                if (IsDisposed) return;
+                if (mensajeIa != null) borrador = mensajeIa;
+                motivoSinIa = motivo;
+            }
+            txtMensaje.Text = borrador;
+            if (motivoSinIa != null)
+                FrmDialogoTematico.Mostrar(this, "No se pudo usar Ollama: " + motivoSinIa + "\n\nSe ha generado el borrador sin IA.",
+                    "Generar mensaje", MessageBoxButtons.OK, MessageBoxIcon.Information);
             txtMensaje.Focus();
             // Selecciona el título para retocarlo directamente.
             int fin = txtMensaje.Text.IndexOf('\r');
             txtMensaje.Select(0, fin < 0 ? txtMensaje.TextLength : fin);
+        }
+
+        /// <summary>
+        /// Pide el mensaje a Ollama con el diff de los archivos marcados. Devuelve el mensaje, o null
+        /// y el motivo (null si lo canceló el usuario) para usar el borrador sin IA.
+        /// </summary>
+        private async Task<(string Mensaje, string Motivo)> GenerarConOllamaAsync(
+            IReadOnlyList<GitCommitFileSelection.Item> marcados, string borrador)
+        {
+            generarCts?.Cancel();
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+            generarCts = cts;
+            string textoBoton = btnGenerarMensaje.Text;
+            generandoConIa = true;
+            generacionCanceladaPorUsuario = false;
+            btnGenerarMensaje.Text = "Cancelar";
+            btnGenerarMensaje.Enabled = true;
+            try
+            {
+                string diff = "";
+                if (System.IO.Directory.Exists(carpetaRepositorio))
+                {
+                    var args = new List<string> { "diff", "--no-color", "--no-ext-diff", "HEAD", "--" };
+                    args.AddRange(GitCommitFileSelection.RutasSeleccionadas(marcados));
+                    var r = await GitProcessRunner.RunAsync(carpetaRepositorio, cts.Token, args.ToArray());
+                    if (r.ExitCode == 0) diff = r.Output;
+                    diff += OllamaCommitClient.ContenidoArchivosNuevos(carpetaRepositorio, marcados);
+                }
+                string peticion = OllamaCommitClient.ConstruirPeticionUsuario(borrador, diff);
+                return (await OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token), null);
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException ||
+                ex is InvalidOperationException || ex is System.Text.Json.JsonException || ex is System.ComponentModel.Win32Exception)
+            {
+                return (null, generacionCanceladaPorUsuario || IsDisposed ? null : OllamaCommitClient.Motivo(ex));
+            }
+            finally
+            {
+                generandoConIa = false;
+                if (ReferenceEquals(generarCts, cts)) generarCts = null;
+                if (!IsDisposed) btnGenerarMensaje.Text = textoBoton;
+            }
         }
 
         // No conservar una referencia a CancellationTokenSource una vez liberado.

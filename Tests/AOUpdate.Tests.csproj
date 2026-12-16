@@ -81,6 +81,7 @@
     <Compile Include="..\Core\JiraCredentialStore.cs" Link="JiraCredentialStore.cs" />
     <Compile Include="..\Core\GitCommitFileSelection.cs" Link="GitCommitFileSelection.cs" />
     <Compile Include="..\Core\GitCommitMessageGenerator.cs" Link="GitCommitMessageGenerator.cs" />
+    <Compile Include="..\Core\OllamaCommitClient.cs" Link="OllamaCommitClient.cs" />
     <Compile Include="..\Core\GitOutputParser.cs" Link="GitOutputParser.cs" />
     <Compile Include="..\Core\GitDiffService.cs" Link="GitDiffService.cs" />
     <Compile Include="..\Core\GitErrorDiagnostic.cs" Link="GitErrorDiagnostic.cs" />

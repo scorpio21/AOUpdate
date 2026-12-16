@@ -16,6 +16,10 @@ namespace AOUpdate
         public bool BuscarActualizacionesAlIniciar { get; set; } = true;
         // Versión que el usuario pidió no volver a anunciar en el aviso automático (vacío: ninguna).
         public string VersionOmitida { get; set; } = "";
+        // IA local para el botón Generar de Subir cambios (Ollama en este equipo).
+        public bool OllamaActivo { get; set; } = false;
+        public string OllamaServidor { get; set; } = "http://127.0.0.1:11434";
+        public string OllamaModelo { get; set; } = "";
 
         // Editar preferencias sin perder otras propiedades ni modificar el original al cancelar.
         internal Configuracion CopiaParaEdicion()
