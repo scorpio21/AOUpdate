@@ -178,5 +178,20 @@ public sealed class RutasConfiguracionTests : IDisposable
         Assert.False(File.Exists(Path.Combine(Antigua, "config.json")));
     }
 
+    [Fact]
+    public void AvisoDeAppDataSoloLaPrimeraVez()
+    {
+        Directory.CreateDirectory(Antigua);
+        Assert.True(RutasConfiguracion.RegistrarAvisoAppData(Antigua));
+        Assert.False(RutasConfiguracion.RegistrarAvisoAppData(Antigua));
+    }
+
+    [Fact]
+    public void ArranqueMuestraAvisoDeAppDataSoloSiEsNuevo()
+    {
+        var programa = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "Program.txt"));
+        Assert.Contains("RutasConfiguracion.RegistrarAvisoAppData(AOUpdate.Core.RutasConfiguracion.Directorio)", programa);
+    }
+
     public void Dispose() { if (Directory.Exists(raiz)) Directory.Delete(raiz, true); }
 }

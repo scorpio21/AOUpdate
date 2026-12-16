@@ -18,7 +18,9 @@ namespace AOUpdate
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
-                if (!AOUpdate.Core.RutasConfiguracion.Inicializar())
+                // El aviso de AppData solo se muestra la primera vez, no en cada arranque.
+                if (!AOUpdate.Core.RutasConfiguracion.Inicializar() &&
+                    AOUpdate.Core.RutasConfiguracion.RegistrarAvisoAppData(AOUpdate.Core.RutasConfiguracion.Directorio))
                     MessageBox.Show("No se puede escribir junto al ejecutable. Se conservará la configuración en AppData local.",
                         "AOUpdate", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

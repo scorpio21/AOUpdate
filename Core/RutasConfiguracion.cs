@@ -130,6 +130,19 @@ namespace AOUpdate.Core
             return true;
         }
 
+        /// <summary>
+        /// Devuelve true solo la primera vez que se usa AppData por no poder escribir junto al
+        /// ejecutable (instalación en Program Files): el aviso no se repite en cada arranque.
+        /// </summary>
+        internal static bool RegistrarAvisoAppData(string carpeta)
+        {
+            string marca = Path.Combine(carpeta, ".aviso-appdata-v1");
+            if (File.Exists(marca)) return false;
+            try { File.WriteAllText(marca, "1"); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+            return true;
+        }
+
         private static void UsarAnterior(string anterior, string jsonAnterior)
         {
             Directory.CreateDirectory(anterior);

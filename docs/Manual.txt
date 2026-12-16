@@ -86,7 +86,7 @@ Flujo recomendado: seleccionar repo → comprobar cambios → revisar diferencia
 Las confirmaciones de Commit + Push y cambio de estado de Issue utilizan el diálogo temático con Cancelar predeterminado. El editor de Issues comparte el mismo diálogo.
 
 
-## Diálogos comunes (v1.0.15, en validación)
+## Diálogos comunes
 Los avisos y confirmaciones de los formularios respetan el tema de su propietario. El texto se puede seleccionar y desplazar. Las preguntas seleccionan por defecto No o Cancelar; revisa el contenido antes de confirmar. Los avisos iniciales de configuración y los diálogos del sistema operativo pueden conservar su aspecto nativo.
 
 Actualización v1.0.16: tras una instalación silenciosa correcta, el instalador intenta abrir AOUpdate automáticamente con el usuario original. Si requiere reiniciar Windows, no lo abre en ese momento.

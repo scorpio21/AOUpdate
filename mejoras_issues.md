@@ -11,7 +11,8 @@
 - Antes, si AOUpdate instalado en Program Files se abría una vez como administrador, creaba `Configuracion` junto al ejecutable; en los arranques normales no podía escribir en ella y no llegaba a iniciarse («No se pudo preparar la configuración»). Lo cambiado en la sesión elevada quedaba solo en esa carpeta.
 - Ahora, como administrador, no se crea una carpeta portable nueva: se usa AppData, y una instalación portable real la crea en el siguiente arranque normal migrando desde AppData.
 - Si la carpeta ya existe sin permiso de escritura y AppData era el almacén alternativo (marca `.migracion-v1`), AOUpdate vuelve a AppData y copia los archivos que falten, sin sobrescribir los existentes. Una instalación portable real en solo lectura sin AppData previa sigue deteniendo el arranque.
-- Cuatro pruebas nuevas con carpetas sin permiso de escritura: 1494 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 9) actualizado.
+- El aviso «No se puede escribir junto al ejecutable…» solo se muestra la primera vez (marca `.aviso-appdata-v1` en AppData); antes salía en cada arranque con la instalación en Program Files.
+- Seis pruebas nuevas, cuatro de ellas con carpetas sin permiso de escritura: 1496 pruebas, cero errores y advertencias en Debug y Release. Manual (capítulo 9) actualizado y quitada la marca «en validación» de «Diálogos comunes».
 
 ### Aviso de actualización: «Omitir esta versión»
 
