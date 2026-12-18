@@ -111,7 +111,7 @@ namespace AOUpdate
             btnVerRelease.Text = "Ver en GitHub";
             btnVerRelease.Click += btnVerRelease_Click;
             // btnCancelar
-            btnCancelar.Size = new Size(90, 32);
+            btnCancelar.Size = new Size(100, 32);
             btnCancelar.Text = "Cancelar";
             btnCancelar.Visible = false;
             btnCancelar.Click += btnCancelar_Click;
@@ -121,7 +121,7 @@ namespace AOUpdate
             btnOmitir.Visible = false;
             btnOmitir.Click += btnOmitir_Click;
             // btnCerrar
-            btnCerrar.Size = new Size(90, 32);
+            btnCerrar.Size = new Size(100, 32);
             btnCerrar.Text = "Cerrar";
             btnCerrar.Click += btnCerrar_Click;
             // FrmActualizacion
