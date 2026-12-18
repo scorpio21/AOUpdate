@@ -25,9 +25,9 @@ public sealed class IconosActualizacionTests
     [Fact]
     public void BotonesCortosTienenSitioParaElIcono()
     {
-        var disenador = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmActualizacion.Designer.txt"));
+        var disenador = Disenador.Cargar("FrmActualizacion");
         // «Más tarde» (btnCerrar en el aviso) y «Cancelar» no caben con icono en 90 px.
-        Assert.Contains("btnCerrar.Size = new Size(100, 32);", disenador);
-        Assert.Contains("btnCancelar.Size = new Size(100, 32);", disenador);
+        foreach (var boton in new[] { "btnCerrar", "btnCancelar" })
+            Assert.True(disenador.Control(boton).Numeros("Size")[0] >= 100, boton + " es demasiado estrecho para el icono.");
     }
 }

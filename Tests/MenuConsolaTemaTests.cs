@@ -24,8 +24,9 @@ public sealed class MenuConsolaTemaTests
     [Fact]
     public void SigueDefinidoEnElDisenador()
     {
-        var disenador = Fuente("ButtonFixtures", "FrmAOgodot.Designer");
-        Assert.Contains("tabsActividad.ContextMenuStrip = menuActividad;", disenador);
-        Assert.Contains("menuActividad.Opening += menuActividad_Opening;", disenador);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.Equal("menuActividad", disenador.Control("tabsActividad").Propiedad("ContextMenuStrip"));
+        Assert.Equal("menuActividad_Opening", disenador.Control("menuActividad").Evento("Opening"));
+        Assert.Contains("menuDesacoplarConsola", disenador.Control("menuActividad").Elementos);
     }
 }

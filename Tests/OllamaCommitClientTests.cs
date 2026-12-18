@@ -175,6 +175,26 @@ public sealed class OllamaCommitClientTests
         Assert.Equal(OllamaCommitClient.IdiomaEspanol, a.Idioma);
     }
 
+    // Issue #55: conversión entre la posición del desplegable y el valor guardado, fuera del formulario.
+    [Theory]
+    [InlineData("vinetas", 0)]
+    [InlineData("titulo", 1)]
+    [InlineData("", 0)]
+    [InlineData(null, 0)]
+    [InlineData("desconocido", 0)]
+    public void IndiceDelEstiloGuardado(string? guardado, int esperado) =>
+        Assert.Equal(esperado, OllamaCommitClient.Indice(OllamaCommitClient.Estilos, guardado));
+
+    [Fact]
+    public void OpcionElegidaSeGuardaYVuelveALaMismaPosicion()
+    {
+        Assert.Equal("titulo", OllamaCommitClient.Opcion(OllamaCommitClient.Estilos, 1));
+        Assert.Equal("en", OllamaCommitClient.Opcion(OllamaCommitClient.Idiomas, 1));
+        Assert.Equal("es", OllamaCommitClient.Opcion(OllamaCommitClient.Idiomas, -1));
+        Assert.Equal("vinetas", OllamaCommitClient.Opcion(OllamaCommitClient.Estilos, 7));
+        for (int i = 0; i < OllamaCommitClient.Idiomas.Length; i++)
+            Assert.Equal(i, OllamaCommitClient.Indice(OllamaCommitClient.Idiomas, OllamaCommitClient.Opcion(OllamaCommitClient.Idiomas, i)));
+    }
     private sealed class ProgresoInmediato(List<string> avisos) : IProgress<string>
     {
         public void Report(string value) => avisos.Add(value);

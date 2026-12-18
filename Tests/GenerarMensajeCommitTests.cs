@@ -1,3 +1,4 @@
+using AOUpdate.Core;
 using Xunit;
 
 namespace AOUpdate.Tests;
@@ -11,11 +12,12 @@ public sealed class GenerarMensajeCommitTests
     [Fact]
     public void BotonEnElDisenadorJuntoAlMensaje()
     {
-        var disenador = Fuente("ButtonFixtures", "FrmMensajeCommit.Designer");
-        Assert.Contains("btnGenerarMensaje.Text = \"Generar\";", disenador);
-        Assert.Contains("btnGenerarMensaje.Click += btnGenerarMensaje_Click;", disenador);
-        Assert.Contains("panelMensaje.Controls.Add(btnGenerarMensaje);", disenador);
-        Assert.Contains("tabla.Controls.Add(panelMensaje, 0, 0);", disenador);
+        var disenador = Disenador.Cargar("FrmMensajeCommit");
+        var boton = disenador.Control("btnGenerarMensaje");
+        Assert.Equal("Generar", boton.Propiedad("Text"));
+        Assert.Equal("btnGenerarMensaje_Click", boton.Evento("Click"));
+        Assert.Equal("panelMensaje", boton.Padre);
+        Assert.Equal("tabla", disenador.Control("panelMensaje").Padre);
     }
 
     [Fact]
@@ -58,19 +60,41 @@ public sealed class GenerarMensajeCommitTests
     [Fact]
     public void ConfiguracionTieneSeccionIaLocalEnElDisenador()
     {
-        var disenador = Fuente("ButtonFixtures", "FrmConfiguracion.Designer");
-        Assert.Contains("\"IA local\"", disenador);
-        Assert.Contains("grpOllama.Controls.Add(chkOllamaActivo);", disenador);
-        Assert.Contains("btnOllamaProbar.Click += BtnOllamaProbar_Click;", disenador);
+        var disenador = Disenador.Cargar("FrmConfiguracion");
+        Assert.Contains("IA local", disenador.Control("lstSecciones").Elementos);
+        // Issue #51: formato e idioma junto al resto de opciones de la tarjeta IA local.
+        foreach (var control in new[] { "chkOllamaActivo", "txtOllamaServidor", "cmbOllamaModelo", "cmbOllamaEstilo", "cmbOllamaIdioma", "btnOllamaProbar" })
+            Assert.True(EstaDentroDe(disenador, control, "grpOllama"), control + " no está en la tarjeta IA local.");
+        Assert.Equal("BtnOllamaProbar_Click", disenador.Control("btnOllamaProbar").Evento("Click"));
+        Assert.Equal("BtnOllamaCargar_Click", disenador.Control("btnOllamaCargar").Evento("Click"));
+        Assert.Equal("ComboBoxStyle.DropDownList", disenador.Control("cmbOllamaEstilo").Propiedad("DropDownStyle"));
+        Assert.Equal("ComboBoxStyle.DropDownList", disenador.Control("cmbOllamaIdioma").Propiedad("DropDownStyle"));
+
+        // Cableado del código: la sección se puede mostrar, valida el servidor y guarda las opciones.
         var codigo = Fuente("ColumnFixtures", "FrmConfiguracion");
         Assert.Contains("grpIntegraciones, grpOllama, grpExplorador", codigo);
         Assert.Contains("OllamaCommitClient.ValidarServidor(txtOllamaServidor.Text) == null", codigo);
         Assert.Contains("config.OllamaModelo = cmbOllamaModelo.Text.Trim();", codigo);
-        // Issue #51: formato e idioma del mensaje con IA.
-        Assert.Contains("grpOllama.Controls.Add(cmbOllamaEstilo);", disenador);
-        Assert.Contains("grpOllama.Controls.Add(cmbOllamaIdioma);", disenador);
-        Assert.Contains("cmbOllamaEstilo.Items.AddRange(new object[] { \"Título y viñetas\", \"Solo título\" });", disenador);
-        Assert.Contains("config.OllamaEstilo = EstiloOllamaElegido;", codigo);
-        Assert.Contains("config.OllamaIdioma = IdiomaOllamaElegido;", codigo);
+        Assert.Contains("OllamaCommitClient.Opcion(OllamaCommitClient.Estilos, cmbOllamaEstilo.SelectedIndex)", codigo);
+        Assert.Contains("OllamaCommitClient.Opcion(OllamaCommitClient.Idiomas, cmbOllamaIdioma.SelectedIndex)", codigo);
+    }
+
+    // Cada opción del desplegable corresponde, en el mismo orden, a un valor que se guarda.
+    [Theory]
+    [InlineData("cmbOllamaEstilo", "Título y viñetas", "Solo título")]
+    [InlineData("cmbOllamaIdioma", "Español", "English")]
+    public void OpcionesDelDesplegableCoincidenConLosValoresGuardados(string combo, string primera, string segunda)
+    {
+        var elementos = Disenador.Cargar("FrmConfiguracion").Control(combo).Elementos;
+        Assert.Equal(new[] { primera, segunda }, elementos);
+        var valores = combo == "cmbOllamaEstilo" ? OllamaCommitClient.Estilos : OllamaCommitClient.Idiomas;
+        Assert.Equal(elementos.Count, valores.Length);
+    }
+
+    private static bool EstaDentroDe(Disenador disenador, string control, string contenedor)
+    {
+        for (string? actual = disenador.Control(control).Padre; actual != null; actual = disenador.Control(actual).Padre)
+            if (actual == contenedor) return true;
+        return false;
     }
 }

@@ -13,6 +13,12 @@
 
 - En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
 
+### Pruebas de formularios: leer el diseñador como estructura (Issue #55, primera tanda)
+- Nueva ayuda de pruebas `Tests/Disenador.cs`: lee un `*.Designer.cs` con Roslyn y responde por controles, propiedades, contenedor, eventos y elementos de las listas. No le afectan el orden, `this.`, los espacios ni los comentarios. Se probó con los 52 diseñadores del proyecto.
+- Pasadas a la ayuda las pruebas del diseñador de Subir cambios (botón Generar), Configuración > IA local, la ventana de actualización y el menú de la consola.
+- La conversión entre la opción elegida en los desplegables de formato e idioma y el valor guardado pasa a `OllamaCommitClient` (`Estilos`, `Idiomas`, `Indice`, `Opcion`) y se prueba directamente; Configuración la usa sin copias propias.
+- Trece pruebas nuevas (1577 en total, cero advertencias). Comprobado que reducir un botón a 90 px hace fallar su prueba y que un cambio de formato no. El resto de pruebas que leen código como texto se irán cambiando al tocar cada ventana.
+
 ### Validación: arranque tras ejecutar como administrador (Issue #53)
 - Probado con la v1.0.19 instalada en `C:\Program Files\AOUpdate`: el arranque normal usa AppData y muestra el aviso una sola vez; abrirlo como administrador no crea `Configuracion` junto al ejecutable y el siguiente arranque normal funciona; con una `Configuracion` ya creada en Program Files, arranca desde AppData, copia lo que falta y no sobrescribe `config.json`. Sin cambios de código.
 

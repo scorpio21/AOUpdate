@@ -68,6 +68,17 @@ namespace AOUpdate.Core
                 " No inventes cambios que no estén en el diff.";
         }
 
+        // Orden de las opciones en los desplegables de Configuración > IA local.
+        internal static readonly string[] Estilos = { EstiloVinetas, EstiloTitulo };
+        internal static readonly string[] Idiomas = { IdiomaEspanol, IdiomaIngles };
+
+        /// <summary>Posición en el desplegable del valor guardado; un valor desconocido o vacío elige la primera opción.</summary>
+        internal static int Indice(string[] opciones, string? guardado) => Math.Max(0, Array.IndexOf(opciones, guardado));
+
+        /// <summary>Valor que se guarda para la posición elegida; una posición fuera de rango guarda la primera opción.</summary>
+        internal static string Opcion(string[] opciones, int indice) =>
+            indice >= 0 && indice < opciones.Length ? opciones[indice] : opciones[0];
+
         /// <summary>Con «solo título» se conserva únicamente la primera línea, por si el modelo añade cuerpo.</summary>
         internal static string AplicarEstilo(string mensaje, string? estilo)
         {

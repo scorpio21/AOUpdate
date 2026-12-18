@@ -113,7 +113,8 @@ namespace AOUpdate
                 chkBuscarActualizacionesAlIniciar.Checked != config.BuscarActualizacionesAlIniciar ||
                 chkOllamaActivo.Checked != config.OllamaActivo || txtOllamaServidor.Text != (config.OllamaServidor ?? "") ||
                 cmbOllamaModelo.Text != (config.OllamaModelo ?? "") ||
-                EstiloOllamaElegido != EstiloOllama(config.OllamaEstilo) || IdiomaOllamaElegido != IdiomaOllama(config.OllamaIdioma);
+                cmbOllamaEstilo.SelectedIndex != OllamaCommitClient.Indice(OllamaCommitClient.Estilos, config.OllamaEstilo) ||
+                cmbOllamaIdioma.SelectedIndex != OllamaCommitClient.Indice(OllamaCommitClient.Idiomas, config.OllamaIdioma);
             lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
         }
 
@@ -430,8 +431,8 @@ namespace AOUpdate
             chkOllamaActivo.Checked = config.OllamaActivo;
             txtOllamaServidor.Text = string.IsNullOrWhiteSpace(config.OllamaServidor) ? OllamaCommitClient.ServidorPredeterminado : config.OllamaServidor;
             cmbOllamaModelo.Text = config.OllamaModelo ?? "";
-            cmbOllamaEstilo.SelectedIndex = EstiloOllama(config.OllamaEstilo) == OllamaCommitClient.EstiloTitulo ? 1 : 0;
-            cmbOllamaIdioma.SelectedIndex = IdiomaOllama(config.OllamaIdioma) == OllamaCommitClient.IdiomaIngles ? 1 : 0;
+            cmbOllamaEstilo.SelectedIndex = OllamaCommitClient.Indice(OllamaCommitClient.Estilos, config.OllamaEstilo);
+            cmbOllamaIdioma.SelectedIndex = OllamaCommitClient.Indice(OllamaCommitClient.Idiomas, config.OllamaIdioma);
         }
 
         private void BtnExaminar_Click(object sender, EventArgs e)
@@ -446,14 +447,6 @@ namespace AOUpdate
                 }
             }
         }
-
-        // Formato e idioma del mensaje con IA (Issue #51). Valores desconocidos: título y viñetas en español.
-        private static string EstiloOllama(string valor) =>
-            valor == OllamaCommitClient.EstiloTitulo ? OllamaCommitClient.EstiloTitulo : OllamaCommitClient.EstiloVinetas;
-        private static string IdiomaOllama(string valor) =>
-            valor == OllamaCommitClient.IdiomaIngles ? OllamaCommitClient.IdiomaIngles : OllamaCommitClient.IdiomaEspanol;
-        private string EstiloOllamaElegido => cmbOllamaEstilo.SelectedIndex == 1 ? OllamaCommitClient.EstiloTitulo : OllamaCommitClient.EstiloVinetas;
-        private string IdiomaOllamaElegido => cmbOllamaIdioma.SelectedIndex == 1 ? OllamaCommitClient.IdiomaIngles : OllamaCommitClient.IdiomaEspanol;
 
         private async void BtnOllamaCargar_Click(object sender, EventArgs e)
         {
@@ -526,8 +519,8 @@ namespace AOUpdate
                 config.OllamaActivo = chkOllamaActivo.Checked;
                 config.OllamaServidor = txtOllamaServidor.Text.Trim();
                 config.OllamaModelo = cmbOllamaModelo.Text.Trim();
-                config.OllamaEstilo = EstiloOllamaElegido;
-                config.OllamaIdioma = IdiomaOllamaElegido;
+                config.OllamaEstilo = OllamaCommitClient.Opcion(OllamaCommitClient.Estilos, cmbOllamaEstilo.SelectedIndex);
+                config.OllamaIdioma = OllamaCommitClient.Opcion(OllamaCommitClient.Idiomas, cmbOllamaIdioma.SelectedIndex);
             }
             base.OnFormClosing(e);
         }
