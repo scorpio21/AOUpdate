@@ -16,7 +16,8 @@ internal sealed class AyudaEmergente : IDisposable
     private readonly Dictionary<Control, (string Titulo, string Texto)> entradas = new();
     internal bool ModoOscuro { get; set; }
     private readonly Dictionary<Control, Func<Image>> imagenesMenu = new();
-    private Action liberarMenu;
+    private readonly Dictionary<ToolStripMenuItem, (string Titulo, string Texto)> opcionesMenu = new();
+    private readonly List<Action> liberarMenus = new();
     private readonly Dictionary<Control, Action> liberarAnclados = new();
     private readonly Dictionary<Control, Action> cancelarEsperas = new();
     private readonly Dictionary<Control, Action> liberarCiclo = new();
@@ -225,38 +226,54 @@ internal sealed class AyudaEmergente : IDisposable
         };
     }
 
-    // Los elementos de ToolStrip no son Control. Se muestra la misma ayuda
-    // sobre su barra propietaria, sin registrar un tooltip para toda la barra.
+    // Los elementos de ToolStrip no son Control. La ayuda se muestra sobre su barra propietaria
+    // (la barra de menús o el desplegable) con el texto y el icono de la opción bajo el puntero.
+    // Admite varias opciones por barra (Issue #58): volver a llamar solo cambia el texto.
     internal void SetToolTip(ToolStripMenuItem item, string texto, string titulo)
     {
-        if (liberado || item.Owner is not ToolStrip barra || IconosPersonalizadosVentana.EnDisenador(barra)) return;
-        liberarMenu?.Invoke();
-        RegistrarCiclo(barra);
-        entradas[barra] = (titulo, texto);
-        imagenesMenu[barra] = () => item.Image;
+        if (liberado || item.Owner is ToolStrip propietaria && IconosPersonalizadosVentana.EnDisenador(propietaria)) return;
+        bool nueva = !opcionesMenu.ContainsKey(item);
+        opcionesMenu[item] = (titulo, texto);
+        // Sin la etiqueta nativa de Windows, que tiene otro aspecto.
+        item.AutoToolTip = false;
+        item.ToolTipText = null;
+        if (!nueva) return;
         var espera = new System.Windows.Forms.Timer { Interval = 500 };
-        void Ocultar(object sender, EventArgs e) => OcultarControl(barra);
+        void Preparar(ToolStrip barra)
+        {
+            RegistrarCiclo(barra);
+            entradas[barra] = opcionesMenu[item];
+            imagenesMenu[barra] = () => item.Image;
+            cancelarEsperas[barra] = espera.Stop;
+        }
+        void Ocultar(object sender, EventArgs e)
+        {
+            espera.Stop();
+            if (item.Owner is ToolStrip barra) OcultarControl(barra);
+        }
         void Entrar(object sender, EventArgs e)
         {
             Ocultar(sender, e);
+            if (item.Owner is not ToolStrip barra) return;
+            Preparar(barra);
             if (PuedeMostrar(barra)) espera.Start();
         }
         void Mostrar(object sender, EventArgs e)
         {
             espera.Stop();
-            if (!PuedeMostrar(barra) || !item.Enabled || !item.Available) return;
+            if (item.Owner is not ToolStrip barra || !PuedeMostrar(barra) || !item.Enabled || !item.Available) return;
             var punto = barra.PointToClient(Cursor.Position);
             if (!item.Bounds.Contains(punto)) return;
-            ayuda.Show(texto, barra, punto.X + Escala(barra, 12), punto.Y + Escala(barra, 20), 9000);
+            Preparar(barra);
+            ayuda.Show(opcionesMenu[item].Texto, barra, punto.X + Escala(barra, 12), punto.Y + Escala(barra, 20), 9000);
         }
-        cancelarEsperas[barra] = espera.Stop;
+        void Pulsar(object sender, MouseEventArgs e) => Ocultar(sender, e);
         item.MouseEnter += Entrar;
         item.MouseLeave += Ocultar;
-        void Pulsar(object sender, MouseEventArgs e) => Ocultar(sender, e);
         item.MouseDown += Pulsar;
         item.Click += Ocultar;
         espera.Tick += Mostrar;
-        liberarMenu = () =>
+        liberarMenus.Add(() =>
         {
             Ocultar(null, EventArgs.Empty);
             item.MouseEnter -= Entrar;
@@ -264,11 +281,8 @@ internal sealed class AyudaEmergente : IDisposable
             item.MouseDown -= Pulsar;
             item.Click -= Ocultar;
             espera.Tick -= Mostrar;
-            cancelarEsperas.Remove(barra);
             espera.Dispose();
-            entradas.Remove(barra);
-            imagenesMenu.Remove(barra);
-        };
+        });
     }
 
     private static int Escala(Control control, int valor) => Math.Max(1, (int)Math.Round(valor * control.DeviceDpi / 96.0));
@@ -335,8 +349,10 @@ internal sealed class AyudaEmergente : IDisposable
         foreach (var control in liberarCiclo.Keys) OcultarControl(control);
         foreach (var liberar in liberarCiclo.Values) liberar();
         liberarCiclo.Clear();
-        liberarMenu?.Invoke();
-        liberarMenu = null;
+        foreach (var liberar in liberarMenus) liberar();
+        liberarMenus.Clear();
+        opcionesMenu.Clear();
+        imagenesMenu.Clear();
         foreach (var liberar in liberarAnclados.Values) liberar();
         liberarAnclados.Clear();
         cancelarEsperas.Clear();

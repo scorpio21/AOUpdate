@@ -111,14 +111,14 @@ namespace AOUpdate.Core
             ["limpiarLogsToolStripMenuItem"] = "IconoBtnLimpiar",
             ["gestionarActionsToolStripMenuItem"] = "IconoRemotoGitHubVentana",
             ["gestionarReleasesToolStripMenuItem"] = "IconoBtnPublicar",
-            ["gestionarLabelsToolStripMenuItem"] = "IconoGestionEtiquetasAsignados",
+            ["gestionarLabelsToolStripMenuItem"] = "IconoBtnTag",
             ["gestionarIssuesToolStripMenuItem"] = "IconoGestionIssuesVentana",
             ["iconosModernosToolStripMenuItem"] = "IconoGestorIconosVentana",
             ["editarColorAcentoToolStripMenuItem"] = "IconoEditorTemaVentana",
-            ["manualToolStripMenuItem"] = "IconoAcercaDeVentana",
+            ["manualToolStripMenuItem"] = "IconoBtnResumen",
             ["buscarActualizacionesToolStripMenuItem"] = "IconoActualizacionesVentana",
             ["abrirGitHubDelProyectoToolStripMenuItem"] = "IconoBtnVerEnGitHub",
-            ["acercaDeToolStripMenuItem"] = "IconoAplicacionAO",
+            ["acercaDeToolStripMenuItem"] = "IconoAcercaDeVentana",
         };
     }
 }

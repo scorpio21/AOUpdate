@@ -13,7 +13,7 @@
 - **Última versión publicada:** v1.0.20 (18-12-2026, Latest, tag sobre `1298b30`): Ollama en directo con formato e idioma, arreglos de tema oscuro e iconos, validación del arranque tras administrador, pruebas de diseñador como estructura y README con capturas nuevas.
 - **Validado en instalación real (18-12-2026):** la v1.0.18 del escritorio avisó de la v1.0.19 al arrancar; tras «Omitir esta versión» no vuelve a avisar al iniciar, y Ayuda > Buscar actualizaciones sí la muestra.
 - **Prueba de actualización a v1.0.20 (18-12-2026):** la v1.0.19 reinstalada en `C:\Users\sonsc\Desktop\AOUpdate` avisa de la v1.0.20 al arrancar. **Pendiente:** instalarla desde el aviso y comprobar que la carpeta `Configuracion` del Escritorio se conserva.
-- **Siguiente versión:** v1.0.21 (en desarrollo, sin publicar): tercera tanda de #55; #56 iconos por defecto y forma redondeada en todos los botones secundarios; #57 iconos del catálogo en todas las opciones de menú. #56 y #57 comprobadas en la app (Complementos, Editor de temas y los cinco menús); pendiente de revisar las ventanas de Jira, Stash y GitLab.
+- **Siguiente versión:** v1.0.21 (en desarrollo, sin publicar): tercera tanda de #55; #56 iconos por defecto y forma redondeada en todos los botones secundarios; #57 iconos del catálogo en todas las opciones de menú. #58 ayudas del menú con el estilo nuevo. #56 y #57 comprobadas en la app (Complementos, Editor de temas y los cinco menús); pendiente de revisar las ventanas de Jira, Stash y GitLab.
 - **Instalación de prueba (#53):** terminada. La carpeta de Program Files ya no existe y la v1.0.19 vuelve a estar instalada en el Escritorio. Queda la copia de las dos configuraciones (Escritorio y `%LOCALAPPDATA%\AOUpdate`) en `K:\AOUpdate\respaldo-issue53`: se puede borrar cuando la actualización a v1.0.20 confirme que la configuración se conserva.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
@@ -78,7 +78,7 @@
 
 ## Issues en GitHub
 
-- Abiertas (18-12-2026): #52 actualizaciones sin token, #54 barra inferior cortada con F5, #55 pruebas de formularios por comportamiento. Ver «Siguiente versión» arriba.
+- Abiertas (18-12-2026): #52 actualizaciones sin token, #54 barra inferior cortada con F5, #55 pruebas de formularios por comportamiento, #56 iconos y forma de los botones (falta revisar Jira, Stash y GitLab), #58 ayudas del menú. #57 cerrada. Ver «Siguiente versión» arriba.
 - #44 (botones LaVolpe) y #24 (Windows Hello) cerradas como no planificadas por decisión del usuario; #24 se puede reabrir si AOUpdate pasa a usarse en equipos compartidos.
 
 ## Normas de trabajo

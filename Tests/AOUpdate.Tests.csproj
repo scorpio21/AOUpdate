@@ -46,6 +46,7 @@
     <Compile Include="../Core/PreferenciasIconos.cs" Link="PreferenciasIconos.cs" />
     <Compile Include="../Core/DestinosIconos.cs" Link="DestinosIconos.cs" />
     <Compile Include="../Core/DestinosIconosSecundarios.cs" Link="DestinosIconosSecundarios.cs" />
+    <Compile Include="../Core/AyudasMenu.cs" Link="AyudasMenu.cs" />
 
     <!-- Archivo de validación de rutas utilizado por el visor y las pruebas. -->
     <Compile Include="../Core/RutaHallazgoCodigo.cs" Link="RutaHallazgoCodigo.cs" />

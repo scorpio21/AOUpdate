@@ -574,11 +574,9 @@ namespace AOUpdate
             gestionarReleasesToolStripMenuItem.Click += gestionarReleasesToolStripMenuItem_Click;
             gestionarLabelsToolStripMenuItem.Name = "gestionarLabelsToolStripMenuItem";
             gestionarLabelsToolStripMenuItem.Text = "GitHub — Etiquetas...";
-            gestionarLabelsToolStripMenuItem.ToolTipText = "Consultar y crear etiquetas de incidencias GitHub.";
             gestionarLabelsToolStripMenuItem.Click += gestionarLabelsToolStripMenuItem_Click;
             gestionarIssuesToolStripMenuItem.Name = "gestionarIssuesToolStripMenuItem";
             gestionarIssuesToolStripMenuItem.Text = "GitHub — Gestión de Issues...";
-            gestionarIssuesToolStripMenuItem.ToolTipText = "Consulta, crea y edita incidencias sin iniciar un commit.";
             gestionarIssuesToolStripMenuItem.Click += gestionarIssuesToolStripMenuItem_Click;
             // crearRepoEnGitHubToolStripMenuItem
             // 
@@ -656,7 +654,6 @@ namespace AOUpdate
             comfiguraciònAvanzadaToolStripMenuItem.Text = "⚙ Configurar AOUpdate";
             comfiguraciònAvanzadaToolStripMenuItem.AccessibleName = "Configurar AOUpdate";
             comfiguraciònAvanzadaToolStripMenuItem.AutoToolTip = false;
-            comfiguraciònAvanzadaToolStripMenuItem.ToolTipText = "Configurar AOUpdate";
             comfiguraciònAvanzadaToolStripMenuItem.Click += configuracionAvanzadaToolStripMenuItem_Click;
             // 
             // aparienciaToolStripMenuItem

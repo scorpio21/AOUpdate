@@ -34,11 +34,38 @@ public class IconosMenuTests
     }
 
     [Fact]
-    public void LosIconosDelMenuExistenEnLosRecursos()
+    public void LosIconosDelMenuExistenYElCargadorLosAcepta()
     {
         var recursos = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "IconFixtures", "Resources.xml")).Root!
             .Elements("data").Select(d => (string?)d.Attribute("name")).ToHashSet();
         foreach (var (opcion, clave) in DestinosIconos.IconosMenu)
+        {
             Assert.True(recursos.Contains(clave), opcion + " → " + clave);
+            // FrmGestorIconos.IconoRecurso solo carga claves del catálogo de botones o «Icono…Ventana»;
+            // con otra (p. ej. IconoGestionEtiquetasAsignados) la opción se quedaba sin icono.
+            bool cargable = DestinosIconos.CatalogoBotones.ContainsKey(clave) ||
+                (clave.StartsWith("Icono", StringComparison.Ordinal) && clave.EndsWith("Ventana", StringComparison.Ordinal));
+            Assert.True(cargable, opcion + " → " + clave + " no lo carga el gestor de iconos");
+        }
+    }
+
+    [Fact]
+    public void CadaOpcionConIconoTieneAyudaConTituloYTexto()
+    {
+        var conAyuda = DestinosIconos.IconosMenu.Keys.Append("cambiarTemaRapidoToolStripMenuItem").OrderBy(n => n, StringComparer.Ordinal);
+        Assert.Equal(conAyuda, AyudasMenu.Opciones.Keys.OrderBy(n => n, StringComparer.Ordinal));
+        foreach (var (opcion, (titulo, texto)) in AyudasMenu.Opciones)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(titulo), opcion);
+            Assert.True(texto.Length > 10 && texto.EndsWith('.'), opcion + ": «" + texto + "»");
+        }
+    }
+
+    [Fact]
+    public void ElMenuPrincipalNoUsaLaAyudaNativaDeWindows()
+    {
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        foreach (var opcion in AyudasMenu.Opciones.Keys.Append("comfiguraciònAvanzadaToolStripMenuItem"))
+            Assert.Null(disenador.Control(opcion).Propiedad("ToolTipText"));
     }
 }

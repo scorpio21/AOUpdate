@@ -1,5 +1,11 @@
 ## v1.0.21 - En desarrollo
 
+### Ayudas del menú principal con el estilo nuevo (Issue #58)
+- Las 38 opciones de los menús y «Cambiar tema» muestran la misma ayuda que los botones, con título, icono y texto. Antes solo dos tenían ayuda, con el aspecto nativo de Windows. Se quitan los `ToolTipText` nativos del diseñador.
+- La ayuda de menús admite ya varias opciones en el mismo desplegable (antes solo una por menú); los textos están en `Core/AyudasMenu.cs`.
+- «GitHub — Etiquetas», «Manual» y «Acerca de» se quedaban sin icono: sus claves no las carga el gestor de iconos. Ahora usan iconos del catálogo, y una prueba comprueba que todas las claves del menú se pueden cargar.
+- Dos pruebas nuevas (1585 en total, cero advertencias en Debug y Release). Comprobado en la app: icono de Etiquetas, menú Ayuda y ayudas al pasar de una opción a otra en Herramientas y Git.
+
 ### Iconos actuales en los menús (Issue #57)
 - Las 38 opciones de los menús Archivo, Git, Herramientas, Apariencia y Ayuda tienen icono del catálogo: las acciones usan el de su botón de la barra principal (Actualizar, Comprobar, Commit + Push, Cambiar rama…) y las que abren una ventana, el de esa ventana. Antes 15 llevaban círculos de color y 23 no tenían icono. Lo elegido en el Gestor de iconos sigue mandando y Restaurar vuelve a este icono.
 - Dos pruebas nuevas (1583 en total, cero advertencias en Debug y Release): ninguna opción del menú sin icono y todos los iconos existen en los recursos. Comprobado en la app con los cinco menús.

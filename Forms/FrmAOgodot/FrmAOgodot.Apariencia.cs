@@ -59,6 +59,10 @@ namespace AOUpdate
             }
             ayudaConfiguracion = new AyudaEmergente(config.ModoOscuro);
             ayudaConfiguracion.SetToolTip(acceso, "Abre la configuración de repositorios, apariencia, seguridad e integraciones.", "Configurar AOUpdate");
+            // Issue #58: la misma ayuda, con título e icono, en todas las opciones del menú.
+            foreach (var (item, _, _) in EnumerarMenus(menuStrip1.Items))
+                if (AyudasMenu.Opciones.TryGetValue(item.Name, out var opcion))
+                    ayudaConfiguracion.SetToolTip(item, opcion.Texto, opcion.Titulo);
             Disposed += (_, _) => { ayudaConfiguracion.Dispose(); imagen?.Dispose(); };
         }
 
@@ -109,7 +113,6 @@ namespace AOUpdate
             if (ayudaConfiguracion != null) ayudaConfiguracion.ModoOscuro = oscuro;
             if (ayudaBotonesPrincipales != null) ayudaBotonesPrincipales.ModoOscuro = oscuro;
             cambiarTemaRapidoToolStripMenuItem.Text = oscuro ? "☀ Modo claro" : "☾ Modo oscuro";
-            cambiarTemaRapidoToolStripMenuItem.ToolTipText = "Cambiar tema con un clic";
         }
 
         private void SetModoClaro()
