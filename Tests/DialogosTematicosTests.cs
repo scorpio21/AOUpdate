@@ -52,13 +52,14 @@ public class DialogosTematicosTests
     [Fact]
     public void DialogoComunTieneControlesEditablesYTextoDesplazable()
     {
-        var fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmDialogoTematico.Designer.txt"));
-        Assert.Contains("txtMensaje.Multiline = true;", fuente);
-        Assert.Contains("txtMensaje.ReadOnly = true;", fuente);
-        Assert.Contains("txtMensaje.ScrollBars = ScrollBars.Vertical;", fuente);
-        Assert.Contains("btnNo.DialogResult = DialogResult.No;", fuente);
-        Assert.Contains("btnCancelar.DialogResult = DialogResult.Cancel;", fuente);
-        Assert.Contains("StartPosition = FormStartPosition.CenterParent;", fuente);
+        var disenador = Disenador.Cargar("FrmDialogoTematico");
+        var mensaje = disenador.Control("txtMensaje");
+        Assert.Equal("true", mensaje.Propiedad("Multiline"));
+        Assert.Equal("true", mensaje.Propiedad("ReadOnly"));
+        Assert.Equal("ScrollBars.Vertical", mensaje.Propiedad("ScrollBars"));
+        Assert.Equal("DialogResult.No", disenador.Control("btnNo").Propiedad("DialogResult"));
+        Assert.Equal("DialogResult.Cancel", disenador.Control("btnCancelar").Propiedad("DialogResult"));
+        Assert.Equal("FormStartPosition.CenterParent", disenador.Propio.Propiedad("StartPosition"));
     }
     [Fact]
     public void CierreDelDialogoNoConfirmaPreguntas()
@@ -71,9 +72,9 @@ public class DialogosTematicosTests
     [Fact]
     public void DialogoComunDeclaraEscalaYBotonesPlanosEnDisenador()
     {
-        var fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmDialogoTematico.Designer.txt"));
-        Assert.Contains("AutoScaleDimensions = new SizeF(7F, 15F);", fuente);
+        var disenador = Disenador.Cargar("FrmDialogoTematico");
+        Assert.Equal("new SizeF(7F, 15F)", disenador.Propio.Propiedad("AutoScaleDimensions"));
         foreach (var boton in new[] { "btnConfirmar", "btnNo", "btnCancelar" })
-            Assert.Contains(boton + ".FlatStyle = FlatStyle.Flat;", fuente);
+            Assert.Equal("FlatStyle.Flat", disenador.Control(boton).Propiedad("FlatStyle"));
     }
 }

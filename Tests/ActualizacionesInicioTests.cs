@@ -66,7 +66,6 @@ public sealed class ActualizacionesInicioTests
     {
         var inicio = Fuente("ColumnFixtures", "FrmAOgodot.Actualizaciones");
         var formulario = Fuente("ColumnFixtures", "FrmActualizacion");
-        var disenador = Fuente("ButtonFixtures", "FrmActualizacion.Designer");
         // El aviso de inicio descarta la versión omitida y la guarda al pulsar el botón.
         Assert.Contains("if (GitHubReleaseUpdate.EsVersionOmitida(ultima.Version, config.VersionOmitida)) return;", inicio);
         Assert.Contains("config.VersionOmitida = ventana.VersionOmitidaSolicitada;", inicio);
@@ -75,7 +74,7 @@ public sealed class ActualizacionesInicioTests
         int manual = inicio.IndexOf("buscarActualizacionesToolStripMenuItem_Click", StringComparison.Ordinal);
         Assert.DoesNotContain("VersionOmitida", inicio[manual..]);
         // Botón definido en el diseñador, oculto salvo en el aviso automático y durante descargas.
-        Assert.Contains("btnOmitir.Visible = false;", disenador);
+        Assert.Equal("false", Disenador.Cargar("FrmActualizacion").Control("btnOmitir").Propiedad("Visible"));
         Assert.Contains("btnOmitir.Visible = modoAviso && !busy;", formulario);
     }
 

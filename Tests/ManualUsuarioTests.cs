@@ -9,29 +9,30 @@ public class ManualUsuarioTests
     [Fact]
     public void GitHubActionsEstaSoloEnHerramientasYManualActualizado()
     {
-        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
-        string git = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("gitToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
-        string herramientas = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("herramientasToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
-        Assert.DoesNotContain("gestionarActionsToolStripMenuItem", git);
-        Assert.Contains("gestionarActionsToolStripMenuItem", herramientas);
-        Assert.Contains("gestionarActionsToolStripMenuItem.Click += gestionarActionsToolStripMenuItem_Click;", fuente);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.DoesNotContain("gestionarActionsToolStripMenuItem", disenador.Control("gitToolStripMenuItem").Elementos);
+        Assert.Contains("gestionarActionsToolStripMenuItem", disenador.Control("herramientasToolStripMenuItem").Elementos);
+        Assert.Equal("gestionarActionsToolStripMenuItem_Click", disenador.Control("gestionarActionsToolStripMenuItem").Evento("Click"));
         Assert.Contains("Herramientas > GitHub — Actions", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt")));
     }
 
     [Fact]
     public void ConfiguracionYTemaYAyudaEnBarraDerechaSinDuplicado()
     {
-        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
+        var disenador = Disenador.Cargar("FrmAOgodot");
         const string configuracion = "comfiguraciònAvanzadaToolStripMenuItem";
-        string barra = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("menuStrip1.Items.AddRange(", StringComparison.Ordinal));
-        string herramientas = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("herramientasToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
-        Assert.DoesNotContain(configuracion, herramientas);
-        // En ToolStrip, los elementos alineados a la derecha se colocan en orden inverso.
-        Assert.Contains("ayudaToolStripMenuItem, toolStripSeparator2, cambiarTemaRapidoToolStripMenuItem, " + configuracion, barra);
-        foreach (string item in new[] { configuracion, "cambiarTemaRapidoToolStripMenuItem", "ayudaToolStripMenuItem", "toolStripSeparator2" })
-            Assert.Contains(item + ".Alignment = ToolStripItemAlignment.Right;", fuente);
-        Assert.Contains(configuracion + ".Click += configuracionAvanzadaToolStripMenuItem_Click;", fuente);
-        Assert.Contains(configuracion + ".ShortcutKeys = Keys.Control | Keys.Oemcomma;", fuente);
+        var barra = disenador.Control("menuStrip1").Elementos;
+        Assert.DoesNotContain(configuracion, disenador.Control("herramientasToolStripMenuItem").Elementos);
+        // En ToolStrip, los elementos alineados a la derecha se colocan en orden inverso: deben ir seguidos.
+        string[] derecha = { "ayudaToolStripMenuItem", "toolStripSeparator2", "cambiarTemaRapidoToolStripMenuItem", configuracion };
+        int inicio = barra.IndexOf(derecha[0]);
+        Assert.True(inicio >= 0, "La barra de menús no contiene Ayuda.");
+        Assert.Equal(derecha, barra.Skip(inicio).Take(derecha.Length));
+        foreach (string item in derecha)
+            Assert.Equal("ToolStripItemAlignment.Right", disenador.Control(item).Propiedad("Alignment"));
+        var opcion = disenador.Control(configuracion);
+        Assert.Equal("configuracionAvanzadaToolStripMenuItem_Click", opcion.Evento("Click"));
+        Assert.Equal("Keys.Control | Keys.Oemcomma", opcion.Propiedad("ShortcutKeys"));
         Assert.Contains("engranaje Configurar AOUpdate", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt")));
     }
 
@@ -47,10 +48,11 @@ public class ManualUsuarioTests
     [Fact]
     public void MenuAyudaContieneManualEditableConEvento()
     {
-        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
-        Assert.Contains("ayudaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { manualToolStripMenuItem,", fuente);
-        Assert.Contains("manualToolStripMenuItem.Text = \"Manual\";", fuente);
-        Assert.Contains("manualToolStripMenuItem.Click += manualToolStripMenuItem_Click;", fuente);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.Equal("manualToolStripMenuItem", disenador.Control("ayudaToolStripMenuItem").Elementos.FirstOrDefault());
+        var manual = disenador.Control("manualToolStripMenuItem");
+        Assert.Equal("Manual", manual.Propiedad("Text"));
+        Assert.Equal("manualToolStripMenuItem_Click", manual.Evento("Click"));
     }
 
     [Fact]

@@ -36,14 +36,11 @@ public sealed class ColumnasFormulariosTests
         var inventario = new List<string>();
         foreach (var archivo in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures"), "*.Designer.txt"))
         {
-            string nombre = Path.GetFileName(archivo).Replace(".Designer.txt", "");
-            string fuente = File.ReadAllText(archivo);
-            foreach (Match m in Regex.Matches(fuente, @"\b(\w+)\s*=\s*new\s+(?:System\.Windows\.Forms\.)?(ListView|DataGridView)\s*\("))
-            {
-                string control = m.Groups[1].Value;
-                if (m.Groups[2].Value == "DataGridView" || Regex.IsMatch(fuente, @"\b" + Regex.Escape(control) + @"\.View\s*=\s*View\.Details\b"))
-                    inventario.Add(nombre + ":" + control);
-            }
+            string nombre = Path.GetFileName(archivo)[..^".Designer.txt".Length];
+            // Listados de detalles y tablas que crea el diseñador, leídos como estructura (Issue #55).
+            foreach (var control in Disenador.Desde(File.ReadAllText(archivo)).Controles)
+                if (control.Creado == "DataGridView" || (control.Creado == "ListView" && control.Propiedad("View") == "View.Details"))
+                    inventario.Add(nombre + ":" + control.Nombre);
         }
         Assert.Equal(controles.SelectMany(p => p.Value.Select(c => p.Key + ":" + c)).OrderBy(x => x, StringComparer.Ordinal),
             inventario.OrderBy(x => x, StringComparer.Ordinal));

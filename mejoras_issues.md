@@ -1,3 +1,10 @@
+## v1.0.21 - En desarrollo
+
+### Pruebas de formularios: tercera tanda (Issue #55)
+- Pasadas a la ayuda `Tests/Disenador.cs` las últimas pruebas que leían un `*.Designer.cs` como texto: el inventario de listados de detalles y tablas que necesitan ajuste de columnas, los menús de la ventana principal (Actions en Herramientas; Configuración, Tema y Ayuda alineados a la derecha y seguidos; Ayuda > Manual) el diálogo temático común (texto desplazable, resultados de los botones, escala y botones planos) y «Omitir esta versión» oculto por defecto en la ventana de actualización.
+- Sin pruebas nuevas (1578 en total, cero advertencias en Debug y Release). Comprobado que cambiar el texto de Manual, el atajo de Configuración, el resultado de «No» o la vista de la lista de tags hace fallar las pruebas.
+- Quedan pruebas que leen como texto el código de los formularios (no el diseñador); se irán cambiando al tocar cada ventana.
+
 ## v1.0.20 - 2026-12-18
 
 ### Tema oscuro: menú de la consola (Issue #47)
