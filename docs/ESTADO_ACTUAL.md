@@ -10,8 +10,9 @@
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Última versión publicada:** v1.0.18 (16-12-2026, tag sobre `f69dc99`). Es la latest.
-- **Versión preparada para publicar:** v1.0.19 (16-12-2026; cabecera con fecha en el CHANGELOG). Incluye: botón «Generar» en Subir cambios (sin IA desde git diff, u Ollama local opcional en Configurar AOUpdate > IA local), aviso para carpetas sin Git que abre el asistente Publicar proyecto, «Ir a la carpeta» con clic derecho en la lista de repositorios, botones legibles en tema oscuro durante las operaciones, comprobación de la cabecera del CHANGELOG en el workflow y un solo ZIP portable. 1541 pruebas, cero advertencias.
+- **Última versión publicada:** v1.0.19 (16-12-2026, tag sobre `f15a0f9`), con instalador y un solo ZIP portable. Es la latest. Incluye el botón «Generar» (sin IA u Ollama local), el aviso para carpetas sin Git, «Ir a la carpeta» y los botones legibles en tema oscuro.
+- **Validado en instalación real (18-12-2026):** la v1.0.18 del escritorio avisó de la v1.0.19 al arrancar; tras «Omitir esta versión» no vuelve a avisar al iniciar, y Ayuda > Buscar actualizaciones sí la muestra.
+- **Siguiente versión:** v1.0.20 (sin trabajo empezado). Issues abiertas (18-12-2026): #47 menú de la consola en tema oscuro, #48 iconos en la ventana de actualización, #49 flechas de desplegables del editor de releases, #50 texto en directo al generar con Ollama, #51 estilo del mensaje con IA, #52 actualizaciones sin token, #53 validar el arranque tras ejecutar como administrador con instalación real, #54 barra inferior cortada con F5 (no reproducido), #55 pruebas de formularios por comportamiento. Orden recomendado: #47, #48, #49 y después #50.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 

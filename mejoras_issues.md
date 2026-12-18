@@ -1,3 +1,9 @@
+## v1.0.20 - En desarrollo
+
+### Tema oscuro: menú de la consola (Issue #47)
+
+- El menú contextual de la zona de actividad («Desacoplar Consola Git») usaba los colores del sistema: en tema oscuro salía claro con texto negro. Ahora sigue el tema claro u oscuro, igual que «Ir a la carpeta». Una prueba nueva; comprobado en la app.
+
 ## v1.0.19 - 2026-12-16
 
 ### Carpeta sin Git al añadir un repositorio

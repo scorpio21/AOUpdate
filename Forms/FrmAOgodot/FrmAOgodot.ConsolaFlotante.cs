@@ -15,6 +15,10 @@ namespace AOUpdate
             // El menú contextual sólo tiene sentido si la pestaña Consola Git sigue acoplada.
             menuDesacoplarConsola.Enabled =
                 ventanaConsola == null && tabsActividad.TabPages.Contains(tabConsola);
+            // Sin esto el menú usa los colores del sistema y en tema oscuro sale claro con texto negro (Issue #47).
+            menuActividad.Renderer = new ToolStripProfessionalRenderer(new TemaMenuColorTable(config.ModoOscuro));
+            // El renderizador solo pinta fondos: el texto toma el color que el tema dio al menú Archivo.
+            menuActividad.ForeColor = menuDesacoplarConsola.ForeColor = abrirCarpetaDelRepoToolStripMenuItem.ForeColor;
         }
 
         private void menuDesacoplarConsola_Click(object sender, EventArgs e) => AbrirConsolaFlotante();
