@@ -13,6 +13,9 @@
 
 - En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
 
+### Validación: arranque tras ejecutar como administrador (Issue #53)
+- Probado con la v1.0.19 instalada en `C:\Program Files\AOUpdate`: el arranque normal usa AppData y muestra el aviso una sola vez; abrirlo como administrador no crea `Configuracion` junto al ejecutable y el siguiente arranque normal funciona; con una `Configuracion` ya creada en Program Files, arranca desde AppData, copia lo que falta y no sobrescribe `config.json`. Sin cambios de código.
+
 ### Generar con IA: formato e idioma del mensaje (Issue #51)
 - En **Configurar AOUpdate > IA local** hay dos opciones nuevas: **Formato del mensaje** («Título y viñetas» o «Solo título») e **Idioma** («Español» o «English»). Por defecto, título y viñetas en español, como hasta ahora.
 - Las instrucciones al modelo se escriben en el idioma elegido; con «Solo título» se conserva únicamente la primera línea aunque el modelo añada más. El borrador sin IA no cambia.
