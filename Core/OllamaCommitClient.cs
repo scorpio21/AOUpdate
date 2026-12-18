@@ -11,8 +11,12 @@ using System.Threading.Tasks;
 
 namespace AOUpdate.Core
 {
-    /// <summary>Ajustes de Ollama que necesita la ventana Subir cambios (null = desactivado).</summary>
-    public sealed record OllamaAjustes(string Servidor, string Modelo);
+    /// <summary>
+    /// Ajustes de Ollama que necesita la ventana Subir cambios (null = desactivado).
+    /// Estilo: «vinetas» (título y viñetas) o «titulo» (solo título). Idioma: «es» o «en».
+    /// </summary>
+    public sealed record OllamaAjustes(string Servidor, string Modelo,
+        string Estilo = OllamaCommitClient.EstiloVinetas, string Idioma = OllamaCommitClient.IdiomaEspanol);
 
     /// <summary>
     /// Redacta mensajes de commit con un modelo de Ollama que se ejecuta en este equipo.
@@ -27,13 +31,50 @@ namespace AOUpdate.Core
         // Sin límite propio: los tiempos los controla el CancellationToken de cada llamada.
         private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
 
-        internal const string InstruccionesSistema =
-            "Eres un asistente que redacta mensajes de commit de Git en español.\n" +
-            "Responde SOLO con el mensaje, sin comillas, sin bloques de código y sin explicaciones.\n" +
-            "Formato: una primera línea de como máximo 72 caracteres con el formato «tipo: descripción» " +
-            "(tipo: feat, fix, docs, test, refactor o chore), una línea en blanco y después de 2 a 6 viñetas " +
-            "que empiecen por «- » explicando qué cambia y por qué.\n" +
-            "Describe el comportamiento, no enumeres archivos uno a uno. No inventes cambios que no estén en el diff.";
+        public const string EstiloVinetas = "vinetas";
+        public const string EstiloTitulo = "titulo";
+        public const string IdiomaEspanol = "es";
+        public const string IdiomaIngles = "en";
+
+        /// <summary>
+        /// Instrucciones al modelo según el formato y el idioma. Se escriben en ese idioma para que los
+        /// modelos pequeños respondan en él. Valores desconocidos o vacíos: título y viñetas en español.
+        /// </summary>
+        internal static string Instrucciones(string? estilo, string? idioma)
+        {
+            bool soloTitulo = estilo == EstiloTitulo;
+            if (idioma == IdiomaIngles)
+                return "You are an assistant that writes Git commit messages in English.\n" +
+                    "Reply ONLY with the message, without quotes, code blocks or explanations.\n" +
+                    (soloTitulo
+                        ? "Format: a single line of at most 72 characters in the form «type: description» " +
+                          "(type: feat, fix, docs, test, refactor or chore), with no body and no bullet points.\n" +
+                          "Describe the main change."
+                        : "Format: a first line of at most 72 characters in the form «type: description» " +
+                          "(type: feat, fix, docs, test, refactor or chore), a blank line and then 2 to 6 bullet points " +
+                          "starting with «- » explaining what changes and why.\n" +
+                          "Describe the behaviour, do not list files one by one.") +
+                    " Do not invent changes that are not in the diff. The input may be in Spanish; still write in English.";
+            return "Eres un asistente que redacta mensajes de commit de Git en español.\n" +
+                "Responde SOLO con el mensaje, sin comillas, sin bloques de código y sin explicaciones.\n" +
+                (soloTitulo
+                    ? "Formato: una sola línea de como máximo 72 caracteres con el formato «tipo: descripción» " +
+                      "(tipo: feat, fix, docs, test, refactor o chore), sin cuerpo y sin viñetas.\n" +
+                      "Describe el cambio principal."
+                    : "Formato: una primera línea de como máximo 72 caracteres con el formato «tipo: descripción» " +
+                      "(tipo: feat, fix, docs, test, refactor o chore), una línea en blanco y después de 2 a 6 viñetas " +
+                      "que empiecen por «- » explicando qué cambia y por qué.\n" +
+                      "Describe el comportamiento, no enumeres archivos uno a uno.") +
+                " No inventes cambios que no estén en el diff.";
+        }
+
+        /// <summary>Con «solo título» se conserva únicamente la primera línea, por si el modelo añade cuerpo.</summary>
+        internal static string AplicarEstilo(string mensaje, string? estilo)
+        {
+            if (estilo != EstiloTitulo) return mensaje;
+            int fin = mensaje.IndexOfAny(new[] { '\r', '\n' });
+            return (fin < 0 ? mensaje : mensaje[..fin]).Trim();
+        }
 
         /// <summary>Devuelve la URI del servidor si es http(s) y apunta a este equipo; si no, null.</summary>
         public static Uri? ValidarServidor(string? texto)
@@ -94,14 +135,14 @@ namespace AOUpdate.Core
             return sb.ToString();
         }
 
-        internal static string CuerpoChat(string modelo, string usuario, bool sinRazonamiento, bool enDirecto = false)
+        internal static string CuerpoChat(string modelo, string usuario, bool sinRazonamiento, bool enDirecto = false, string? instrucciones = null)
         {
             var cuerpo = new Dictionary<string, object>
             {
                 ["model"] = modelo,
                 ["messages"] = new object[]
                 {
-                    new Dictionary<string, string> { ["role"] = "system", ["content"] = InstruccionesSistema },
+                    new Dictionary<string, string> { ["role"] = "system", ["content"] = instrucciones ?? Instrucciones(null, null) },
                     new Dictionary<string, string> { ["role"] = "user", ["content"] = usuario },
                 },
                 ["stream"] = enDirecto,
@@ -185,16 +226,17 @@ namespace AOUpdate.Core
                 throw new InvalidOperationException("No hay ningún modelo elegido en Configuración > IA local.");
             var url = new Uri(servidor, "api/chat");
             bool enDirecto = progreso != null;
+            string instrucciones = Instrucciones(ajustes.Estilo, ajustes.Idioma);
 
-            var (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, true, enDirecto), progreso, ct).ConfigureAwait(false);
+            var (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, true, enDirecto, instrucciones), progreso, ct).ConfigureAwait(false);
             // Versiones antiguas de Ollama o modelos sin razonamiento pueden rechazar "think".
             if (codigo == 400 && texto.Contains("think", StringComparison.OrdinalIgnoreCase))
-                (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, false, enDirecto), progreso, ct).ConfigureAwait(false);
+                (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, false, enDirecto, instrucciones), progreso, ct).ConfigureAwait(false);
             if (codigo == 404)
                 throw new InvalidOperationException("El modelo «" + ajustes.Modelo.Trim() + "» no está instalado en Ollama.");
             if (codigo != 200)
                 throw new InvalidOperationException("Ollama respondió HTTP " + codigo + ": " + Recortar(MensajeError(texto), 200));
-            var mensaje = enDirecto ? Limpiar(texto) : LeerRespuesta(texto);
+            var mensaje = AplicarEstilo(enDirecto ? Limpiar(texto) : LeerRespuesta(texto), ajustes.Estilo);
             if (mensaje.Length == 0) throw new InvalidOperationException("Ollama devolvió un mensaje vacío.");
             return mensaje;
         }

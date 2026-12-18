@@ -13,6 +13,11 @@
 
 - En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
 
+### Generar con IA: formato e idioma del mensaje (Issue #51)
+- En **Configurar AOUpdate > IA local** hay dos opciones nuevas: **Formato del mensaje** («Título y viñetas» o «Solo título») e **Idioma** («Español» o «English»). Por defecto, título y viñetas en español, como hasta ahora.
+- Las instrucciones al modelo se escriben en el idioma elegido; con «Solo título» se conserva únicamente la primera línea aunque el modelo añada más. El borrador sin IA no cambia.
+- Seis pruebas nuevas (1564 en total, cero advertencias); probado en la app con `qwen2.5:7b` («Solo título» + «English» devolvió una sola línea en inglés). Manual (texto, CHM y captura de IA local) actualizado.
+
 ### Generar con IA: el mensaje se ve mientras Ollama lo escribe (Issue #50)
 
 - Con Ollama activo, «Generar» ya no deja el cuadro vacío durante la espera: primero indica «Generando con Ollama…» (la primera vez puede tardar mientras se carga el modelo) y después el mensaje aparece a medida que el modelo lo escribe. El cuadro no admite cambios hasta terminar; al acabar se deja el mensaje limpio. Cancelar, el límite de 3 minutos y el paso al borrador sin IA siguen igual.

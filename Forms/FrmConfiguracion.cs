@@ -40,6 +40,10 @@ namespace AOUpdate
             cmbRamaPorDefecto.TextChanged += (_, _) => ActualizarCambios();
             txtOllamaServidor.TextChanged += (_, _) => ActualizarCambios();
             cmbOllamaModelo.TextChanged += (_, _) => ActualizarCambios();
+            cmbOllamaEstilo.SelectedIndexChanged += (_, _) => ActualizarCambios();
+            cmbOllamaIdioma.SelectedIndexChanged += (_, _) => ActualizarCambios();
+            ayudaCredenciales.SetToolTip(cmbOllamaEstilo, "Título y viñetas: una línea de resumen y una lista de cambios. Solo título: una única línea.");
+            ayudaCredenciales.SetToolTip(cmbOllamaIdioma, "Idioma en el que el modelo redacta el mensaje. El borrador sin IA no cambia.");
             ayudaCredenciales.SetToolTip(chkOllamaActivo, "Con la opción activada, Generar redacta el mensaje con el modelo local. Si falla, usa el borrador sin IA.");
             ayudaCredenciales.SetToolTip(txtOllamaServidor, "Dirección de Ollama en este equipo. Solo se admiten localhost, 127.0.0.1 o ::1.");
             ayudaCredenciales.SetToolTip(btnOllamaCargar, "Consulta a Ollama los modelos instalados en este equipo.");
@@ -108,7 +112,8 @@ namespace AOUpdate
                 chkConfirmarDestructivos.Checked != config.ConfirmarDestructivos ||
                 chkBuscarActualizacionesAlIniciar.Checked != config.BuscarActualizacionesAlIniciar ||
                 chkOllamaActivo.Checked != config.OllamaActivo || txtOllamaServidor.Text != (config.OllamaServidor ?? "") ||
-                cmbOllamaModelo.Text != (config.OllamaModelo ?? "");
+                cmbOllamaModelo.Text != (config.OllamaModelo ?? "") ||
+                EstiloOllamaElegido != EstiloOllama(config.OllamaEstilo) || IdiomaOllamaElegido != IdiomaOllama(config.OllamaIdioma);
             lblCambios.Text = cambios ? "Cambios de configuración pendientes" : "Sin cambios pendientes";
         }
 
@@ -425,6 +430,8 @@ namespace AOUpdate
             chkOllamaActivo.Checked = config.OllamaActivo;
             txtOllamaServidor.Text = string.IsNullOrWhiteSpace(config.OllamaServidor) ? OllamaCommitClient.ServidorPredeterminado : config.OllamaServidor;
             cmbOllamaModelo.Text = config.OllamaModelo ?? "";
+            cmbOllamaEstilo.SelectedIndex = EstiloOllama(config.OllamaEstilo) == OllamaCommitClient.EstiloTitulo ? 1 : 0;
+            cmbOllamaIdioma.SelectedIndex = IdiomaOllama(config.OllamaIdioma) == OllamaCommitClient.IdiomaIngles ? 1 : 0;
         }
 
         private void BtnExaminar_Click(object sender, EventArgs e)
@@ -439,6 +446,14 @@ namespace AOUpdate
                 }
             }
         }
+
+        // Formato e idioma del mensaje con IA (Issue #51). Valores desconocidos: título y viñetas en español.
+        private static string EstiloOllama(string valor) =>
+            valor == OllamaCommitClient.EstiloTitulo ? OllamaCommitClient.EstiloTitulo : OllamaCommitClient.EstiloVinetas;
+        private static string IdiomaOllama(string valor) =>
+            valor == OllamaCommitClient.IdiomaIngles ? OllamaCommitClient.IdiomaIngles : OllamaCommitClient.IdiomaEspanol;
+        private string EstiloOllamaElegido => cmbOllamaEstilo.SelectedIndex == 1 ? OllamaCommitClient.EstiloTitulo : OllamaCommitClient.EstiloVinetas;
+        private string IdiomaOllamaElegido => cmbOllamaIdioma.SelectedIndex == 1 ? OllamaCommitClient.IdiomaIngles : OllamaCommitClient.IdiomaEspanol;
 
         private async void BtnOllamaCargar_Click(object sender, EventArgs e)
         {
@@ -511,6 +526,8 @@ namespace AOUpdate
                 config.OllamaActivo = chkOllamaActivo.Checked;
                 config.OllamaServidor = txtOllamaServidor.Text.Trim();
                 config.OllamaModelo = cmbOllamaModelo.Text.Trim();
+                config.OllamaEstilo = EstiloOllamaElegido;
+                config.OllamaIdioma = IdiomaOllamaElegido;
             }
             base.OnFormClosing(e);
         }

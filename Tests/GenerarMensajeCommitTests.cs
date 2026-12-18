@@ -27,7 +27,7 @@ public sealed class GenerarMensajeCommitTests
         Assert.Contains("GitCommitMessageGenerator.Generar(marcados, lineas)", fuente);
         Assert.Contains("ayuda.SetToolTip(btnGenerarMensaje,", fuente);
         Assert.Contains("remoto.Output.Trim() : \"\", repoPath,", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
-        Assert.Contains("config.OllamaActivo ? new OllamaAjustes(config.OllamaServidor, config.OllamaModelo) : null", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
+        Assert.Contains("config.OllamaActivo ? new OllamaAjustes(config.OllamaServidor, config.OllamaModelo, config.OllamaEstilo, config.OllamaIdioma) : null", Fuente("ColumnFixtures", "FrmAOgodot.Git"));
     }
 
     [Fact]
@@ -66,5 +66,11 @@ public sealed class GenerarMensajeCommitTests
         Assert.Contains("grpIntegraciones, grpOllama, grpExplorador", codigo);
         Assert.Contains("OllamaCommitClient.ValidarServidor(txtOllamaServidor.Text) == null", codigo);
         Assert.Contains("config.OllamaModelo = cmbOllamaModelo.Text.Trim();", codigo);
+        // Issue #51: formato e idioma del mensaje con IA.
+        Assert.Contains("grpOllama.Controls.Add(cmbOllamaEstilo);", disenador);
+        Assert.Contains("grpOllama.Controls.Add(cmbOllamaIdioma);", disenador);
+        Assert.Contains("cmbOllamaEstilo.Items.AddRange(new object[] { \"Título y viñetas\", \"Solo título\" });", disenador);
+        Assert.Contains("config.OllamaEstilo = EstiloOllamaElegido;", codigo);
+        Assert.Contains("config.OllamaIdioma = IdiomaOllamaElegido;", codigo);
     }
 }

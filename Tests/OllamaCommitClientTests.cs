@@ -129,6 +129,52 @@ public sealed class OllamaCommitClientTests
     public void ParaMostrarUsaSaltosDeWindows() =>
         Assert.Equal("a\r\nb\r\nc", OllamaCommitClient.ParaMostrar("a\nb\r\nc"));
 
+    // Issue #51: estilo e idioma del mensaje generado con IA.
+    [Fact]
+    public void InstruccionesPorDefectoSonTituloYVinetasEnEspanol()
+    {
+        string s = OllamaCommitClient.Instrucciones(null, null);
+        Assert.Contains("en español", s);
+        Assert.Contains("viñetas", s);
+        Assert.Equal(s, OllamaCommitClient.Instrucciones(OllamaCommitClient.EstiloVinetas, OllamaCommitClient.IdiomaEspanol));
+    }
+
+    [Fact]
+    public void InstruccionesSoloTituloNoPidenViñetas()
+    {
+        string s = OllamaCommitClient.Instrucciones(OllamaCommitClient.EstiloTitulo, OllamaCommitClient.IdiomaEspanol);
+        Assert.Contains("una sola línea", s);
+        Assert.Contains("sin viñetas", s);
+    }
+
+    [Fact]
+    public void InstruccionesEnInglesSeEscribenEnIngles()
+    {
+        string s = OllamaCommitClient.Instrucciones(OllamaCommitClient.EstiloVinetas, OllamaCommitClient.IdiomaIngles);
+        Assert.Contains("in English", s);
+        Assert.DoesNotContain("español", s);
+        Assert.Contains("a single line", OllamaCommitClient.Instrucciones(OllamaCommitClient.EstiloTitulo, OllamaCommitClient.IdiomaIngles));
+    }
+
+    [Fact]
+    public void CuerpoUsaLasInstruccionesIndicadas() =>
+        Assert.Contains("in English", OllamaCommitClient.CuerpoChat("m", "u", true, instrucciones: OllamaCommitClient.Instrucciones("vinetas", "en")));
+
+    [Fact]
+    public void SoloTituloConservaLaPrimeraLinea()
+    {
+        Assert.Equal("feat: algo", OllamaCommitClient.AplicarEstilo("feat: algo\r\n\r\n- detalle", OllamaCommitClient.EstiloTitulo));
+        Assert.Equal("feat: algo\r\n\r\n- detalle", OllamaCommitClient.AplicarEstilo("feat: algo\r\n\r\n- detalle", OllamaCommitClient.EstiloVinetas));
+    }
+
+    [Fact]
+    public void AjustesPorDefectoMantienenElComportamientoAnterior()
+    {
+        var a = new OllamaAjustes("http://127.0.0.1:11434", "m");
+        Assert.Equal(OllamaCommitClient.EstiloVinetas, a.Estilo);
+        Assert.Equal(OllamaCommitClient.IdiomaEspanol, a.Idioma);
+    }
+
     private sealed class ProgresoInmediato(List<string> avisos) : IProgress<string>
     {
         public void Report(string value) => avisos.Add(value);

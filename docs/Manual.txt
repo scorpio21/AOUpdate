@@ -36,7 +36,7 @@ Configuración en AOUpdate (Configurar AOUpdate > IA local):
 1. Pulsa el engranaje Configurar AOUpdate y elige la sección IA local en la lista de la izquierda.
 2. Activa «Usar Ollama al pulsar Generar en Subir cambios».
 3. Servidor: deja http://127.0.0.1:11434, la dirección predeterminada de Ollama. Solo se admiten direcciones de este equipo (localhost, 127.0.0.1 o ::1); con otra dirección AOUpdate no deja guardar.
-4. Pulsa Cargar modelos. La lista Modelo se rellena con los modelos instalados y, si tienes qwen2.5:7b, queda elegido. También puedes escribir el nombre a mano.
+4. Pulsa Cargar modelos. La lista Modelo se rellena con los modelos instalados y, si tienes qwen2.5:7b, queda elegido. También puedes escribir el nombre a mano. Si quieres, cambia también Formato del mensaje (Título y viñetas, o Solo título: una única línea) e Idioma (Español o English). El borrador sin IA no cambia con estas opciones.
 5. Pulsa Probar. Debe aparecer «Correcto: Ollama responde y «modelo» está instalado». Si sale un error, revisa la tabla de problemas de abajo.
 6. Pulsa Guardar cambios.
 Uso en Commit + Push:

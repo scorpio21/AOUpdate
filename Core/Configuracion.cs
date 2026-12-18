@@ -20,6 +20,9 @@ namespace AOUpdate
         public bool OllamaActivo { get; set; } = false;
         public string OllamaServidor { get; set; } = "http://127.0.0.1:11434";
         public string OllamaModelo { get; set; } = "";
+        // Formato («vinetas» o «titulo») e idioma («es» o «en») del mensaje generado con IA.
+        public string OllamaEstilo { get; set; } = "vinetas";
+        public string OllamaIdioma { get; set; } = "es";
 
         // Editar preferencias sin perder otras propiedades ni modificar el original al cancelar.
         internal Configuracion CopiaParaEdicion()
