@@ -3,17 +3,18 @@
 > Punto de partida para retomar el trabajo en un chat nuevo. Actualizar al cerrar cada fase.
 > Si este archivo contradice a `CHANGELOG.md`, manda el CHANGELOG.
 
-**Última actualización:** 15-12-2026
+**Última actualización:** 18-12-2026
 
 ## Datos básicos
 
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Última versión publicada:** v1.0.19 (16-12-2026, tag sobre `f15a0f9`). **v1.0.20 preparada (18-12-2026), pendiente de publicar**: Ollama en directo con formato e idioma, arreglos de tema oscuro e iconos, validación del arranque tras administrador, pruebas de diseñador como estructura y README con capturas nuevas.
+- **Última versión publicada:** v1.0.20 (18-12-2026, Latest, tag sobre `1298b30`): Ollama en directo con formato e idioma, arreglos de tema oscuro e iconos, validación del arranque tras administrador, pruebas de diseñador como estructura y README con capturas nuevas.
 - **Validado en instalación real (18-12-2026):** la v1.0.18 del escritorio avisó de la v1.0.19 al arrancar; tras «Omitir esta versión» no vuelve a avisar al iniciar, y Ayuda > Buscar actualizaciones sí la muestra.
+- **Prueba de actualización a v1.0.20 (18-12-2026):** la v1.0.19 reinstalada en `C:\Users\sonsc\Desktop\AOUpdate` avisa de la v1.0.20 al arrancar. **Pendiente:** instalarla desde el aviso y comprobar que la carpeta `Configuracion` del Escritorio se conserva.
 - **Siguiente versión:** v1.0.21 (sin trabajo empezado). En la v1.0.20 se cerraron #47, #48, #49, #50, #51 y #53. Abiertas: #52 actualizaciones sin token (decisión pendiente: solo si se comparte la app), #54 barra inferior cortada con F5 (no reproducido), #55 pruebas de formularios por comportamiento (dos tandas hechas con `Tests/Disenador.cs`; el resto se cambia al tocar cada ventana).
-- **Instalación de prueba (#53):** queda la v1.0.19 instalada en `C:\Program Files\AOUpdate`, registrada en Windows en lugar de la del Escritorio. Para volver: reinstalar eligiendo `C:\Users\sonsc\Desktop\AOUpdate` y borrar después la carpeta de Program Files como administrador. Copia de las dos configuraciones en `K:\AOUpdate\respaldo-issue53`. La instalación en Program Files usa la configuración antigua de `%LOCALAPPDATA%\AOUpdate`, no la del Escritorio: es lo esperado.
+- **Instalación de prueba (#53):** terminada. La carpeta de Program Files ya no existe y la v1.0.19 vuelve a estar instalada en el Escritorio. Queda la copia de las dos configuraciones (Escritorio y `%LOCALAPPDATA%\AOUpdate`) en `K:\AOUpdate\respaldo-issue53`: se puede borrar cuando la actualización a v1.0.20 confirme que la configuración se conserva.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
@@ -73,11 +74,12 @@
 ## Mejoras propuestas, sin issue todavía
 
 1. ~~**Opción «Omitir esta versión» en el aviso automático.**~~ Hecho en v1.0.18.
-2. ~~**Configuración en Program Files tras una ejecución elevada.**~~ Corregido en v1.0.18 (`Preparar`, parámetro `elevado` = `Environment.IsPrivilegedProcess`): como administrador no se crea una carpeta portable nueva; una carpeta existente sin escritura con AppData marcada vuelve a AppData y recupera lo que falte. En realidad el fallo impedía arrancar. Pendiente: prueba real con una instalación en Program Files. El aviso «No se puede escribir junto al ejecutable…» de `Program.cs` ya solo sale la primera vez (`RegistrarAvisoAppData`, marca `.aviso-appdata-v1` en AppData).
+2. ~~**Configuración en Program Files tras una ejecución elevada.**~~ Corregido en v1.0.18 (`Preparar`, parámetro `elevado` = `Environment.IsPrivilegedProcess`): como administrador no se crea una carpeta portable nueva; una carpeta existente sin escritura con AppData marcada vuelve a AppData y recupera lo que falte. En realidad el fallo impedía arrancar. Validado con una instalación real en Program Files en la v1.0.20 (#53). El aviso «No se puede escribir junto al ejecutable…» de `Program.cs` ya solo sale la primera vez (`RegistrarAvisoAppData`, marca `.aviso-appdata-v1` en AppData).
 
 ## Issues en GitHub
 
-- Sin issues abiertas (16-12-2026). #44 (botones LaVolpe) y #24 (Windows Hello) cerradas como no planificadas por decisión del usuario; #24 se puede reabrir si AOUpdate pasa a usarse en equipos compartidos.
+- Abiertas (18-12-2026): #52 actualizaciones sin token, #54 barra inferior cortada con F5, #55 pruebas de formularios por comportamiento. Ver «Siguiente versión» arriba.
+- #44 (botones LaVolpe) y #24 (Windows Hello) cerradas como no planificadas por decisión del usuario; #24 se puede reabrir si AOUpdate pasa a usarse en equipos compartidos.
 
 ## Normas de trabajo
 
