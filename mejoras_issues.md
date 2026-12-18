@@ -628,7 +628,7 @@ Issue #38, fase 1.5.4 (diagnóstico del diseñador): las pruebas copian los recu
 
 Versión: **v1.0.9 (en desarrollo)** · [Descargas oficiales](https://github.com/scorpio21/AOUpdate/releases).
 
-<p align="center"><img src="img/menu.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
+<p align="center"><img src="img/principal.png" alt="Interfaz principal de AOUpdate" width="600" /></p>
 
 El botón de tema situado a la derecha de la barra de menús alterna entre claro y oscuro y conserva la preferencia. El menú Apariencia conserva el gestor de iconos y el editor de color, sin duplicar el cambio de tema.
 
