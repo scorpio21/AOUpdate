@@ -20,8 +20,8 @@ public sealed class FlechaComboTemaTests
     [Fact]
     public void EditorDeReleasesUsaDesplegablesEditablesParaTagYDestino()
     {
-        var disenador = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmGitHubReleaseEditor.Designer.txt"));
-        Assert.Contains("txtTag = new ComboBox();", disenador);
-        Assert.Contains("txtDestino = new ComboBox();", disenador);
+        var disenador = Disenador.Cargar("FrmGitHubReleaseEditor");
+        Assert.Equal("ComboBox", disenador.Control("txtTag").Creado);
+        Assert.Equal("ComboBox", disenador.Control("txtDestino").Creado);
     }
 }

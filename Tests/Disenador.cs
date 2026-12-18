@@ -35,7 +35,13 @@ internal sealed class Disenador
                 case AssignmentExpressionSyntax asignacion when asignacion.IsKind(SyntaxKind.SimpleAssignmentExpression):
                 {
                     var (control, miembro) = Separar(Cadena(asignacion.Left));
-                    if (miembro.Length == 0) break; // «btn = new Button();»: solo crea el control.
+                    if (miembro.Length == 0)
+                    {
+                        // «btn = new Button();»: se anota el tipo con el que se crea (puede ser una subclase).
+                        if (asignacion.Right is ObjectCreationExpressionSyntax creacion)
+                            controles[control].Creado = Simple(creacion.Type);
+                        break;
+                    }
                     controles[control].Propiedades[miembro] = asignacion.Right;
                     break;
                 }
@@ -66,6 +72,9 @@ internal sealed class Disenador
 
     internal ControlDisenado Propio => controles[Formulario];
 
+    /// <summary>Controles declarados en el diseñador (sin el propio formulario).</summary>
+    internal IEnumerable<ControlDisenado> Controles => controles.Values.Where(c => c.Nombre != Formulario);
+
     private void Registrar((string Control, string Miembro) destino, string metodo, SeparatedSyntaxList<ArgumentSyntax> argumentos)
     {
         if (argumentos.Count == 0) return;
@@ -80,8 +89,9 @@ internal sealed class Disenador
                 }
             return;
         }
-        // «combo.Items.AddRange(new object[] { "A", "B" })» o «menu.Items.Add(opcion)».
-        if (destino.Miembro == "Items" && (metodo == "Add" || metodo == "AddRange"))
+        // «combo.Items.AddRange(new object[] { "A", "B" })», «menu.Items.Add(opcion)» o
+        // «menuHerramientas.DropDownItems.AddRange(new ToolStripItem[] { … })».
+        if ((destino.Miembro == "Items" || destino.Miembro == "DropDownItems") && (metodo == "Add" || metodo == "AddRange"))
             foreach (var elemento in Elementos(argumentos[0].Expression))
                 controles[destino.Control].Elementos.Add(Valor(elemento));
     }
@@ -132,6 +142,8 @@ internal sealed class ControlDisenado
 
     internal string Nombre { get; }
     internal string Tipo { get; }
+    /// <summary>Tipo usado en «new …()» al crear el control; null si el diseñador no lo crea.</summary>
+    internal string? Creado { get; set; }
     internal string? Padre { get; set; }
     internal List<string> Hijos { get; } = new();
     internal List<string> Elementos { get; } = new();

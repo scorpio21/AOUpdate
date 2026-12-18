@@ -9,10 +9,9 @@ public class GitHubLabelsFormularioTests
     [Fact]
     public void MenuEtiquetasEstaEnHerramientasConEvento()
     {
-        string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
-        string herramientas = Assert.Single(fuente.Split('\n'), l => l.TrimStart().StartsWith("herramientasToolStripMenuItem.DropDownItems.AddRange(", StringComparison.Ordinal));
-        Assert.Contains("gestionarLabelsToolStripMenuItem", herramientas);
-        Assert.Contains("gestionarLabelsToolStripMenuItem.Click += gestionarLabelsToolStripMenuItem_Click;", fuente);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.Contains("gestionarLabelsToolStripMenuItem", disenador.Control("herramientasToolStripMenuItem").Elementos);
+        Assert.Equal("gestionarLabelsToolStripMenuItem_Click", disenador.Control("gestionarLabelsToolStripMenuItem").Evento("Click"));
         Assert.Contains("Herramientas > GitHub — Etiquetas", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Manual.txt")));
     }
 

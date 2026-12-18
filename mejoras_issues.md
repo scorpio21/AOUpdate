@@ -13,6 +13,11 @@
 
 - En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
 
+### Pruebas de formularios: segunda tanda (Issue #55)
+- La ayuda `Tests/Disenador.cs` entiende también los submenús (`DropDownItems`) y el tipo con el que se crea cada control (por ejemplo `TextBoxMensajeCommit`).
+- Pasadas a la ayuda las comprobaciones de diseñador de: menús de Etiquetas e Issues en Herramientas, editor y gestión de Issues, Subir cambios (Enter no sube el commit), menú de la lista de repositorios, desplegables del editor de releases y catálogo de botones del Gestor de iconos.
+- Una prueba nueva (1578 en total, cero advertencias). Comprobado que poner `AcceptButton = btnSubir` o quitar Issues del menú Herramientas hace fallar las pruebas, y que un cambio de formato no.
+
 ### Pruebas de formularios: leer el diseñador como estructura (Issue #55, primera tanda)
 - Nueva ayuda de pruebas `Tests/Disenador.cs`: lee un `*.Designer.cs` con Roslyn y responde por controles, propiedades, contenedor, eventos y elementos de las listas. No le afectan el orden, `this.`, los espacios ni los comentarios. Se probó con los 52 diseñadores del proyecto.
 - Pasadas a la ayuda las pruebas del diseñador de Subir cambios (botón Generar), Configuración > IA local, la ventana de actualización y el menú de la consola.

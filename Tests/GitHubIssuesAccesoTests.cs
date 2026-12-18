@@ -46,41 +46,40 @@ public class GitHubIssuesAccesoTests
     [Fact]
     public void AccesoDirectoDesdeHerramientas()
     {
-        var fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmAOgodot.Designer.txt"));
-        var linea = fuente.Split('\n').Single(x => x.Contains("herramientasToolStripMenuItem.DropDownItems.AddRange"));
-        Assert.Contains("gestionarIssuesToolStripMenuItem", linea);
-        Assert.Contains("gestionarIssuesToolStripMenuItem.Click += gestionarIssuesToolStripMenuItem_Click;", fuente);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.Contains("gestionarIssuesToolStripMenuItem", disenador.Control("herramientasToolStripMenuItem").Elementos);
+        Assert.Equal("gestionarIssuesToolStripMenuItem_Click", disenador.Control("gestionarIssuesToolStripMenuItem").Evento("Click"));
     }
 
     [Fact]
     public void EditorConAjusteDeLineaYBarraSinScroll()
     {
-        var fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmIssueEditor.Designer.txt"));
-        Assert.Contains("txtFuente.WordWrap = true;", fuente);
-        Assert.Contains("txtFuente.ScrollBars = ScrollBars.Vertical;", fuente);
-        Assert.Contains("barra.AutoScroll = false;", fuente);
-        Assert.Contains("barra.ColumnCount = 5;", fuente);
-        Assert.Contains("barra.RowCount = 2;", fuente);
+        var disenador = Disenador.Cargar("FrmIssueEditor");
+        var fuente = disenador.Control("txtFuente");
+        Assert.Equal("true", fuente.Propiedad("WordWrap"));
+        Assert.Equal("ScrollBars.Vertical", fuente.Propiedad("ScrollBars"));
+        var barra = disenador.Control("barra");
+        Assert.Equal("false", barra.Propiedad("AutoScroll"));
+        Assert.Equal("5", barra.Propiedad("ColumnCount"));
+        Assert.Equal("2", barra.Propiedad("RowCount"));
     }
 
     [Fact]
     public void TituloEditorAncladoYAccesoGestionVisible()
     {
-        string carpeta = Path.Combine(AppContext.BaseDirectory, "ButtonFixtures");
-        var editor = File.ReadAllText(Path.Combine(carpeta, "FrmIssueEditor.Designer.txt"));
-        Assert.Contains("txtTitulo.Anchor = AnchorStyles.Left | AnchorStyles.Right;", editor);
-        Assert.DoesNotContain("txtTitulo.Dock = DockStyle.Fill;", editor);
-        var gestion = File.ReadAllText(Path.Combine(carpeta, "FrmIssueGestion.Designer.txt"));
-        Assert.Contains("tabla.Controls.Add(btnEditarContenido, 0, 0);", gestion);
-        Assert.DoesNotContain("panelEstado.Controls.Add(btnEditarContenido);", gestion);
+        var titulo = Disenador.Cargar("FrmIssueEditor").Control("txtTitulo");
+        Assert.Equal("AnchorStyles.Left | AnchorStyles.Right", titulo.Propiedad("Anchor"));
+        Assert.NotEqual("DockStyle.Fill", titulo.Propiedad("Dock"));
+        // «Editar contenido» en la tabla de acciones, no escondido en el panel de estado.
+        Assert.Equal("tabla", Disenador.Cargar("FrmIssueGestion").Control("btnEditarContenido").Padre);
     }
 
     [Fact]
     public void EditorReutilizaPegadoNormalizado()
     {
-        var fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmIssueEditor.Designer.txt"));
-        Assert.Contains("txtFuente = new TextBoxMensajeCommit();", fuente);
-        Assert.Contains("txtFuente.Multiline = true;", fuente);
+        var fuente = Disenador.Cargar("FrmIssueEditor").Control("txtFuente");
+        Assert.Equal("TextBoxMensajeCommit", fuente.Creado);
+        Assert.Equal("true", fuente.Propiedad("Multiline"));
     }
 
     [Fact]

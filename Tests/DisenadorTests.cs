@@ -14,10 +14,15 @@ public sealed class DisenadorTests
                 private Panel panel;
                 private TableLayoutPanel tabla;
                 private ComboBox cmb;
+                private TextBox txtMensaje;
+                private ToolStripMenuItem menuHerramientas;
+                private ToolStripMenuItem menuUno;
 
                 private void InitializeComponent()
                 {
                     btnUno = new Button();
+                    txtMensaje = new TextBoxEspecial();
+                    menuHerramientas.DropDownItems.AddRange(new ToolStripItem[] { menuUno });
                     // comentario que no debe molestar
                     this.btnUno.Text   =   "Uno";
                     btnUno.Size = new Size(100, 32);
@@ -63,6 +68,18 @@ public sealed class DisenadorTests
         var d = Disenador.Desde(Ejemplo);
         Assert.Equal(new[] { 800, 600 }, d.Propio.Numeros("ClientSize"));
         Assert.Equal("Ventana", d.Propio.Propiedad("Text"));
+    }
+
+    [Fact]
+    public void LeeElTipoDeCreacionYLosSubmenus()
+    {
+        var d = Disenador.Desde(Ejemplo);
+        Assert.Equal("TextBox", d.Control("txtMensaje").Tipo);
+        Assert.Equal("TextBoxEspecial", d.Control("txtMensaje").Creado);
+        Assert.Equal("Button", d.Control("btnUno").Creado);
+        Assert.Null(d.Control("cmb").Creado);
+        Assert.Equal(new[] { "menuUno" }, d.Control("menuHerramientas").Elementos);
+        Assert.DoesNotContain(d.Controles, c => c.Nombre == Disenador.Formulario);
     }
 
     [Fact]

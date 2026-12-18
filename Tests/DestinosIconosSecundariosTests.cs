@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using AOUpdate.Core;
 using Xunit;
 
@@ -30,13 +30,12 @@ public class DestinosIconosSecundariosTests
         var esperados = new HashSet<string>(StringComparer.Ordinal);
         foreach (string tipo in tipos)
         {
-            string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", tipo + ".Designer.txt"));
-            foreach (Match m in Regex.Matches(fuente, @"\b(\w+)\s*=\s*new\s+(?:System\.Windows\.Forms\.)?Button\s*\(\)"))
+            foreach (var boton in Disenador.Cargar(tipo).Controles.Where(c => c.Creado == "Button"))
             {
-                string control = m.Groups[1].Value;
-                if (excluidos.Contains(tipo + ":" + control)) continue;
-                Assert.Matches(@"\b" + control + "\\.Name\\s*=\\s*\"" + control + "\"", fuente);
-                esperados.Add(DestinosIconos.IdBoton(tipo, control));
+                if (excluidos.Contains(tipo + ":" + boton.Nombre)) continue;
+                // El Gestor de iconos localiza los botones por su Name.
+                Assert.Equal(boton.Nombre, boton.Propiedad("Name"));
+                esperados.Add(DestinosIconos.IdBoton(tipo, boton.Nombre));
             }
         }
         // Los botones de selectores se crean exclusivamente en ejecución.

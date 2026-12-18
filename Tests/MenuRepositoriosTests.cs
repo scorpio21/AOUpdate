@@ -11,11 +11,13 @@ public sealed class MenuRepositoriosTests
     [Fact]
     public void MenuDefinidoEnElDisenador()
     {
-        var disenador = Fuente("ButtonFixtures", "FrmAOgodot.Designer");
-        Assert.Contains("listaRepositorios.ContextMenuStrip = menuRepositorios;", disenador);
-        Assert.Contains("menuAbrirCarpetaRepositorio.Text = \"Ir a la carpeta\";", disenador);
-        Assert.Contains("menuAbrirCarpetaRepositorio.ToolTipText =", disenador);
-        Assert.Contains("menuRepositorios.Opening += menuRepositorios_Opening;", disenador);
+        var disenador = Disenador.Cargar("FrmAOgodot");
+        Assert.Equal("menuRepositorios", disenador.Control("listaRepositorios").Propiedad("ContextMenuStrip"));
+        var opcion = disenador.Control("menuAbrirCarpetaRepositorio");
+        Assert.Equal("Ir a la carpeta", opcion.Propiedad("Text"));
+        Assert.False(string.IsNullOrWhiteSpace(opcion.Propiedad("ToolTipText")));
+        Assert.Contains("menuAbrirCarpetaRepositorio", disenador.Control("menuRepositorios").Elementos);
+        Assert.Equal("menuRepositorios_Opening", disenador.Control("menuRepositorios").Evento("Opening"));
     }
 
     [Fact]

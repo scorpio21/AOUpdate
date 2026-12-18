@@ -1,5 +1,6 @@
 using System;
 using AOUpdate.Core;
+using AOUpdate.Tests;
 using Xunit;
 
 public class GitIssueCommitMessageTests
@@ -44,12 +45,13 @@ public class GitIssueCommitMessageTests
     [Fact]
     public void DisenadorCommitNoTieneEnvioAutomatico()
     {
-        string fuente = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory,
-            "ButtonFixtures", "FrmMensajeCommit.Designer.txt"));
-        Assert.Contains("txtMensaje.Multiline = true;", fuente);
-        Assert.Contains("txtMensaje.AcceptsReturn = true;", fuente);
-        Assert.Contains("btnSubir.DialogResult = DialogResult.None;", fuente);
-        Assert.DoesNotContain("AcceptButton = btnSubir;", fuente);
-        Assert.Contains("txtMensaje = new TextBoxMensajeCommit();", fuente);
+        var disenador = Disenador.Cargar("FrmMensajeCommit");
+        var mensaje = disenador.Control("txtMensaje");
+        Assert.Equal("true", mensaje.Propiedad("Multiline"));
+        Assert.Equal("true", mensaje.Propiedad("AcceptsReturn"));
+        Assert.Equal("TextBoxMensajeCommit", mensaje.Creado);
+        // Enter añade una línea: nunca sube el commit por sí solo.
+        Assert.Equal("DialogResult.None", disenador.Control("btnSubir").Propiedad("DialogResult"));
+        Assert.NotEqual("btnSubir", disenador.Propio.Propiedad("AcceptButton"));
     }
 }
