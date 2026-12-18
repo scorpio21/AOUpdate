@@ -10,16 +10,16 @@
 - **Proyecto:** AOUpdate, C# WinForms (`net10.0-windows`), con un proyecto de pruebas xUnit en `Tests/` (`net10.0`).
 - **Carpeta local:** `K:\AOUpdate\AOUpdate`
 - **Repositorio:** https://github.com/scorpio21/AOUpdate
-- **Última versión publicada:** v1.0.19 (16-12-2026, tag sobre `f15a0f9`), con instalador y un solo ZIP portable. Es la latest. Incluye el botón «Generar» (sin IA u Ollama local), el aviso para carpetas sin Git, «Ir a la carpeta» y los botones legibles en tema oscuro.
+- **Última versión publicada:** v1.0.19 (16-12-2026, tag sobre `f15a0f9`). **v1.0.20 preparada (18-12-2026), pendiente de publicar**: Ollama en directo con formato e idioma, arreglos de tema oscuro e iconos, validación del arranque tras administrador, pruebas de diseñador como estructura y README con capturas nuevas.
 - **Validado en instalación real (18-12-2026):** la v1.0.18 del escritorio avisó de la v1.0.19 al arrancar; tras «Omitir esta versión» no vuelve a avisar al iniciar, y Ayuda > Buscar actualizaciones sí la muestra.
-- **Siguiente versión:** v1.0.20 (en desarrollo). Hechas y cerradas: #47 menú de la consola en tema oscuro, #48 iconos en la ventana de actualización, #49 flechas de desplegables del editor de releases, #50 texto en directo al generar con Ollama, #51 formato e idioma del mensaje con IA, #53 arranque tras ejecutar como administrador (validado el 18-12-2026 con la v1.0.19 instalada en `C:\Program Files\AOUpdate`: usa AppData con aviso único, la ejecución elevada no crea `Configuracion` y la recuperación copia lo que falta sin sobrescribir). Abiertas: #52 actualizaciones sin token, #54 barra inferior cortada con F5 (no reproducido), #55 pruebas de formularios por comportamiento (en curso: primera y segunda tanda hechas con la ayuda `Tests/Disenador.cs`; el resto se cambia al tocar cada ventana).
+- **Siguiente versión:** v1.0.21 (sin trabajo empezado). En la v1.0.20 se cerraron #47, #48, #49, #50, #51 y #53. Abiertas: #52 actualizaciones sin token (decisión pendiente: solo si se comparte la app), #54 barra inferior cortada con F5 (no reproducido), #55 pruebas de formularios por comportamiento (dos tandas hechas con `Tests/Disenador.cs`; el resto se cambia al tocar cada ventana).
 - **Instalación de prueba (#53):** queda la v1.0.19 instalada en `C:\Program Files\AOUpdate`, registrada en Windows en lugar de la del Escritorio. Para volver: reinstalar eligiendo `C:\Users\sonsc\Desktop\AOUpdate` y borrar después la carpeta de Program Files como administrador. Copia de las dos configuraciones en `K:\AOUpdate\respaldo-issue53`. La instalación en Program Files usa la configuración antigua de `%LOCALAPPDATA%\AOUpdate`, no la del Escritorio: es lo esperado.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
 
 ## Fuentes de verdad (leer antes de trabajar)
 
-1. `CHANGELOG.md`, sección «v1.0.19 - 2026-12-16»
+1. `CHANGELOG.md`, sección «v1.0.20 - 2026-12-18»
 2. `mejoras_issues.md`, la misma sección y el historial de cada issue
 3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio
 4. `docs/AuditoriaDialogos.md`: diálogos temáticos

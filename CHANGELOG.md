@@ -1,41 +1,25 @@
-## v1.0.20 - En desarrollo
+## v1.0.20 - 2026-12-18
 
-### Tema oscuro: menú de la consola (Issue #47)
+### Generar mensaje con IA local (Ollama)
 
-- El menú contextual de la zona de actividad («Desacoplar Consola Git») usaba los colores del sistema: en tema oscuro salía claro con texto negro. Ahora sigue el tema claro u oscuro, igual que «Ir a la carpeta». Una prueba nueva; comprobado en la app.
+- El mensaje aparece a medida que el modelo lo escribe. Mientras tanto el cuadro indica «Generando con Ollama…» y no admite cambios. Cancelar, el límite de 3 minutos y el borrador sin IA siguen igual.
+- Nuevas opciones en Configurar AOUpdate > IA local: **Formato del mensaje** («Título y viñetas» o «Solo título») e **Idioma** («Español» o «English»). Por defecto, título y viñetas en español, como hasta ahora.
 
-### Ventana de actualización: iconos en todos los botones (Issue #48)
+### Tema oscuro e iconos
 
-- «Descargar e instalar», «Ver en GitHub», «Omitir esta versión», «Cancelar» y «Cerrar»/«Más tarde» llevan icono por defecto, igual que «Buscar». Antes solo tenía icono el botón que se hubiera elegido a mano en el Gestor de iconos. Se pueden cambiar en el Gestor de iconos.
-- «Cancelar» y «Cerrar» pasan de 90 a 100 px para que quepan icono y texto («Más tarde»). Siete pruebas nuevas; comprobado en la app.
+- El menú de la zona de actividad («Desacoplar Consola Git») sigue el tema claro u oscuro.
+- Todos los desplegables muestran la misma flecha del tema, también los editables (por ejemplo, Tag y Destino en Crear release).
+- Todos los botones de la ventana de actualización llevan icono por defecto («Descargar e instalar», «Ver en GitHub», «Omitir esta versión», «Cancelar» y «Más tarde»).
 
-### Tema oscuro: misma flecha en todos los desplegables (Issue #49)
+### Fiabilidad
 
-- En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
+- Validado con una instalación real en `C:\Program Files`: abrir AOUpdate como administrador no impide los arranques normales y la configuración se conserva.
+- Pruebas automáticas de las ventanas más robustas: comprueban la estructura del diseñador en lugar de buscar texto en el código.
 
-### Pruebas de formularios: segunda tanda (Issue #55)
-- La ayuda `Tests/Disenador.cs` entiende también los submenús (`DropDownItems`) y el tipo con el que se crea cada control (por ejemplo `TextBoxMensajeCommit`).
-- Pasadas a la ayuda las comprobaciones de diseñador de: menús de Etiquetas e Issues en Herramientas, editor y gestión de Issues, Subir cambios (Enter no sube el commit), menú de la lista de repositorios, desplegables del editor de releases y catálogo de botones del Gestor de iconos.
-- Una prueba nueva (1578 en total, cero advertencias). Comprobado que poner `AcceptButton = btnSubir` o quitar Issues del menú Herramientas hace fallar las pruebas, y que un cambio de formato no.
+### Documentación
 
-### Pruebas de formularios: leer el diseñador como estructura (Issue #55, primera tanda)
-- Nueva ayuda de pruebas `Tests/Disenador.cs`: lee un `*.Designer.cs` con Roslyn y responde por controles, propiedades, contenedor, eventos y elementos de las listas. No le afectan el orden, `this.`, los espacios ni los comentarios. Se probó con los 52 diseñadores del proyecto.
-- Pasadas a la ayuda las pruebas del diseñador de Subir cambios (botón Generar), Configuración > IA local, la ventana de actualización y el menú de la consola.
-- La conversión entre la opción elegida en los desplegables de formato e idioma y el valor guardado pasa a `OllamaCommitClient` (`Estilos`, `Idiomas`, `Indice`, `Opcion`) y se prueba directamente; Configuración la usa sin copias propias.
-- Trece pruebas nuevas (1577 en total, cero advertencias). Comprobado que reducir un botón a 90 px hace fallar su prueba y que un cambio de formato no. El resto de pruebas que leen código como texto se irán cambiando al tocar cada ventana.
-
-### Validación: arranque tras ejecutar como administrador (Issue #53)
-- Probado con la v1.0.19 instalada en `C:\Program Files\AOUpdate`: el arranque normal usa AppData y muestra el aviso una sola vez; abrirlo como administrador no crea `Configuracion` junto al ejecutable y el siguiente arranque normal funciona; con una `Configuracion` ya creada en Program Files, arranca desde AppData, copia lo que falta y no sobrescribe `config.json`. Sin cambios de código.
-
-### Generar con IA: formato e idioma del mensaje (Issue #51)
-- En **Configurar AOUpdate > IA local** hay dos opciones nuevas: **Formato del mensaje** («Título y viñetas» o «Solo título») e **Idioma** («Español» o «English»). Por defecto, título y viñetas en español, como hasta ahora.
-- Las instrucciones al modelo se escriben en el idioma elegido; con «Solo título» se conserva únicamente la primera línea aunque el modelo añada más. El borrador sin IA no cambia.
-- Seis pruebas nuevas (1564 en total, cero advertencias); probado en la app con `qwen2.5:7b` («Solo título» + «English» devolvió una sola línea en inglés). Manual (texto, CHM y captura de IA local) actualizado.
-
-### Generar con IA: el mensaje se ve mientras Ollama lo escribe (Issue #50)
-
-- Con Ollama activo, «Generar» ya no deja el cuadro vacío durante la espera: primero indica «Generando con Ollama…» (la primera vez puede tardar mientras se carga el modelo) y después el mensaje aparece a medida que el modelo lo escribe. El cuadro no admite cambios hasta terminar; al acabar se deja el mensaje limpio. Cancelar, el límite de 3 minutos y el paso al borrador sin IA siguen igual.
-- La petición usa la respuesta en directo de Ollama (`stream: true`); los errores que llegan a mitad se muestran como motivo. Seis pruebas nuevas (1558 en total, cero advertencias); probado en la app con Ollama real y `qwen2.5:7b`: el texto aparece a medida que se escribe y Cancelar a mitad deja el borrador sin IA. Manual (texto y CHM), capítulo 2, actualizado.
+- README renovado, con capturas actuales de la ventana principal y de Configuración.
+- Manual actualizado (capítulo 2): cómo se ve el mensaje en directo y cómo elegir formato e idioma, con la captura nueva de IA local.
 
 ## v1.0.19 - 2026-12-16
 

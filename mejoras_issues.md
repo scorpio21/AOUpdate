@@ -1,4 +1,4 @@
-## v1.0.20 - En desarrollo
+## v1.0.20 - 2026-12-18
 
 ### Tema oscuro: menú de la consola (Issue #47)
 
