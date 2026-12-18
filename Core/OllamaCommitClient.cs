@@ -94,7 +94,7 @@ namespace AOUpdate.Core
             return sb.ToString();
         }
 
-        internal static string CuerpoChat(string modelo, string usuario, bool sinRazonamiento)
+        internal static string CuerpoChat(string modelo, string usuario, bool sinRazonamiento, bool enDirecto = false)
         {
             var cuerpo = new Dictionary<string, object>
             {
@@ -104,7 +104,7 @@ namespace AOUpdate.Core
                     new Dictionary<string, string> { ["role"] = "system", ["content"] = InstruccionesSistema },
                     new Dictionary<string, string> { ["role"] = "user", ["content"] = usuario },
                 },
-                ["stream"] = false,
+                ["stream"] = enDirecto,
                 ["options"] = new Dictionary<string, object> { ["temperature"] = 0.2, ["num_ctx"] = 8192 },
             };
             if (sinRazonamiento) cuerpo["think"] = false;
@@ -121,6 +121,45 @@ namespace AOUpdate.Core
             return Limpiar(contenido.GetString() ?? "");
         }
 
+        /// <summary>
+        /// Lee una línea de la respuesta en directo (un objeto JSON por línea): devuelve el trozo de
+        /// message.content e indica si es la última. Un error a mitad llega como {"error": "..."}.
+        /// </summary>
+        internal static string LeerFragmento(string linea, out bool fin)
+        {
+            using var doc = JsonDocument.Parse(linea);
+            var raiz = doc.RootElement;
+            if (raiz.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.String)
+                throw new InvalidOperationException("Ollama: " + error.GetString());
+            fin = raiz.TryGetProperty("done", out var hecho) && hecho.ValueKind == JsonValueKind.True;
+            return raiz.TryGetProperty("message", out var mensaje) &&
+                   mensaje.TryGetProperty("content", out var contenido) && contenido.ValueKind == JsonValueKind.String
+                ? contenido.GetString() ?? ""
+                : "";
+        }
+
+        /// <summary>Acumula los trozos hasta done: true y avisa con el texto acumulado tras cada trozo con contenido.</summary>
+        internal static async Task<string> LeerEnDirectoAsync(System.IO.TextReader lector, IProgress<string>? progreso, CancellationToken ct)
+        {
+            var texto = new StringBuilder();
+            string? linea;
+            while ((linea = await lector.ReadLineAsync(ct).ConfigureAwait(false)) != null)
+            {
+                if (string.IsNullOrWhiteSpace(linea)) continue;
+                string trozo = LeerFragmento(linea, out bool fin);
+                if (trozo.Length > 0)
+                {
+                    texto.Append(trozo);
+                    progreso?.Report(texto.ToString());
+                }
+                if (fin) break;
+            }
+            return texto.ToString();
+        }
+
+        /// <summary>Texto en directo preparado para un TextBox de Windows (saltos \r\n).</summary>
+        internal static string ParaMostrar(string texto) => texto.Replace("\r\n", "\n").Replace("\n", "\r\n");
+
         internal static string Limpiar(string texto)
         {
             texto = Regex.Replace(texto, @"<think>.*?</think>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -133,24 +172,29 @@ namespace AOUpdate.Core
             return string.Join("\r\n", lineas).Trim();
         }
 
-        /// <summary>Pide el mensaje al modelo. Lanza excepción con un motivo legible si falla.</summary>
-        public static async Task<string> GenerarAsync(OllamaAjustes ajustes, string usuario, CancellationToken ct)
+        /// <summary>
+        /// Pide el mensaje al modelo. Con <paramref name="progreso"/>, la respuesta llega en directo y se
+        /// avisa con el texto acumulado (sin limpiar); el valor devuelto siempre es el mensaje limpio.
+        /// Lanza excepción con un motivo legible si falla.
+        /// </summary>
+        public static async Task<string> GenerarAsync(OllamaAjustes ajustes, string usuario, CancellationToken ct, IProgress<string>? progreso = null)
         {
             var servidor = ValidarServidor(ajustes.Servidor)
                 ?? throw new InvalidOperationException("El servidor de Ollama debe ser una dirección de este equipo (localhost, 127.0.0.1 o ::1).");
             if (string.IsNullOrWhiteSpace(ajustes.Modelo))
                 throw new InvalidOperationException("No hay ningún modelo elegido en Configuración > IA local.");
             var url = new Uri(servidor, "api/chat");
+            bool enDirecto = progreso != null;
 
-            var (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, true), ct).ConfigureAwait(false);
+            var (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, true, enDirecto), progreso, ct).ConfigureAwait(false);
             // Versiones antiguas de Ollama o modelos sin razonamiento pueden rechazar "think".
             if (codigo == 400 && texto.Contains("think", StringComparison.OrdinalIgnoreCase))
-                (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, false), ct).ConfigureAwait(false);
+                (codigo, texto) = await PostAsync(url, CuerpoChat(ajustes.Modelo.Trim(), usuario, false, enDirecto), progreso, ct).ConfigureAwait(false);
             if (codigo == 404)
                 throw new InvalidOperationException("El modelo «" + ajustes.Modelo.Trim() + "» no está instalado en Ollama.");
             if (codigo != 200)
                 throw new InvalidOperationException("Ollama respondió HTTP " + codigo + ": " + Recortar(MensajeError(texto), 200));
-            var mensaje = LeerRespuesta(texto);
+            var mensaje = enDirecto ? Limpiar(texto) : LeerRespuesta(texto);
             if (mensaje.Length == 0) throw new InvalidOperationException("Ollama devolvió un mensaje vacío.");
             return mensaje;
         }
@@ -179,11 +223,19 @@ namespace AOUpdate.Core
                 .ToList();
         }
 
-        private static async Task<(int Codigo, string Texto)> PostAsync(Uri url, string json, CancellationToken ct)
+        // En directo devuelve el contenido acumulado; si no, el JSON completo. Un error HTTP devuelve siempre el cuerpo.
+        private static async Task<(int Codigo, string Texto)> PostAsync(Uri url, string json, IProgress<string>? progreso, CancellationToken ct)
         {
             using var contenido = new StringContent(json, Encoding.UTF8, "application/json");
-            using var respuesta = await Http.PostAsync(url, contenido, ct).ConfigureAwait(false);
-            return ((int)respuesta.StatusCode, await respuesta.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+            using var peticion = new HttpRequestMessage(HttpMethod.Post, url) { Content = contenido };
+            // ResponseHeadersRead: no esperar a la respuesta entera para empezar a leer los trozos.
+            using var respuesta = await Http.SendAsync(peticion, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            int codigo = (int)respuesta.StatusCode;
+            if (progreso == null || codigo != 200)
+                return (codigo, await respuesta.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+            using var flujo = await respuesta.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            using var lector = new System.IO.StreamReader(flujo, Encoding.UTF8);
+            return (codigo, await LeerEnDirectoAsync(lector, progreso, ct).ConfigureAwait(false));
         }
 
         private static string MensajeError(string json)

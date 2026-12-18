@@ -13,6 +13,11 @@
 
 - En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
 
+### Generar con IA: el mensaje se ve mientras Ollama lo escribe (Issue #50)
+
+- Con Ollama activo, «Generar» ya no deja el cuadro vacío durante la espera: primero indica «Generando con Ollama…» (la primera vez puede tardar mientras se carga el modelo) y después el mensaje aparece a medida que el modelo lo escribe. El cuadro no admite cambios hasta terminar; al acabar se deja el mensaje limpio. Cancelar, el límite de 3 minutos y el paso al borrador sin IA siguen igual.
+- La petición usa la respuesta en directo de Ollama (`stream: true`); los errores que llegan a mitad se muestran como motivo. Seis pruebas nuevas (1558 en total, cero advertencias); probado en la app con Ollama real y `qwen2.5:7b`: el texto aparece a medida que se escribe y Cancelar a mitad deja el borrador sin IA. Manual (texto y CHM), capítulo 2, actualizado.
+
 ## v1.0.19 - 2026-12-16
 
 ### Subir cambios: botón «Generar»

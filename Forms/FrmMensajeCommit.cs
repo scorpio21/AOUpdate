@@ -62,6 +62,8 @@ namespace AOUpdate
         private readonly OllamaAjustes ollama;
         private bool generandoConIa;
         private bool generacionCanceladaPorUsuario;
+        // Mientras es true, los avisos de Ollama escriben en el cuadro del mensaje (Issue #50).
+        private bool mostrandoEnDirecto;
 
         public FrmMensajeCommit(IReadOnlyList<GitCommitFileSelection.Item> archivos, bool modoOscuro, string remoteGitHub = "",
             string carpetaRepositorio = "", OllamaAjustes ollama = null)
@@ -232,7 +234,19 @@ namespace AOUpdate
                     diff += OllamaCommitClient.ContenidoArchivosNuevos(carpetaRepositorio, marcados);
                 }
                 string peticion = OllamaCommitClient.ConstruirPeticionUsuario(borrador, diff);
-                return (await OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token), null);
+                // El mensaje se ve mientras Ollama lo escribe; el cuadro no admite cambios hasta terminar.
+                txtMensaje.ReadOnly = true;
+                txtMensaje.Text = "Generando con Ollama («" + ollama.Modelo.Trim() + "»)…\r\n" +
+                    "La primera vez puede tardar más mientras se carga el modelo.";
+                mostrandoEnDirecto = true;
+                var enDirecto = new Progress<string>(texto =>
+                {
+                    if (!mostrandoEnDirecto || IsDisposed) return;
+                    txtMensaje.Text = OllamaCommitClient.ParaMostrar(texto);
+                    txtMensaje.SelectionStart = txtMensaje.TextLength;
+                    txtMensaje.ScrollToCaret();
+                });
+                return (await OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token, enDirecto), null);
             }
             catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException ||
                 ex is InvalidOperationException || ex is System.Text.Json.JsonException || ex is System.ComponentModel.Win32Exception)
@@ -243,7 +257,13 @@ namespace AOUpdate
             {
                 generandoConIa = false;
                 if (ReferenceEquals(generarCts, cts)) generarCts = null;
-                if (!IsDisposed) btnGenerarMensaje.Text = textoBoton;
+                // Los avisos pendientes de Progress llegan después: ya no deben escribir.
+                mostrandoEnDirecto = false;
+                if (!IsDisposed)
+                {
+                    btnGenerarMensaje.Text = textoBoton;
+                    txtMensaje.ReadOnly = false;
+                }
             }
         }
 

@@ -41,7 +41,7 @@ Configuración en AOUpdate (Configurar AOUpdate > IA local):
 6. Pulsa Guardar cambios.
 Uso en Commit + Push:
 1. Abre Commit + Push, marca los archivos del commit y pulsa Generar.
-2. Mientras el modelo redacta, el botón muestra Cancelar; púlsalo si quieres detenerlo y quedarte con el borrador sin IA.
+2. Mientras el modelo redacta, el mensaje aparece en el cuadro a medida que se escribe (al principio indica «Generando con Ollama…») y el cuadro no admite cambios hasta que termina. El botón muestra Cancelar; púlsalo si quieres detenerlo y quedarte con el borrador sin IA. Al terminar se deja el mensaje limpio, listo para retocar.
 3. La primera vez tarda más, porque Ollama carga el modelo en memoria (puede pasar de un minuto); después responde en segundos. Si no termina en 3 minutos, se cancela.
 4. Revisa el resultado antes de pulsar Subir: el modelo puede equivocarse o inventar detalles. El título queda seleccionado para retocarlo.
 Qué recibe el modelo: el borrador sin IA (tipo, título y lista completa de archivos marcados con sus líneas), el git diff de esos archivos y el principio de los archivos nuevos (hasta 3.000 caracteres cada uno). El diff se recorta a 12.000 caracteres para no tardar demasiado. Todo se envía solo a Ollama en tu equipo.

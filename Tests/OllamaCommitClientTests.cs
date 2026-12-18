@@ -87,4 +87,50 @@ public sealed class OllamaCommitClientTests
             OllamaCommitClient.GenerarAsync(new OllamaAjustes("http://10.0.0.5:11434", "m"), "u", CancellationToken.None));
         Assert.Contains("este equipo", ex.Message);
     }
+    [Fact]
+    public void CuerpoEnDirectoPideStreaming()
+    {
+        Assert.Contains("\"stream\":true", OllamaCommitClient.CuerpoChat("m", "u", true, enDirecto: true));
+        Assert.Contains("\"stream\":false", OllamaCommitClient.CuerpoChat("m", "u", true));
+    }
+
+    [Fact]
+    public void FragmentoDevuelveContenidoYFin()
+    {
+        Assert.Equal("feat", OllamaCommitClient.LeerFragmento("{\"message\":{\"role\":\"assistant\",\"content\":\"feat\"},\"done\":false}", out bool fin));
+        Assert.False(fin);
+        Assert.Equal("", OllamaCommitClient.LeerFragmento("{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true}", out fin));
+        Assert.True(fin);
+    }
+
+    [Fact]
+    public void FragmentoConErrorFalla()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => OllamaCommitClient.LeerFragmento("{\"error\":\"modelo roto\"}", out _));
+        Assert.Contains("modelo roto", ex.Message);
+    }
+
+    [Fact]
+    public async Task LecturaEnDirectoAcumulaYAvisa()
+    {
+        var lineas = string.Join("\n",
+            "{\"message\":{\"content\":\"feat: algo\"},\"done\":false}",
+            "",
+            "{\"message\":{\"content\":\"\\n\\n- detalle\"},\"done\":false}",
+            "{\"message\":{\"content\":\"\"},\"done\":true}",
+            "{\"message\":{\"content\":\"no debe leerse\"},\"done\":false}");
+        var avisos = new List<string>();
+        string texto = await OllamaCommitClient.LeerEnDirectoAsync(new StringReader(lineas), new ProgresoInmediato(avisos), CancellationToken.None);
+        Assert.Equal("feat: algo\n\n- detalle", texto);
+        Assert.Equal(new[] { "feat: algo", "feat: algo\n\n- detalle" }, avisos);
+    }
+
+    [Fact]
+    public void ParaMostrarUsaSaltosDeWindows() =>
+        Assert.Equal("a\r\nb\r\nc", OllamaCommitClient.ParaMostrar("a\nb\r\nc"));
+
+    private sealed class ProgresoInmediato(List<string> avisos) : IProgress<string>
+    {
+        public void Report(string value) => avisos.Add(value);
+    }
 }

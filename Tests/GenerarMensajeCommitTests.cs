@@ -36,9 +36,23 @@ public sealed class GenerarMensajeCommitTests
         var fuente = Fuente("ColumnFixtures", "FrmMensajeCommit");
         Assert.Contains("if (generandoConIa)", fuente);
         Assert.Contains("btnGenerarMensaje.Text = \"Cancelar\";", fuente);
-        Assert.Contains("OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token)", fuente);
+        Assert.Contains("OllamaCommitClient.GenerarAsync(ollama, peticion, cts.Token, enDirecto)", fuente);
         Assert.Contains("Se ha generado el borrador sin IA.", fuente);
         Assert.Contains("\"diff\", \"--no-color\", \"--no-ext-diff\", \"HEAD\", \"--\"", fuente);
+    }
+
+    // Issue #50: el mensaje se ve mientras Ollama lo escribe.
+    [Fact]
+    public void ConOllamaMuestraElTextoEnDirecto()
+    {
+        var fuente = Fuente("ColumnFixtures", "FrmMensajeCommit");
+        Assert.Contains("txtMensaje.ReadOnly = true;", fuente);
+        Assert.Contains("La primera vez puede tardar más mientras se carga el modelo.", fuente);
+        Assert.Contains("txtMensaje.Text = OllamaCommitClient.ParaMostrar(texto);", fuente);
+        // Un aviso de progreso que llegue tarde no debe pisar el mensaje final.
+        Assert.Contains("if (!mostrandoEnDirecto || IsDisposed) return;", fuente);
+        Assert.Contains("mostrandoEnDirecto = false;", fuente);
+        Assert.Contains("txtMensaje.ReadOnly = false;", fuente);
     }
 
     [Fact]
