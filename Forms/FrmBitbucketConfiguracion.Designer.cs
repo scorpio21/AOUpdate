@@ -171,7 +171,7 @@ namespace AOUpdate
             btnVerToken.Click += VerTokenClick;
             btnCopiarToken.Name = "btnCopiarToken";
             btnCopiarToken.Location = new Point(512, 226);
-            btnCopiarToken.Size = new Size(68, 32);
+            btnCopiarToken.Size = new Size(80, 32);
             btnCopiarToken.FlatStyle = FlatStyle.Flat;
             btnCopiarToken.UseVisualStyleBackColor = false;
             btnCopiarToken.Tag = "normal";

@@ -29,6 +29,7 @@ namespace AOUpdate
             {
                 if (formulario.Controls.Find(destino.Control, true).FirstOrDefault() is not Button boton || boton.IsDisposed)
                     continue;
+                DarFormaRedondeada(boton);
                 Bitmap nueva = null;
                 if (preferencias.TryGetValue(destino.Id, out var clave))
                     nueva = CargarImagen(clave);
@@ -68,6 +69,25 @@ namespace AOUpdate
                 boton.Invalidate();
             }
         }
+
+        // Issue #56: la misma forma redondeada que los botones principales también en las ventanas
+        // con tema propio. Las que ya la tienen (TemaConfiguracion) conservan sus colores de estado.
+        private static void DarFormaRedondeada(Button boton)
+        {
+            if (boton.Region != null || SystemInformation.HighContrast) return;
+            if (boton.FlatStyle != FlatStyle.Flat)
+            {
+                boton.FlatStyle = FlatStyle.Flat;
+                boton.UseVisualStyleBackColor = false;
+            }
+            if (boton.FlatAppearance.BorderColor.IsEmpty) boton.FlatAppearance.BorderColor = Mezclar(boton, 0.30f);
+            TemaConfiguracion.AplicarFormaBoton(boton, Mezclar(boton, 0.10f), Mezclar(boton, 0.18f));
+        }
+
+        private static Color Mezclar(Button boton, float proporcion) => Color.FromArgb(
+            (int)(boton.BackColor.R + (boton.ForeColor.R - boton.BackColor.R) * proporcion),
+            (int)(boton.BackColor.G + (boton.ForeColor.G - boton.BackColor.G) * proporcion),
+            (int)(boton.BackColor.B + (boton.ForeColor.B - boton.BackColor.B) * proporcion));
 
         private static Bitmap CargarImagen(string clave)
         {

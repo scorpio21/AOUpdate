@@ -211,7 +211,7 @@ namespace AOUpdate
             btnEstado.Name = "btnEstado";
             btnEstado.Size = new Size(157, 31);
             btnEstado.TabIndex = 1;
-            btnEstado.Text = "↻  Cambiar estado";
+            btnEstado.Text = "Cambiar estado";
             // 
             // prioridadCard
             //
@@ -273,7 +273,7 @@ namespace AOUpdate
             btnPrioridad.Name = "btnPrioridad";
             btnPrioridad.Size = new Size(157, 38);
             btnPrioridad.TabIndex = 1;
-            btnPrioridad.Text = "✓  Cambiar prioridad";
+            btnPrioridad.Text = "Cambiar prioridad";
             //
             // usuariosCard
             // 
@@ -338,7 +338,7 @@ namespace AOUpdate
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Size = new Size(155, 32);
             btnBuscar.TabIndex = 1;
-            btnBuscar.Text = "⌕  Buscar usuarios";
+            btnBuscar.Text = "Buscar usuarios";
             // 
             // lstUsuarios
             // 
@@ -366,7 +366,7 @@ namespace AOUpdate
             btnQuitar.Name = "btnQuitar";
             btnQuitar.Size = new Size(150, 23);
             btnQuitar.TabIndex = 0;
-            btnQuitar.Text = "−  Quitar asignado";
+            btnQuitar.Text = "Quitar asignado";
             // 
             // btnAsignar
             // 
@@ -375,7 +375,7 @@ namespace AOUpdate
             btnAsignar.Name = "btnAsignar";
             btnAsignar.Size = new Size(180, 23);
             btnAsignar.TabIndex = 1;
-            btnAsignar.Text = "✓  Asignar seleccionado";
+            btnAsignar.Text = "Asignar seleccionado";
             // 
             // etiquetasCard
             // 
@@ -438,7 +438,7 @@ namespace AOUpdate
             btnEtiquetas.Name = "btnEtiquetas";
             btnEtiquetas.Size = new Size(166, 31);
             btnEtiquetas.TabIndex = 1;
-            btnEtiquetas.Text = "✓  Guardar etiquetas";
+            btnEtiquetas.Text = "Guardar etiquetas";
             // 
             // lblAyudaEtiquetas
             // 
@@ -468,7 +468,7 @@ namespace AOUpdate
             btnCerrar.Name = "btnCerrar";
             btnCerrar.Size = new Size(120, 23);
             btnCerrar.TabIndex = 0;
-            btnCerrar.Text = "✕  Cerrar";
+            btnCerrar.Text = "Cerrar";
             // 
             // FrmGestionJira
             // 

@@ -163,7 +163,7 @@ namespace AOUpdate
             botones.Controls.Add(btnPrimerCommit);
             btnRemoto.Name = "btnRemoto";
             btnRemoto.Text = "6. Remoto GitHub...";
-            btnRemoto.Size = new Size(145, 34);
+            btnRemoto.Size = new Size(150, 34);
             btnRemoto.Enabled = false;
             btnRemoto.Click += btnRemoto_Click;
             botones.Controls.Add(btnRemoto);

@@ -1,5 +1,16 @@
 ## v1.0.21 - En desarrollo
 
+### Iconos actuales en los menús (Issue #57)
+- Las 38 opciones de los menús Archivo, Git, Herramientas, Apariencia y Ayuda tienen icono del catálogo: las acciones usan el de su botón de la barra principal (Actualizar, Comprobar, Commit + Push, Cambiar rama…) y las que abren una ventana, el de esa ventana. Antes 15 llevaban círculos de color y 23 no tenían icono. Lo elegido en el Gestor de iconos sigue mandando y Restaurar vuelve a este icono.
+- Dos pruebas nuevas (1583 en total, cero advertencias en Debug y Release): ninguna opción del menú sin icono y todos los iconos existen en los recursos. Comprobado en la app con los cinco menús.
+
+### Iconos por defecto en todos los botones (Issue #56)
+- En 31 ventanas los botones salían solo con texto (Complementos, Editor de temas, Analizador de código, Jira, Bitbucket, GitLab, Publicar proyecto, Stash, Resolver conflictos, parte de Configuración…). Ahora los 158 botones llevan icono por defecto, el mismo que ya sugería el Gestor de iconos para esa acción. Lo elegido en el gestor sigue mandando y Restaurar vuelve al predeterminado.
+- Los botones de las ventanas con tema propio (24, entre ellas Complementos, Editor de temas, las de Jira, Stash y GitLab) eran cuadrados; ahora tienen la misma forma redondeada y el mismo borde que la barra principal. Las ventanas que ya la tenían conservan sus colores. Comprobado en la app con Complementos y Editor de temas.
+- Se quitan los símbolos de texto que repetían el icono en los botones de Jira (↻, ✎, ✓, ⌕, −, ✕, ↺, +, ◀, ▶).
+- Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
+- Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
+
 ### Pruebas de formularios: tercera tanda (Issue #55)
 - Pasadas a la ayuda `Tests/Disenador.cs` las últimas pruebas que leían un `*.Designer.cs` como texto: el inventario de listados de detalles y tablas que necesitan ajuste de columnas, los menús de la ventana principal (Actions en Herramientas; Configuración, Tema y Ayuda alineados a la derecha y seguidos; Ayuda > Manual) el diálogo temático común (texto desplazable, resultados de los botones, escala y botones planos) y «Omitir esta versión» oculto por defecto en la ventana de actualización.
 - Sin pruebas nuevas (1578 en total, cero advertencias en Debug y Release). Comprobado que cambiar el texto de Manual, el atajo de Configuración, el resultado de «No» o la vista de la lista de tags hace fallar las pruebas.

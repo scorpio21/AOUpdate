@@ -287,7 +287,7 @@ namespace AOUpdate
             // 
             btnPop.Location = new Point(207, 8);
             btnPop.Name = "btnPop";
-            btnPop.Size = new Size(127, 31);
+            btnPop.Size = new Size(132, 31);
             btnPop.TabIndex = 2;
             btnPop.Text = "Recuperar (Pop)";
             btnPop.Click += btnPop_Click;
@@ -314,7 +314,7 @@ namespace AOUpdate
             // 
             btnCancelarOperacion.Location = new Point(542, 8);
             btnCancelarOperacion.Name = "btnCancelarOperacion";
-            btnCancelarOperacion.Size = new Size(105, 31);
+            btnCancelarOperacion.Size = new Size(110, 31);
             btnCancelarOperacion.TabIndex = 5;
             btnCancelarOperacion.Text = "Cancelar Git";
             btnCancelarOperacion.Visible = false;

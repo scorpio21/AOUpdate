@@ -280,7 +280,7 @@ namespace AOUpdate
             btnResumen.Enabled = false;
             btnResumen.Location = new Point(518, 3);
             btnResumen.Name = "btnResumen";
-            btnResumen.Size = new Size(90, 32);
+            btnResumen.Size = new Size(96, 32);
             btnResumen.TabIndex = 4;
             btnResumen.Text = "Resumen";
             btnResumen.Click += btnResumen_Click;

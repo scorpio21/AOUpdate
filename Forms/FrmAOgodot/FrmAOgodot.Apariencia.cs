@@ -1,4 +1,5 @@
 using System.Drawing;
+using AOUpdate.Core;
 using System.Windows.Forms;
 
 namespace AOUpdate
@@ -32,30 +33,17 @@ namespace AOUpdate
 
         private void AsignarIconosMenu()
         {
-            abrirCarpetaDelRepoToolStripMenuItem.ImageKey = "folder";
-            elegirRutaDelRepoToolStripMenuItem.ImageKey = "folder";
-            salirToolStripMenuItem.ImageKey = "salir";
-
-            comprobarCambiosToolStripMenuItem.ImageKey = "time";
-            subirCambiosToolStripMenuItem.ImageKey = "success";
-            actualizarAOToolStripMenuItem.ImageKey = "success";
-            descartarCambiosLocalesToolStripMenuItem.ImageKey = "error";
-            cambiarRamaToolStripMenuItem.ImageKey = "line";
-            verCommitsNuevosToolStripMenuItem.ImageKey = "info";
-            if (verCommitsRecientesToolStripMenuItem != null)
-                verCommitsRecientesToolStripMenuItem.ImageKey = "info";
-            crearRepoEnGitHubToolStripMenuItem.ImageKey = "file";
-
-            verLogsToolStripMenuItem.ImageKey = "file";
-            limpiarLogsToolStripMenuItem.ImageKey = "error";
-
-
-            // La marca Checked identifica exclusivamente el tema activo.
-            iconosModernosToolStripMenuItem.ImageKey = "info";
-
-            manualToolStripMenuItem.ImageKey = "info";
-            acercaDeToolStripMenuItem.ImageKey = "info";
-            abrirGitHubDelProyectoToolStripMenuItem.ImageKey = "info";
+            // Issue #57: iconos actuales del catálogo en lugar de los círculos de color.
+            // Se asignan antes de AplicarIconosPersonalizados, que los toma como originales al restaurar.
+            foreach (var (item, _, _) in EnumerarMenus(menuStrip1.Items))
+            {
+                if (!DestinosIconos.IconosMenu.TryGetValue(item.Name, out var clave)) continue;
+                var imagen = FrmGestorIconos.ImagenRecurso(clave);
+                if (imagen == null) continue;
+                var anterior = item.Image;
+                item.Image = imagen;
+                anterior?.Dispose();
+            }
         }
 
         private void PrepararAccesoConfiguracion()

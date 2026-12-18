@@ -250,7 +250,7 @@ namespace AOUpdate
             // 
             btnRefrescar.Location = new Point(3, 3);
             btnRefrescar.Name = "btnRefrescar";
-            btnRefrescar.Size = new Size(92, 23);
+            btnRefrescar.Size = new Size(98, 23);
             btnRefrescar.TabIndex = 0;
             btnRefrescar.Text = "Actualizar";
             btnRefrescar.Click += btnRefrescar_Click;
@@ -277,7 +277,7 @@ namespace AOUpdate
             // 
             btnMarcadores.Location = new Point(331, 3);
             btnMarcadores.Name = "btnMarcadores";
-            btnMarcadores.Size = new Size(156, 23);
+            btnMarcadores.Size = new Size(162, 23);
             btnMarcadores.TabIndex = 3;
             btnMarcadores.Text = "Comparar con marcas";
             btnMarcadores.Click += btnMarcadores_Click;

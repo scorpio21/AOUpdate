@@ -139,7 +139,7 @@ namespace AOUpdate
             tablaPaleta.ColumnCount = 3;
             tablaPaleta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F));
             tablaPaleta.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tablaPaleta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126F));
+            tablaPaleta.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 136F));
             tablaPaleta.Controls.Add(lblAcento, 0, 0);
             tablaPaleta.Controls.Add(lblFondo, 0, 1);
             tablaPaleta.Controls.Add(lblPanel, 0, 2);
@@ -272,7 +272,7 @@ namespace AOUpdate
             btnImagen.Dock = DockStyle.Fill;
             btnImagen.Location = new Point(621, 139);
             btnImagen.Name = "btnImagen";
-            btnImagen.Size = new Size(120, 46);
+            btnImagen.Size = new Size(130, 46);
             btnImagen.TabIndex = 10;
             btnImagen.Text = "Buscar imagen...";
             btnImagen.Click += btnImagen_Click;
@@ -312,11 +312,11 @@ namespace AOUpdate
             // barraPerfiles
             // 
             barraPerfiles.ColumnCount = 5;
-            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38F));
-            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
+            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21F));
+            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
             barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14F));
-            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 13F));
-            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 13F));
+            barraPerfiles.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14F));
             barraPerfiles.Controls.Add(lblPerfiles, 0, 0);
             barraPerfiles.Controls.Add(txtNombrePerfil, 0, 1);
             barraPerfiles.Controls.Add(cboPerfiles, 1, 1);
@@ -368,7 +368,7 @@ namespace AOUpdate
             btnGuardarPerfil.Dock = DockStyle.Fill;
             btnGuardarPerfil.Location = new Point(448, 26);
             btnGuardarPerfil.Name = "btnGuardarPerfil";
-            btnGuardarPerfil.Size = new Size(98, 47);
+            btnGuardarPerfil.Size = new Size(118, 47);
             btnGuardarPerfil.TabIndex = 3;
             btnGuardarPerfil.Text = "Guardar tema";
             btnGuardarPerfil.Click += btnGuardarPerfil_Click;

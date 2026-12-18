@@ -81,8 +81,8 @@ namespace AOUpdate
             acciones.Name = "acciones"; acciones.Dock = DockStyle.Fill;
             acciones.FlowDirection = FlowDirection.LeftToRight;
             acciones.WrapContents = false;
-            btnActualizar.Name = "btnActualizar"; btnActualizar.Text = "↻  Actualizar"; btnActualizar.Width = 120;
-            btnEditar.Name = "btnEditar"; btnEditar.Text = "✎  Editar"; btnEditar.Width = 110;
+            btnActualizar.Name = "btnActualizar"; btnActualizar.Text = "Actualizar"; btnActualizar.Width = 120;
+            btnEditar.Name = "btnEditar"; btnEditar.Text = "Editar"; btnEditar.Width = 110;
             btnEditar.Enabled = false;
             btnGestionar.Name = "btnGestionar"; btnGestionar.Text = "Gestionar"; btnGestionar.Width = 120;
             btnGestionar.Enabled = false;

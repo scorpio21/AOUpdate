@@ -264,7 +264,7 @@ namespace AOUpdate
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Size = new Size(171, 28);
             btnBuscar.TabIndex = 10;
-            btnBuscar.Text = "⌕  Buscar";
+            btnBuscar.Text = "Buscar";
             // 
             // btnLimpiar
             // 
@@ -273,7 +273,7 @@ namespace AOUpdate
             btnLimpiar.Name = "btnLimpiar";
             btnLimpiar.Size = new Size(110, 40);
             btnLimpiar.TabIndex = 11;
-            btnLimpiar.Text = "↺  Limpiar";
+            btnLimpiar.Text = "Limpiar";
             // 
             // tabla
             // 
@@ -398,7 +398,7 @@ namespace AOUpdate
             btnCrear.Name = "btnCrear";
             btnCrear.Size = new Size(96, 23);
             btnCrear.TabIndex = 4;
-            btnCrear.Text = "+  Nueva";
+            btnCrear.Text = "Nueva";
             // 
             // btnAnterior
             // 
@@ -406,7 +406,7 @@ namespace AOUpdate
             btnAnterior.Name = "btnAnterior";
             btnAnterior.Size = new Size(115, 23);
             btnAnterior.TabIndex = 5;
-            btnAnterior.Text = "◀  Anterior";
+            btnAnterior.Text = "Anterior";
             // 
             // btnSiguiente
             // 
@@ -414,7 +414,7 @@ namespace AOUpdate
             btnSiguiente.Name = "btnSiguiente";
             btnSiguiente.Size = new Size(120, 23);
             btnSiguiente.TabIndex = 6;
-            btnSiguiente.Text = "Siguiente  ▶";
+            btnSiguiente.Text = "Siguiente";
             // 
             // btnCerrar
             // 

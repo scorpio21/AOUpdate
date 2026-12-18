@@ -150,7 +150,7 @@ namespace AOUpdate
             panelTokenSeguro.ColumnCount = 3;
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 44F));
-            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68F));
+            panelTokenSeguro.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80F));
             panelTokenSeguro.Controls.Add(txtToken, 0, 0);
             panelTokenSeguro.Controls.Add(btnVerToken, 1, 0);
             panelTokenSeguro.Controls.Add(btnCopiarToken, 2, 0);
@@ -189,7 +189,7 @@ namespace AOUpdate
             btnCopiarToken.Location = new Point(492, 0);
             btnCopiarToken.Margin = new Padding(2, 0, 0, 0);
             btnCopiarToken.Name = "btnCopiarToken";
-            btnCopiarToken.Size = new Size(66, 30);
+            btnCopiarToken.Size = new Size(78, 30);
             btnCopiarToken.TabIndex = 9;
             btnCopiarToken.Text = "Copiar";
             btnCopiarToken.Click += btnCopiarToken_Click;
@@ -280,7 +280,7 @@ namespace AOUpdate
             btnComentarios.Enabled = false;
             btnComentarios.Location = new Point(262, 3);
             btnComentarios.Name = "btnComentarios";
-            btnComentarios.Size = new Size(105, 23);
+            btnComentarios.Size = new Size(112, 23);
             btnComentarios.TabIndex = 3;
             btnComentarios.Text = "Comentarios";
             // 
@@ -297,7 +297,7 @@ namespace AOUpdate
             // 
             btnIncidencias.Location = new Point(56, 3);
             btnIncidencias.Name = "btnIncidencias";
-            btnIncidencias.Size = new Size(100, 23);
+            btnIncidencias.Size = new Size(106, 23);
             btnIncidencias.TabIndex = 5;
             btnIncidencias.Text = "Incidencias";
             // 

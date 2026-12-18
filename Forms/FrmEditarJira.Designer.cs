@@ -175,7 +175,7 @@ namespace AOUpdate
             btnGuardar.Name = "btnGuardar";
             btnGuardar.Size = new Size(164, 38);
             btnGuardar.TabIndex = 0;
-            btnGuardar.Text = "✓  Guardar cambios";
+            btnGuardar.Text = "Guardar cambios";
             // 
             // btnCancelar
             // 

@@ -137,7 +137,7 @@ namespace AOUpdate
             // btnCancelar
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Text = "Cancelar";
-            btnCancelar.Size = new Size(87, 32);
+            btnCancelar.Size = new Size(92, 32);
             btnCancelar.DialogResult = DialogResult.Cancel;
             // FrmCrearRepoGitHub
             AcceptButton = btnAceptar;

@@ -75,5 +75,50 @@ namespace AOUpdate.Core
             new("btnAgregarRepositorio", "Añadir repositorio", "IconoBtnAgregarRepositorio", "Selecciona una carpeta para registrar un repositorio local en AOUpdate."),
             new("btnQuitarRepositorio", "Quitar repositorio", "IconoBtnQuitarRepositorio", "Quita el repositorio seleccionado de la lista de AOUpdate. No borra sus archivos ni el remoto."),
         };
+
+        /// <summary>
+        /// Issue #57: icono por defecto de cada opción de los menús desplegables de la ventana principal.
+        /// Las acciones repiten el icono de su botón principal y las que abren una ventana usan el de esa ventana.
+        /// Los títulos de la barra, el tema rápido y Configurar AOUpdate quedan fuera: tienen su propia presentación.
+        /// </summary>
+        internal static IReadOnlyDictionary<string, string> IconosMenu { get; } = new Dictionary<string, string>
+        {
+            ["abrirCarpetaDelRepoToolStripMenuItem"] = "IconoBtnCarpeta",
+            ["elegirRutaDelRepoToolStripMenuItem"] = "IconoBtnAgregarRepositorio",
+            ["salirToolStripMenuItem"] = "IconoBtnCerrar",
+            ["comprobarCambiosToolStripMenuItem"] = "IconoBtnComprobar",
+            ["actualizarAOToolStripMenuItem"] = "IconoBtnActualizar",
+            ["refrescarEstadoToolStripMenuItem"] = "IconoBtnLocal",
+            ["descartarCambiosLocalesToolStripMenuItem"] = "IconoBtnDescartarCambios",
+            ["cambiarRamaToolStripMenuItem"] = "IconoBtnCambiarRama",
+            ["verCommitsNuevosToolStripMenuItem"] = "IconoBtnRemoto",
+            ["verCommitsRecientesToolStripMenuItem"] = "IconoGraficoCommitsVentana",
+            ["verDiffToolStripMenuItem"] = "IconoDiferenciasVentana",
+            ["gestionarStashToolStripMenuItem"] = "IconoStashVentana",
+            ["gestionarTagsToolStripMenuItem"] = "IconoTagsVentana",
+            ["estadisticasRepositorioToolStripMenuItem"] = "IconoEstadisticasVentana",
+            ["resolverConflictosToolStripMenuItem"] = "IconoConflictosVentana",
+            ["gestionarGitLabToolStripMenuItem"] = "IconoGitLabVentana",
+            ["gestionarBitbucketToolStripMenuItem"] = "IconoBitbucketVentana",
+            ["solicitudesRevisionToolStripMenuItem"] = "IconoSolicitudesRevisionVentana",
+            ["crearRepoEnGitHubToolStripMenuItem"] = "IconoRemotoGitHubVentana",
+            ["publicarProyectoToolStripMenuItem"] = "IconoPublicarProyectoVentana",
+            ["subirCambiosToolStripMenuItem"] = "IconoBtnCommitPush",
+            ["gestionarPluginsToolStripMenuItem"] = "IconoComplementosVentana",
+            ["verLogsToolStripMenuItem"] = "IconoConsolaVentana",
+            ["auditoriaGitToolStripMenuItem"] = "IconoAuditoriaGitVentana",
+            ["analizarCodigoToolStripMenuItem"] = "IconoAnalizadorCodigoVentana",
+            ["limpiarLogsToolStripMenuItem"] = "IconoBtnLimpiar",
+            ["gestionarActionsToolStripMenuItem"] = "IconoRemotoGitHubVentana",
+            ["gestionarReleasesToolStripMenuItem"] = "IconoBtnPublicar",
+            ["gestionarLabelsToolStripMenuItem"] = "IconoGestionEtiquetasAsignados",
+            ["gestionarIssuesToolStripMenuItem"] = "IconoGestionIssuesVentana",
+            ["iconosModernosToolStripMenuItem"] = "IconoGestorIconosVentana",
+            ["editarColorAcentoToolStripMenuItem"] = "IconoEditorTemaVentana",
+            ["manualToolStripMenuItem"] = "IconoAcercaDeVentana",
+            ["buscarActualizacionesToolStripMenuItem"] = "IconoActualizacionesVentana",
+            ["abrirGitHubDelProyectoToolStripMenuItem"] = "IconoBtnVerEnGitHub",
+            ["acercaDeToolStripMenuItem"] = "IconoAplicacionAO",
+        };
     }
 }

@@ -172,7 +172,7 @@ namespace AOUpdate
             btnCargarTipos.Name = "btnCargarTipos";
             btnCargarTipos.Size = new Size(139, 42);
             btnCargarTipos.TabIndex = 4;
-            btnCargarTipos.Text = "↻  Cargar tipos";
+            btnCargarTipos.Text = "Cargar tipos";
             // 
             // lblResumen
             // 
@@ -239,7 +239,7 @@ namespace AOUpdate
             btnCrear.Name = "btnCrear";
             btnCrear.Size = new Size(154, 40);
             btnCrear.TabIndex = 0;
-            btnCrear.Text = "✓  Crear incidencia";
+            btnCrear.Text = "Crear incidencia";
             // 
             // btnCancelar
             // 

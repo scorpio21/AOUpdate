@@ -234,7 +234,7 @@ namespace AOUpdate
             // 
             btnCrear.Location = new Point(109, 8);
             btnCrear.Name = "btnCrear";
-            btnCrear.Size = new Size(120, 31);
+            btnCrear.Size = new Size(126, 31);
             btnCrear.TabIndex = 1;
             btnCrear.Text = "Crear proyecto";
             btnCrear.Click += btnCrear_Click;
@@ -253,7 +253,7 @@ namespace AOUpdate
             btnCancelarOperacion.Enabled = false;
             btnCancelarOperacion.Location = new Point(361, 8);
             btnCancelarOperacion.Name = "btnCancelarOperacion";
-            btnCancelarOperacion.Size = new Size(135, 31);
+            btnCancelarOperacion.Size = new Size(146, 31);
             btnCancelarOperacion.TabIndex = 3;
             btnCancelarOperacion.Text = "Cancelar operación";
             btnCancelarOperacion.Click += btnCancelarOperacion_Click;
