@@ -202,7 +202,8 @@ namespace AOUpdate
                             g.DrawRectangle(borde, r.X, r.Y, r.Width - 1, r.Height - 1);
                     }
                 }
-                else if (control is ComboBox combo && (combo.DropDownStyle == ComboBoxStyle.DropDownList || combo.Name == "cmbRamaPorDefecto"))
+                // Editables (DropDown) y no editables (DropDownList) llevan la misma flecha; Simple no tiene botón.
+                else if (control is ComboBox combo && combo.DropDownStyle != ComboBoxStyle.Simple)
                 {
                     var info = new ComboInfo { Size = Marshal.SizeOf<ComboInfo>() };
                     if (!GetComboBoxInfo(Handle, ref info)) return;

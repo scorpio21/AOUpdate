@@ -9,6 +9,10 @@
 - «Descargar e instalar», «Ver en GitHub», «Omitir esta versión», «Cancelar» y «Cerrar»/«Más tarde» llevan icono por defecto, igual que «Buscar». Antes solo tenía icono el botón que se hubiera elegido a mano en el Gestor de iconos. Se pueden cambiar en el Gestor de iconos.
 - «Cancelar» y «Cerrar» pasan de 90 a 100 px para que quepan icono y texto («Más tarde»). Siete pruebas nuevas; comprobado en la app.
 
+### Tema oscuro: misma flecha en todos los desplegables (Issue #49)
+
+- En tema oscuro los desplegables editables (por ejemplo «Tag existente o nuevo» y «Rama o SHA de destino» en Crear release, o «Repositorio» en Releases y tags) mostraban la flecha nativa de Windows, distinta de la de los no editables. Ahora todos llevan la misma flecha del tema. Antes solo se hacía con un desplegable concreto, por su nombre. Dos pruebas nuevas; comprobado en la app.
+
 ## v1.0.19 - 2026-12-16
 
 ### Carpeta sin Git al añadir un repositorio
