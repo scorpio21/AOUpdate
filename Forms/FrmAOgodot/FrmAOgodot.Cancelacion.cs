@@ -8,6 +8,9 @@ namespace AOUpdate
     public partial class FrmAOgodot : Form
     {
         private CancellationTokenSource? operacionGitCts;
+        // Consultas Git previas al diálogo: la ventana sigue activa mientras responden
+        // y un segundo clic no debe abrir otro diálogo ni otra operación.
+        private bool preparandoOperacionGit;
 
         private CancellationToken IniciarOperacionGit()
         {

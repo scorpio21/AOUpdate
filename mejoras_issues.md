@@ -1,5 +1,11 @@
 ## v1.0.21 - En desarrollo
 
+### Git sin bloquear la ventana al subir cambios y al crear un repo
+- «Commit + Push» consultaba `git status` y el remoto `origin` con una llamada que bloqueaba la ventana y quedaba fuera del control de errores: si Git tardaba la ventana se congelaba, y si Git no estaba en el PATH la aplicación se cerraba. Ahora usa `GitProcessRunner.RunAsync` y un fallo se muestra como «No se pudo consultar el repositorio: …».
+- «Crear repo en GitHub» comprueba Git con `GitProcessRunner.RunAsync`; se elimina `EjecutarCmd`, que solo usaba esa comprobación.
+- Como la ventana sigue activa mientras Git responde, un segundo clic no abre otro diálogo, y si en ese intervalo se cierra la ventana, empieza otra operación o se cambia de repositorio, la subida no continúa.
+- Sin cambios en mensajes, confirmaciones ni operaciones Git. Las consultas del remoto al abrir Releases, Etiquetas, Issues, Actions y Solicitudes de revisión siguen igual (lectura local y rápida).
+
 ### Ayudas del menú principal con el estilo nuevo (Issue #58)
 - Las 38 opciones de los menús y «Cambiar tema» muestran la misma ayuda que los botones, con título, icono y texto. Antes solo dos tenían ayuda, con el aspecto nativo de Windows. Se quitan los `ToolTipText` nativos del diseñador.
 - La ayuda de menús admite ya varias opciones en el mismo desplegable (antes solo una por menú); los textos están en `Core/AyudasMenu.cs`.

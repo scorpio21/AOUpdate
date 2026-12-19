@@ -65,37 +65,12 @@ namespace AOUpdate
             return (process.ExitCode, outputTask.Result, errorTask.Result);
         }
 
-        // Compatibilidad con las llamadas antiguas: solo admite órdenes Git simples.
-        private static (int ExitCode, string Output, string Error) EjecutarCmd(string comando, string workingDirectory)
-        {
-            if (!comando.StartsWith("git ", StringComparison.Ordinal))
-                throw new ArgumentException("Solo se permiten comandos git.", nameof(comando));
-            // Sin shell: las comillas son interpretadas como agrupación de argumentos por .NET.
-            var psi = new ProcessStartInfo("git")
-            {
-                Arguments = comando.Substring(4),
-                WorkingDirectory = workingDirectory,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            using var process = new Process { StartInfo = psi };
-            process.Start();
-            var outputTask = process.StandardOutput.ReadToEndAsync();
-            var errorTask = process.StandardError.ReadToEndAsync();
-            process.WaitForExit();
-            Task.WaitAll(outputTask, errorTask);
-            return (process.ExitCode, outputTask.Result, errorTask.Result);
-        }
-
-        private static bool ExisteGitEnPath()
+        private static async Task<bool> ExisteGitEnPathAsync()
         {
             try
             {
-                var resultado = EjecutarCmd("git --version", Environment.CurrentDirectory);
+                var resultado = await GitProcessRunner.RunAsync(Environment.CurrentDirectory,
+                    CancellationToken.None, "--version");
                 return resultado.ExitCode == 0;
             }
             catch
@@ -281,9 +256,15 @@ namespace AOUpdate
 
         private async void crearRepoEnGitHubToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (operacionGitCts != null) return;
+            if (operacionGitCts != null || preparandoOperacionGit) return;
             lvCambios.Items.Clear();
-            if (!ExisteGitEnPath())
+            bool gitDisponible;
+            preparandoOperacionGit = true;
+            try { gitDisponible = await ExisteGitEnPathAsync(); }
+            finally { preparandoOperacionGit = false; }
+            // Mientras Git respondía pudo cerrarse la ventana o empezar otra operación.
+            if (IsDisposed || operacionGitCts != null) return;
+            if (!gitDisponible)
             {
                 AddLine("error", "Git no está instalado o no está en PATH.");
                 return;
@@ -775,7 +756,7 @@ namespace AOUpdate
 
         private async void SubirCambios()
         {
-            if (operacionGitCts != null) return;
+            if (operacionGitCts != null || preparandoOperacionGit) return;
             lvCambios.Items.Clear();
 
             // El diálogo de confirmación se muestra antes de iniciar la operación cancelable.
@@ -785,28 +766,54 @@ namespace AOUpdate
                 AddLine("error", "Selecciona primero una carpeta de repositorio válida.");
                 return;
             }
-            var statusCmd = EjecutarGit(repoPath, "status", "--porcelain=v1", "-z", "--untracked-files=all");
-            if (statusCmd.ExitCode != 0)
-            {
-                AddLine("error", "No se pudo consultar el repositorio: " + statusCmd.Error);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(statusCmd.Output))
-            {
-                await PublicarRamaSinCambiosAsync();
-                return;
-            }
-
+            // Consultas de solo lectura sin token: como antes, esta fase no es cancelable.
+            var carpetaConsulta = repoPath;
             System.Collections.Generic.IReadOnlyList<GitCommitFileSelection.Item> archivos;
-            try { archivos = GitCommitFileSelection.Parsear(statusCmd.Output); }
-            catch (FormatException ex)
+            (int ExitCode, string Output, string Error) remoto;
+            preparandoOperacionGit = true;
+            try
             {
-                AddLine("error", "No se pudo interpretar la lista de archivos: " + ex.Message);
-                return;
+                (int ExitCode, string Output, string Error) statusCmd;
+                try
+                {
+                    statusCmd = await GitProcessRunner.RunAsync(carpetaConsulta, CancellationToken.None,
+                        "status", "--porcelain=v1", "-z", "--untracked-files=all");
+                }
+                catch (Exception ex)
+                {
+                    if (!IsDisposed) AddLine("error", "No se pudo consultar el repositorio: " + ex.Message);
+                    return;
+                }
+                if (!ConsultaPreviaVigente(carpetaConsulta)) return;
+                if (statusCmd.ExitCode != 0)
+                {
+                    AddLine("error", "No se pudo consultar el repositorio: " + statusCmd.Error);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(statusCmd.Output))
+                {
+                    await PublicarRamaSinCambiosAsync();
+                    return;
+                }
+
+                try { archivos = GitCommitFileSelection.Parsear(statusCmd.Output); }
+                catch (FormatException ex)
+                {
+                    AddLine("error", "No se pudo interpretar la lista de archivos: " + ex.Message);
+                    return;
+                }
+                // Sin origin legible el diálogo recibe "", igual que cuando git devuelve error.
+                try
+                {
+                    remoto = await GitProcessRunner.RunAsync(carpetaConsulta, CancellationToken.None,
+                        "remote", "get-url", "origin");
+                }
+                catch (Exception) { remoto = (-1, "", ""); }
+                if (!ConsultaPreviaVigente(carpetaConsulta)) return;
             }
+            finally { preparandoOperacionGit = false; }
             string mensajeCommit;
             string[] rutasSeleccionadas;
-            var remoto = EjecutarGit(repoPath, "remote", "get-url", "origin");
             using (var dialogo = new FrmMensajeCommit(archivos, config.ModoOscuro,
                 remoto.ExitCode == 0 ? remoto.Output.Trim() : "", repoPath,
                 config.OllamaActivo ? new OllamaAjustes(config.OllamaServidor, config.OllamaModelo, config.OllamaEstilo, config.OllamaIdioma) : null))
@@ -890,6 +897,16 @@ namespace AOUpdate
                 if (commitCreado) AddLine("warning", "El commit local se conserva.");
             }
             finally { TerminarOperacionGit(); }
+        }
+
+        // Mientras Git respondía la ventana seguía activa: pudo cerrarse, empezar otra
+        // operación o cambiarse de repositorio. Solo se sigue con el mismo repositorio.
+        private bool ConsultaPreviaVigente(string carpeta)
+        {
+            if (IsDisposed || operacionGitCts != null) return false;
+            if (string.Equals(repoPath, carpeta, StringComparison.Ordinal)) return true;
+            AddLine("info", "Operación cancelada antes de empezar.");
+            return false;
         }
 
         private bool ConfirmarPublicacionRama(string rama, GitProcessRunner.SubidaPendiente pendiente = null)
