@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Python314/Scripts/graphify.EXE hook-guard search"
+            "command": "graphify hook-guard search",
+            "onFailure": "continue"
           }
         ]
       },
@@ -15,7 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Python314/Scripts/graphify.EXE hook-guard read"
+            "command": "graphify hook-guard read",
+            "onFailure": "continue"
           }
         ]
       }
