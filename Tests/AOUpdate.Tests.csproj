@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Compile Include="../Core/PoliticaColumnas.cs" Link="PoliticaColumnas.cs" />
+    <Compile Include="../Core/EstiloBotonOscuro.cs" Link="EstiloBotonOscuro.cs" />
     <Compile Include="../Core/GitTagsAcciones.cs" Link="GitTagsAcciones.cs" />
     <Compile Include="../Core/GitHubLabelsModificacion.cs" Link="GitHubLabelsModificacion.cs" />
     <Compile Include="../Core/ManualChmTemas.cs" Link="ManualChmTemas.cs" />

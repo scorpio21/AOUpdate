@@ -1,21 +1,26 @@
 ﻿using System;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
+using AOUpdate.Core;
 
 namespace AOUpdate
 {
     /// <summary>Estilo visual WinForms para las ventanas Jira; no altera las operaciones de red.</summary>
     internal static class JiraModernUI
     {
-        internal static readonly Color Fondo = Color.FromArgb(12, 24, 43);
-        internal static readonly Color Panel = Color.FromArgb(23, 40, 64);
-        internal static readonly Color Campo = Color.FromArgb(32, 53, 80);
-        internal static readonly Color Borde = Color.FromArgb(51, 120, 163);
-        internal static readonly Color Azul = Color.FromArgb(22, 135, 218);
-        internal static readonly Color Verde = Color.FromArgb(39, 170, 117);
-        internal static readonly Color Rojo = Color.FromArgb(190, 72, 83);
-        internal static readonly Color Texto = Color.FromArgb(236, 245, 253);
-        internal static readonly Color Tenue = Color.FromArgb(171, 201, 222);
+        internal static readonly Color Fondo = EstiloBotonOscuro.Fondo;
+        internal static readonly Color Panel = EstiloBotonOscuro.Panel;
+        internal static readonly Color Campo = EstiloBotonOscuro.Campo;
+        internal static readonly Color Borde = EstiloBotonOscuro.Borde;
+        internal static readonly Color Azul = EstiloBotonOscuro.Azul;
+        internal static readonly Color Verde = EstiloBotonOscuro.Verde;
+        internal static readonly Color Rojo = EstiloBotonOscuro.Rojo;
+        internal static readonly Color Texto = EstiloBotonOscuro.Texto;
+        internal static readonly Color Tenue = EstiloBotonOscuro.Tenue;
+
+        // Tipo con el que se estilizó cada botón, para repintar su fondo al activarlo o desactivarlo.
+        private static readonly ConditionalWeakTable<Button, string> Tipos = new();
 
         internal static void Aplicar(Form formulario)
         {
@@ -68,17 +73,21 @@ namespace AOUpdate
             boton.FlatStyle = FlatStyle.Flat;
             boton.FlatAppearance.BorderSize = 1;
             boton.FlatAppearance.BorderColor = Borde;
-            boton.BackColor = tipo switch
-            {
-                "primary" => Azul,
-                "success" => Verde,
-                "danger" => Rojo,
-                _ => Campo
-            };
+            bool nuevo = !Tipos.TryGetValue(boton, out _);
+            Tipos.Remove(boton);
+            Tipos.Add(boton, tipo);
+            if (nuevo) boton.EnabledChanged += (_, _) => AplicarFondo(boton);
+            AplicarFondo(boton);
             boton.ForeColor = Color.White;
             boton.Cursor = Cursors.Hand;
             boton.UseVisualStyleBackColor = false;
             boton.MinimumSize = new Size(0, 31);
+        }
+
+        private static void AplicarFondo(Button boton)
+        {
+            if (Tipos.TryGetValue(boton, out var tipo))
+                boton.BackColor = EstiloBotonOscuro.FondoBoton(tipo, boton.Enabled);
         }
 
         internal static Label Encabezado(string titulo) => new()

@@ -23,6 +23,11 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Botones desactivados legibles en las ventanas con tema propio (Issue #56)
+- En las ventanas de Jira, un botón desactivado conservaba su color verde, azul o rojo con texto gris claro encima (por ejemplo «Gestionar» antes de consultar una incidencia) y apenas se leía. Ahora, mientras está desactivado, usa el mismo fondo neutro que el resto de botones desactivados, y recupera su color al activarse.
+- Los colores y esa regla pasan a `Core/EstiloBotonOscuro.cs`; `JiraModernUI` los usa. Revisadas en la app las ventanas de GitLab y Stash (tema claro y oscuro) y las de Jira Consultar e Incidencias: icono y texto caben en todos los botones.
+- Seis pruebas nuevas con sus variantes (1612 en total, cero advertencias en Debug y Release): fondo de cada tipo de botón activo y desactivado, y contraste mínimo de 4,5 del texto desactivado.
+
 ### Pruebas de formularios: tercera tanda (Issue #55)
 - Pasadas a la ayuda `Tests/Disenador.cs` las últimas pruebas que leían un `*.Designer.cs` como texto: el inventario de listados de detalles y tablas que necesitan ajuste de columnas, los menús de la ventana principal (Actions en Herramientas; Configuración, Tema y Ayuda alineados a la derecha y seguidos; Ayuda > Manual) el diálogo temático común (texto desplazable, resultados de los botones, escala y botones planos) y «Omitir esta versión» oculto por defecto en la ventana de actualización.
 - Sin pruebas nuevas (1578 en total, cero advertencias en Debug y Release). Comprobado que cambiar el texto de Manual, el atajo de Configuración, el resultado de «No» o la vista de la lista de tags hace fallar las pruebas.

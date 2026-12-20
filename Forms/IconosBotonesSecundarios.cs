@@ -113,7 +113,7 @@ namespace AOUpdate
             ControlPaint.DrawImageDisabled(e.Graphics, estado.Personalizado, x, area.Y + (area.Height - 16) / 2, boton.BackColor);
             var texto = new Rectangle(x + 20, area.Y, Math.Max(0, ancho - 20), area.Height);
             if (texto.Width > 0)
-                TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, texto, Color.FromArgb(180, 185, 195), formato);
+                TextRenderer.DrawText(e.Graphics, boton.Text, boton.Font, texto, EstiloBotonOscuro.TextoDeshabilitado, formato);
         }
     }
 }
