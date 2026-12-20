@@ -44,3 +44,6 @@ config.json
 
 # Datos privados portables (nunca versionar)
 Configuracion/
+
+# Graphify - Grafo de conocimiento generado
+/graphify-out/
