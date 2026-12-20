@@ -53,6 +53,8 @@ namespace AOUpdate
 
             tarjeta.Name = "tarjeta"; tarjeta.Dock = DockStyle.Fill; tarjeta.Tag = "card";
             tarjeta.Padding = new Padding(20, 14, 20, 14);
+            // Tamaño real de la tarjeta: los controles anclados a la derecha toman de aquí su margen.
+            tarjeta.Size = new Size(972, 472);
             lblClaveTitulo.Name = "lblClaveTitulo"; lblClaveTitulo.Text = "INCIDENCIA";
             lblClaveTitulo.Location = new Point(22, 17); lblClaveTitulo.Size = new Size(140, 23);
             lblClave.Name = "lblClave"; lblClave.Text = "AO-1"; lblClave.Font = new Font("Segoe UI", 12, FontStyle.Bold);
@@ -61,13 +63,13 @@ namespace AOUpdate
             lblResumenTitulo.Location = new Point(22, 83); lblResumenTitulo.Size = new Size(140, 22);
             txtResumen.Name = "txtResumen"; txtResumen.Location = new Point(22, 109);
             txtResumen.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtResumen.Size = new Size(634, 55); txtResumen.Multiline = true; txtResumen.ReadOnly = true;
+            txtResumen.Size = new Size(928, 55); txtResumen.Multiline = true; txtResumen.ReadOnly = true;
             txtResumen.ScrollBars = ScrollBars.Vertical;
             lblDescripcionTitulo.Name = "lblDescripcionTitulo"; lblDescripcionTitulo.Text = "DESCRIPCIÓN";
             lblDescripcionTitulo.Location = new Point(22, 178); lblDescripcionTitulo.Size = new Size(180, 22);
             txtDescripcion.Name = "txtDescripcion"; txtDescripcion.Location = new Point(22, 204);
             txtDescripcion.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtDescripcion.Size = new Size(634, 137); txtDescripcion.Multiline = true;
+            txtDescripcion.Size = new Size(928, 137); txtDescripcion.Multiline = true;
             txtDescripcion.ReadOnly = true; txtDescripcion.ScrollBars = ScrollBars.Vertical;
             txtDescripcion.Text = "Cargando descripción...";
             lblEstadoTitulo.Name = "lblEstadoTitulo"; lblEstadoTitulo.Text = "ESTADO";
