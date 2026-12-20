@@ -71,8 +71,7 @@ namespace AOUpdate
         {
             if (lvTags.Columns.Count != 3 || lvTags.ClientSize.Width <= 0) return;
             // Si el SHA no cabe, conservar su ancho de contenido y permitir scroll.
-            int restante = lvTags.ClientSize.Width - colTag.Width - colPublicado.Width - 2;
-            int ancho = Math.Max(AnchoContenido(colCommit), restante);
+            int ancho = PoliticaColumnas.Relleno(AnchoContenido(colCommit), lvTags.ClientSize.Width, colTag.Width + colPublicado.Width + 2);
             if (colCommit.Width != ancho) colCommit.Width = ancho;
             lvTags.Invalidate();
         }
@@ -114,14 +113,17 @@ namespace AOUpdate
             return ReviewNavigation.Mostrar(this, ventana) == DialogResult.Yes;
         }
 
+        private void AplicarAcciones(GitTagsAcciones.Estado e)
+        {
+            btnCrear.Enabled = e.Crear; btnActualizar.Enabled = e.Actualizar;
+            btnPublicar.Enabled = e.Publicar; btnCheckout.Enabled = e.Checkout; btnEliminar.Enabled = e.Eliminar;
+        }
+
         private string? Seleccionado() => lvTags.SelectedItems.Count == 1 ? lvTags.SelectedItems[0].Tag as string : null;
 
         private void ActualizarAcciones()
         {
-            bool hay = Seleccionado() != null && operacion == null;
-            btnPublicar.Enabled = hay && !remotos.Contains(Seleccionado()!);
-            btnCheckout.Enabled = hay;
-            btnEliminar.Enabled = hay;
+            AplicarAcciones(GitTagsAcciones.Calcular(operacion != null, Seleccionado() != null, Seleccionado() is { } tag && remotos.Contains(tag)));
         }
 
         private async Task<(int ExitCode, string Output, string Error)> Git(CancellationToken token, params string[] args)
@@ -132,8 +134,7 @@ namespace AOUpdate
             if (operacion != null) return;
             using var cts = new CancellationTokenSource();
             operacion = cts;
-            btnCrear.Enabled = false; btnActualizar.Enabled = false;
-            btnPublicar.Enabled = false; btnCheckout.Enabled = false; btnEliminar.Enabled = false;
+            AplicarAcciones(GitTagsAcciones.Calcular(true, false, false));
             btnCancelarGit.Visible = true; btnCancelarGit.Enabled = true;
             lblEstado.Text = "Ejecutando Git...";
             try { await accion(cts.Token); }
@@ -143,7 +144,6 @@ namespace AOUpdate
             finally
             {
                 operacion = null;
-                btnCrear.Enabled = true; btnActualizar.Enabled = true;
                 btnCancelarGit.Visible = false; ActualizarAcciones();
             }
         }

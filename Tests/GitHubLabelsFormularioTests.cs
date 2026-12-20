@@ -29,12 +29,40 @@ public class GitHubLabelsFormularioTests
     public void ModificacionExigeInventarioVigenteYRecarga()
     {
         string fuente = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ButtonFixtures", "FrmGitHubLabels.txt"));
-        Assert.Contains("if (!actuales.Contains(original))", fuente);
+        Assert.Contains("GitHubLabelsModificacion.Validar(actuales, original, nueva)", fuente);
         Assert.Contains("await servicio.EliminarAsync(repo, token, original.Nombre, ct)", fuente);
         Assert.Contains("await servicio.EditarAsync(repo, token, original.Nombre", fuente);
         Assert.Contains("Escritura aceptada, pero no se pudo recargar", fuente);
         Assert.Contains("ventana.AcceptButton = cancelar", fuente);
     }
+    private static readonly GitHubRepositoryLabels.Etiqueta Bug = new("bug", "d73a4a", "Algo falla");
+    private static readonly GitHubRepositoryLabels.Etiqueta Docs = new("docs", "0075ca", "");
+
+    [Fact]
+    public void ModificarEtiquetaVigenteEsValido()
+    {
+        var actuales = new[] { Bug, Docs };
+        Assert.Null(GitHubLabelsModificacion.Validar(actuales, Bug, Bug with { Color = "ffffff" }));
+        Assert.Null(GitHubLabelsModificacion.Validar(actuales, Bug, null));
+    }
+
+    [Fact]
+    public void EtiquetaCambiadaOBorradaTrasLaConsultaSeRechaza()
+    {
+        Assert.Contains("cambió", GitHubLabelsModificacion.Validar(new[] { Docs }, Bug, null));
+        Assert.Contains("cambió", GitHubLabelsModificacion.Validar(new[] { Bug with { Descripcion = "otra" } }, Bug, null));
+    }
+
+    [Theory]
+    [InlineData("DOCS")]
+    [InlineData("docs")]
+    public void RenombrarSobreOtraEtiquetaSeRechazaSinDistinguirMayusculas(string nombre)
+        => Assert.Contains("Ya existe", GitHubLabelsModificacion.Validar(new[] { Bug, Docs }, Bug, Bug with { Nombre = nombre }));
+
+    [Fact]
+    public void MantenerElNombreActualNoCuentaComoDuplicado()
+        => Assert.Null(GitHubLabelsModificacion.Validar(new[] { Bug, Docs }, Bug, Bug with { Nombre = "BUG" }));
+
     [Fact]
     public void ListadoUsaRejillaTematicaYAyudaDeCeldas()
     {
@@ -53,7 +81,7 @@ public class GitHubLabelsFormularioTests
         Assert.Contains("finally { lista.EndUpdate(); }\n        AjustarColumnas();", fuente.ReplaceLineEndings("\n"));
         Assert.Contains("lista.Sort();\n        AjustarColumnas();", fuente.ReplaceLineEndings("\n"));
         Assert.Contains("lista.SizeChanged += (_, _) => AjustarDescripcion();", fuente);
-        Assert.Contains("Math.Max(AnchoContenido(colDescripcion), restante)", fuente);
+        Assert.Contains("PoliticaColumnas.Relleno(AnchoContenido(colDescripcion)", fuente);
         Assert.Contains("Mostrar(datos);", fuente);
     }
 }

@@ -12,9 +12,6 @@ public class GitTagsDialogosTests
     {
         var fuente = Fuente();
         Assert.DoesNotContain("lvTags.Enabled = false", fuente);
-        Assert.Contains("Seleccionado() != null && operacion == null", fuente);
-        Assert.Contains("btnCrear.Enabled = false; btnActualizar.Enabled = false;", fuente);
-        Assert.Contains("btnPublicar.Enabled = false; btnCheckout.Enabled = false; btnEliminar.Enabled = false;", fuente);
         Assert.Contains("TemaControlesOscuro.AplicarRejilla(lvTags, oscuro)", fuente);
     }
 
@@ -47,9 +44,38 @@ public class GitTagsDialogosTests
         Assert.Contains("GitTagParser.LeerTagsConCommit(local.Output)", fuente);
         Assert.Contains("^{commit}", fuente);
         Assert.Contains("lvTags.SizeChanged += (_, _) => AjustarColumnaCommit()", fuente);
-        Assert.Contains("Math.Max(AnchoContenido(colCommit), restante)", fuente);
+        Assert.Contains("PoliticaColumnas.Relleno(AnchoContenido(colCommit)", fuente);
         Assert.DoesNotContain("item.SubItems.Add(\"—\");", fuente);
     }
+
+    [Fact]
+    public void SinOperacionYSinSeleccionSoloSePuedeCrearYActualizar()
+    {
+        var e = GitTagsAcciones.Calcular(false, false, false);
+        Assert.True(e.Crear && e.Actualizar);
+        Assert.False(e.Publicar || e.Checkout || e.Eliminar);
+    }
+
+    [Fact]
+    public void TagLocalSeleccionadoPermiteTodasLasAcciones()
+    {
+        var e = GitTagsAcciones.Calcular(false, true, false);
+        Assert.True(e.Crear && e.Actualizar && e.Publicar && e.Checkout && e.Eliminar);
+    }
+
+    [Fact]
+    public void TagYaPublicadoNoSePuedePublicarDeNuevo()
+    {
+        var e = GitTagsAcciones.Calcular(false, true, true);
+        Assert.False(e.Publicar);
+        Assert.True(e.Checkout && e.Eliminar);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OperacionGitEnCursoBloqueaTodasLasAcciones(bool publicado)
+        => Assert.Equal(default, GitTagsAcciones.Calcular(true, true, publicado));
 
     [Theory]
     [InlineData("btnCrear", "IconoBtnCrear")]

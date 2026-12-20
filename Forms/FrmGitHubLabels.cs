@@ -250,8 +250,7 @@ public partial class FrmGitHubLabels : Form
     private void AjustarDescripcion()
     {
         if (lista.Columns.Count != 3 || lista.ClientSize.Width <= 0) return;
-        int restante = lista.ClientSize.Width - colNombre.Width - colColor.Width - 2;
-        int ancho = Math.Max(AnchoContenido(colDescripcion), restante);
+        int ancho = PoliticaColumnas.Relleno(AnchoContenido(colDescripcion), lista.ClientSize.Width, colNombre.Width + colColor.Width + 2);
         if (colDescripcion.Width != ancho) colDescripcion.Width = ancho;
         lista.Invalidate();
     }
@@ -375,10 +374,8 @@ public partial class FrmGitHubLabels : Form
         repoConsultado = null;
         var servicio = new GitHubRepositoryLabels(cliente);
         var actuales = await servicio.ConsultarAsync(repo, token, ct);
-        if (!actuales.Contains(original))
-            throw new InvalidOperationException("La etiqueta cambió desde la consulta. Vuelve a consultar antes de continuar.");
-        if (nueva != null && actuales.Any(e => e != original && string.Equals(e.Nombre, nueva.Nombre, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException("Ya existe otra etiqueta con ese nombre. Vuelve a consultar.");
+        var rechazo = GitHubLabelsModificacion.Validar(actuales, original, nueva);
+        if (rechazo != null) throw new InvalidOperationException(rechazo);
         if (nueva == null) await servicio.EliminarAsync(repo, token, original.Nombre, ct);
         else await servicio.EditarAsync(repo, token, original.Nombre, nueva.Nombre, nueva.Color, nueva.Descripcion, ct);
         try
