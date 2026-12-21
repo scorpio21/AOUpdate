@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace AOUpdate
 {
-    /// <summary>ComboBox estándar con flecha adaptada al tema oscuro; editable desde el diseñador.</summary>
+    /// <summary>ComboBox estándar con flecha adaptada al tema oscuro y marco propio en claro; editable desde el diseñador.</summary>
     public class ComboBoxTemaAnalizador : ComboBox
     {
         private bool temaOscuro;
@@ -28,9 +28,20 @@ namespace AOUpdate
         {
             base.WndProc(ref m);
             const int WM_PAINT = 0x000F;
-            if (m.Msg != WM_PAINT || !temaOscuro || !IsHandleCreated || IsDisposed ||
+            if (m.Msg != WM_PAINT || !IsHandleCreated || IsDisposed ||
                 DropDownStyle != ComboBoxStyle.DropDownList || DesignMode ||
                 LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            if (!temaOscuro)
+            {
+                // FlatStyle.Flat no dibuja marco: en claro se funde con el fondo. En alto contraste manda el sistema.
+                if (FlatStyle == FlatStyle.Flat && !SystemInformation.HighContrast && ClientSize.Width > 1 && ClientSize.Height > 1)
+                {
+                    using var gm = CreateGraphics();
+                    using var marco = new Pen(SystemColors.ControlDark);
+                    gm.DrawRectangle(marco, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+                }
+                return;
+            }
             int ancho = SystemInformation.VerticalScrollBarWidth;
             var rect = new Rectangle(ClientSize.Width - ancho - 1, 1, ancho, ClientSize.Height - 2);
             if (rect.Width <= 0 || rect.Height <= 0 || rect.X < 0) return;
