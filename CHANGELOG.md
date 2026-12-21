@@ -1,4 +1,4 @@
-## v1.0.22 - En desarrollo
+## v1.0.22 - 2026-12-21
 
 ### Repositorio público: el actualizador no necesita token (Issue #52)
 - `scorpio21/AOUpdate` pasa a ser público y se añade `LICENSE` (MIT). El aviso y la descarga de actualizaciones ya no dependen de ninguna credencial: si el token habitual caduca o se revoca, AOUpdate sigue avisando de las versiones nuevas.
