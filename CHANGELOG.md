@@ -1,3 +1,11 @@
+## v1.0.22 - En desarrollo
+
+### Repositorio público: el actualizador no necesita token (Issue #52)
+- `scorpio21/AOUpdate` pasa a ser público y se añade `LICENSE` (MIT). El aviso y la descarga de actualizaciones ya no dependen de ninguna credencial: si el token habitual caduca o se revoca, AOUpdate sigue avisando de las versiones nuevas.
+- Comprobado el 21-12-2026 con el código real del actualizador (`GitHubReleaseClient`), sin token y con un token inválido (reintenta sin credencial y marca el aviso): devuelve la v1.0.21 y descarga el instalador de forma anónima; su SHA-256 coincide con el publicado por GitHub. Sin comprobar la interfaz completa en un equipo sin token guardado. Sin credencial, GitHub limita a 60 consultas por hora por IP.
+- Dos mensajes de error dejan de hablar de «repositorio privado»: el 404 del instalador («La Release puede haberse retirado; comprueba la página de Releases») y el 404 de la consulta de la última Release («No hay Releases publicadas en scorpio21/AOUpdate»).
+- Manual (texto y CHM recompilado): la sección «Actualizaciones en repositorios privados» pasa a «Actualizaciones y token», y la frase de «Buscar actualizaciones» deja de exigir token.
+
 ## v1.0.21 - 2026-12-21
 
 ### Solicitudes de revisión: carga de repositorios en tema oscuro (Issue #59)

@@ -55,7 +55,7 @@ namespace AOUpdate.Core
                 case HttpStatusCode.Forbidden:
                     throw new InvalidOperationException("HTTP 403: comprueba permisos Contents: Read y acceso al repositorio, o límites de GitHub.");
                 case HttpStatusCode.NotFound:
-                    throw new InvalidOperationException("HTTP 404: instalador no encontrado o token sin acceso al repositorio privado.");
+                    throw new InvalidOperationException("HTTP 404: instalador no encontrado. La Release puede haberse retirado; comprueba https://github.com/scorpio21/AOUpdate/releases.");
             }
             respuesta.EnsureSuccessStatusCode();
             var tipo = respuesta.Content.Headers.ContentType?.MediaType;
@@ -99,7 +99,7 @@ namespace AOUpdate.Core
             if (envio.CredencialRechazada && (respuesta.StatusCode == HttpStatusCode.NotFound || respuesta.StatusCode == HttpStatusCode.Unauthorized))
                 throw new InvalidOperationException("HTTP 401: la credencial habitual de GitHub ha sido rechazada (caducada o revocada) y la Release no es accesible sin ella. Renuévala en Configuración > Seguridad.");
             if (respuesta.StatusCode == HttpStatusCode.NotFound)
-                throw new InvalidOperationException("No hay Releases publicadas o el repositorio es privado y no tienes acceso con el token guardado.");
+                throw new InvalidOperationException("No hay Releases publicadas en scorpio21/AOUpdate.");
             respuesta.EnsureSuccessStatusCode();
             var json = await respuesta.Content.ReadAsStringAsync(cancelacion).ConfigureAwait(false);
             return new ConsultaRelease { Release = GitHubReleaseUpdate.Parsear(json), CredencialRechazada = envio.CredencialRechazada };
