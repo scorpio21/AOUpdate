@@ -47,3 +47,13 @@ Configuracion/
 
 # Graphify - Grafo de conocimiento generado
 /graphify-out/
+
+# Archivos de trabajo locales: asistente de IA, memoria interna y notas antiguas (no publicar)
+.claude/
+CLAUDE.md
+AGENTS.md
+Claude outputs/
+graphify-out/
+MEMORIA_AOUpdate_Disenador_WinForms.md
+Guia_Compilacion_Instalador.txt
+docs/historico/

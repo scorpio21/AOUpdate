@@ -24,7 +24,7 @@
 
 1. `CHANGELOG.md`, sección «v1.0.20 - 2026-12-18»
 2. `mejoras_issues.md`, la misma sección y el historial de cada issue
-3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio
+3. `MEMORIA_AOUpdate_Disenador_WinForms.md`: normas y precedentes del diseñador de Visual Studio. Solo en la carpeta local: desde el 21-12-2026 no se publica en GitHub (como `CLAUDE.md`, `.claude/`, `docs/historico/` y `Guia_Compilacion_Instalador.txt`, todos en `.gitignore`)
 4. `docs/AuditoriaDialogos.md`: diálogos temáticos
 
 ## Trabajo en curso
