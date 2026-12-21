@@ -7,7 +7,7 @@
 - Manual (texto y CHM recompilado): la sección «Actualizaciones en repositorios privados» pasa a «Actualizaciones y token», y la frase de «Buscar actualizaciones» deja de exigir token.
 
 ### Repositorio público: archivos de trabajo locales fuera de GitHub
-- Se dejan de publicar (siguen en la carpeta local y pasan a `.gitignore`): `.claude/` (hooks que ejecutan comandos del entorno del autor), `CLAUDE.md`, `MEMORIA_AOUpdate_Disenador_WinForms.md`, `docs/historico/` (notas de pruebas manuales antiguas) y `Guia_Compilacion_Instalador.txt` (obsoleta). También se ignoran `AGENTS.md`, `Claude outputs/` y `graphify-out/` para que no se suban por error.
+- Se dejan de publicar (siguen en la carpeta local y pasan a `.gitignore`): `.claude/` (hooks que ejecutan comandos del entorno del autor), `CLAUDE.md`, `MEMORIA_AOUpdate_Disenador_WinForms.md`, `docs/historico/` (notas de pruebas manuales antiguas), `Guia_Compilacion_Instalador.txt` (obsoleta) y los diagnósticos puntuales del diseñador (`scripts/DiagnosticoDisenador.ps1` y `scripts/DiagnosticoDisenadorJira.ps1`; `scripts/CompilarManualChm.ps1` se mantiene). También se ignoran `AGENTS.md`, `Claude outputs/` y `graphify-out/` para que no se suban por error.
 - El historial anterior no se reescribe: esos archivos siguen en commits antiguos, sin secretos. La publicación de versiones no cambia (workflow `build-and-release`).
 
 ## v1.0.21 - 2026-12-21
