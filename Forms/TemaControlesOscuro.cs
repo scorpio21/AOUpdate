@@ -27,6 +27,23 @@ namespace AOUpdate
             AplicarNativos(raiz, oscuro);
         }
 
+        // Solo la barra de título del formulario: no toca ningún control interior. Para las ventanas que
+        // pintan sus propios colores y no necesitan el tema nativo de listas, desplegables y cuadros.
+        internal static void AplicarBarraTitulo(Form formulario, bool oscuro)
+        {
+            oscuro = oscuro && !SystemInformation.HighContrast;
+            // El manejador puede recrearse: se vuelve a fijar cada vez que se crea.
+            formulario.HandleCreated += (_, _) => FijarBarraTitulo(formulario.Handle, oscuro);
+            if (formulario.IsHandleCreated) FijarBarraTitulo(formulario.Handle, oscuro);
+        }
+
+        private static void FijarBarraTitulo(IntPtr manejador, bool oscuro)
+        {
+            int valor = oscuro ? 1 : 0;
+            if (DwmSetWindowAttribute(manejador, 20, ref valor, sizeof(int)) != 0)
+                DwmSetWindowAttribute(manejador, 19, ref valor, sizeof(int));
+        }
+
         // Solo los listados que solicitan esta rejilla usan el pintor adicional.
         internal static void AplicarRejilla(ListView lista, bool oscuro)
         {
@@ -139,9 +156,7 @@ namespace AOUpdate
                 superficie.Desconectar();
                 if (control is Form)
                 {
-                    int valor = oscuro ? 1 : 0;
-                    if (DwmSetWindowAttribute(control.Handle, 20, ref valor, sizeof(int)) != 0)
-                        DwmSetWindowAttribute(control.Handle, 19, ref valor, sizeof(int));
+                    FijarBarraTitulo(control.Handle, oscuro);
                     return;
                 }
                 SetWindowTheme(control.Handle, oscuro ? "DarkMode_Explorer" : null, null);

@@ -22,6 +22,7 @@ namespace AOUpdate
             { control.BackColor = panel; control.ForeColor = texto; }
             foreach (var boton in new[] { btnAplicar, btnCancelar })
             { boton.FlatStyle = FlatStyle.Flat; boton.UseVisualStyleBackColor = false; boton.BackColor = oscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243); boton.ForeColor = texto; }
+            TemaControlesOscuro.AplicarBarraTitulo(this, oscuro);
         }
         private static string RepresentarEspacios(string texto) => texto.Replace(" ", "·").Replace("\t", "→") + " [fin de línea]";
     }

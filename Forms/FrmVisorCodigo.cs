@@ -43,6 +43,7 @@ namespace AOUpdate
             panelNumerosLinea.Invalidate();
             btnCerrar.BackColor = modoOscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
             btnCerrar.ForeColor = textoColor;
+            TemaControlesOscuro.AplicarBarraTitulo(this, modoOscuro);
             editor.Focus();
         }
 

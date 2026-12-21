@@ -21,6 +21,7 @@ namespace AOUpdate
             btnAcoplar.BackColor = modoOscuro ? Color.FromArgb(48, 100, 154) : Color.FromArgb(215, 232, 249);
             btnAcoplar.ForeColor = modoOscuro ? Color.White : Color.FromArgb(24, 50, 78);
             btnAcoplar.FlatAppearance.BorderColor = modoOscuro ? Color.FromArgb(97, 151, 205) : Color.FromArgb(139, 174, 209);
+            TemaControlesOscuro.AplicarBarraTitulo(this, modoOscuro);
         }
 
         private void btnAcoplar_Click(object sender, EventArgs e) => Close();

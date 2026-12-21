@@ -23,6 +23,10 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Barra de título oscura en las ventanas con tema propio
+- Publicar proyecto, Primer commit, Visor de código, Vista previa de corrección, Consola flotante y las ventanas de Jira mantenían la barra de título clara con el cuerpo oscuro. `TemaControlesOscuro.AplicarBarraTitulo` fija solo el atributo de barra de título (reutiliza la misma llamada DWM que ya usaba el tema nativo, sin tocar los controles interiores ni los desplegables). Las ventanas de Jira, con cuerpo azul marino en cualquier tema, la llevan siempre oscura; las demás siguen el tema de la aplicación.
+- Comprobado leyendo el atributo de cada ventana en ambos temas y a la vista en la aplicación (Publicar proyecto en claro y oscuro, Consultar Jira). Sin prueba automática: exige instanciar formularios.
+
 ### Publicar proyecto: aviso legible en tema oscuro
 - El texto de estado de la ventana (por ejemplo «1. Selecciona una carpeta.») salía en negro sobre el fondo oscuro. El tema se aplicaba después de fijar la carpeta, y el aviso ya había copiado el color por defecto. Ahora se aplica el tema primero. Comprobado en la ventana en ambos temas; no hay prueba automática porque exige instanciar el formulario.
 

@@ -22,6 +22,7 @@ namespace AOUpdate
             lista.ForeColor = txtMensaje.ForeColor = ForeColor;
             foreach (var b in new[] { btnCargar, btnTodos, btnNinguno, btnCommit, btnCerrar })
             { b.FlatStyle = FlatStyle.Flat; b.UseVisualStyleBackColor = false; b.BackColor = oscuro ? Color.FromArgb(58,65,78) : Color.FromArgb(223,233,243); b.ForeColor = ForeColor; }
+            TemaControlesOscuro.AplicarBarraTitulo(this, oscuro);
         }
         private async void btnCargar_Click(object sender, EventArgs e)
         {

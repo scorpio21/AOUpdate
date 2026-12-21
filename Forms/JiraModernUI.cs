@@ -26,6 +26,8 @@ namespace AOUpdate
         {
             formulario.BackColor = Fondo;
             formulario.ForeColor = Texto;
+            // El cuerpo es azul marino en cualquier tema de la aplicación: la barra de título, también oscura.
+            TemaControlesOscuro.AplicarBarraTitulo(formulario, true);
             formulario.Font = new Font("Segoe UI", 9.5f);
             formulario.AutoScaleMode = AutoScaleMode.Dpi;
             Recorrer(formulario);

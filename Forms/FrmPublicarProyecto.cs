@@ -84,6 +84,7 @@ namespace AOUpdate
                 boton.EnabledChanged += (_, _) => ActualizarAspecto();
             }
             ActualizarAspecto();
+            TemaControlesOscuro.AplicarBarraTitulo(this, oscuro);
         }
 
         private void btnExaminar_Click(object sender, EventArgs e)
