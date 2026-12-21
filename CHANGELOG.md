@@ -27,6 +27,10 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Ventanas de Jira: barras de desplazamiento oscuras
+- Los cuadros de texto multilínea y las listas de las ventanas Jira (Detalle: resumen y descripción; Comentarios: lista, detalle y nuevo comentario; Crear incidencia y Editar: descripción; Gestión: usuarios) mostraban barras de desplazamiento blancas sobre el fondo azul. `JiraModernUI` les aplica ahora el tema nativo oscuro (`AplicarNativos`). Los cuadros de una línea no cambian.
+- Comprobado con las ventanas reales de Detalle, Comentarios, Crear y Editar en un arnés, con 40 líneas o elementos de ejemplo. Sin comprobar en la app real. Queda el marco blanco del grupo «Nuevo comentario» de Comentarios. Sin prueba automática: el proyecto de pruebas no carga WinForms.
+
 ### Ventanas de Jira: desplegables oscuros
 - Los cinco desplegables de las ventanas Jira (Gestión: estado y prioridad; Crear incidencia: tipo; Adjuntos: ordenar; Incidencias: asignado) salían con el blanco nativo sobre el fondo azul. Ahora usan el dibujo oscuro del tema (`TemaControlesOscuro.AplicarComboOscuro`: elementos y flecha), aplicado desde `JiraModernUI` a todos los desplegables de las ventanas Jira. Las barras de desplazamiento claras de los cuadros de texto siguen pendientes (siguiente paso).
 - Comprobado con las ventanas reales de Gestión, Crear, Adjuntos e Incidencias en un arnés (con elementos de ejemplo). Sin comprobar en la app real, ni la lista desplegada abierta. Sin prueba automática: el proyecto de pruebas no carga WinForms.

@@ -46,6 +46,8 @@ namespace AOUpdate
                     if (c is TextBox entrada) entrada.BorderStyle = BorderStyle.FixedSingle;
                     if (c is ListBox lista) lista.BorderStyle = BorderStyle.FixedSingle;
                     if (c is ComboBox combo) TemaControlesOscuro.AplicarComboOscuro(combo);
+                    // Barras de desplazamiento oscuras en los cuadros multilínea y las listas; los de una línea no tienen.
+                    if (c is TextBox { Multiline: true } || c is ListBox) TemaControlesOscuro.AplicarNativos(c, true);
                 }
                 else if (c is GroupBox grupo)
                 {
