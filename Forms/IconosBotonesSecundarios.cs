@@ -31,10 +31,8 @@ namespace AOUpdate
                     continue;
                 DarFormaRedondeada(boton);
                 Bitmap nueva = null;
-                if (preferencias.TryGetValue(destino.Id, out var clave))
-                    nueva = CargarImagen(clave);
-                if (nueva == null && destino.IconoPredeterminado != null)
-                    nueva = CargarImagen(destino.IconoPredeterminado);
+                foreach (var clave in destino.IconosCandidatos(preferencias))
+                    if ((nueva = CargarImagen(clave)) != null) break;
                 if (nueva == null && !Estados.TryGetValue(boton, out _)) continue;
                 var estado = Estados.GetValue(boton, b =>
                 {

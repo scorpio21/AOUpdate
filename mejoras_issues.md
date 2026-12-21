@@ -33,6 +33,11 @@
 - Revisadas con una captura real de cada formulario (tema claro y oscuro, botones activos, desactivados y reactivados) las ventanas de Jira Gestión, Detalle, Editar, Crear, Comentarios, Adjuntos y Confirmación, y Bitbucket (configuración, repositorios), Resolver conflictos, Publicar proyecto, Analizador de código, Complementos y Editor de temas. No se encontraron más defectos de botones.
 - Tres pruebas nuevas (1615 en total, cero advertencias en Debug y Release): ningún control anclado a la derecha de los 52 diseñadores puede ser más ancho que su contenedor (Panel o GroupBox) al anclarse, con dos casos de comprobación de la propia regla.
 
+### Iconos de los botones: orden de prioridad probado (Issue #56)
+- La regla «lo elegido en el Gestor de iconos manda y el predeterminado es el respaldo» estaba solo dentro del código de la ventana y sin pruebas. Pasa a `BotonSecundario.IconosCandidatos` (en `Core/DestinosIconosSecundarios.cs`) y `IconosBotonesSecundarios.Aplicar` la usa; el comportamiento no cambia.
+- Cinco pruebas nuevas (1620 en total, cero advertencias en Debug y Release): sin preferencias solo se prueba el predeterminado en los 311 botones, lo elegido va primero y el predeterminado queda de respaldo, elegir el predeterminado no lo duplica, la preferencia de un botón no afecta a otro con el mismo nombre, y tras «Restaurar» (guardar y cargar) vuelve el predeterminado.
+- Comprobado en la aplicación con el Gestor de iconos: cambiar, guardar, reabrir, restaurar y restablecer todo.
+
 ### Pruebas de formularios: tercera tanda (Issue #55)
 - Pasadas a la ayuda `Tests/Disenador.cs` las últimas pruebas que leían un `*.Designer.cs` como texto: el inventario de listados de detalles y tablas que necesitan ajuste de columnas, los menús de la ventana principal (Actions en Herramientas; Configuración, Tema y Ayuda alineados a la derecha y seguidos; Ayuda > Manual) el diálogo temático común (texto desplazable, resultados de los botones, escala y botones planos) y «Omitir esta versión» oculto por defecto en la ventana de actualización.
 - Sin pruebas nuevas (1578 en total, cero advertencias en Debug y Release). Comprobado que cambiar el texto de Manual, el atajo de Configuración, el resultado de «No» o la vista de la lista de tags hace fallar las pruebas.

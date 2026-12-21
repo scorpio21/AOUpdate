@@ -8,6 +8,15 @@ namespace AOUpdate.Core
         internal sealed record BotonSecundario(string Tipo, string Control, string Formulario, string Nombre, string? IconoPredeterminado = null)
         {
             internal string Id => IdBoton(Tipo, Control);
+
+            /// <summary>Claves de icono a probar, por orden: la elegida en el Gestor de iconos manda y el
+            /// predeterminado es el respaldo (también cuando lo elegido ya no existe).</summary>
+            internal IEnumerable<string> IconosCandidatos(IReadOnlyDictionary<string, string> preferencias)
+            {
+                string? elegido = preferencias.TryGetValue(Id, out var clave) ? clave : null;
+                if (elegido != null) yield return elegido;
+                if (IconoPredeterminado != null && IconoPredeterminado != elegido) yield return IconoPredeterminado;
+            }
         }
 
         internal static IReadOnlyDictionary<string, string> CatalogoBotones { get; } = new Dictionary<string, string>
