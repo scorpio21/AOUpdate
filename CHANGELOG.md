@@ -27,6 +27,12 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Consola y Visor de código en tema oscuro sin marco blanco
+- La consola de la ventana principal (y la flotante, que es el mismo cuadro) y el Visor de código también pasan por `AplicarBordeTexto`: la consola con borde fino y barras oscuras; el Visor, sin borde.
+- Los `RichTextBox` (Visor de código, Diff, Stash, Manual, Editor de issues y de releases…) dibujan su propio marco 3D aunque el borde sea fino, y ningún tema nativo lo oscurece: solo `BorderStyle.None` lo quita. Por eso en oscuro los `RichTextBox` quedan sin borde (el fondo ya los separa de la ventana) y los `TextBox` multilínea con borde fino, como antes. Al volver a claro recuperan su borde original.
+- En el Visor, el tema nativo desplazaba la vista inicial y la línea pedida quedaba fuera; ahora se vuelve a mostrar al abrir. Con el borde ninguno, los números de línea quedan alineados con el texto.
+- Comprobado con el Visor real en claro y oscuro y con las ventanas anteriores en el arnés. Sin comprobar la ventana principal en la app real (solo el mismo código sobre el cuadro del Resolver de conflictos), ni Diff, Stash, Manual, Editor de issues/releases ni Actualización con su `RichTextBox`.
+
 ### Cuadros de texto en tema oscuro: sin marco blanco en las ventanas con tema nativo
 - Los cuadros de texto de una línea (Bitbucket, Solicitudes de revisión, Analizador…) llevan ahora el tema nativo `DarkMode_CFD`: marco gris oscuro en lugar del blanco, sin cambiar de borde ni recrear el control, así que se conservan foco, selección y desplazamiento. En oscuro no se ve el subrayado azul de foco, solo la selección y el cursor.
 - Los de varias líneas y los `RichTextBox` (Resolver conflictos, Publicar proyecto…) pasan a borde fino con barras oscuras, y al volver a claro recuperan su borde original. Al cambiar el borde se conservan selección, foco y desplazamiento, ahora también el horizontal (antes se perdía).

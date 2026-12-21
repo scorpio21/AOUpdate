@@ -44,6 +44,9 @@ namespace AOUpdate
             btnCerrar.BackColor = modoOscuro ? Color.FromArgb(58, 65, 78) : Color.FromArgb(223, 233, 243);
             btnCerrar.ForeColor = textoColor;
             TemaControlesOscuro.AplicarBarraTitulo(this, modoOscuro);
+            TemaControlesOscuro.AplicarBordeTexto(editor, modoOscuro);
+            // El tema nativo se aplica al crear el manejador y altera el desplazamiento inicial: se vuelve a mostrar la línea.
+            Shown += (_, _) => editor.ScrollToCaret();
             editor.Focus();
         }
 

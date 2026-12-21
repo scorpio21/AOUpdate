@@ -165,6 +165,7 @@ namespace AOUpdate
             btnDescartar.ForeColor = Color.FromArgb(150, 47, 47);
             btnCancelarOperacion.BackColor = Color.FromArgb(255, 238, 238);
             btnCancelarOperacion.ForeColor = Color.FromArgb(155, 43, 43);
+            TemaControlesOscuro.AplicarBordeTexto(txtConsola, false);
             AplicarAcentoPersonalizado();
             AplicarEstiloBotonesPrincipales();
             TemaControlesOscuro.AplicarNativos(this, false);
@@ -244,6 +245,7 @@ namespace AOUpdate
                     }
                 }
             }
+            TemaControlesOscuro.AplicarBordeTexto(txtConsola, true);
             AplicarAcentoPersonalizado();
             AplicarEstiloBotonesPrincipales();
             TemaControlesOscuro.AplicarNativos(this, true);

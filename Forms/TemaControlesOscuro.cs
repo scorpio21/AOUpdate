@@ -44,7 +44,7 @@ namespace AOUpdate
 
         // Un cuadro de texto con borde 3D se ve con un marco blanco en oscuro.
         // - Una línea: conserva su borde y su manejador; el tema nativo DarkMode_CFD oscurece el marco.
-        // - Varias líneas y RichTextBox: borde fino y tema nativo (barras oscuras); en claro vuelve el borde
+        // - Varias líneas: borde fino; RichTextBox: sin borde (su marco 3D no se puede oscurecer). Con tema nativo (barras oscuras); en claro vuelve el borde
         //   original, y no cambia nada si nunca se aplicó el oscuro. Se puede llamar en ambos sentidos.
         internal static void AplicarBordeTexto(TextBoxBase caja, bool oscuro)
         {
@@ -57,7 +57,8 @@ namespace AOUpdate
             if (oscuro)
             {
                 if (!BordesTexto.TryGetValue(caja, out _)) BordesTexto.Add(caja, new BordeOriginal { Valor = caja.BorderStyle });
-                if (caja.BorderStyle == BorderStyle.Fixed3D) CambiarBorde(caja, BorderStyle.FixedSingle);
+                // RichEdit dibuja su propio marco 3D aunque el borde sea fino: solo BorderStyle.None lo quita.
+                if (caja.BorderStyle == BorderStyle.Fixed3D) CambiarBorde(caja, caja is RichTextBox ? BorderStyle.None : BorderStyle.FixedSingle);
                 AplicarNativos(caja, true);
             }
             else if (BordesTexto.TryGetValue(caja, out var original))
