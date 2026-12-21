@@ -27,8 +27,14 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Cuadros de texto en tema oscuro: sin marco blanco en las ventanas con tema nativo
+- Los cuadros de texto de una línea (Bitbucket, Solicitudes de revisión, Analizador…) llevan ahora el tema nativo `DarkMode_CFD`: marco gris oscuro en lugar del blanco, sin cambiar de borde ni recrear el control, así que se conservan foco, selección y desplazamiento. En oscuro no se ve el subrayado azul de foco, solo la selección y el cursor.
+- Los de varias líneas y los `RichTextBox` (Resolver conflictos, Publicar proyecto…) pasan a borde fino con barras oscuras, y al volver a claro recuperan su borde original. Al cambiar el borde se conservan selección, foco y desplazamiento, ahora también el horizontal (antes se perdía).
+- Se aplica desde `TemaControlesOscuro.Aplicar`, en ambos sentidos. Quedan fuera la consola de la ventana principal y el Visor de código, que no pasan por `Aplicar`. Cada cuadro de varias líneas cambia 1 px de área útil.
+- Comprobado con los formularios reales instanciados en un arnés (Resolver conflictos, Bitbucket Repositorios, Analizador, Publicar proyecto, Solicitudes de revisión), en claro y oscuro, incluido el cambio de tema de ida y vuelta. Sin comprobar en la app real ni en Plugins (sin cuadros de texto) ni en Bitbucket Pull Requests (el arnés no pudo crearlo).
+
 ### Publicar proyecto: bordes y barras de los cuadros de texto en tema oscuro
-- Los cuatro cuadros de texto (carpeta, resultado, rama y .gitignore) se veían con un marco blanco y barras de desplazamiento claras en tema oscuro. `TemaControlesOscuro.AplicarBordeTexto` les pone borde fino y tema nativo (barras oscuras) solo a ellos (en los cuadros de una línea se pierde el subrayado azul de foco); en claro conserva el borde original y el tema del sistema, y no cambia nada si nunca se aplicó el oscuro. Admite el cambio de tema en ambos sentidos conservando texto, selección, desplazamiento vertical y foco. Dimensiones, posiciones y anclajes no cambian, y el diseñador sigue editable.
+- Los cuatro cuadros de texto (carpeta, resultado, rama y .gitignore) se veían con un marco blanco y barras de desplazamiento claras en tema oscuro. `TemaControlesOscuro.AplicarBordeTexto` les pone borde fino y tema nativo (barras oscuras) solo a ellos (en los de una línea se prefirió después `DarkMode_CFD`, ver arriba); en claro conserva el borde original y el tema del sistema, y no cambia nada si nunca se aplicó el oscuro. Admite el cambio de tema en ambos sentidos conservando texto, selección, desplazamiento vertical y foco. Dimensiones, posiciones y anclajes no cambian, y el diseñador sigue editable.
 - Por ahora solo en Publicar proyecto; el resto de cuadros de texto de la aplicación no cambia.
 
 ### Barra de título oscura en las ventanas con tema propio

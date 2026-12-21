@@ -24,18 +24,36 @@ namespace AOUpdate
         internal static void Aplicar(Control raiz, bool oscuro)
         {
             AplicarDibujo(raiz, oscuro);
+            AplicarBordesTexto(raiz, oscuro);
             AplicarNativos(raiz, oscuro);
+        }
+
+        // Cuadros de varias líneas y RichTextBox: borde fino en oscuro y el original al volver a claro.
+        // Los de una línea no cambian de borde (ver AplicarBordeTexto).
+        private static void AplicarBordesTexto(Control raiz, bool oscuro)
+        {
+            foreach (Control control in raiz.Controls)
+            {
+                if (control is TextBoxBase { Multiline: true } caja) AplicarBordeTexto(caja, oscuro);
+                AplicarBordesTexto(control, oscuro);
+            }
         }
 
         private sealed class BordeOriginal { internal BorderStyle Valor; }
         private static readonly ConditionalWeakTable<TextBoxBase, BordeOriginal> BordesTexto = new();
 
-        // Un cuadro de texto con borde 3D se ve con un marco blanco en oscuro. En oscuro: borde fino y tema
-        // nativo (barras de desplazamiento oscuras) solo en ese cuadro; en claro: el borde original y el tema
-        // del sistema, y sin ningún cambio si nunca se aplicó el oscuro. Se puede llamar en ambos sentidos.
+        // Un cuadro de texto con borde 3D se ve con un marco blanco en oscuro.
+        // - Una línea: conserva su borde y su manejador; el tema nativo DarkMode_CFD oscurece el marco.
+        // - Varias líneas y RichTextBox: borde fino y tema nativo (barras oscuras); en claro vuelve el borde
+        //   original, y no cambia nada si nunca se aplicó el oscuro. Se puede llamar en ambos sentidos.
         internal static void AplicarBordeTexto(TextBoxBase caja, bool oscuro)
         {
             oscuro = oscuro && !SystemInformation.HighContrast;
+            if (caja is TextBox { Multiline: false })
+            {
+                AplicarNativos(caja, oscuro);
+                return;
+            }
             if (oscuro)
             {
                 if (!BordesTexto.TryGetValue(caja, out _)) BordesTexto.Add(caja, new BordeOriginal { Valor = caja.BorderStyle });
@@ -50,7 +68,8 @@ namespace AOUpdate
             }
         }
 
-        // Cambiar el borde recrea el manejador: se conservan selección, foco y posición de desplazamiento.
+        // Cambiar el borde recrea el manejador: se conservan selección, foco y posición de desplazamiento
+        // (vertical con EM_LINESCROLL; horizontal con WM_HSCROLL, que EM_LINESCROLL mide en caracteres).
         private static void CambiarBorde(TextBoxBase caja, BorderStyle borde)
         {
             if (caja.BorderStyle == borde) return;
@@ -58,9 +77,11 @@ namespace AOUpdate
             int inicio = caja.SelectionStart, largo = caja.SelectionLength;
             bool foco = caja.Focused;
             int linea = (int)SendMessage(caja.Handle, 0x00CE, IntPtr.Zero, IntPtr.Zero);   // EM_GETFIRSTVISIBLELINE
+            int horizontal = GetScrollPos(caja.Handle, 0);                                  // SB_HORZ, en píxeles
             caja.BorderStyle = borde;
             caja.Select(inicio, largo);
             if (linea > 0) SendMessage(caja.Handle, 0x00B6, IntPtr.Zero, (IntPtr)linea);   // EM_LINESCROLL
+            if (horizontal > 0) SendMessage(caja.Handle, 0x0114, (IntPtr)(4 | (horizontal << 16)), IntPtr.Zero);   // WM_HSCROLL, SB_THUMBPOSITION
             if (foco) caja.Focus();
         }
 
@@ -133,6 +154,8 @@ namespace AOUpdate
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int atributo, ref int valor, int tamano);
         [DllImport("user32.dll")]
+        private static extern int GetScrollPos(IntPtr hwnd, int barra);
+        [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GetClientRect(IntPtr hwnd, out Rect rect);
         [DllImport("user32.dll", EntryPoint = "SendMessageW")]
@@ -204,7 +227,9 @@ namespace AOUpdate
                     FijarBarraTitulo(control.Handle, oscuro);
                     return;
                 }
-                SetWindowTheme(control.Handle, oscuro ? "DarkMode_Explorer" : null, null);
+                // Un cuadro de una línea usa DarkMode_CFD (marco gris oscuro); el resto, DarkMode_Explorer.
+                string temaOscuro = control is TextBox { Multiline: false } ? "DarkMode_CFD" : "DarkMode_Explorer";
+                SetWindowTheme(control.Handle, oscuro ? temaOscuro : null, null);
                 IntPtr destino = control.Handle;
                 if (control is ListView lista && lista.View == View.Details)
                 {
