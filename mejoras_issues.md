@@ -6,6 +6,10 @@
 - Como la ventana sigue activa mientras Git responde, un segundo clic no abre otro diálogo, y si en ese intervalo se cierra la ventana, empieza otra operación o se cambia de repositorio, la subida no continúa.
 - Sin cambios en mensajes, confirmaciones ni operaciones Git. Las consultas del remoto al abrir Releases, Etiquetas, Issues, Actions y Solicitudes de revisión siguen igual (lectura local y rápida).
 
+### Solicitudes de revisión: carga de repositorios en tema oscuro (Issue #59)
+- En tema oscuro, «Cargar repositorios» fallaba con «Value does not fall within the expected range»: el pintor de la flecha del desplegable (Issue #49) se enganchaba al `ComboBox` editable mientras creaba su ventana y rompía el autocompletado (`IAutoComplete2.Init`) al rellenar la lista. Ahora ese enganche se hace un instante después de crearse la ventana; la flecha del Issue #49 se conserva.
+- Comprobado con el formulario real instanciado en un arnés: antes fallaba el `AddRange` en oscuro, ahora funciona, y el enganche sigue activo. No hay prueba automática: el proyecto de pruebas no carga WinForms y una prueba de texto sobre el código iría contra el Issue #55.
+
 ### Ayudas del menú principal con el estilo nuevo (Issue #58)
 - Las 38 opciones de los menús y «Cambiar tema» muestran la misma ayuda que los botones, con título, icono y texto. Antes solo dos tenían ayuda, con el aspecto nativo de Windows. Se quitan los `ToolTipText` nativos del diseñador.
 - La ayuda de menús admite ya varias opciones en el mismo desplegable (antes solo una por menú); los textos están en `Core/AyudasMenu.cs`.

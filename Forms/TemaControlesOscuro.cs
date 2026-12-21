@@ -178,7 +178,15 @@ namespace AOUpdate
             {
                 this.control = control;
                 superficie = new SuperficieNativa(control);
-                control.HandleCreated += (_, _) => Actualizar();
+                control.HandleCreated += (_, _) =>
+                {
+                    // Issue #59: enganchar un ComboBox con autocompletado mientras crea su handle hace que
+                    // IAutoComplete2.Init falle (E_INVALIDARG) en el siguiente Items.AddRange.
+                    // Se aplica el tema ya, pero la superficie se engancha cuando el handle está asentado.
+                    bool combo = control is ComboBox;
+                    Actualizar(!combo);
+                    if (combo) control.BeginInvoke(new Action(() => Actualizar()));
+                };
                 control.HandleDestroyed += (_, _) => superficie.Desconectar();
                 control.Disposed += (_, _) => superficie.Desconectar();
             }
@@ -187,7 +195,7 @@ namespace AOUpdate
                 oscuro = valor;
                 if (control.IsHandleCreated) Actualizar();
             }
-            private void Actualizar()
+            private void Actualizar(bool enganchar = true)
             {
                 if (!control.IsHandleCreated || control.IsDisposed) return;
                 superficie.Desconectar();
@@ -205,7 +213,7 @@ namespace AOUpdate
                     if (!lista.OwnerDraw) destino = IntPtr.Zero;
                 }
                 else if (control is not TabControl && control is not ComboBox) destino = IntPtr.Zero;
-                if (oscuro && destino != IntPtr.Zero) superficie.AssignHandle(destino);
+                if (enganchar && oscuro && destino != IntPtr.Zero) superficie.AssignHandle(destino);
                 control.Invalidate(true);
             }
         }

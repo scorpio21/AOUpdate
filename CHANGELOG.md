@@ -1,5 +1,9 @@
 ## v1.0.21 - En desarrollo
 
+### Solicitudes de revisión: carga de repositorios en tema oscuro (Issue #59)
+- En tema oscuro, «Cargar repositorios» fallaba con «Value does not fall within the expected range»: el pintor de la flecha del desplegable (Issue #49) se enganchaba al `ComboBox` editable mientras creaba su ventana y rompía el autocompletado (`IAutoComplete2.Init`) al rellenar la lista. Ahora ese enganche se hace un instante después de crearse la ventana; la flecha del Issue #49 se conserva.
+- Comprobado con el formulario real instanciado en un arnés: antes fallaba el `AddRange` en oscuro, ahora funciona, y el enganche sigue activo. No hay prueba automática: el proyecto de pruebas no carga WinForms y una prueba de texto sobre el código iría contra el Issue #55.
+
 ### Git sin bloquear la ventana al subir cambios y al crear un repo
 - «Commit + Push» consultaba `git status` y el remoto `origin` con una llamada que bloqueaba la ventana y quedaba fuera del control de errores: si Git tardaba la ventana se congelaba, y si Git no estaba en el PATH la aplicación se cerraba. Ahora usa `GitProcessRunner.RunAsync` y un fallo se muestra como «No se pudo consultar el repositorio: …».
 - «Crear repo en GitHub» comprueba Git con `GitProcessRunner.RunAsync`; se elimina `EjecutarCmd`, que solo usaba esa comprobación.
