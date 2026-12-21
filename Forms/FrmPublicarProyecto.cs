@@ -85,6 +85,9 @@ namespace AOUpdate
             }
             ActualizarAspecto();
             TemaControlesOscuro.AplicarBarraTitulo(this, oscuro);
+            // Los cuatro cuadros de texto: marco fino y barras oscuras en oscuro; sin cambios en claro.
+            foreach (var cuadro in new[] { txtCarpeta, txtResultado, txtRama, txtGitignore })
+                TemaControlesOscuro.AplicarBordeTexto(cuadro, oscuro);
         }
 
         private void btnExaminar_Click(object sender, EventArgs e)

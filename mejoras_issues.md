@@ -23,6 +23,10 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Publicar proyecto: bordes y barras de los cuadros de texto en tema oscuro
+- Los cuatro cuadros de texto (carpeta, resultado, rama y .gitignore) se veían con un marco blanco y barras de desplazamiento claras en tema oscuro. `TemaControlesOscuro.AplicarBordeTexto` les pone borde fino y tema nativo (barras oscuras) solo a ellos (en los cuadros de una línea se pierde el subrayado azul de foco); en claro conserva el borde original y el tema del sistema, y no cambia nada si nunca se aplicó el oscuro. Admite el cambio de tema en ambos sentidos conservando texto, selección, desplazamiento vertical y foco. Dimensiones, posiciones y anclajes no cambian, y el diseñador sigue editable.
+- Por ahora solo en Publicar proyecto; el resto de cuadros de texto de la aplicación no cambia.
+
 ### Barra de título oscura en las ventanas con tema propio
 - Publicar proyecto, Primer commit, Visor de código, Vista previa de corrección, Consola flotante y las ventanas de Jira mantenían la barra de título clara con el cuerpo oscuro. `TemaControlesOscuro.AplicarBarraTitulo` fija solo el atributo de barra de título (reutiliza la misma llamada DWM que ya usaba el tema nativo, sin tocar los controles interiores ni los desplegables). Las ventanas de Jira, con cuerpo azul marino en cualquier tema, la llevan siempre oscura; las demás siguen el tema de la aplicación.
 - Comprobado leyendo el atributo de cada ventana en ambos temas y a la vista en la aplicación (Publicar proyecto en claro y oscuro, Consultar Jira). Sin prueba automática: exige instanciar formularios.

@@ -27,6 +27,43 @@ namespace AOUpdate
             AplicarNativos(raiz, oscuro);
         }
 
+        private sealed class BordeOriginal { internal BorderStyle Valor; }
+        private static readonly ConditionalWeakTable<TextBoxBase, BordeOriginal> BordesTexto = new();
+
+        // Un cuadro de texto con borde 3D se ve con un marco blanco en oscuro. En oscuro: borde fino y tema
+        // nativo (barras de desplazamiento oscuras) solo en ese cuadro; en claro: el borde original y el tema
+        // del sistema, y sin ningún cambio si nunca se aplicó el oscuro. Se puede llamar en ambos sentidos.
+        internal static void AplicarBordeTexto(TextBoxBase caja, bool oscuro)
+        {
+            oscuro = oscuro && !SystemInformation.HighContrast;
+            if (oscuro)
+            {
+                if (!BordesTexto.TryGetValue(caja, out _)) BordesTexto.Add(caja, new BordeOriginal { Valor = caja.BorderStyle });
+                if (caja.BorderStyle == BorderStyle.Fixed3D) CambiarBorde(caja, BorderStyle.FixedSingle);
+                AplicarNativos(caja, true);
+            }
+            else if (BordesTexto.TryGetValue(caja, out var original))
+            {
+                CambiarBorde(caja, original.Valor);
+                AplicarNativos(caja, false);
+                BordesTexto.Remove(caja);
+            }
+        }
+
+        // Cambiar el borde recrea el manejador: se conservan selección, foco y posición de desplazamiento.
+        private static void CambiarBorde(TextBoxBase caja, BorderStyle borde)
+        {
+            if (caja.BorderStyle == borde) return;
+            if (!caja.IsHandleCreated) { caja.BorderStyle = borde; return; }
+            int inicio = caja.SelectionStart, largo = caja.SelectionLength;
+            bool foco = caja.Focused;
+            int linea = (int)SendMessage(caja.Handle, 0x00CE, IntPtr.Zero, IntPtr.Zero);   // EM_GETFIRSTVISIBLELINE
+            caja.BorderStyle = borde;
+            caja.Select(inicio, largo);
+            if (linea > 0) SendMessage(caja.Handle, 0x00B6, IntPtr.Zero, (IntPtr)linea);   // EM_LINESCROLL
+            if (foco) caja.Focus();
+        }
+
         // Solo la barra de título del formulario: no toca ningún control interior. Para las ventanas que
         // pintan sus propios colores y no necesitan el tema nativo de listas, desplegables y cuadros.
         internal static void AplicarBarraTitulo(Form formulario, bool oscuro)
