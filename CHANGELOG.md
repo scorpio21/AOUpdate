@@ -1,4 +1,4 @@
-## v1.0.21 - En desarrollo
+## v1.0.21 - 2026-12-21
 
 ### Solicitudes de revisión: carga de repositorios en tema oscuro (Issue #59)
 - En tema oscuro, «Cargar repositorios» fallaba con «Value does not fall within the expected range»: el pintor de la flecha del desplegable (Issue #49) se enganchaba al `ComboBox` editable mientras creaba su ventana y rompía el autocompletado (`IAutoComplete2.Init`) al rellenar la lista. Ahora ese enganche se hace un instante después de crearse la ventana; la flecha del Issue #49 se conserva.
@@ -97,6 +97,10 @@
 - La regla «lo elegido en el Gestor de iconos manda y el predeterminado es el respaldo» estaba solo dentro del código de la ventana y sin pruebas. Pasa a `BotonSecundario.IconosCandidatos` (en `Core/DestinosIconosSecundarios.cs`) y `IconosBotonesSecundarios.Aplicar` la usa; el comportamiento no cambia.
 - Cinco pruebas nuevas (1620 en total, cero advertencias en Debug y Release): sin preferencias solo se prueba el predeterminado en los 311 botones, lo elegido va primero y el predeterminado queda de respaldo, elegir el predeterminado no lo duplica, la preferencia de un botón no afecta a otro con el mismo nombre, y tras «Restaurar» (guardar y cargar) vuelve el predeterminado.
 - Comprobado en la aplicación con el Gestor de iconos: cambiar, guardar, reabrir, restaurar y restablecer todo.
+
+### Pruebas de formularios: cuarta tanda (Issue #55)
+- La lógica de «Git Tags» y «Etiquetas de GitHub» sale a `Core/` (`GitTagsAcciones`: estado de los botones según la operación, la selección y si el tag está publicado; `GitHubLabelsModificacion`: validación previa a editar o borrar una etiqueta) y se prueba directamente en lugar de buscar texto en el código de los formularios. `FrmTags` y `FrmGitHubLabels` usan `PoliticaColumnas.Relleno` para la última columna. Sin cambios visibles.
+- Quedan pruebas que leen como texto el código de los formularios; se irán cambiando al tocar cada ventana.
 
 ### Pruebas de formularios: tercera tanda (Issue #55)
 - Pasadas a la ayuda `Tests/Disenador.cs` las últimas pruebas que leían un `*.Designer.cs` como texto: el inventario de listados de detalles y tablas que necesitan ajuste de columnas, los menús de la ventana principal (Actions en Herramientas; Configuración, Tema y Ayuda alineados a la derecha y seguidos; Ayuda > Manual) el diálogo temático común (texto desplazable, resultados de los botones, escala y botones planos) y «Omitir esta versión» oculto por defecto en la ventana de actualización.

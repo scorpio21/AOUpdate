@@ -3,7 +3,7 @@
 > Punto de partida para retomar el trabajo en un chat nuevo. Actualizar al cerrar cada fase.
 > Si este archivo contradice a `CHANGELOG.md`, manda el CHANGELOG.
 
-**Última actualización:** 18-12-2026
+**Última actualización:** 21-12-2026
 
 ## Datos básicos
 
@@ -13,7 +13,7 @@
 - **Última versión publicada:** v1.0.20 (18-12-2026, Latest, tag sobre `1298b30`): Ollama en directo con formato e idioma, arreglos de tema oscuro e iconos, validación del arranque tras administrador, pruebas de diseñador como estructura y README con capturas nuevas.
 - **Validado en instalación real (18-12-2026):** la v1.0.18 del escritorio avisó de la v1.0.19 al arrancar; tras «Omitir esta versión» no vuelve a avisar al iniciar, y Ayuda > Buscar actualizaciones sí la muestra.
 - **Actualización real a v1.0.20 (18-12-2026):** la v1.0.19 del Escritorio avisó de la v1.0.20 al arrancar y se actualizó desde el aviso (Windows la registra como 1.0.20 en `C:\Users\sonsc\Desktop\AOUpdate`). La carpeta `Configuracion` se conserva: de 26 archivos, 24 idénticos a la copia (incluidas las credenciales cifradas); `config.json` mantiene sus 29 claves sin cambios y añade las 5 nuevas de Ollama con sus valores por defecto, y `logs.txt` solo tiene una línea más de uso.
-- **Siguiente versión:** v1.0.21 (en desarrollo, sin publicar): tercera tanda de #55; #56 iconos por defecto y forma redondeada en todos los botones secundarios; #57 iconos del catálogo en todas las opciones de menú. #58 ayudas del menú con el estilo nuevo. #56 y #57 comprobadas en la app (Complementos, Editor de temas y los cinco menús); pendiente de revisar las ventanas de Jira, Stash y GitLab.
+- **Siguiente versión:** v1.0.21, preparada y sin publicar (21-12-2026): versión 1.0.21 en `AOUpdate.csproj`, `installer.iss`, manual (texto y CHM) y CHANGELOG con fecha 2026-12-21; se publica con el workflow `build-and-release` (campo versión `1.0.21`). Incluye: #55 tercera y cuarta tanda; #56 iconos por defecto y forma redondeada en los botones secundarios, #57 iconos en los menús y #58 ayudas del menú; #59 carga de repositorios de Solicitudes de revisión en tema oscuro; Git sin bloquear la ventana; tema oscuro en cuadros de texto (marcos y barras), consola, Visor de código, desplegables (Krypton, Jira, Plantilla), lista de Adjuntos de Jira y marco de «Nuevo comentario»; desplegables del Analizador con marco en claro; «Quitar adjuntos» solo con adjuntos. Revisado en la app real: consola, Stash, Diff, Resolver conflictos, Solicitudes de revisión (#59), Publicar proyecto, Analizador, Bitbucket y Editor de releases. Las ventanas de Jira solo se vieron en un arnés (no se abren desde los menús). Issues abiertos: #55, #54 y #52.
 - **Instalación de prueba (#53):** terminada. La carpeta de Program Files ya no existe y la v1.0.19 vuelve a estar instalada en el Escritorio. La copia de las dos configuraciones (`K:\AOUpdate\respaldo-issue53`) se borró el 18-12-2026, tras confirmar que la actualización a v1.0.20 conserva la configuración.
 - Las notas de la Release v1.0.16 se corrigieron en GitHub el 15-12-2026 (antes decían «En desarrollo»).
 - **Cómo se publica:** el workflow manual `build-and-release.yml` (workflow_dispatch, campo versión sin «v», p. ej. `1.0.18`) compila, genera instalador y ZIP, crea el tag `v1.0.18` y usa como notas la sección de esa versión del CHANGELOG, tal cual. Por eso la cabecera debe llevar fecha antes de lanzarlo.
