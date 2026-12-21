@@ -27,6 +27,10 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Desplegables editables de Krypton desactivados sin fondo blanco en tema oscuro
+- Un `KryptonComboBox` editable (el de «Proyecto Cloud» de Bitbucket, y el resto de desplegables editables de Krypton) desactivado se veía blanco en tema oscuro aunque la paleta era oscura: su cuadro de edición nativo se pinta con el color de sistema. La nueva clase `FondoEditableKrypton` le da el color de la tarjeta y el del texto inactivo respondiendo a `WM_CTLCOLORSTATIC`/`WM_CTLCOLOREDIT` en el combo interno. Solo en oscuro; al volver a claro se desengancha.
+- Comprobado con el formulario real de Bitbucket Repositorios en un arnés: desactivado y con texto, en oscuro, claro y oscuro otra vez; activado y en claro no cambian. En la app real se vio el estado activado (correcto), pero no el desactivado, porque la ventana carga el espacio de trabajo al abrirse. Sin prueba automática: el proyecto de pruebas no carga WinForms.
+
 ### Consola y Visor de código en tema oscuro sin marco blanco
 - La consola de la ventana principal (y la flotante, que es el mismo cuadro) y el Visor de código también pasan por `AplicarBordeTexto`: la consola con borde fino y barras oscuras; el Visor, sin borde.
 - Los `RichTextBox` (Visor de código, Diff, Stash, Manual, Editor de issues y de releases…) dibujan su propio marco 3D aunque el borde sea fino, y ningún tema nativo lo oscurece: solo `BorderStyle.None` lo quita. Por eso en oscuro los `RichTextBox` quedan sin borde (el fondo ya los separa de la ventana) y los `TextBox` multilínea con borde fino, como antes. Al volver a claro recuperan su borde original.

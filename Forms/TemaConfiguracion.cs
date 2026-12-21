@@ -64,6 +64,7 @@ namespace AOUpdate
                         nativo.FlatStyle = FlatStyle.Standard;
                         nativo.BackColor = tarjeta;
                         nativo.ForeColor = texto;
+                        FondoEditableKrypton.Aplicar(krypton, oscuro && !altoContraste, tarjeta, texto, ayuda);
                         krypton.Invalidate(true);
                         continue;
                     }
