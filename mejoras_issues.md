@@ -27,6 +27,11 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Publicar proyecto: desplegable «Plantilla» oscuro
+- Visto en la app real: el desplegable «Plantilla» salía blanco en tema oscuro porque el control nativo ignora `BackColor`. Ahora usa el dibujo oscuro del tema (`AplicarComboOscuro`, el mismo de las ventanas Jira) solo en oscuro; en claro no cambia.
+- De paso, un desplegable desactivado ya no se pinta con el resaltado azul de «seleccionado» (`DibujarCombo`): afecta a todos los desplegables con el dibujo oscuro, solo cuando están desactivados.
+- Comprobado con el formulario real en un arnés, en oscuro y claro, con el desplegable desactivado (su estado inicial). Sin comprobar en la app real tras el cambio. Sin prueba automática: el proyecto de pruebas no carga WinForms.
+
 ### Comentarios de Jira: marco del grupo «Nuevo comentario» en tema oscuro
 - El grupo «Nuevo comentario» se dibujaba con un marco gris claro, casi blanco, sobre el fondo azul: el `GroupBox` nativo pinta su borde con el tema del sistema e ignora `FlatStyle` y `ForeColor`. Nuevo `GroupBoxTema` (con marco coloreable, editable desde el diseñador): `JiraModernUI` le da el azul de borde de las ventanas Jira. Sin color asignado y en alto contraste se comporta como un `GroupBox` normal. Solo en la ventana de Comentarios de Jira: el grupo de `FrmIssueComentarios` (GitHub) no cambia.
 - Comprobado con la ventana real de Comentarios en un arnés. Sin comprobar en la app real. Sin prueba automática: el proyecto de pruebas no carga WinForms.

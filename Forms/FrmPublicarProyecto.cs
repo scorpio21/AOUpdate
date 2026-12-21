@@ -74,6 +74,8 @@ namespace AOUpdate
             }
             cboPlantilla.BackColor = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;
             cboPlantilla.ForeColor = ForeColor;
+            // El desplegable nativo ignora BackColor y sale blanco en oscuro: dibujo oscuro (en claro, sin cambios).
+            if (oscuro) TemaControlesOscuro.AplicarComboOscuro(cboPlantilla);
             foreach (var boton in new[] { btnExaminar, btnInspeccionar, btnCerrar, btnInicializar, btnPlantilla, btnGuardarGitignore, btnPrimerCommit, btnRemoto, btnPublicar })
             {
                 boton.FlatStyle = FlatStyle.Flat;

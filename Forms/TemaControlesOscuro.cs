@@ -443,7 +443,8 @@ namespace AOUpdate
         private static void DibujarCombo(object sender, DrawItemEventArgs e)
         {
             var combo = (ComboBox)sender;
-            bool seleccionado = (e.State & DrawItemState.Selected) != 0;
+            // Un desplegable desactivado no se resalta como seleccionado.
+            bool seleccionado = combo.Enabled && (e.State & DrawItemState.Selected) != 0;
             Color fondo = seleccionado ? Seleccion : combo.BackColor;
             using var brocha = new SolidBrush(fondo);
             e.Graphics.FillRectangle(brocha, e.Bounds);
