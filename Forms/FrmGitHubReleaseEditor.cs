@@ -37,7 +37,7 @@ namespace AOUpdate
             ayuda.SetToolTip(btnCancelar, "Cierra sin realizar nuevas operaciones remotas.");
             ayuda.SetToolTip(txtDestino, "Selecciona una rama o introduce el SHA de un commit. GitHub ignora este valor si el tag ya existe.");
             Disposed += (_, _) => ayuda.Dispose();
-            listo = true; ContenidoCambiado(this, EventArgs.Empty);
+            listo = true; ContenidoCambiado(this, EventArgs.Empty); ActualizarQuitarAdjuntos();
             Shown += async (_, _) => await CargarReferencias();
         }
         private async Task CargarReferencias()
@@ -82,7 +82,10 @@ namespace AOUpdate
         {
             if (guardando || intento) return;
             archivos = Array.Empty<string>(); lblAdjuntos.Text = "Sin archivos adjuntos";
+            ActualizarQuitarAdjuntos();
         }
+        // «Quitar adjuntos» solo tiene sentido con adjuntos seleccionados y la edición sin bloquear.
+        private void ActualizarQuitarAdjuntos() => btnQuitarAdjuntos.Enabled = !bloqueado && archivos.Length > 0;
         private void AdjuntosClick(object sender, EventArgs e)
         {
             if (guardando || intento) return;
@@ -90,6 +93,7 @@ namespace AOUpdate
             if (dialogo.ShowDialog(this) != DialogResult.OK) return;
             archivos = dialogo.FileNames;
             lblAdjuntos.Text = $"{archivos.Length} archivo(s): " + string.Join("; ", archivos.Select(r => Path.GetFileName(r)));
+            ActualizarQuitarAdjuntos();
         }
         private void ContenidoCambiado(object sender, EventArgs e)
         {
@@ -143,7 +147,8 @@ namespace AOUpdate
         private void BloquearEdicion(bool bloquear)
         {
             bloqueado = bloquear;
-            foreach (Control c in new Control[] { barra, cmbModo, btnAdjuntos, btnQuitarAdjuntos, btnGuardar, btnCancelar }) c.Enabled = !bloquear;
+            foreach (Control c in new Control[] { barra, cmbModo, btnAdjuntos, btnGuardar, btnCancelar }) c.Enabled = !bloquear;
+            ActualizarQuitarAdjuntos();
             txtTitulo.ReadOnly = txtFuente.ReadOnly = bloquear;
             if (!bloquear) ContenidoCambiado(this, EventArgs.Empty); // «Crear release» depende de los datos.
         }
