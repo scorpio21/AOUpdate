@@ -53,6 +53,7 @@ namespace AOUpdate
                 {
                     grupo.ForeColor = Tenue;
                     grupo.BackColor = Panel;
+                    if (grupo is GroupBoxTema marco) marco.ColorBorde = Borde;
                 }
                 else if (c is Label etiqueta)
                 {

@@ -9,7 +9,7 @@ namespace AOUpdate
         private SplitContainer panel;
         private ListBox lista;
         private TextBox detalle;
-        private GroupBox escribir;
+        private GroupBoxTema escribir;
         private TextBox nuevoComentario;
         private FlowLayoutPanel pie;
         private TableLayoutPanel barraInferior;
@@ -33,7 +33,7 @@ namespace AOUpdate
             panel = new SplitContainer();
             lista = new ListBox();
             detalle = new TextBox();
-            escribir = new GroupBox();
+            escribir = new GroupBoxTema();
             nuevoComentario = new TextBox();
             pie = new FlowLayoutPanel();
             barraInferior = new TableLayoutPanel();
