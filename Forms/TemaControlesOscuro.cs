@@ -117,6 +117,22 @@ namespace AOUpdate
             lista.Invalidate();
         }
 
+        private static void ConfigurarComboOscuro(ComboBox combo)
+        {
+            combo.FlatStyle = FlatStyle.Flat;
+            combo.DrawMode = DrawMode.OwnerDrawFixed;
+            combo.DrawItem += DibujarCombo;
+        }
+
+        // Para las ventanas con estilo propio (Jira) que no pasan por Aplicar: un desplegable con el dibujo
+        // oscuro (elementos y flecha) en lugar del blanco nativo. Seguro de repetir: no añade el pintor dos veces.
+        internal static void AplicarComboOscuro(ComboBox combo)
+        {
+            if (SystemInformation.HighContrast) return;
+            if (combo.DrawMode == DrawMode.Normal && combo.DropDownStyle == ComboBoxStyle.DropDownList) ConfigurarComboOscuro(combo);
+            AplicarNativos(combo, true);
+        }
+
         private static void ConfigurarListaOscura(ListView lista)
         {
             lista.OwnerDraw = true;
@@ -146,10 +162,7 @@ namespace AOUpdate
                         ConfigurarListaOscura(lista);
                         break;
                     case ComboBox combo when combo.DrawMode == DrawMode.Normal && combo.DropDownStyle == ComboBoxStyle.DropDownList:
-                        combo.FlatStyle = FlatStyle.Flat;
-                        combo.DrawMode = DrawMode.OwnerDrawFixed;
-                        combo.DrawItem += DibujarCombo;
-
+                        ConfigurarComboOscuro(combo);
                         break;
 
                     case Button boton when boton.Image == null && boton.ImageList == null:

@@ -45,6 +45,7 @@ namespace AOUpdate
                     c.ForeColor = Texto;
                     if (c is TextBox entrada) entrada.BorderStyle = BorderStyle.FixedSingle;
                     if (c is ListBox lista) lista.BorderStyle = BorderStyle.FixedSingle;
+                    if (c is ComboBox combo) TemaControlesOscuro.AplicarComboOscuro(combo);
                 }
                 else if (c is GroupBox grupo)
                 {
