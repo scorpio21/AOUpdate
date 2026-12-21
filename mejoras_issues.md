@@ -27,6 +27,10 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Adjuntos de Jira: cabecera y rejilla de la lista en tema oscuro
+- La lista de adjuntos mostraba la cabecera nativa blanca y la rejilla nativa blanca sobre el fondo azul de las ventanas Jira, que no tratan las listas. Ahora usa la cabecera, las celdas, la rejilla y las barras de desplazamiento del tema oscuro (`TemaControlesOscuro.AplicarListaOscura`, que reutiliza el dibujo ya existente). Solo en esta ventana: el estilo común de Jira y las demás listas no cambian.
+- Comprobado con la ventana real y cinco filas de ejemplo en un arnés (fila seleccionada incluida). Sin comprobar en la app real ni con adjuntos reales de Jira. El desplegable «Ordenar» sigue claro (pendiente aparte). Sin prueba automática: el proyecto de pruebas no carga WinForms.
+
 ### Editor de releases: «Quitar adjuntos» solo con adjuntos
 - «Quitar adjuntos» aparecía activo aunque no hubiera ningún archivo seleccionado, y al pulsarlo no hacía nada. Ahora está desactivado sin adjuntos y se activa al elegirlos con «Adjuntos…»; se desactiva de nuevo al quitarlos y mientras la ventana está bloqueada (cargando referencias o creando la release).
 - Comprobado con el formulario real en un arnés, en claro y oscuro: inicial, con adjuntos, bloqueado, desbloqueado y tras pulsar el botón. No se probó el selector de archivos real ni la ventana en la app real. Sin prueba automática: el proyecto de pruebas no carga WinForms.

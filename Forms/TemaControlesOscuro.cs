@@ -117,6 +117,24 @@ namespace AOUpdate
             lista.Invalidate();
         }
 
+        private static void ConfigurarListaOscura(ListView lista)
+        {
+            lista.OwnerDraw = true;
+            lista.DrawColumnHeader += DibujarCabecera;
+            lista.DrawItem += (_, e) => { if (lista.View != View.Details) e.DrawDefault = true; };
+            lista.DrawSubItem += DibujarCelda;
+        }
+
+        // Para las ventanas con estilo propio (Jira) que no pasan por Aplicar: solo la cabecera y las celdas de
+        // una lista de detalles, más la rejilla propia (la nativa se ve blanca) y el tema nativo oscuro (barras de desplazamiento).
+        internal static void AplicarListaOscura(ListView lista)
+        {
+            if (SystemInformation.HighContrast || lista.View != View.Details) return;
+            if (!lista.OwnerDraw) ConfigurarListaOscura(lista);
+            AplicarRejilla(lista, true);
+            AplicarNativos(lista, true);
+        }
+
         private static void AplicarDibujo(Control raiz, bool oscuro)
         {
             if (!oscuro || SystemInformation.HighContrast) return;
@@ -125,11 +143,7 @@ namespace AOUpdate
                 switch (control)
                 {
                     case ListView lista when lista.View == View.Details && !lista.OwnerDraw:
-                        lista.OwnerDraw = true;
-                        lista.DrawColumnHeader += DibujarCabecera;
-                        lista.DrawItem += (_, e) => { if (lista.View != View.Details) e.DrawDefault = true; };
-                        lista.DrawSubItem += DibujarCelda;
-
+                        ConfigurarListaOscura(lista);
                         break;
                     case ComboBox combo when combo.DrawMode == DrawMode.Normal && combo.DropDownStyle == ComboBoxStyle.DropDownList:
                         combo.FlatStyle = FlatStyle.Flat;

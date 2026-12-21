@@ -31,6 +31,7 @@ namespace AOUpdate
             lblTitulo.Text = "ADJUNTOS JIRA  ·  " + clave;
             Icon = IconosAplicacion.AdjuntosJira;
             JiraModernUI.Aplicar(this);
+            TemaControlesOscuro.AplicarListaOscura(lista);
             JiraModernUI.EstilizarBoton(btnSubir, "success");
             JiraModernUI.EstilizarBoton(btnDescargar, "primary");
             JiraModernUI.EstilizarBoton(btnEliminar, "danger");
