@@ -61,10 +61,12 @@ namespace AOUpdate
             usoReal = true;
             temaOscuro = oscuro;
             cboPlantilla.SelectedIndex = 0;
-            txtCarpeta.Text = usarCarpeta && Directory.Exists(carpeta) ? carpeta : PublicacionProyectoGit.RecuperarCarpeta(carpeta);
-            txtCarpeta_TextChanged(this, EventArgs.Empty);
             BackColor = oscuro ? Color.FromArgb(30, 32, 37) : Color.FromArgb(246, 248, 251);
             ForeColor = oscuro ? Color.WhiteSmoke : Color.FromArgb(29, 39, 52);
+            // Con el tema ya aplicado: el aviso copia ForeColor al fijar la carpeta y, si se hacía antes,
+            // se quedaba con el color por defecto (negro) sobre el fondo oscuro.
+            txtCarpeta.Text = usarCarpeta && Directory.Exists(carpeta) ? carpeta : PublicacionProyectoGit.RecuperarCarpeta(carpeta);
+            txtCarpeta_TextChanged(this, EventArgs.Empty);
             foreach (var texto in new[] { txtCarpeta, txtResultado, txtRama, txtGitignore })
             {
                 texto.BackColor = oscuro ? Color.FromArgb(42, 45, 52) : Color.White;

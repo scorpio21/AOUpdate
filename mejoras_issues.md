@@ -23,6 +23,9 @@
 - Más anchos 13 botones para que quepan icono y texto; en el Editor de temas, «Buscar imagen...» y «Guardar tema».
 - Tres pruebas nuevas (1581 en total, cero advertencias en Debug y Release): ningún botón secundario sin icono predeterminado del catálogo, el predeterminado coincide con la sugerencia y ningún texto de botón empieza o acaba en símbolo. Manual (texto y CHM), capítulo 8, actualizado.
 
+### Publicar proyecto: aviso legible en tema oscuro
+- El texto de estado de la ventana (por ejemplo «1. Selecciona una carpeta.») salía en negro sobre el fondo oscuro. El tema se aplicaba después de fijar la carpeta, y el aviso ya había copiado el color por defecto. Ahora se aplica el tema primero. Comprobado en la ventana en ambos temas; no hay prueba automática porque exige instanciar el formulario.
+
 ### Botones desactivados legibles en las ventanas con tema propio (Issue #56)
 - En las ventanas de Jira, un botón desactivado conservaba su color verde, azul o rojo con texto gris claro encima (por ejemplo «Gestionar» antes de consultar una incidencia) y apenas se leía. Ahora, mientras está desactivado, usa el mismo fondo neutro que el resto de botones desactivados, y recupera su color al activarse.
 - Los colores y esa regla pasan a `Core/EstiloBotonOscuro.cs`; `JiraModernUI` los usa. Revisadas en la app las ventanas de GitLab y Stash (tema claro y oscuro) y las de Jira Consultar e Incidencias: icono y texto caben en todos los botones.
