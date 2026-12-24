@@ -104,7 +104,7 @@ namespace AOUpdate
                 clienteIssues.Dispose();
             };
             foreach (var archivo in archivos)
-                listaArchivos.Items.Add(archivo, true);
+                listaArchivos.Items.Add(archivo, archivo.MarcadoPorDefecto);
             listaArchivos.DisplayMember = nameof(GitCommitFileSelection.Item.Etiqueta);
             AplicarTema(modoOscuro);
             // Ajustes exclusivamente en ejecución; no cambiar el diseñador.

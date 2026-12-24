@@ -1,3 +1,9 @@
+## v1.0.23 - 2026-12-24
+
+### Subir cambios: los archivos nuevos salen desmarcados
+- En «Subir cambios», los archivos que Git todavía no sigue (`??`) aparecen ahora sin marcar; los modificados, eliminados, renombrados y ya preparados siguen marcados. Así no se publica por descuido un archivo local recién creado.
+- Para incluir un archivo nuevo hay que marcarlo.
+
 ## v1.0.22 - 2026-12-21
 
 ### Repositorio público: el actualizador no necesita token (Issue #52)

@@ -12,6 +12,8 @@ namespace AOUpdate.Core
         {
             public string Etiqueta => RutaAnterior == null ? $"{Estado} {Ruta}" : $"{Estado} {RutaAnterior} → {Ruta}";
             public string[] RutasGit => RutaAnterior == null ? new[] { Ruta } : new[] { Ruta, RutaAnterior };
+            // Los archivos sin seguimiento (??) se marcan a mano: así no se publican por descuido.
+            public bool MarcadoPorDefecto => Estado != "??";
         }
 
         public static IReadOnlyList<Item> Parsear(string salida)
